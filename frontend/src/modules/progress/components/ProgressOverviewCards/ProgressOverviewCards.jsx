@@ -49,7 +49,7 @@ function ProgressOverviewCards({ overview = {} }) {
               <div className="progress-overview-card__value-row">
                 <span className="progress-overview-card__value">{value.toLocaleString()}</span>
                 <span className="progress-overview-card__unit text-body-md">
-                  {t(`overview.units.${item.unitKey}`)}
+                  {t(`overview.units.${item.unitKey}`, { count: value })}
                 </span>
               </div>
             </div>

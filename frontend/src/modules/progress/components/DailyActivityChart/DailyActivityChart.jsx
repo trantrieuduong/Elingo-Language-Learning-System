@@ -73,8 +73,6 @@ function DailyActivityChart({ data = [], selectedDays = 7, onDaysChange, isLoadi
         <div className="progress-daily-card__controls">
           <div
             className="progress-daily-card__pills"
-            role="group"
-            aria-label={t('daily.sectionTitle')}
           >
             {DAY_RANGES.map((days) => (
               <button
@@ -83,6 +81,7 @@ function DailyActivityChart({ data = [], selectedDays = 7, onDaysChange, isLoadi
                 className={`progress-daily-pill ${
                   selectedDays === days ? 'progress-daily-pill--active' : 'glass-pill'
                 }`}
+                aria-pressed={selectedDays === days}
                 onClick={() => {
                   if (onDaysChange) onDaysChange(days);
                 }}
@@ -92,7 +91,9 @@ function DailyActivityChart({ data = [], selectedDays = 7, onDaysChange, isLoadi
             ))}
           </div>
 
-          <div className="progress-daily-card__pills" role="group">
+          <div
+            className="progress-daily-card__pills"
+          >
             <button
               type="button"
               className={`progress-daily-pill ${

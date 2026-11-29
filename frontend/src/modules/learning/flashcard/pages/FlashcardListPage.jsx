@@ -1,7 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../../context/AuthContext';
-import { getStarredCardsApi, getHiddenCardsApi, toggleStarApi } from '../flashcardApi';
+import {
+  getStarredCardsApi,
+  getHiddenCardsApi,
+  toggleStarApi,
+  toggleHideApi,
+} from '../flashcardApi';
 import VocabularyFlashCard from '../../../../components/VocabularyFlashCard/VocabularyFlashCard';
 import FlashcardStarButton from '../../../../components/FlashcardStarButton/FlashcardStarButton';
 import Tabs from '../../../../components/Tabs/Tabs';
@@ -57,7 +62,7 @@ function FlashcardListPage({ onNavigate }) {
   const [totalPages, setTotalPages] = useState(1);
   const [totalElements, setTotalElements] = useState(0);
 
-  // States xử lý unstar
+  // States xử lý unstar / unhide
   const [processingCardId, setProcessingCardId] = useState(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
@@ -166,7 +171,6 @@ function FlashcardListPage({ onNavigate }) {
     setDebouncedQuery('');
     setCards([]);
     setError(null);
-    setLoading(true);
   };
 
   const handleSearchChange = (e) => {
@@ -183,25 +187,34 @@ function FlashcardListPage({ onNavigate }) {
     setRefreshTrigger((prev) => prev + 1);
   };
 
-  const handleUnstar = async (card) => {
-    if (!card?.id || !card.state?.starred) return;
-    if (processingCardId !== null) return;
+  const executeCardAction = async (cardId, actionApi, successKey) => {
+    if (!cardId || processingCardId !== null) return;
 
-    setProcessingCardId(card.id);
+    setProcessingCardId(cardId);
 
     try {
-      const res = await toggleStarApi(card.id, false);
+      const res = await actionApi();
       if (res?.success) {
-        showToast(t('flashcardList.unstarSuccess'), 'success');
+        showToast(t(successKey), 'success');
         setRefreshTrigger((prev) => prev + 1);
       } else {
-        showToast(getApiErrorMessage(res, t('flashcardList.unstarError'), t), 'error');
+        showToast(getApiErrorMessage(res, t('api:common.UNKNOWN_ERROR'), t), 'error');
       }
     } catch (err) {
-      showToast(getApiErrorMessage(err, t('flashcardList.unstarError'), t), 'error');
+      showToast(getApiErrorMessage(err, t('api:common.UNKNOWN_ERROR'), t), 'error');
     } finally {
       setProcessingCardId(null);
     }
+  };
+
+  const handleUnstar = (card) => {
+    if (!card?.state?.starred) return;
+    executeCardAction(card.id, () => toggleStarApi(card.id, false), 'flashcardList.unstarSuccess');
+  };
+
+  const handleUnhide = (card) => {
+    if (!card?.state?.hidden) return;
+    executeCardAction(card.id, () => toggleHideApi(card.id, false), 'flashcardList.unhideSuccess');
   };
 
   if (!isAllowedUser) {
@@ -217,7 +230,7 @@ function FlashcardListPage({ onNavigate }) {
     {
       key: FLASHCARD_TABS.HIDDEN,
       label: t('flashcardList.tabs.hidden'),
-      icon: 'visibility_off',
+      icon: 'check',
     },
   ];
 
@@ -260,7 +273,7 @@ function FlashcardListPage({ onNavigate }) {
           <EmptyState
             icon={
               debouncedQuery
-                ? 'search_off'
+                ? 'style'
                 : activeTab === FLASHCARD_TABS.STARRED
                   ? 'star_border'
                   : 'visibility_off'
@@ -295,6 +308,26 @@ function FlashcardListPage({ onNavigate }) {
                         onToggle={() => handleUnstar(card)}
                         stopCardInteraction
                       />
+                    </div>
+                  )}
+
+                  {activeTab === FLASHCARD_TABS.HIDDEN && card.state?.hidden && (
+                    <div className="flashcard-list-card__actions">
+                      <button
+                        type="button"
+                        className="btn-icon flashcard-list-unhide-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          handleUnhide(card);
+                        }}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        disabled={processingCardId !== null}
+                        title={t('flashcard.actions.unhide')}
+                        aria-label={t('flashcard.actions.unhide')}
+                      >
+                        <span className="material-symbols-outlined">close</span>
+                      </button>
                     </div>
                   )}
                 </article>

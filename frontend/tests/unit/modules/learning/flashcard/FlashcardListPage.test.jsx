@@ -12,6 +12,7 @@ vi.mock('@/modules/learning/flashcard/flashcardApi', () => ({
   getStarredCardsApi: vi.fn(),
   getHiddenCardsApi: vi.fn(),
   toggleStarApi: vi.fn(),
+  toggleHideApi: vi.fn(),
 }));
 
 const makeCard = (id, term, { starred = true, hidden = false } = {}) => ({
@@ -57,6 +58,7 @@ describe('FlashcardListPage', () => {
       makePageResponse([makeCard(201, 'Accomplish', { starred: false, hidden: true })])
     );
     flashcardApi.toggleStarApi.mockResolvedValue({ success: true });
+    flashcardApi.toggleHideApi.mockResolvedValue({ success: true });
   });
 
   describe.each(LANGS)('i18n (%s)', (lng) => {
@@ -81,7 +83,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC01 & TC02: activates Starred tab by default and renders fetched starred cards', async () => {
+  it('activates Starred tab by default and renders fetched starred cards', async () => {
     render(<FlashcardListPage onNavigate={mockNavigate} />);
 
     const starredTab = screen.getByRole('button', {
@@ -96,7 +98,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC03 & TC04: switching to Hidden tab calls getHiddenCardsApi and resets page to 1', async () => {
+  it('switching to Hidden tab calls getHiddenCardsApi and resets page to 1', async () => {
     const user = userEvent.setup();
     flashcardApi.getStarredCardsApi.mockResolvedValue(
       makePageResponse([makeCard(101, 'Resilience')], { page: 1, totalPages: 2, totalElements: 21 })
@@ -123,7 +125,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC05: shows PageLoading while fetching cards', async () => {
+  it('shows PageLoading while fetching cards', async () => {
     let resolveFetch;
     flashcardApi.getStarredCardsApi.mockImplementation(
       () =>
@@ -144,7 +146,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC06: renders EmptyState when API returns an empty list', async () => {
+  it('renders EmptyState when API returns an empty list', async () => {
     flashcardApi.getStarredCardsApi.mockResolvedValue(makePageResponse([]));
 
     render(<FlashcardListPage onNavigate={mockNavigate} />);
@@ -157,7 +159,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC07 & TC08: shows error EmptyState with Retry button on failure and refetches on click', async () => {
+  it('shows error EmptyState with Retry button on failure and refetches on click', async () => {
     const user = userEvent.setup();
     flashcardApi.getStarredCardsApi
       .mockRejectedValueOnce(new Error('Network error'))
@@ -177,7 +179,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC09: calls API with the selected page when changing pagination', async () => {
+  it('calls API with the selected page when changing pagination', async () => {
     const user = userEvent.setup();
     flashcardApi.getStarredCardsApi
       .mockResolvedValueOnce(
@@ -207,7 +209,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC10 & TC17: unstarring a card succeeds even without res.data, shows toast, and refreshes list', async () => {
+  it('unstarring a card succeeds even without res.data, shows toast, and refreshes list', async () => {
     const user = userEvent.setup();
     flashcardApi.getStarredCardsApi
       .mockResolvedValueOnce(makePageResponse([makeCard(101, 'Resilience')]))
@@ -227,7 +229,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC11: keeps card and displays error toast when unstar fails', async () => {
+  it('keeps card and displays error toast when unstar fails', async () => {
     const user = userEvent.setup();
     flashcardApi.toggleStarApi.mockRejectedValue(new Error('Server error'));
 
@@ -244,7 +246,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC12: prevents duplicate unstar requests while a request is in flight', async () => {
+  it('prevents duplicate unstar requests while a request is in flight', async () => {
     const user = userEvent.setup();
     let resolveUnstar;
     flashcardApi.toggleStarApi.mockImplementation(
@@ -272,7 +274,7 @@ describe('FlashcardListPage', () => {
     });
   });
 
-  it('TC13: navigates back to previous valid page when unstarring the last card on current page', async () => {
+  it('navigates back to previous valid page when unstarring the last card on current page', async () => {
     const user = userEvent.setup();
     flashcardApi.getStarredCardsApi
       .mockResolvedValueOnce(
@@ -388,7 +390,7 @@ describe('FlashcardListPage', () => {
     expect(within(cards[1]).getByTitle(tr('learning:flashcard.actions.unstar'))).toBeInTheDocument();
   });
 
-  it('TC19: does not fetch personal data when user is not logged in', () => {
+  it('does not fetch personal data when user is not logged in', () => {
     useAuth.mockReturnValue({
       ...MOCK_AUTH_CONTEXT_DEFAULT,
       user: null,
@@ -413,5 +415,135 @@ describe('FlashcardListPage', () => {
     expect(flashcardApi.getHiddenCardsApi).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith('/admin');
     expect(container.firstChild).toBeNull();
+  });
+
+  it('shows Unhide button in Hidden tab (not in Starred tab) and unhides card with success toast', async () => {
+    const user = userEvent.setup();
+    flashcardApi.getHiddenCardsApi
+      .mockResolvedValueOnce(
+        makePageResponse([makeCard(201, 'Accomplish', { starred: false, hidden: true })])
+      )
+      .mockResolvedValueOnce(makePageResponse([]));
+
+    render(<FlashcardListPage onNavigate={mockNavigate} />);
+
+    await waitFor(() => expect(screen.getByText('Resilience')).toBeInTheDocument());
+    expect(screen.queryByTitle(tr('learning:flashcard.actions.unhide'))).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(tr('learning:flashcardList.tabs.hidden')) })
+    );
+
+    await waitFor(() => expect(screen.getByText('Accomplish')).toBeInTheDocument());
+
+    await user.click(screen.getByTitle(tr('learning:flashcard.actions.unhide')));
+
+    await waitFor(() => {
+      expect(flashcardApi.toggleHideApi).toHaveBeenCalledWith(201, false);
+      expect(screen.getByRole('alert')).toHaveTextContent(tr('learning:flashcardList.unhideSuccess'));
+      expect(screen.getByText(tr('learning:flashcardList.emptyHiddenTitle'))).toBeInTheDocument();
+    });
+  });
+
+  it('disables Unhide button while request is in-flight and prevents duplicate API calls', async () => {
+    const user = userEvent.setup();
+    let resolveUnhide;
+    flashcardApi.toggleHideApi.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveUnhide = resolve;
+        })
+    );
+
+    render(<FlashcardListPage onNavigate={mockNavigate} />);
+
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(tr('learning:flashcardList.tabs.hidden')) })
+    );
+
+    await waitFor(() => expect(screen.getByText('Accomplish')).toBeInTheDocument());
+
+    const unhideButton = screen.getByTitle(tr('learning:flashcard.actions.unhide'));
+    await user.click(unhideButton);
+    await user.click(unhideButton);
+
+    expect(flashcardApi.toggleHideApi).toHaveBeenCalledTimes(1);
+    expect(unhideButton).toBeDisabled();
+
+    resolveUnhide({ success: true });
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(tr('learning:flashcardList.unhideSuccess'));
+    });
+  });
+
+  it('shows error toast when unhide API fails', async () => {
+    const user = userEvent.setup();
+    flashcardApi.toggleHideApi.mockRejectedValueOnce(new Error('Unhide failed'));
+
+    render(<FlashcardListPage onNavigate={mockNavigate} />);
+
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(tr('learning:flashcardList.tabs.hidden')) })
+    );
+
+    await waitFor(() => expect(screen.getByText('Accomplish')).toBeInTheDocument());
+
+    await user.click(screen.getByTitle(tr('learning:flashcard.actions.unhide')));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Unhide failed');
+    });
+  });
+
+  it('navigates back to previous valid page when unhiding the last card on current page', async () => {
+    const user = userEvent.setup();
+    flashcardApi.getHiddenCardsApi
+      .mockResolvedValueOnce(
+        makePageResponse([makeCard(201, 'HiddenPageOne', { starred: false, hidden: true })], {
+          page: 1,
+          totalPages: 2,
+          totalElements: 21,
+        })
+      )
+      .mockResolvedValueOnce(
+        makePageResponse([makeCard(202, 'LastHiddenOnPageTwo', { starred: false, hidden: true })], {
+          page: 2,
+          totalPages: 2,
+          totalElements: 21,
+        })
+      )
+      .mockResolvedValueOnce(
+        makePageResponse([], {
+          page: 2,
+          totalPages: 1,
+          totalElements: 20,
+        })
+      )
+      .mockResolvedValueOnce(
+        makePageResponse([makeCard(201, 'HiddenPageOne', { starred: false, hidden: true })], {
+          page: 1,
+          totalPages: 1,
+          totalElements: 20,
+        })
+      );
+
+    render(<FlashcardListPage onNavigate={mockNavigate} />);
+
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(tr('learning:flashcardList.tabs.hidden')) })
+    );
+
+    await waitFor(() => expect(screen.getByText('HiddenPageOne')).toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: '2' }));
+    await waitFor(() => expect(screen.getByText('LastHiddenOnPageTwo')).toBeInTheDocument());
+
+    await user.click(screen.getByTitle(tr('learning:flashcard.actions.unhide')));
+
+    await waitFor(() => {
+      expect(flashcardApi.getHiddenCardsApi).toHaveBeenLastCalledWith({ page: 1, size: 20 });
+      expect(screen.getByText('HiddenPageOne')).toBeInTheDocument();
+    });
   });
 });

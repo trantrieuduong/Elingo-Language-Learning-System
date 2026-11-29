@@ -36,6 +36,7 @@
     "completeTitle": "Tuyệt vời!",
     "actions": {
       "markLearned": "Đánh dấu đã thuộc",
+      "unhide": "Bỏ đánh dấu đã thuộc",
       "star": "Đánh dấu sao",
       "unstar": "Bỏ đánh dấu sao"
     },
@@ -78,7 +79,7 @@
     "emptyHiddenDescription": "Các thẻ đã thuộc sẽ xuất hiện tại đây",
     "loadError": "Không thể tải danh sách flashcard",
     "unstarSuccess": "Đã bỏ đánh dấu sao",
-    "unstarError": "Không thể bỏ đánh dấu sao",
+    "unhideSuccess": "Đã bỏ đánh dấu đã thuộc",
     "totalCards": "Tổng cộng: {{count}} flashcard",
     "searchPlaceholder": "Tìm kiếm theo từ vựng hoặc nghĩa...",
     "noSearchResultsTitle": "Không tìm thấy flashcard phù hợp",

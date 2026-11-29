@@ -36,6 +36,7 @@
     "completeTitle": "Great job!",
     "actions": {
       "markLearned": "Mark as learned",
+      "unhide": "Unmark as learned",
       "star": "Star",
       "unstar": "Unstar"
     },
@@ -78,7 +79,7 @@
     "emptyHiddenDescription": "Your mastered flashcards will appear here",
     "loadError": "Failed to load flashcards",
     "unstarSuccess": "Flashcard unstarred",
-    "unstarError": "Failed to unstar flashcard",
+    "unhideSuccess": "Flashcard unmarked as learned",
     "totalCards": "Total: {{count}} flashcards",
     "searchPlaceholder": "Search by word or meaning...",
     "noSearchResultsTitle": "No matching flashcards found",

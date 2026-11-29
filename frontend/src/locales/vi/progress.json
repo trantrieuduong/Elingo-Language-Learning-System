@@ -25,7 +25,7 @@
       "decksCta": "Xem bộ từ"
     },
     "dictation": {
-      "title": "Dictation (Nghe chép)",
+      "title": "Dictation",
       "completedLessons": "Bài hoàn thành",
       "inProgressLessons": "Bài đang học",
       "completedSegments": "Đoạn hoàn thành",
@@ -36,7 +36,7 @@
       "cta": "Luyện Dictation"
     },
     "shadowing": {
-      "title": "Shadowing (Nói đuổi)",
+      "title": "Shadowing",
       "completedLessons": "Bài hoàn thành",
       "inProgressLessons": "Bài đang học",
       "completedSegments": "Đoạn hoàn thành",

@@ -316,8 +316,14 @@ function Header({ onNavigate, currentPath }) {
           </button>
 
           {/* Theme toggle */}
-          <button type="button" className="btn-icon" onClick={toggleTheme}>
-            <span className="material-symbols-outlined">{isDark ? 'light_mode' : 'dark_mode'}</span>
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={toggleTheme}
+          >
+            <span className="material-symbols-outlined">
+              {isDark ? 'light_mode' : 'dark_mode'}
+            </span>
           </button>
 
           {user ? (

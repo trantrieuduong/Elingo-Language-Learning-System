@@ -166,7 +166,7 @@ function SkillProgressSection({ skills = {}, onNavigate }) {
                 <span className="progress-skill-card__study-time text-body-sm">
                   <span className="material-symbols-outlined">schedule</span>
                   {t(`skills.${skillMeta.key}.studyMinutes`)}: {totalStudyMinutes.toLocaleString()}{' '}
-                  {t('overview.units.minutes')}
+                  {t('overview.units.minutes', { count: totalStudyMinutes })}
                 </span>
                 <button
                   type="button"

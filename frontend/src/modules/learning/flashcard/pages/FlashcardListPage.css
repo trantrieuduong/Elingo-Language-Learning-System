@@ -106,8 +106,28 @@
   border-top: 1px solid var(--color-outline-variant);
 }
 
+.flashcard-list-unhide-btn,
+.flashcard-list-unhide-btn .material-symbols-outlined {
+  color: var(--color-primary);
+}
+
+.flashcard-list-unhide-btn:hover:not(:disabled) {
+  background-color: var(--color-secondary-container);
+  color: var(--color-on-primary-container);
+}
+
 [data-theme='dark'] .flashcard-list-card {
   border-color: var(--color-glass-border-faint);
+}
+
+[data-theme='dark'] .flashcard-list-unhide-btn,
+[data-theme='dark'] .flashcard-list-unhide-btn .material-symbols-outlined {
+  color: var(--color-primary-container);
+}
+
+[data-theme='dark'] .flashcard-list-unhide-btn:hover:not(:disabled) {
+  background-color: var(--color-glass-hover);
+  color: var(--color-primary-container);
 }
 
 @media (max-width: 1024px) {

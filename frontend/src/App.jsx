@@ -132,6 +132,7 @@ function App() {
     const stateObj = param && typeof param === 'object' ? param : {};
     window.history.pushState({ ...stateObj, previousPath: window.location.pathname }, '', path);
     setCurrentPath(window.location.pathname);
+    window.scrollTo({ top: 0 });
 
     if (path === '/account-verification') {
       const email = typeof param === 'string' ? param : param?.email;

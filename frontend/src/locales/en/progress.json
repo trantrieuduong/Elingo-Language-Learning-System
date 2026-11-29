@@ -10,7 +10,8 @@
     "units": {
       "cards": "cards",
       "segments": "segments",
-      "minutes": "mins"
+      "minutes_one": "min",
+      "minutes_other": "mins"
     }
   },
   "skills": {
