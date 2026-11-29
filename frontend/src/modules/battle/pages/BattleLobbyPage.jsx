@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import Toast from '../../../components/Toast/Toast';
 import { useBattleSocket } from '../context/BattleSocketContext';
 import './BattleLobbyPage.css';
+import '../../../components/ModalBase/ModalBase.css';
 
 const MODES = [
   {
@@ -107,6 +109,15 @@ const BattleLobbyPage = ({ onNavigate }) => {
 
   const isConnected = connection === 'connected';
   const hasActiveMatch = status === 'idle' && !!activeMatchId;
+  const isModalOpen = status === 'searching' || status === 'roomWaiting';
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isModalOpen]);
 
   // Đếm giây khi đang tìm trận
   useEffect(() => {
@@ -362,84 +373,128 @@ const BattleLobbyPage = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Modal tìm trận ngẫu nhiên (Popup) */}
-        {status === 'searching' && (
-          <div className="battle-modal-overlay">
-            <div className="battle-search-modal" role="dialog" aria-modal="true">
-              <div className="app-loading-spinner battle-search-modal__spinner" />
-              <h2 className="battle-search-modal__title">
-                {t('searching')}
-              </h2>
-              <div className="battle-search-modal__meta">
-                <span className="battle-search-modal__mode">
-                  {t('mode.title')}:{' '}
-                  <strong className="text-primary">
-                    {t(
-                      selectedMode === 'MULTIPLE_CHOICE'
-                        ? 'mode.multipleChoice'
-                        : 'mode.typing'
-                    )}
-                  </strong>
-                </span>
-                <span className="battle-search-modal__time">
-                  {t('searchingTime', { time: formatSeconds(searchSeconds) })}
-                </span>
+        {/* Modal tìm trận ngẫu nhiên */}
+        {status === 'searching' &&
+          createPortal(
+            <div
+              className="app-modal-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="battle-search-title"
+            >
+              <div className="app-modal battle-search-modal">
+                <header className="app-modal__header">
+                  <div className="app-modal__header-info">
+                    <span className="material-symbols-outlined app-modal__header-icon">search</span>
+                    <h2 id="battle-search-title" className="app-modal__title text-headline-sm">
+                      {t('searching')}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-icon app-modal__close"
+                    onClick={leaveQueue}
+                    aria-label={t('modal.close')}
+                  >
+                    <span className="material-symbols-outlined">close</span>
+                  </button>
+                </header>
+                <div className="battle-search-modal__body">
+                  <div className="app-loading-spinner battle-search-modal__spinner" />
+                  <div className="battle-search-modal__meta">
+                    <span className="battle-search-modal__mode">
+                      {t('mode.title')}:{' '}
+                      <strong className="text-primary">
+                        {t(
+                          selectedMode === 'MULTIPLE_CHOICE'
+                            ? 'mode.multipleChoice'
+                            : 'mode.typing'
+                        )}
+                      </strong>
+                    </span>
+                    <span className="battle-search-modal__time">
+                      {t('searchingTime', { time: formatSeconds(searchSeconds) })}
+                    </span>
+                  </div>
+                </div>
+                <footer className="app-modal__actions">
+                  <button type="button" className="btn-secondary" onClick={leaveQueue}>
+                    {t('cancel')}
+                  </button>
+                </footer>
               </div>
-              <button
-                type="button"
-                className="btn-secondary battle-search-modal__cancel-btn"
-                onClick={leaveQueue}
-              >
-                {t('cancel')}
-              </button>
-            </div>
-          </div>
-        )}
+            </div>,
+            document.body
+          )}
 
-        {/* Modal chờ phòng riêng (Popup) */}
-        {status === 'roomWaiting' && (
-          <div className="battle-modal-overlay">
-            <div className="battle-room-modal" role="dialog" aria-modal="true">
-              <div className="app-loading-spinner battle-search-modal__spinner" />
-              <h2 className="battle-search-modal__title">
-                {t('room.waitingTitle')}
-              </h2>
-              <p className="battle-lobby-room-waiting__desc">
-                {t('room.waitingDesc')}
-              </p>
-              <div className="battle-lobby-room-code-display">
-                <span className="battle-lobby-room-code-text">{roomCode}</span>
-                <button
-                  type="button"
-                  className="btn-secondary battle-lobby-room-code-copy-btn"
-                  onClick={handleCopyCode}
-                >
-                  <span className="material-symbols-outlined">
-                    {isCopied ? 'check' : 'content_copy'}
-                  </span>
-                  <span>{isCopied ? t('room.copied') : t('room.copy')}</span>
-                </button>
+        {/* Modal chờ phòng riêng */}
+        {status === 'roomWaiting' &&
+          createPortal(
+            <div
+              className="app-modal-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="battle-room-title"
+            >
+              <div className="app-modal battle-room-modal">
+                <header className="app-modal__header">
+                  <div className="app-modal__header-info">
+                    <span className="material-symbols-outlined app-modal__header-icon">
+                      meeting_room
+                    </span>
+                    <div>
+                      <h2 id="battle-room-title" className="app-modal__title text-headline-sm">
+                        {t('room.waitingTitle')}
+                      </h2>
+                      <p className="app-modal__subtitle text-body-sm">
+                        {t('room.waitingDesc')}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-icon app-modal__close"
+                    onClick={leaveRoom}
+                    aria-label={t('modal.close')}
+                  >
+                    <span className="material-symbols-outlined">close</span>
+                  </button>
+                </header>
+                <div className="battle-room-modal__body">
+                  <div className="app-loading-spinner battle-search-modal__spinner" />
+                  <div className="battle-lobby-room-code-display">
+                    <span className="battle-lobby-room-code-text">{roomCode}</span>
+                    <button
+                      type="button"
+                      className="btn-secondary battle-lobby-room-code-copy-btn"
+                      onClick={handleCopyCode}
+                    >
+                      <span className="material-symbols-outlined">
+                        {isCopied ? 'check' : 'content_copy'}
+                      </span>
+                      <span>{isCopied ? t('room.copied') : t('room.copy')}</span>
+                    </button>
+                  </div>
+                  <div className="battle-lobby-room-waiting__mode">
+                    <span>{t('mode.title')}:</span>{' '}
+                    <strong className="text-primary">
+                      {t(
+                        selectedMode === 'MULTIPLE_CHOICE'
+                          ? 'mode.multipleChoice'
+                          : 'mode.typing'
+                      )}
+                    </strong>
+                  </div>
+                </div>
+                <footer className="app-modal__actions">
+                  <button type="button" className="btn-secondary" onClick={leaveRoom}>
+                    {t('room.cancel')}
+                  </button>
+                </footer>
               </div>
-              <div className="battle-lobby-room-waiting__mode">
-                <span>{t('mode.title')}:</span>{' '}
-                <strong className="text-primary">
-                  {t(
-                    selectedMode === 'MULTIPLE_CHOICE'
-                      ? 'mode.multipleChoice'
-                      : 'mode.typing'
-                  )}
-                </strong>
-              </div>
-              <button
-                type="button"
-                className="btn-secondary battle-search-modal__cancel-btn"
-                onClick={leaveRoom}
-              >
-                {t('room.cancel')}
-              </button>
-            </div>
-          </div>
-        )}
+            </div>,
+            document.body
+          )}
       </div>
 
       <Toast
