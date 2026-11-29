@@ -17,6 +17,8 @@ const SEGMENT_KEY_MAP = {
   dashboard: 'sidebar.dashboard',
   decks: 'sidebar.decks',
   tags: 'sidebar.tags',
+  levels: 'sidebar.levels',
+  badges: 'sidebar.badges',
   lessons: 'sidebar.lessons',
   topics: 'routes.topics',
   plans: 'sidebar.subscriptionPlans',

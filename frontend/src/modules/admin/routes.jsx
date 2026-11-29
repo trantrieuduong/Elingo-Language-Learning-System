@@ -19,6 +19,8 @@ import WebhookLogPage from './pages/WebhookLogPage/WebhookLogPage';
 import PostModerationPage from './pages/PostModerationPage/PostModerationPage';
 import ReportManagementPage from './pages/ReportManagementPage/ReportManagementPage';
 import PostGroupManagementPage from './pages/PostGroupManagementPage/PostGroupManagementPage';
+import LevelManagementPage from './pages/LevelManagementPage/LevelManagementPage';
+import BadgeManagementPage from './pages/BadgeManagementPage/BadgeManagementPage';
 
 export default function AdminRoutes({ currentPath, onNavigate }) {
   const { t } = useTranslation('admin');
@@ -75,6 +77,12 @@ export default function AdminRoutes({ currentPath, onNavigate }) {
         return <LessonListPage onNavigate={onNavigate} />;
       case '/admin/tags':
         return <TagListPage onNavigate={onNavigate} />;
+
+      // Module: Gamification
+      case '/admin/levels':
+        return <LevelManagementPage onNavigate={onNavigate} />;
+      case '/admin/badges':
+        return <BadgeManagementPage onNavigate={onNavigate} />;
 
       // Module: Premium và thanh toán
       case '/admin/plans':
