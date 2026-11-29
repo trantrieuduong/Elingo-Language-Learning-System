@@ -202,7 +202,7 @@ describe('LessonListPage page component', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: /chọn chế độ học/i })).toBeInTheDocument();
 
-    const closeBtn = screen.getByRole('button', { name: 'close' });
+    const closeBtn = screen.getByRole('button', { name: /đóng|close/i });
     await user.click(closeBtn);
 
     await waitFor(() => {

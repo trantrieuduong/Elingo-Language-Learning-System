@@ -6,6 +6,7 @@
   "searching": "Đang tìm đối thủ...",
   "searchingMode": "Chế độ: {{mode}}",
   "searchingTime": "Thời gian chờ: {{time}}",
+  "modal": { "close": "Đóng" },
   "mode": {
     "title": "Chọn chế độ thi đấu",
     "multipleChoice": "Trắc nghiệm",

@@ -159,6 +159,7 @@
   },
   "chat": {
     "title": "Chat",
+    "subtitle": "Chat with everyone in the room",
     "toggle": "Open chat",
     "close": "Close chat",
     "placeholder": "Type a message…",

@@ -129,14 +129,17 @@ const ChatPanel = ({
 
   return (
     <aside
-      className="speaking-chat-panel glass-capsule"
+      className="speaking-chat-panel"
       role="complementary"
       aria-label={t('chat.title')}
     >
       <header className="speaking-chat-header">
         <div className="speaking-chat-header__title-group">
           <span className="material-symbols-outlined speaking-chat-header__icon">chat</span>
-          <h2 className="text-title-md speaking-chat-header__title">{t('chat.title')}</h2>
+          <div>
+            <h2 className="text-headline-sm speaking-chat-header__title">{t('chat.title')}</h2>
+            <p className="speaking-chat-header__subtitle text-body-sm">{t('chat.subtitle')}</p>
+          </div>
         </div>
         <button
           type="button"
