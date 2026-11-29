@@ -12,6 +12,7 @@ import {
   ChevronRightIcon,
   CloseIcon,
   ChevronLeftIcon,
+  AwardIcon,
 } from '../icons/AdminIcons';
 import styles from './AdminSidebar.module.css';
 
@@ -34,6 +35,17 @@ const NAV_ITEMS = [
       { path: '/admin/decks', labelKey: 'sidebar.decks', matchPrefix: '/admin/decks' },
       { path: '/admin/lessons', labelKey: 'sidebar.lessons', matchPrefix: '/admin/lessons' },
       { path: '/admin/tags', labelKey: 'sidebar.tags', matchPrefix: '/admin/tags' },
+    ],
+  },
+  {
+    type: 'group',
+    key: 'gamification',
+    labelKey: 'sidebar.gamification',
+    Icon: AwardIcon,
+    matchPrefixes: ['/admin/levels', '/admin/badges'],
+    items: [
+      { path: '/admin/levels', labelKey: 'sidebar.levels', matchPrefix: '/admin/levels' },
+      { path: '/admin/badges', labelKey: 'sidebar.badges', matchPrefix: '/admin/badges' },
     ],
   },
   {

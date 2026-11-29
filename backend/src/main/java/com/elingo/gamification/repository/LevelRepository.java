@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface LevelRepository extends JpaRepository<Level, Short> {
     List<Level> findAllByOrderByLevelNoAsc();
+
+    boolean existsByLevelNoGreaterThan(Short levelNo);
 }

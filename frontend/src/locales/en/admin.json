@@ -6,6 +6,8 @@
     "lessons": "Lessons Management",
     "topics": "Topics Management",
     "tags": "Tag Management",
+    "levels": "Level Management",
+    "badges": "Badge Management",
     "plans": "Subscription Plans Management",
     "transactions": "Payment Transactions History",
     "webhookLogs": "Payment Webhook Logs",
@@ -25,6 +27,9 @@
     "decks": "Decks",
     "lessons": "Lessons",
     "tags": "Tag Management",
+    "gamification": "Gamification",
+    "levels": "Levels",
+    "badges": "Badges",
     "premiumAndBilling": "Premium & Billing",
     "subscriptionPlans": "Subscription Plans",
     "transactions": "Transaction History",
@@ -1205,6 +1210,159 @@
       "created": "Study group created successfully",
       "updated": "Study group updated successfully",
       "deleted": "Study group deleted successfully"
+    }
+  },
+  "levels": {
+    "title": "Level Management",
+    "subtitle": "Configure experience point (XP) thresholds and honorary titles for each learner level",
+    "refresh": "Refresh",
+    "createBtn": "Add Level",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search by level number or title...",
+    "resetFilter": "Reset Filters",
+    "emptyTitle": "No levels configured",
+    "emptyFiltered": "No levels match your search query",
+    "defaultBadge": "Default",
+    "levelLabel": "Level {{levelNo}}",
+    "xpUnit": "XP",
+    "noTitle": "No title set",
+    "summary": {
+      "total": "Total Levels",
+      "maxXp": "Highest XP Threshold",
+      "highestLevel": "Highest Level"
+    },
+    "columns": {
+      "levelNo": "Level",
+      "requiredXp": "Required XP",
+      "title": "Title",
+      "updatedAt": "Last Updated",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "cannotDeleteDefault": "Cannot delete default level (Level 1)",
+      "cannotDeleteNotHighest": "Only the highest level can be deleted"
+    },
+    "form": {
+      "createTitle": "Add New Level",
+      "createSubtitle": "The sequential level number will be assigned automatically",
+      "editTitle": "Update Level {{levelNo}}",
+      "editSubtitle": "Adjust the required XP threshold and title for this level",
+      "close": "Close modal",
+      "requiredXpLabel": "Required XP",
+      "requiredXpPlaceholder": "e.g. 150",
+      "requiredXpDefaultHint": "Required XP for the default level (Level 1) cannot be changed.",
+      "requiredXpRangeHint": "Ascending order hint: {{hint}}",
+      "titleLabel": "Honorary Title (optional)",
+      "titlePlaceholder": "e.g. Novice Explorer",
+      "validation": {
+        "xpRequired": "Please enter a valid required XP (>= 0)",
+        "xpInteger": "Required XP must be a non-negative integer",
+        "titleMaxLength": "Title cannot exceed 100 characters"
+      },
+      "submitError": "Unable to save level. Please verify ascending XP order.",
+      "submitting": "Saving...",
+      "create": "Create Level",
+      "save": "Save Changes",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "title": "Delete Level",
+      "subtitle": "This action will permanently remove the level milestone",
+      "confirmMessage": "Are you sure you want to delete Level {{levelNo}} ({{xp}} XP)? This action cannot be undone.",
+      "submitError": "Unable to delete level. Please try again.",
+      "submitting": "Deleting...",
+      "confirm": "Delete Level",
+      "cancel": "Cancel"
+    },
+    "toast": {
+      "created": "Level {{levelNo}} created successfully",
+      "updated": "Level {{levelNo}} updated successfully",
+      "deleted": "Level {{levelNo}} deleted successfully"
+    }
+  },
+  "badges": {
+    "title": "Badge Management",
+    "subtitle": "Manage achievement badges and unlock condition thresholds for learners",
+    "refresh": "Refresh",
+    "createBtn": "Add Badge",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search by badge code or name...",
+    "conditionFilterLabel": "Condition Type",
+    "allConditions": "All Conditions",
+    "resetFilter": "Reset Filters",
+    "emptyTitle": "No badges configured",
+    "emptyFiltered": "No badges match the current filters",
+    "noDescription": "No description",
+    "columns": {
+      "badge": "Badge",
+      "description": "Description",
+      "condition": "Unlock Condition",
+      "createdAt": "Created At",
+      "actions": "Actions"
+    },
+    "conditionTypes": {
+      "STREAK_DAYS": "Streak Days",
+      "TOTAL_XP": "Total XP",
+      "BATTLE_WINS": "Battle Wins",
+      "SEGMENT_COMPLETED": "Segments Completed",
+      "WORDS_LEARNED": "Words Learned"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "form": {
+      "createTitle": "Add New Badge",
+      "createSubtitle": "Configure unique code, icon, and unlock condition threshold",
+      "editTitle": "Update Badge",
+      "editSubtitle": "Edit badge details and unlock condition",
+      "close": "Close modal",
+      "codeLabel": "Badge Code",
+      "codePlaceholder": "e.g. streak-7-days",
+      "codeHint": "Automatically normalized to lowercase, max 100 characters",
+      "nameLabel": "Badge Name",
+      "namePlaceholder": "e.g. 7-Day Streak Master",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Describe how learners earn this badge...",
+      "conditionTypeLabel": "Condition Type",
+      "conditionValueLabel": "Threshold Value",
+      "conditionValuePlaceholder": "e.g. 7",
+      "iconLabel": "Badge Icon (Image)",
+      "uploadBtn": "Upload Image",
+      "uploading": "Uploading...",
+      "removeIcon": "Remove Image",
+      "iconHint": "Supports PNG, JPG, WebP, SVG image formats",
+      "validation": {
+        "codeRequired": "Please enter a badge code",
+        "codeMaxLength": "Badge code cannot exceed 100 characters",
+        "nameRequired": "Please enter a badge name",
+        "nameMaxLength": "Badge name cannot exceed 150 characters",
+        "descriptionMaxLength": "Description cannot exceed 500 characters",
+        "conditionTypeRequired": "Please select a condition type",
+        "conditionValuePositive": "Threshold value must be a positive integer (> 0)",
+        "iconUploadFailed": "Failed to upload icon image. Please try again."
+      },
+      "submitError": "Unable to save badge. Please check your input.",
+      "submitting": "Saving...",
+      "create": "Create Badge",
+      "save": "Save Changes",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "title": "Delete Badge",
+      "subtitle": "A badge can only be deleted if no user has earned it yet",
+      "confirmMessage": "Are you sure you want to delete badge \"{{name}}\" ({{code}})? This action cannot be undone.",
+      "submitError": "Unable to delete badge. It may have already been earned by users.",
+      "submitting": "Deleting...",
+      "confirm": "Delete Badge",
+      "cancel": "Cancel"
+    },
+    "toast": {
+      "created": "Badge \"{{name}}\" created successfully",
+      "updated": "Badge \"{{name}}\" updated successfully",
+      "deleted": "Badge \"{{name}}\" deleted successfully"
     }
   }
 }
