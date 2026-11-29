@@ -128,6 +128,26 @@ describe('FlashcardReviewPage', () => {
     errorSpy.mockRestore()
   })
 
+  it('shows UNKNOWN_ERROR toast when SRS review fails due to network error or unsuccessful response', async () => {
+    const user = userEvent.setup()
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    submitSrsReviewApi
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({ success: false })
+
+    render(<FlashcardReviewPage onNavigate={mockNavigate} />)
+    await screen.findByText('0 / 2 (0%)')
+
+    await user.click(screen.getByRole('button', { name: trRx('learning:flashcard.ratings.hard') }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(tr('api:common.UNKNOWN_ERROR'))
+    expect(screen.getByText('0 / 2 (0%)')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: trRx('learning:flashcard.ratings.hard') }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(tr('api:common.UNKNOWN_ERROR'))
+    expect(screen.getByText('0 / 2 (0%)')).toBeInTheDocument()
+    errorSpy.mockRestore()
+  })
+
   it('navigates to /decks when BackButton is clicked', async () => {
     const user = userEvent.setup()
     render(<FlashcardReviewPage onNavigate={mockNavigate} />)
