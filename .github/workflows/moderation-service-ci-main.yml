@@ -78,6 +78,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Trivy - print findings (table)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: moderation-service
+          scanners: vuln,misconfig,secret
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+        env:
+          TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
+
       - name: Trivy - scan filesystem (source, dependency, Dockerfile)
         uses: aquasecurity/trivy-action@0.35.0
         with:
@@ -86,6 +99,7 @@ jobs:
           scanners: vuln,misconfig,secret
           exit-code: '1'
           severity: CRITICAL,HIGH
+          limit-severities-for-sarif: true
           ignore-unfixed: true
           format: sarif
           output: trivy-moderation.sarif
