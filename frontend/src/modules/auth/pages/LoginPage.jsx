@@ -54,16 +54,11 @@ const extractFieldErrors = (errors) => {
   return Object.keys(fieldErrors).length > 0 ? fieldErrors : null;
 };
 
-const AUTH_ONLY_PATHS = ['/login', '/signup', '/account-verification', '/reset-password'];
-
 function resolvePostLoginDestination(role) {
   if (role === 'ADMIN') return '/admin';
   const returnTo = window.history.state?.returnTo;
-  const isValidReturnTo =
-    typeof returnTo === 'string' &&
-    returnTo.startsWith('/') &&
-    !AUTH_ONLY_PATHS.some((p) => returnTo.startsWith(p));
-  return isValidReturnTo ? returnTo : '/dashboard';
+  const isValid = typeof returnTo === 'string' && returnTo.startsWith('/');
+  return isValid ? returnTo : '/dashboard';
 }
 
 function LoginPage({ onNavigate }) {
