@@ -86,6 +86,7 @@ jobs:
           scanners: vuln,misconfig,secret
           severity: CRITICAL,HIGH
           ignore-unfixed: true
+          trivyignores: moderation-service/.trivyignore
           format: table
           exit-code: '0'
         env:
@@ -101,6 +102,7 @@ jobs:
           severity: CRITICAL,HIGH
           limit-severities-for-sarif: true
           ignore-unfixed: true
+          trivyignores: moderation-service/.trivyignore
           format: sarif
           output: trivy-moderation.sarif
         env:
