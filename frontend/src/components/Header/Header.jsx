@@ -391,8 +391,20 @@ function Header({ onNavigate, currentPath }) {
                         handleNav('/gamification');
                       }}
                     >
-                      <span className="material-symbols-outlined">insights</span>
+                      <span className="material-symbols-outlined">trophy</span>
                       {t('gamification')}
+                    </a>
+                    <a
+                      href="/progress"
+                      className={`header__dropdown-item${currentPath === '/progress' ? ' header__dropdown-item--active' : ''}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsUserDropdownOpen(false);
+                        handleNav('/progress');
+                      }}
+                    >
+                      <span className="material-symbols-outlined">trending_up</span>
+                      {t('progress')}
                     </a>
                     <a
                       href="/premium"

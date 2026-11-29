@@ -1,1 +1,76 @@
-{}
+{
+  "header": {
+    "title": "Tiến độ học tập",
+    "subtitle": "Theo dõi tổng quan quá trình học, điểm mạnh từng kỹ năng và nhịp độ luyện tập mỗi ngày."
+  },
+  "overview": {
+    "learnedCards": "Thẻ từ vựng đã học",
+    "completedSegments": "Đoạn luyện nghe/nói hoàn thành",
+    "studyMinutes": "Tổng thời gian học",
+    "units": {
+      "cards": "thẻ",
+      "segments": "đoạn",
+      "minutes": "phút"
+    }
+  },
+  "skills": {
+    "sectionTitle": "Tiến độ theo kỹ năng",
+    "flashcard": {
+      "title": "Flashcard",
+      "mastered": "Đã thuộc",
+      "due": "Đến hạn ôn",
+      "starred": "Đánh dấu sao",
+      "dueAlert": "{{count}} thẻ cần ôn hôm nay",
+      "reviewCta": "Ôn tập ngay",
+      "decksCta": "Xem bộ từ"
+    },
+    "dictation": {
+      "title": "Dictation (Nghe chép)",
+      "completedLessons": "Bài hoàn thành",
+      "inProgressLessons": "Bài đang học",
+      "completedSegments": "Đoạn hoàn thành",
+      "averageScore": "Điểm trung bình",
+      "totalAttempts": "Tổng lượt thử",
+      "studyMinutes": "Thời gian học",
+      "completionLabel": "Tỷ lệ hoàn thành bài học",
+      "cta": "Luyện Dictation"
+    },
+    "shadowing": {
+      "title": "Shadowing (Nói đuổi)",
+      "completedLessons": "Bài hoàn thành",
+      "inProgressLessons": "Bài đang học",
+      "completedSegments": "Đoạn hoàn thành",
+      "averageScore": "Điểm trung bình",
+      "totalAttempts": "Tổng lượt thử",
+      "studyMinutes": "Thời gian học",
+      "completionLabel": "Tỷ lệ hoàn thành bài học",
+      "cta": "Luyện Shadowing"
+    }
+  },
+  "daily": {
+    "sectionTitle": "Hoạt động hàng ngày",
+    "ranges": {
+      "7": "7 ngày",
+      "14": "14 ngày",
+      "30": "30 ngày",
+      "90": "90 ngày"
+    },
+    "metrics": {
+      "activities": "Hoạt động",
+      "xp": "XP kiếm được"
+    },
+    "summary": {
+      "totalActivities": "Tổng hoạt động",
+      "totalXp": "Tổng XP",
+      "activeDays": "Ngày có học"
+    },
+    "breakdown": {
+      "flashcard": "Flashcard",
+      "dictation": "Dictation",
+      "shadowing": "Shadowing",
+      "battle": "Đấu trường",
+      "xp": "XP"
+    },
+    "empty": "Chưa có hoạt động học tập nào trong khoảng thời gian này."
+  }
+}

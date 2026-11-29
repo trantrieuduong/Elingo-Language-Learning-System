@@ -35,6 +35,7 @@ import ReportPage from './modules/report/pages/ReportPage';
 import MyProfilePage from './modules/user/pages/MyProfilePage';
 import UserProfilePage from './modules/user/pages/UserProfilePage';
 import GamificationPage from './modules/gamification/pages/GamificationPage';
+import ProgressPage from './modules/progress/pages/ProgressPage';
 import './App.css';
 
 const AdminRoutes = lazy(() => import('./modules/admin/routes'));
@@ -257,7 +258,7 @@ function App() {
         return <PostGroupPage onNavigate={navigate} />;
 
       case '/progress':
-        return <PlaceholderPage title="Progress" path={currentPath} />;
+        return <ProgressPage onNavigate={navigate} />;
       case '/gamification':
         return <GamificationPage onNavigate={navigate} userId={user.id} />;
       case '/premium':
