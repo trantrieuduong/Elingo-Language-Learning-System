@@ -232,6 +232,7 @@ public enum AppError {
     PAYMENT_TRANSACTION_NOT_REFUNDABLE("PAYMENT_TRANSACTION_NOT_REFUNDABLE", "Only successful payment transactions can be refunded", HttpStatus.BAD_REQUEST),
     PAYMENT_TRANSACTION_REFUND_EXPIRED("PAYMENT_TRANSACTION_REFUND_EXPIRED", "Payment transaction has exceeded the allowed refund window", HttpStatus.BAD_REQUEST),
     PAYMENT_WEBHOOK_LOG_NOT_FOUND("PAYMENT_WEBHOOK_LOG_NOT_FOUND", "Payment webhook log not found", HttpStatus.NOT_FOUND),
+    CHECKOUT_IN_PROGRESS("CHECKOUT_IN_PROGRESS", "A checkout request is already being processed, please try again", HttpStatus.CONFLICT),
 
     // ==========================================
     // 12. Notification (Thông báo)

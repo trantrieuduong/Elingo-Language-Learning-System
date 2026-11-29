@@ -8,9 +8,13 @@ import java.util.Set;
 
 public interface RedisService {
     void save(String key, String value, long timeoutInMinutes);
+    void save(String key, String value, Duration ttl);
     String get(String key);
     void delete(String key);
     boolean exists(String key);
+
+    boolean tryLock(String key, String token, Duration ttl);
+    void releaseLock(String key, String token);
 
     /** Tăng bộ đếm, đặt TTL nếu là lần đầu. Trả về giá trị sau khi tăng. */
     long incrementWithTtl(String key, Duration ttl);
