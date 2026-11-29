@@ -298,8 +298,8 @@ class CardStateServiceTest {
         }
 
         @Test
-        @DisplayName("should unstar without affecting hidden, SRS, or XP when state exists")
-        void shouldUnstarWithoutAffectingHiddenSrsOrXp_whenStateExists() {
+        @DisplayName("Set starred: unstar preserves hidden, SRS and XP when state exists")
+        void setStarred_Success_UnstarPreservesHiddenSrsAndXp() {
             LocalDateTime nextReview = LocalDateTime.now().plusDays(3);
             testState.setFlagsStarred(true);
             testState.setFlagsHidden(true);
@@ -504,8 +504,8 @@ class CardStateServiceTest {
     @DisplayName("getAllStarredCards")
     class GetAllStarredCardsTests {
         @Test
-        @DisplayName("should return paginated starred cards with batch-fetched phonetics")
-        void shouldReturnStarredCards_whenCardsExist() {
+        @DisplayName("Get all starred cards successfully with batch-fetched phonetics")
+        void getAllStarredCards_Success() {
             Pageable pageable = PageRequest.of(0, 20);
             testState.setFlagsStarred(true);
             testState.setSrsLastGrade((short) 2);
@@ -531,8 +531,8 @@ class CardStateServiceTest {
         }
 
         @Test
-        @DisplayName("should normalize keyword to lowercase wildcard pattern when searching starred cards")
-        void shouldNormalizeKeyword_whenSearchingStarredCards() {
+        @DisplayName("Get all starred cards successfully: normalizes keyword to lowercase wildcard pattern")
+        void getAllStarredCards_Success_NormalizesKeyword() {
             Pageable pageable = PageRequest.of(0, 20);
             when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(false);
             when(stateRepository.findAllStarred(USER_ID, false, "%hello%", pageable)).thenReturn(Page.empty(pageable));
@@ -544,8 +544,8 @@ class CardStateServiceTest {
         }
 
         @Test
-        @DisplayName("should return empty page response and skip phonetics query when no starred cards exist")
-        void shouldReturnEmptyPage_whenNoStarredCardsExist() {
+        @DisplayName("Get all starred cards successfully: empty page skips phonetics query")
+        void getAllStarredCards_Success_Empty() {
             Pageable pageable = PageRequest.of(0, 20);
             when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(true);
             when(stateRepository.findAllStarred(USER_ID, true, null, pageable)).thenReturn(Page.empty(pageable));
@@ -558,8 +558,8 @@ class CardStateServiceTest {
         }
 
         @Test
-        @DisplayName("should fallback to state card when phonetics batch fetch returns empty")
-        void shouldFallbackToStateCard_whenPhoneticsQueryReturnsEmpty() {
+        @DisplayName("Get all starred cards successfully: falls back to state card when phonetics query returns empty")
+        void getAllStarredCards_Success_PhoneticsFallback() {
             Pageable pageable = PageRequest.of(0, 20);
             testState.setFlagsStarred(true);
             Page<UserCardState> statePage = new PageImpl<>(List.of(testState), pageable, 1);
@@ -580,8 +580,8 @@ class CardStateServiceTest {
     @DisplayName("getAllHiddenCards")
     class GetAllHiddenCardsTests {
         @Test
-        @DisplayName("should return paginated hidden cards with batch-fetched phonetics")
-        void shouldReturnHiddenCards_whenCardsExist() {
+        @DisplayName("Get all hidden cards successfully with batch-fetched phonetics")
+        void getAllHiddenCards_Success() {
             Pageable pageable = PageRequest.of(0, 20);
             testState.setFlagsHidden(true);
             Page<UserCardState> statePage = new PageImpl<>(List.of(testState), pageable, 1);
@@ -603,8 +603,8 @@ class CardStateServiceTest {
         }
 
         @Test
-        @DisplayName("should return empty page response and skip phonetics query when no hidden cards exist")
-        void shouldReturnEmptyPage_whenNoHiddenCardsExist() {
+        @DisplayName("Get all hidden cards successfully: empty page skips phonetics query")
+        void getAllHiddenCards_Success_Empty() {
             Pageable pageable = PageRequest.of(0, 20);
             when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(false);
             when(stateRepository.findAllHidden(USER_ID, false, "%apple%", pageable)).thenReturn(Page.empty(pageable));

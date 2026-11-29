@@ -221,8 +221,8 @@ class FlashcardControllerTest {
     class GetStarredCardsTests {
 
         @Test
-        @DisplayName("should return paginated starred cards with default pageable")
-        void shouldReturnStarredCards_whenDefaultPageable() throws Exception {
+        @DisplayName("Get starred cards successfully with default pageable")
+        void getStarredCards_Success() throws Exception {
             CardResponse cardResponse = new CardResponse(
                     CARD_ID, 1, "hello", "verb", "chào",
                     "chào hỏi người khác", "greeting in English",
@@ -249,8 +249,8 @@ class FlashcardControllerTest {
         }
 
         @Test
-        @DisplayName("should forward keyword param when searching starred cards")
-        void shouldForwardKeyword_whenSearchingStarredCards() throws Exception {
+        @DisplayName("Get starred cards successfully with keyword")
+        void getStarredCards_Success_WithKeyword() throws Exception {
             PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 20, 0, 0, true);
             Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
             when(cardStateService.getAllStarredCards(USER_ID, "hello", expectedPageable)).thenReturn(emptyPage);
@@ -263,8 +263,8 @@ class FlashcardControllerTest {
         }
 
         @Test
-        @DisplayName("should return empty page when no starred cards exist")
-        void shouldReturnEmptyPage_whenNoStarredCards() throws Exception {
+        @DisplayName("Get starred cards successfully: empty page")
+        void getStarredCards_Success_Empty() throws Exception {
             PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 10, 0, 0, true);
             Pageable expectedPageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
             when(cardStateService.getAllStarredCards(USER_ID, null, expectedPageable)).thenReturn(emptyPage);
@@ -286,8 +286,8 @@ class FlashcardControllerTest {
     class GetHiddenCardsTests {
 
         @Test
-        @DisplayName("should return paginated hidden cards with default pageable")
-        void shouldReturnHiddenCards_whenDefaultPageable() throws Exception {
+        @DisplayName("Get hidden cards successfully with default pageable")
+        void getHiddenCards_Success() throws Exception {
             CardResponse cardResponse = new CardResponse(
                     CARD_ID, 1, "hello", "verb", "chào",
                     "chào hỏi người khác", "greeting in English",
@@ -311,8 +311,8 @@ class FlashcardControllerTest {
         }
 
         @Test
-        @DisplayName("should forward keyword param when searching hidden cards")
-        void shouldForwardKeyword_whenSearchingHiddenCards() throws Exception {
+        @DisplayName("Get hidden cards successfully with keyword")
+        void getHiddenCards_Success_WithKeyword() throws Exception {
             PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 20, 0, 0, true);
             Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
             when(cardStateService.getAllHiddenCards(USER_ID, "world", expectedPageable)).thenReturn(emptyPage);
@@ -325,8 +325,8 @@ class FlashcardControllerTest {
         }
 
         @Test
-        @DisplayName("should return empty page when no hidden cards exist")
-        void shouldReturnEmptyPage_whenNoHiddenCards() throws Exception {
+        @DisplayName("Get hidden cards successfully: empty page")
+        void getHiddenCards_Success_Empty() throws Exception {
             PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 10, 0, 0, true);
             Pageable expectedPageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
             when(cardStateService.getAllHiddenCards(USER_ID, null, expectedPageable)).thenReturn(emptyPage);
