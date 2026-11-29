@@ -14,7 +14,7 @@ const sortOptions = [
 ];
 
 describe('AdminFilterBar component', () => {
-  it('renders child controls, date inputs, sort select, and triggers submit/reset', async () => {
+  it('renders child controls, date inputs, sort select, and triggers reset', async () => {
     const user = userEvent.setup();
     const onKeywordChange = vi.fn();
     const onStatusChange = vi.fn();
@@ -22,7 +22,6 @@ describe('AdminFilterBar component', () => {
     const onFromChange = vi.fn();
     const onToChange = vi.fn();
     const onSortChange = vi.fn();
-    const onApply = vi.fn((e) => e.preventDefault());
     const onReset = vi.fn();
 
     render(
@@ -37,9 +36,7 @@ describe('AdminFilterBar component', () => {
         onSortChange={onSortChange}
         sortLabel="Sort"
         sortOptions={sortOptions}
-        applyLabel="Apply"
         resetLabel="Reset"
-        onApply={onApply}
         onReset={onReset}
       >
         <AdminFilterSearch
@@ -82,9 +79,6 @@ describe('AdminFilterBar component', () => {
     fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'createdAt,asc' } });
     expect(onSortChange).toHaveBeenCalledWith('createdAt,asc');
 
-    await user.click(screen.getByRole('button', { name: 'Apply' }));
-    expect(onApply).toHaveBeenCalledTimes(1);
-
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(onReset).toHaveBeenCalledTimes(1);
   });
@@ -101,10 +95,8 @@ describe('AdminFilterBar component', () => {
       onSortChange: vi.fn(),
       sortLabel: 'Sort',
       sortOptions,
-      applyLabel: 'Apply',
       resetLabel: 'Reset',
       filterError: 'Invalid date range',
-      onApply: vi.fn(),
       onReset: vi.fn(),
     };
 

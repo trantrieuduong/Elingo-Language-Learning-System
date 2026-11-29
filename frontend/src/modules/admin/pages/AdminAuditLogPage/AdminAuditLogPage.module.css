@@ -142,21 +142,30 @@
 }
 
 .resetBtn {
-  padding: 7px 14px;
-  border-radius: var(--adm-radius-md, 8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--adm-radius-sm);
   border: 1px solid var(--adm-border);
-  background: var(--adm-bg-surface);
-  color: var(--adm-text-muted);
+  background: var(--adm-bg-surface-subtle);
+  color: var(--adm-text-main);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--adm-transition-fast), border-color var(--adm-transition-fast);
 }
 
-.resetBtn:hover {
-  background: var(--adm-bg-surface-subtle);
-  color: var(--adm-text-main);
+.resetBtn:hover:not(:disabled) {
+  background: var(--adm-bg-surface-muted);
   border-color: var(--adm-border-strong);
+}
+
+.resetBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .applyBtn {

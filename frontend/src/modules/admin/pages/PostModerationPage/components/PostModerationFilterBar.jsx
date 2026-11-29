@@ -24,8 +24,8 @@ export default function PostModerationFilterBar({
   sort,
   onSortChange,
   filterError,
-  onApply,
   onReset,
+  loading = false,
 }) {
   const { t } = useTranslation('admin');
 
@@ -61,30 +61,33 @@ export default function PostModerationFilterBar({
       onSortChange={onSortChange}
       sortLabel={t('postModeration.filter.sortLabel')}
       sortOptions={sortOptions}
-      applyLabel={t('postModeration.filter.apply')}
-      resetLabel={t('postModeration.filter.reset')}
+      resetLabel={t('common.clearFilters')}
       filterError={filterError}
-      onApply={onApply}
       onReset={onReset}
+      loading={loading}
     >
       <AdminFilterSearch
+        label={t('postModeration.filter.keywordPlaceholder')}
         value={keyword}
         onChange={onKeywordChange}
         placeholder={t('postModeration.filter.keywordPlaceholder')}
       />
       <AdminFilterSelect
+        label={t('postModeration.columns.status')}
         value={status}
         onChange={onStatusChange}
         ariaLabel={t('postModeration.columns.status')}
         options={statusOptions}
       />
       <AdminFilterSelect
+        label={t('postModeration.columns.group')}
         value={groupId}
         onChange={onGroupIdChange}
         ariaLabel={t('postModeration.columns.group')}
         options={groupOptions}
       />
       <AdminFilterNumber
+        label={t('postModeration.filter.userIdPlaceholder')}
         value={userId}
         onChange={onUserIdChange}
         placeholder={t('postModeration.filter.userIdPlaceholder')}
@@ -110,6 +113,6 @@ PostModerationFilterBar.propTypes = {
   sort: PropTypes.string.isRequired,
   onSortChange: PropTypes.func.isRequired,
   filterError: PropTypes.string,
-  onApply: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
+  loading: PropTypes.bool,
 };

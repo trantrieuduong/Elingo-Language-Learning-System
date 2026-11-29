@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   BookOpenIcon,
   LayersIcon,
@@ -36,12 +37,14 @@ export default function DeckListPage({ onNavigate }) {
   // Filter state (ownerType default to SYSTEM)
   const [ownerType, setOwnerType] = useState('SYSTEM');
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebouncedValue(keyword, 400);
   const [status, setStatus] = useState('');
   const [isPremium, setIsPremium] = useState('');
   const [selectedTagId, setSelectedTagId] = useState('');
   const [selectedCefrId, setSelectedCefrId] = useState('');
   const [page, setPage] = useState(1); // 1-indexed for Spring Pageable
   const pageSize = 20;
+  const isFirstKeywordMount = useRef(true);
 
   // Metadata catalogs
   const [tags, setTags] = useState([]);
@@ -108,7 +111,7 @@ export default function DeckListPage({ onNavigate }) {
       setError(null);
 
       const params = {
-        keyword: keyword || undefined,
+        keyword: debouncedKeyword.trim() || undefined,
         ownerType,
         status: status || undefined,
         isPremium: isPremium === '' ? undefined : isPremium === 'true',
@@ -128,11 +131,28 @@ export default function DeckListPage({ onNavigate }) {
     } finally {
       setLoading(false);
     }
-  }, [keyword, ownerType, status, isPremium, selectedTagId, selectedCefrId, page, t]);
+  }, [debouncedKeyword, ownerType, status, isPremium, selectedTagId, selectedCefrId, page, t]);
+
+  useEffect(() => {
+    if (isFirstKeywordMount.current) {
+      isFirstKeywordMount.current = false;
+      return;
+    }
+    setPage(1);
+  }, [debouncedKeyword]);
 
   useEffect(() => {
     void loadDecks();
   }, [loadDecks]);
+
+  const handleResetFilters = () => {
+    setKeyword('');
+    setSelectedTagId('');
+    setStatus('');
+    setIsPremium('');
+    setSelectedCefrId('');
+    setPage(1);
+  };
 
   // Handle ownerType change
   const handleOwnerTypeChange = (type) => {
@@ -504,22 +524,19 @@ export default function DeckListPage({ onNavigate }) {
           </button>
         </div>
 
-        {/* Filter Inputs Grid (5 columns: Search, Tag, Status, Tier, CEFR) */}
+        {/* Filter Inputs Grid (5 columns + Clear Filters button) */}
         <div className={styles.filterGrid}>
           {/* Keyword Search */}
           <div className={styles.filterItem}>
             <span className={styles.filterLabel}>{t('content.decks.searchPlaceholder')}</span>
             <div className={styles.searchInputWrapper}>
-              <SearchIcon size={15} style={{ color: 'var(--adm-text-disabled)' }} />
+              <SearchIcon size={15} className={styles.searchIcon} />
               <input
                 type="text"
                 className={styles.searchInput}
                 placeholder={t('content.decks.searchPlaceholder')}
                 value={keyword}
-                onChange={(e) => {
-                  setKeyword(e.target.value);
-                  setPage(1);
-                }}
+                onChange={(e) => setKeyword(e.target.value)}
               />
             </div>
           </div>
@@ -597,6 +614,19 @@ export default function DeckListPage({ onNavigate }) {
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Clear Filters */}
+          <div className={styles.filterActionItem}>
+            <button
+              type="button"
+              className={styles.resetBtn}
+              onClick={handleResetFilters}
+              disabled={loading}
+            >
+              <RefreshIcon size={15} />
+              <span>{t('common.clearFilters')}</span>
+            </button>
           </div>
         </div>
       </div>

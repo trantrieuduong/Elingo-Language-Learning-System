@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../../context/AuthContext';
 import DataTable from '../../components/DataTable/DataTable';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   UsersIcon,
   RefreshIcon,
@@ -28,11 +29,13 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
 
   // Filter state
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebouncedValue(keyword, 400);
   const [role, setRole] = useState('');
   const [isVerified, setIsVerified] = useState('');
   const [isActive, setIsActive] = useState('');
   const [createdFrom, setCreatedFrom] = useState('');
   const [createdTo, setCreatedTo] = useState('');
+  const isFirstFilterMount = useRef(true);
 
   // Pagination state (1-indexed)
   const [page, setPage] = useState(1);
@@ -62,6 +65,10 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
   // Load users callback
   const loadUsers = useCallback(
     async (isManualRefresh = false) => {
+      if (createdFrom && createdTo && createdFrom > createdTo) {
+        return;
+      }
+
       try {
         if (isManualRefresh) {
           setRefreshing(true);
@@ -76,7 +83,7 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
           sort: 'createdAt,desc',
         };
 
-        if (keyword.trim()) params.keyword = keyword.trim();
+        if (debouncedKeyword.trim()) params.keyword = debouncedKeyword.trim();
         if (role) params.role = role;
         if (isVerified !== '') params.isVerified = isVerified === 'true';
         if (isActive !== '') params.isActive = isActive === 'true';
@@ -101,17 +108,20 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
         setRefreshing(false);
       }
     },
-    [page, pageSize, keyword, role, isVerified, isActive, createdFrom, createdTo, t]
+    [page, pageSize, debouncedKeyword, role, isVerified, isActive, createdFrom, createdTo, t]
   );
+
+  useEffect(() => {
+    if (isFirstFilterMount.current) {
+      isFirstFilterMount.current = false;
+      return;
+    }
+    setPage(1);
+  }, [debouncedKeyword, role, isVerified, isActive, createdFrom, createdTo]);
 
   useEffect(() => {
     void loadUsers();
   }, [loadUsers]);
-
-  // Handle Filter Apply (Reset to page 1)
-  const handleApplyFilter = () => {
-    setPage(1);
-  };
 
   // Handle Filter Reset
   const handleResetFilter = () => {
@@ -421,7 +431,6 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
         onCreatedFromChange={setCreatedFrom}
         createdTo={createdTo}
         onCreatedToChange={setCreatedTo}
-        onApply={handleApplyFilter}
         onReset={handleResetFilter}
         loading={loading || refreshing}
       />

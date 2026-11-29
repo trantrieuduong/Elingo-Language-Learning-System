@@ -1,20 +1,23 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import AdminFilterBar, {
+  AdminFilterSearch,
+  AdminFilterSelect,
+} from '../../components/AdminFilterBar/AdminFilterBar';
 import {
   CheckCircleIcon,
   EditIcon,
   LayersIcon,
   PlusIcon,
   RefreshIcon,
-  SearchIcon,
   TrashIcon,
 } from '../../components/icons/AdminIcons';
 import { searchPostGroups } from '../../services/adminCommunityApi';
-import filterStyles from '../PostModerationPage/components/CommunityFilterBar.module.css';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import PostGroupFormModal from './components/PostGroupFormModal';
 import PostGroupDeleteModal from './components/PostGroupDeleteModal';
 import styles from './PostGroupManagementPage.module.css';
@@ -37,11 +40,9 @@ export default function PostGroupManagementPage() {
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
 
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebouncedValue(keyword, 400);
   const [sort, setSort] = useState('createdAt,desc');
-  const [appliedFilters, setAppliedFilters] = useState({
-    keyword: '',
-    sort: 'createdAt,desc',
-  });
+  const isFirstFilterMount = useRef(true);
 
   const [page, setPage] = useState(1);
   const pageSize = 20;
@@ -74,7 +75,8 @@ export default function PostGroupManagementPage() {
     setError(null);
     try {
       const result = await searchPostGroups({
-        ...appliedFilters,
+        keyword: debouncedKeyword,
+        sort,
         page,
         size: pageSize,
       });
@@ -85,23 +87,24 @@ export default function PostGroupManagementPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [appliedFilters, page]);
+  }, [debouncedKeyword, sort, page]);
+
+  useEffect(() => {
+    if (isFirstFilterMount.current) {
+      isFirstFilterMount.current = false;
+      return;
+    }
+    setPage(1);
+  }, [debouncedKeyword, sort]);
 
   useEffect(() => {
     void fetchGroups();
   }, [fetchGroups]);
 
-  const handleApplyFilters = (e) => {
-    e.preventDefault();
-    setPage(1);
-    setAppliedFilters({ keyword, sort });
-  };
-
   const handleResetFilters = () => {
     setKeyword('');
     setSort('createdAt,desc');
     setPage(1);
-    setAppliedFilters({ keyword: '', sort: 'createdAt,desc' });
   };
 
   const handleFormSuccess = (mode) => {
@@ -239,43 +242,32 @@ export default function PostGroupManagementPage() {
         </div>
       </div>
 
-      <form className={filterStyles.filterCard} onSubmit={handleApplyFilters}>
-        <div className={filterStyles.filterRow}>
-          <div className={filterStyles.searchBox}>
-            <SearchIcon size={15} className={filterStyles.searchIcon} />
-            <input
-              type="text"
-              maxLength={100}
-              className={filterStyles.searchInput}
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              placeholder={t('postGroups.filter.keywordPlaceholder')}
-              aria-label={t('postGroups.filter.keywordPlaceholder')}
-            />
-          </div>
-
-          <select
-            className={filterStyles.selectInput}
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            aria-label={t('postGroups.filter.sortLabel')}
-          >
-            <option value="createdAt,desc">{t('postGroups.filter.sortCreatedDesc')}</option>
-            <option value="createdAt,asc">{t('postGroups.filter.sortCreatedAsc')}</option>
-            <option value="groupName,asc">{t('postGroups.filter.sortNameAsc')}</option>
-            <option value="id,desc">{t('postGroups.filter.sortIdDesc')}</option>
-          </select>
-
-          <div className={filterStyles.buttonGroup}>
-            <button type="submit" className={filterStyles.applyBtn}>
-              {t('postGroups.filter.apply')}
-            </button>
-            <button type="button" className={filterStyles.resetBtn} onClick={handleResetFilters}>
-              {t('postGroups.filter.reset')}
-            </button>
-          </div>
-        </div>
-      </form>
+      <AdminFilterBar
+        showDateRange={false}
+        showSort={false}
+        resetLabel={t('common.clearFilters')}
+        onReset={handleResetFilters}
+        loading={loading || refreshing}
+      >
+        <AdminFilterSearch
+          label={t('postGroups.filter.keywordPlaceholder')}
+          value={keyword}
+          onChange={setKeyword}
+          placeholder={t('postGroups.filter.keywordPlaceholder')}
+        />
+        <AdminFilterSelect
+          label={t('postGroups.filter.sortLabel')}
+          value={sort}
+          onChange={setSort}
+          ariaLabel={t('postGroups.filter.sortLabel')}
+          options={[
+            { value: 'createdAt,desc', label: t('postGroups.filter.sortCreatedDesc') },
+            { value: 'createdAt,asc', label: t('postGroups.filter.sortCreatedAsc') },
+            { value: 'groupName,asc', label: t('postGroups.filter.sortNameAsc') },
+            { value: 'id,desc', label: t('postGroups.filter.sortIdDesc') },
+          ]}
+        />
+      </AdminFilterBar>
 
       {error ? (
         <AdminErrorState onRetry={() => fetchGroups()} />

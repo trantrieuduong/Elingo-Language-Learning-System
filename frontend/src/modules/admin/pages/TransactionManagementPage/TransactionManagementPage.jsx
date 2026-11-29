@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   CreditCardIcon,
   RefreshIcon,
@@ -58,25 +59,18 @@ export default function TransactionManagementPage({ onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
 
-  // Filter draft & applied state
+  // Filter state
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebouncedValue(keyword, 400);
   const [status, setStatus] = useState('');
   const [planId, setPlanId] = useState('');
   const [userId, setUserId] = useState('');
+  const debouncedUserId = useDebouncedValue(userId, 400);
   const [createdFrom, setCreatedFrom] = useState('');
   const [createdTo, setCreatedTo] = useState('');
   const [sort, setSort] = useState('createdAt,desc');
   const [filterError, setFilterError] = useState('');
-
-  const [appliedFilters, setAppliedFilters] = useState({
-    keyword: '',
-    status: '',
-    planId: '',
-    userId: '',
-    createdFrom: '',
-    createdTo: '',
-    sort: 'createdAt,desc',
-  });
+  const isFirstFilterMount = useRef(true);
 
   // 1-indexed pagination
   const [page, setPage] = useState(1);
@@ -120,6 +114,12 @@ export default function TransactionManagementPage({ onNavigate }) {
 
   const loadTransactions = useCallback(
     async (isManualRefresh = false) => {
+      if (!isValidDateRange(createdFrom, createdTo)) {
+        setFilterError(t('premiumTransactions.errors.invalidDateRange'));
+        return;
+      }
+      setFilterError('');
+
       try {
         if (isManualRefresh) {
           setRefreshing(true);
@@ -129,7 +129,13 @@ export default function TransactionManagementPage({ onNavigate }) {
         setError(null);
 
         const res = await searchTransactions({
-          ...appliedFilters,
+          keyword: debouncedKeyword,
+          status,
+          planId,
+          userId: debouncedUserId,
+          createdFrom,
+          createdTo,
+          sort,
           page,
           size: pageSize,
         });
@@ -141,31 +147,20 @@ export default function TransactionManagementPage({ onNavigate }) {
         setRefreshing(false);
       }
     },
-    [appliedFilters, page]
+    [debouncedKeyword, status, planId, debouncedUserId, createdFrom, createdTo, sort, page, t]
   );
+
+  useEffect(() => {
+    if (isFirstFilterMount.current) {
+      isFirstFilterMount.current = false;
+      return;
+    }
+    setPage(1);
+  }, [debouncedKeyword, status, planId, debouncedUserId, createdFrom, createdTo, sort]);
 
   useEffect(() => {
     void loadTransactions(false);
   }, [loadTransactions]);
-
-  const handleApplyFilters = (e) => {
-    if (e) e.preventDefault();
-    if (!isValidDateRange(createdFrom, createdTo)) {
-      setFilterError(t('premiumTransactions.errors.invalidDateRange'));
-      return;
-    }
-    setFilterError('');
-    setPage(1);
-    setAppliedFilters({
-      keyword,
-      status,
-      planId,
-      userId,
-      createdFrom,
-      createdTo,
-      sort,
-    });
-  };
 
   const handleResetFilters = () => {
     setKeyword('');
@@ -177,15 +172,6 @@ export default function TransactionManagementPage({ onNavigate }) {
     setSort('createdAt,desc');
     setFilterError('');
     setPage(1);
-    setAppliedFilters({
-      keyword: '',
-      status: '',
-      planId: '',
-      userId: '',
-      createdFrom: '',
-      createdTo: '',
-      sort: 'createdAt,desc',
-    });
   };
 
   const handleActionSuccess = useCallback(
@@ -321,6 +307,7 @@ export default function TransactionManagementPage({ onNavigate }) {
                   setReasonModal({ isOpen: true, transaction: record, mode: 'confirm' })
                 }
                 title={t('premiumTransactions.actions.confirm')}
+                aria-label={t('premiumTransactions.actions.confirm')}
               >
                 <CheckCircleIcon size={15} />
                 <span>{t('premiumTransactions.actions.confirm')}</span>
@@ -334,6 +321,7 @@ export default function TransactionManagementPage({ onNavigate }) {
                   setReasonModal({ isOpen: true, transaction: record, mode: 'refund' })
                 }
                 title={t('premiumTransactions.actions.refund')}
+                aria-label={t('premiumTransactions.actions.refund')}
               >
                 <ArrowDownRightIcon size={15} />
                 <span>{t('premiumTransactions.actions.refund')}</span>
@@ -404,8 +392,8 @@ export default function TransactionManagementPage({ onNavigate }) {
         sort={sort}
         onSortChange={setSort}
         filterError={filterError}
-        onApply={handleApplyFilters}
         onReset={handleResetFilters}
+        loading={loading || refreshing}
       />
 
       {/* Table & Pagination */}

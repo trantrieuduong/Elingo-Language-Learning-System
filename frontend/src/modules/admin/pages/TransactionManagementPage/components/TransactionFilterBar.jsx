@@ -24,8 +24,8 @@ export default function TransactionFilterBar({
   sort,
   onSortChange,
   filterError,
-  onApply,
   onReset,
+  loading = false,
 }) {
   const { t } = useTranslation('admin');
 
@@ -62,31 +62,34 @@ export default function TransactionFilterBar({
       onSortChange={onSortChange}
       sortLabel={t('premiumTransactions.filter.sortLabel')}
       sortOptions={sortOptions}
-      applyLabel={t('premiumTransactions.filter.apply')}
-      resetLabel={t('premiumTransactions.filter.reset')}
+      resetLabel={t('common.clearFilters')}
       filterError={filterError}
       errorVariant="banner"
-      onApply={onApply}
       onReset={onReset}
+      loading={loading}
     >
       <AdminFilterSearch
+        label={t('premiumTransactions.filter.keywordPlaceholder')}
         value={keyword}
         onChange={onKeywordChange}
         placeholder={t('premiumTransactions.filter.keywordPlaceholder')}
       />
       <AdminFilterSelect
+        label={t('premiumTransactions.columns.status')}
         value={status}
         onChange={onStatusChange}
         ariaLabel={t('premiumTransactions.columns.status')}
         options={statusOptions}
       />
       <AdminFilterSelect
+        label={t('premiumTransactions.columns.plan')}
         value={planId}
         onChange={onPlanIdChange}
         ariaLabel={t('premiumTransactions.columns.plan')}
         options={planOptions}
       />
       <AdminFilterNumber
+        label={t('premiumTransactions.filter.userIdPlaceholder')}
         value={userId}
         onChange={onUserIdChange}
         placeholder={t('premiumTransactions.filter.userIdPlaceholder')}
@@ -112,6 +115,6 @@ TransactionFilterBar.propTypes = {
   sort: PropTypes.string.isRequired,
   onSortChange: PropTypes.func.isRequired,
   filterError: PropTypes.string,
-  onApply: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
+  loading: PropTypes.bool,
 };

@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   AlertTriangleIcon,
   CheckCircleIcon,
@@ -71,21 +72,14 @@ export default function ReportManagementPage() {
   const [status, setStatus] = useState(DEFAULT_REPORT_STATUS);
   const [targetType, setTargetType] = useState('');
   const [reporterId, setReporterId] = useState('');
+  const debouncedReporterId = useDebouncedValue(reporterId, 400);
   const [targetId, setTargetId] = useState('');
+  const debouncedTargetId = useDebouncedValue(targetId, 400);
   const [createdFrom, setCreatedFrom] = useState('');
   const [createdTo, setCreatedTo] = useState('');
   const [sort, setSort] = useState('createdAt,desc');
   const [filterError, setFilterError] = useState('');
-
-  const [appliedFilters, setAppliedFilters] = useState({
-    status: DEFAULT_REPORT_STATUS,
-    targetType: '',
-    reporterId: '',
-    targetId: '',
-    createdFrom: '',
-    createdTo: '',
-    sort: 'createdAt,desc',
-  });
+  const isFirstFilterMount = useRef(true);
 
   const [page, setPage] = useState(1);
   const pageSize = 20;
@@ -113,12 +107,24 @@ export default function ReportManagementPage() {
   }, [toastMessage]);
 
   const fetchReports = useCallback(async (isRefresh = false) => {
+    if (!isValidDateRange(createdFrom, createdTo)) {
+      setFilterError(t('reports.filter.invalidDateRange'));
+      return;
+    }
+    setFilterError('');
+
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
     setError(null);
     try {
       const result = await searchReports({
-        ...appliedFilters,
+        status,
+        targetType,
+        reporterId: debouncedReporterId,
+        targetId: debouncedTargetId,
+        createdFrom,
+        createdTo,
+        sort,
         page,
         size: pageSize,
       });
@@ -129,30 +135,29 @@ export default function ReportManagementPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [appliedFilters, page]);
+  }, [
+    status,
+    targetType,
+    debouncedReporterId,
+    debouncedTargetId,
+    createdFrom,
+    createdTo,
+    sort,
+    page,
+    t,
+  ]);
+
+  useEffect(() => {
+    if (isFirstFilterMount.current) {
+      isFirstFilterMount.current = false;
+      return;
+    }
+    setPage(1);
+  }, [status, targetType, debouncedReporterId, debouncedTargetId, createdFrom, createdTo, sort]);
 
   useEffect(() => {
     void fetchReports();
   }, [fetchReports]);
-
-  const handleApplyFilters = (e) => {
-    e.preventDefault();
-    if (!isValidDateRange(createdFrom, createdTo)) {
-      setFilterError(t('reports.filter.invalidDateRange'));
-      return;
-    }
-    setFilterError('');
-    setPage(1);
-    setAppliedFilters({
-      status,
-      targetType,
-      reporterId,
-      targetId,
-      createdFrom,
-      createdTo,
-      sort,
-    });
-  };
 
   const handleResetFilters = () => {
     setStatus(DEFAULT_REPORT_STATUS);
@@ -164,15 +169,6 @@ export default function ReportManagementPage() {
     setSort('createdAt,desc');
     setFilterError('');
     setPage(1);
-    setAppliedFilters({
-      status: DEFAULT_REPORT_STATUS,
-      targetType: '',
-      reporterId: '',
-      targetId: '',
-      createdFrom: '',
-      createdTo: '',
-      sort: 'createdAt,desc',
-    });
   };
 
   const handleDecisionSuccess = (mode) => {
@@ -366,8 +362,8 @@ export default function ReportManagementPage() {
         sort={sort}
         onSortChange={setSort}
         filterError={filterError}
-        onApply={handleApplyFilters}
         onReset={handleResetFilters}
+        loading={loading || refreshing}
       />
 
       {error ? (

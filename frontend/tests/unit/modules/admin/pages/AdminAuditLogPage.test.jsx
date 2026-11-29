@@ -102,8 +102,8 @@ describe('AdminAuditLogPage component', () => {
       expect(screen.getByText(/1\/2/)).toBeInTheDocument();
     });
 
-    it('applies filters when submitting filter form', async () => {
-      adminAuditApi.fetchAuditLogs.mockResolvedValueOnce(samplePage1);
+    it('applies filters automatically with debounce', async () => {
+      adminAuditApi.fetchAuditLogs.mockResolvedValue(samplePage1);
       const user = userEvent.setup();
 
       render(<AdminAuditLogPage onNavigate={mockNavigate} />);
@@ -136,25 +136,21 @@ describe('AdminAuditLogPage component', () => {
       );
       await user.type(targetIdInput, 'app.premium');
 
-      // Submit filter
-      adminAuditApi.fetchAuditLogs.mockResolvedValueOnce(samplePage1);
-      const applyBtn = screen.getByRole('button', {
-        name: lng === 'vi' ? 'Áp dụng' : 'Apply',
-      });
-      await user.click(applyBtn);
-
-      await waitFor(() => {
-        expect(adminAuditApi.fetchAuditLogs).toHaveBeenCalledWith(
-          expect.objectContaining({
-            page: 1,
-            size: 20,
-            action: 'UPDATE',
-            targetType: 'SYSTEM_CONFIG',
-            adminId: 99,
-            targetId: 'app.premium',
-          })
-        );
-      });
+      await waitFor(
+        () => {
+          expect(adminAuditApi.fetchAuditLogs).toHaveBeenCalledWith(
+            expect.objectContaining({
+              page: 1,
+              size: 20,
+              action: 'UPDATE',
+              targetType: 'SYSTEM_CONFIG',
+              adminId: 99,
+              targetId: 'app.premium',
+            })
+          );
+        },
+        { timeout: 1500 }
+      );
     });
 
     it('resets filter fields when clicking reset button', async () => {
@@ -174,9 +170,9 @@ describe('AdminAuditLogPage component', () => {
       await user.type(adminIdInput, '99');
       expect(adminIdInput.value).toBe('99');
 
-      // Click reset
+      // Click clear filters
       const resetBtn = screen.getByRole('button', {
-        name: lng === 'vi' ? 'Đặt lại' : 'Reset',
+        name: lng === 'vi' ? 'Xóa bộ lọc' : 'Clear filters',
       });
       await user.click(resetBtn);
 

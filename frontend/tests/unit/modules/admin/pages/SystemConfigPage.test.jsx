@@ -130,11 +130,16 @@ describe('SystemConfigPage component', () => {
           : 'Search by config key or description...'
       );
 
-      // Search by description keyword
+      // Search by description keyword (debounced)
       await user.type(searchInput, 'winning battle');
 
-      expect(screen.getByText('app.gamification.rules.battle-win.xp')).toBeInTheDocument();
-      expect(screen.queryByText('app.premium.bank-transfer.code-prefix')).not.toBeInTheDocument();
+      await waitFor(
+        () => {
+          expect(screen.getByText('app.gamification.rules.battle-win.xp')).toBeInTheDocument();
+          expect(screen.queryByText('app.premium.bank-transfer.code-prefix')).not.toBeInTheDocument();
+        },
+        { timeout: 1500 }
+      );
     });
 
     it('refreshes configs when clicking refresh button', async () => {

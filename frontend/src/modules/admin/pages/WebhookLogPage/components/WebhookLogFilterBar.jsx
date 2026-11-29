@@ -22,8 +22,8 @@ export default function WebhookLogFilterBar({
   sort,
   onSortChange,
   filterError,
-  onApply,
   onReset,
+  loading = false,
 }) {
   const { t } = useTranslation('admin');
 
@@ -59,30 +59,33 @@ export default function WebhookLogFilterBar({
       onSortChange={onSortChange}
       sortLabel={t('premiumWebhookLogs.filter.sortLabel')}
       sortOptions={sortOptions}
-      applyLabel={t('premiumWebhookLogs.filter.apply')}
-      resetLabel={t('premiumWebhookLogs.filter.reset')}
+      resetLabel={t('common.clearFilters')}
       filterError={filterError}
       errorVariant="banner"
-      onApply={onApply}
       onReset={onReset}
+      loading={loading}
     >
       <AdminFilterNumber
+        label={t('premiumWebhookLogs.filter.providerIdPlaceholder')}
         value={providerId}
         onChange={onProviderIdChange}
         placeholder={t('premiumWebhookLogs.filter.providerIdPlaceholder')}
       />
       <AdminFilterNumber
+        label={t('premiumWebhookLogs.filter.transactionIdPlaceholder')}
         value={transactionId}
         onChange={onTransactionIdChange}
         placeholder={t('premiumWebhookLogs.filter.transactionIdPlaceholder')}
       />
       <AdminFilterSelect
+        label={t('premiumWebhookLogs.columns.status')}
         value={status}
         onChange={onStatusChange}
         ariaLabel={t('premiumWebhookLogs.columns.status')}
         options={statusOptions}
       />
       <AdminFilterSelect
+        label={t('premiumWebhookLogs.columns.signature')}
         value={signatureValid}
         onChange={onSignatureValidChange}
         ariaLabel={t('premiumWebhookLogs.columns.signature')}
@@ -108,6 +111,6 @@ WebhookLogFilterBar.propTypes = {
   sort: PropTypes.string.isRequired,
   onSortChange: PropTypes.func.isRequired,
   filterError: PropTypes.string,
-  onApply: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
+  loading: PropTypes.bool,
 };

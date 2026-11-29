@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   RefreshIcon,
   EyeIcon,
@@ -23,10 +24,13 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
   const [action, setAction] = useState('');
   const [targetType, setTargetType] = useState('');
   const [adminId, setAdminId] = useState('');
+  const debouncedAdminId = useDebouncedValue(adminId, 400);
   const [targetId, setTargetId] = useState('');
+  const debouncedTargetId = useDebouncedValue(targetId, 400);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const isInvalidDateRange = Boolean(fromDate && toDate && fromDate > toDate);
+  const isFirstFilterMount = useRef(true);
 
   // Pagination state 
   const [page, setPage] = useState(1);
@@ -94,8 +98,8 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
 
         if (action) params.action = action;
         if (targetType) params.targetType = targetType;
-        if (adminId.trim()) params.adminId = Number(adminId.trim());
-        if (targetId.trim()) params.targetId = targetId.trim();
+        if (debouncedAdminId.trim()) params.adminId = Number(debouncedAdminId.trim());
+        if (debouncedTargetId.trim()) params.targetId = debouncedTargetId.trim();
         if (fromDate) params.from = `${fromDate}T00:00:00`;
         if (toDate) params.to = `${toDate}T23:59:59`;
 
@@ -115,19 +119,20 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
         setRefreshing(false);
       }
     },
-    [action, targetType, adminId, targetId, fromDate, toDate, page, pageSize, t]
+    [action, targetType, debouncedAdminId, debouncedTargetId, fromDate, toDate, page, pageSize, t]
   );
+
+  useEffect(() => {
+    if (isFirstFilterMount.current) {
+      isFirstFilterMount.current = false;
+      return;
+    }
+    setPage(1);
+  }, [action, targetType, debouncedAdminId, debouncedTargetId, fromDate, toDate]);
 
   useEffect(() => {
     void loadLogs(false);
   }, [loadLogs]);
-
-  const handleApplyFilter = (e) => {
-    e.preventDefault();
-    if (isInvalidDateRange) return;
-    setPage(1);
-    void loadLogs(false);
-  };
 
   const handleResetFilter = () => {
     setAction('');
@@ -301,8 +306,8 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
         </div>
       </header>
 
-      {/* Filter Form Card */}
-      <form onSubmit={handleApplyFilter} className={styles.filterCard}>
+      {/* Filter Card */}
+      <div className={styles.filterCard}>
         <div className={styles.filterGrid}>
           {/* Action Filter */}
           <div className={styles.fieldGroup}>
@@ -409,24 +414,19 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
           </p>
         )}
 
-        {/* Filter Buttons */}
+        {/* Clear Filters Button */}
         <div className={styles.filterActions}>
           <button
             type="button"
             className={styles.resetBtn}
             onClick={handleResetFilter}
+            disabled={loading || refreshing}
           >
-            {t('common.reset')}
-          </button>
-          <button
-            type="submit"
-            className={styles.applyBtn}
-            disabled={isInvalidDateRange}
-          >
-            {t('common.apply')}
+            <RefreshIcon size={15} />
+            <span>{t('common.clearFilters')}</span>
           </button>
         </div>
-      </form>
+      </div>
 
       {/* Table Area */}
       {error ? (
