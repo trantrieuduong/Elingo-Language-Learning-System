@@ -1,24 +1,32 @@
 app:
+  config-encryption-key: ${DEV_CONFIG_ENCRYPTION_KEY:0d3ad204de788e7ee2c5cf22d69ec946003aba98ffd642d07cbef987c7de7b93} # dev, test only
   front-end-domain: "http://localhost:5173"
   google:
     client-id: ${DEV_GOOGLE_CLIENT_ID}
+  community:
+    moderation:
+      scheduler:
+        enabled: ${DEV_MODERATION_SCHEDULER_ENABLED:false}
+      moderation-service:
+        base-url: ${DEV_MODERATION_SERVICE_URL:http://localhost:8000/v1/moderate/text}
+        token: ${DEV_MODERATION_SERVICE_TOKEN:}
+  ffmpeg:
+    path: ${DEV_FFMPEG_PATH:ffmpeg}
+    ffprobe-path: ${DEV_FFPROBE_PATH:ffprobe}
+    max-concurrent: ${DEV_MAX_CONCURRENT:3}
 
 spring:
   datasource:
     url: ${DEV_MYSQL_CONNECTION_URL:jdbc:mysql://localhost:3306/elingo} #?connectionTimeZone=Asia/Ho_Chi_Minh&forceConnectionTimeZoneToSession=true
     username: ${DEV_MYSQL_USERNAME}
     password: ${DEV_MYSQL_PASSWORD}
-  data:
-    web:
-      pageable:
-        one-indexed-parameters: true
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
     properties:
       hibernate:
-        format_sql: true
+        format_sql: false
         default_batch_fetch_size: 50
   mail:
     host: ${DEV_MAIL_HOST}

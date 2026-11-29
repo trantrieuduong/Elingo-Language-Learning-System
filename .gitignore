@@ -64,3 +64,12 @@ dist-ssr
 .env
 *storybook.log
 storybook-static
+
+# Python
+__pycache__/
+.venv/
+
+ai-logs.txt
+
+coverage/
+.scannerwork/

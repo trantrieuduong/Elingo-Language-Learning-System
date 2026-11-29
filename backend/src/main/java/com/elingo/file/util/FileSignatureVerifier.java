@@ -54,15 +54,17 @@ public final class FileSignatureVerifier {
             WEBP_SIGNATURE, "image/webp"
     );
 
+    private static final String MIME_VIDEO_MP4 = "video/mp4";
+
     private static final Map<String, String> ISO_BMFF_BRANDS = Map.of(
             "qt  ", "video/quicktime",
-            "isom", "video/mp4",
-            "iso2", "video/mp4",
-            "mp41", "video/mp4",
-            "mp42", "video/mp4",
-            "avc1", "video/mp4",
-            "M4V ", "video/mp4",
-            "dash", "video/mp4",
+            "isom", MIME_VIDEO_MP4,
+            "iso2", MIME_VIDEO_MP4,
+            "mp41", MIME_VIDEO_MP4,
+            "mp42", MIME_VIDEO_MP4,
+            "avc1", MIME_VIDEO_MP4,
+            "M4V ", MIME_VIDEO_MP4,
+            "dash", MIME_VIDEO_MP4,
             "M4A ", "audio/mp4",
             "M4B ", "audio/mp4"
     );
@@ -193,7 +195,7 @@ public final class FileSignatureVerifier {
 
     /** Giá trị của vint sau khi bỏ bit marker (dùng cho trường size). */
     private static long vintValue(byte[] header, int pos, int length) {
-        long value = header[pos] & (0xFF >> length);
+        long value = (header[pos] & 0xFF) & (0xFF >> length);
         for (int i = 1; i < length; i++) {
             value = (value << 8) | (header[pos + i] & 0xFF);
         }

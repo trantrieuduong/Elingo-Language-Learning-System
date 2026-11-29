@@ -1,25 +1,39 @@
 package com.elingo.community.service.impl;
 
 import com.elingo.common.dto.CursorResponse;
+import com.elingo.common.dto.PageResponse;
 import com.elingo.common.enums.MediaKind;
 import com.elingo.common.event.FileAttachedEvent;
 import com.elingo.common.event.FileDeletedEvent;
+import com.elingo.common.event.NotificationEvent;
+import com.elingo.common.event.PostModeratedEvent;
 import com.elingo.common.exception.AppError;
 import com.elingo.common.exception.AppException;
 import com.elingo.common.util.CursorUtils;
+import com.elingo.community.dto.request.AdminModerationLogFilterRequest;
+import com.elingo.community.dto.request.AdminPostModerationSearchRequest;
 import com.elingo.community.dto.request.CreatePostRequest;
 import com.elingo.community.dto.request.UpdatePostRequest;
+import com.elingo.community.dto.response.AdminPostModerationDetailResponse;
+import com.elingo.community.dto.response.AdminPostModerationResponse;
+import com.elingo.community.dto.response.PostMediaResponse;
+import com.elingo.community.dto.response.PostModerationLogResponse;
 import com.elingo.community.dto.response.PostResponse;
 import com.elingo.community.entity.MediaType;
+import com.elingo.community.entity.ModerationAction;
+import com.elingo.community.entity.ModerationActorType;
 import com.elingo.community.entity.Post;
 import com.elingo.community.entity.PostGroup;
 import com.elingo.community.entity.PostLike;
 import com.elingo.community.entity.PostLikeId;
 import com.elingo.community.entity.PostMedia;
+import com.elingo.community.entity.PostModerationLog;
 import com.elingo.community.entity.PostStatus;
 import com.elingo.community.mapper.PostMapper;
 import com.elingo.community.repository.PostGroupRepository;
 import com.elingo.community.repository.PostLikeRepository;
+import com.elingo.community.repository.PostMediaRepository;
+import com.elingo.community.repository.PostModerationLogRepository;
 import com.elingo.community.repository.PostRepository;
 import com.elingo.community.service.PostService;
 import com.elingo.file.util.FileKey;
@@ -28,7 +42,9 @@ import com.elingo.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,6 +64,8 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final PostGroupRepository postGroupRepository;
     private final PostLikeRepository postLikeRepository;
+    private final PostMediaRepository postMediaRepository;
+    private final PostModerationLogRepository postModerationLogRepository;
     private final UserRepository userRepository;
     private final PostMapper postMapper;
     private final ApplicationEventPublisher publisher;
@@ -161,6 +179,20 @@ public class PostServiceImpl implements PostService {
         Post post = postRepository.findByIdWithMedia(postId)
                 .orElseThrow(() -> new AppException(AppError.POST_NOT_FOUND));
 
+        validatePostModifiable(post, currentUserId);
+
+        post.setTitle(request.title());
+        post.setContent(request.content());
+
+        updatePostMedias(post, request.mediaUrls(), currentUserId);
+
+        boolean likedByMe = postLikeRepository.existsByIdPostIdAndIdUserId(postId, currentUserId);
+        post.setStatus(PostStatus.PENDING);
+        log.info("Post updated postId={} mediaCount={}", postId, post.getMedias().size());
+        return postMapper.toPostResponse(post, likedByMe);
+    }
+
+    private void validatePostModifiable(Post post, Long currentUserId) {
         if (post.getStatus() == PostStatus.DELETED) {
             throw new AppException(AppError.POST_NOT_FOUND);
         }
@@ -168,47 +200,62 @@ public class PostServiceImpl implements PostService {
         if (!post.getUser().getId().equals(currentUserId)) {
             throw new AppException(AppError.POST_ACCESS_DENIED);
         }
+    }
 
-        post.setTitle(request.title());
-        post.setContent(request.content());
-
+    private void updatePostMedias(Post post, List<String> requestedKeys, Long currentUserId) {
         List<PostMedia> currentMedias = post.getMedias();
         Map<String, PostMedia> existingByUrl = currentMedias.stream()
                 .collect(Collectors.toMap(PostMedia::getMediaUrl, m -> m, (a, b) -> a));
 
-        List<String> newKeys = request.mediaUrls() != null ? request.mediaUrls() : List.of();
+        List<String> newKeys = requestedKeys != null ? requestedKeys : List.of();
         List<PostMedia> retainedOrNewMedias = new ArrayList<>();
         Set<PostMedia> keptMedias = new HashSet<>();
 
         for (int i = 0; i < newKeys.size(); i++) {
             String key = newKeys.get(i);
-            if (FileKey.isInZone(key, FileKey.UPLOADS_PREFIX)) {
-                PostMedia existing = existingByUrl.get(key);
-                if (existing == null) {
-                    throw new AppException(AppError.INVALID_REQUEST);
-                }
-                existing.setOrder(i);
-                retainedOrNewMedias.add(existing);
-                keptMedias.add(existing);
-            } else {
-                requireOwned(key, currentUserId);
-                String uploadsKey = requireMediaKind(key, MediaKind.IMAGE, MediaKind.VIDEO);
-                MediaKind mediaKind = FileKey.mediaKindOf(key);
-                MediaType mediaType = MediaType.valueOf(mediaKind.name());
-
-                PostMedia newMedia = PostMedia.builder()
-                        .post(post)
-                        .mediaType(mediaType)
-                        .mediaUrl(uploadsKey)
-                        .order(i)
-                        .build();
-
-                retainedOrNewMedias.add(newMedia);
-                publisher.publishEvent(new FileAttachedEvent(key, uploadsKey));
-            }
+            PostMedia media = resolveOrCreatePostMedia(post, key, i, existingByUrl, keptMedias, currentUserId);
+            retainedOrNewMedias.add(media);
         }
 
-        // Những media cũ không còn trong danh sách giữ lại sẽ bị gỡ bỏ
+        cleanupRemovedMedias(currentMedias, keptMedias);
+        syncCurrentMedias(currentMedias, retainedOrNewMedias);
+    }
+
+    private PostMedia resolveOrCreatePostMedia(Post post, String key, int order,
+                                               Map<String, PostMedia> existingByUrl,
+                                               Set<PostMedia> keptMedias,
+                                               Long currentUserId) {
+        if (FileKey.isInZone(key, FileKey.UPLOADS_PREFIX)) {
+            PostMedia existing = existingByUrl.get(key);
+            if (existing == null) {
+                throw new AppException(AppError.INVALID_REQUEST);
+            }
+            existing.setOrder(order);
+            keptMedias.add(existing);
+            return existing;
+        }
+
+        return createNewPostMedia(post, key, order, currentUserId);
+    }
+
+    private PostMedia createNewPostMedia(Post post, String key, int order, Long currentUserId) {
+        requireOwned(key, currentUserId);
+        String uploadsKey = requireMediaKind(key, MediaKind.IMAGE, MediaKind.VIDEO);
+        MediaKind mediaKind = FileKey.mediaKindOf(key);
+        MediaType mediaType = MediaType.valueOf(mediaKind.name());
+
+        PostMedia newMedia = PostMedia.builder()
+                .post(post)
+                .mediaType(mediaType)
+                .mediaUrl(uploadsKey)
+                .order(order)
+                .build();
+
+        publisher.publishEvent(new FileAttachedEvent(key, uploadsKey));
+        return newMedia;
+    }
+
+    private void cleanupRemovedMedias(List<PostMedia> currentMedias, Set<PostMedia> keptMedias) {
         List<String> deletedUrls = new ArrayList<>();
         List<PostMedia> toRemove = new ArrayList<>();
         for (PostMedia existing : currentMedias) {
@@ -219,20 +266,18 @@ public class PostServiceImpl implements PostService {
         }
 
         currentMedias.removeAll(toRemove);
+
+        if (!deletedUrls.isEmpty()) {
+            publisher.publishEvent(new FileDeletedEvent(deletedUrls));
+        }
+    }
+
+    private void syncCurrentMedias(List<PostMedia> currentMedias, List<PostMedia> retainedOrNewMedias) {
         for (PostMedia m : retainedOrNewMedias) {
             if (!currentMedias.contains(m)) {
                 currentMedias.add(m);
             }
         }
-
-        if (!deletedUrls.isEmpty()) {
-            publisher.publishEvent(new FileDeletedEvent(deletedUrls));
-        }
-
-        boolean likedByMe = postLikeRepository.existsByIdPostIdAndIdUserId(postId, currentUserId);
-        post.setStatus(PostStatus.PENDING);
-        log.info("Post updated postId={} mediaCount={}", postId, currentMedias.size());
-        return postMapper.toPostResponse(post, likedByMe);
     }
 
     @Override
@@ -279,6 +324,15 @@ public class PostServiceImpl implements PostService {
 
         postLikeRepository.save(postLike);
         postRepository.updateLikeCount(postId, 1);
+
+        if (!post.getUser().getId().equals(currentUserId)) {
+            publisher.publishEvent(NotificationEvent.postLiked(
+                    post.getUser().getId(),
+                    postId,
+                    user.getUsername()
+            ));
+        }
+
         log.info("Post liked postId={}", postId);
     }
 
@@ -299,6 +353,139 @@ public class PostServiceImpl implements PostService {
         postLikeRepository.deleteByIdPostIdAndIdUserId(postId, currentUserId);
         postRepository.updateLikeCount(postId, -1);
         log.info("Post unliked postId={}", postId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<AdminPostModerationResponse> searchPostsForModeration(
+            AdminPostModerationSearchRequest filter,
+            Pageable pageable) {
+        String keyword = (filter.keyword() != null && !filter.keyword().isBlank()) ? filter.keyword().trim() : null;
+        LocalDateTime createdFrom = filter.createdFrom() != null ? filter.createdFrom().atStartOfDay() : null;
+        LocalDateTime createdTo = filter.createdTo() != null ? filter.createdTo().plusDays(1).atStartOfDay() : null;
+
+        Page<Post> page = postRepository.searchForModeration(
+                filter.status(),
+                filter.groupId(),
+                filter.userId(),
+                keyword,
+                createdFrom,
+                createdTo,
+                pageable
+        );
+        if (page.isEmpty()) {
+            return PageResponse.of(page.map(p -> postMapper.toAdminModerationResponse(p, List.of(), null)));
+        }
+
+        List<Long> postIds = page.getContent().stream().map(Post::getId).toList();
+        Map<Long, List<PostMediaResponse>> mediaByPost = postMediaRepository
+                .findByPostIdInOrderByPostIdAscOrderAsc(postIds)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        m -> m.getPost().getId(),
+                        Collectors.mapping(postMapper::toPostMediaResponse, Collectors.toList())
+                ));
+
+        Map<Long, PostModerationLogResponse> latestLogByPost = new java.util.HashMap<>();
+        for (PostModerationLog logEntry : postModerationLogRepository.findByPostIdInWithActor(postIds)) {
+            latestLogByPost.computeIfAbsent(
+                    logEntry.getPost().getId(),
+                    id -> postMapper.toModerationLogResponse(logEntry)
+            );
+        }
+
+        Page<AdminPostModerationResponse> responsePage = page.map(p ->
+                postMapper.toAdminModerationResponse(
+                        p,
+                        mediaByPost.getOrDefault(p.getId(), List.of()),
+                        latestLogByPost.get(p.getId())
+                )
+        );
+        return PageResponse.of(responsePage);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AdminPostModerationDetailResponse getPostModerationDetail(Long postId) {
+        Post post = postRepository.findByIdWithMedia(postId)
+                .orElseThrow(() -> new AppException(AppError.POST_NOT_FOUND));
+
+        List<PostModerationLogResponse> logs = postModerationLogRepository.findByPostIdWithActor(postId)
+                .stream()
+                .map(postMapper::toModerationLogResponse)
+                .toList();
+        return postMapper.toAdminModerationDetailResponse(post, logs);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<PostModerationLogResponse> searchModerationLogs(
+            AdminModerationLogFilterRequest filter,
+            Pageable pageable) {
+        String aiLabel = (filter.aiLabel() != null && !filter.aiLabel().isBlank()) ? filter.aiLabel().trim() : null;
+        LocalDateTime createdFrom = filter.createdFrom() != null ? filter.createdFrom().atStartOfDay() : null;
+        LocalDateTime createdTo = filter.createdTo() != null ? filter.createdTo().plusDays(1).atStartOfDay() : null;
+
+        Page<PostModerationLog> page = postModerationLogRepository.searchForAdmin(
+                filter.postId(),
+                filter.actorType(),
+                filter.action(),
+                aiLabel,
+                createdFrom,
+                createdTo,
+                pageable
+        );
+        return PageResponse.of(page.map(postMapper::toModerationLogResponse));
+    }
+
+    @Override
+    @Transactional
+    public AdminPostModerationResponse approvePostByAdmin(Long adminId, Long postId, String note) {
+        return moderatePostByAdmin(adminId, postId, PostStatus.PUBLISHED, ModerationAction.MANUAL_APPROVE, note);
+    }
+
+    @Override
+    @Transactional
+    public AdminPostModerationResponse rejectPostByAdmin(Long adminId, Long postId, String note) {
+        return moderatePostByAdmin(adminId, postId, PostStatus.REJECTED, ModerationAction.MANUAL_REJECT, note);
+    }
+
+    private AdminPostModerationResponse moderatePostByAdmin(
+            Long adminId,
+            Long postId,
+            PostStatus targetStatus,
+            ModerationAction action,
+            String note) {
+        int updated = postRepository.updateStatusForManualModeration(postId, targetStatus);
+        if (updated == 0) {
+            if (!postRepository.existsById(postId)) {
+                throw new AppException(AppError.POST_NOT_FOUND);
+            }
+            throw new AppException(AppError.POST_ALREADY_MODERATED);
+        }
+
+        Post post = postRepository.findByIdWithMedia(postId)
+                .orElseThrow(() -> new AppException(AppError.POST_NOT_FOUND));
+        User admin = userRepository.findById(adminId)
+                .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
+
+        PostModerationLog logEntry = PostModerationLog.builder()
+                .post(post)
+                .actorType(ModerationActorType.ADMIN)
+                .actor(admin)
+                .action(action)
+                .note(note)
+                .build();
+        PostModerationLog savedLog = postModerationLogRepository.save(logEntry);
+
+        publisher.publishEvent(new PostModeratedEvent(postId, post.getUser().getId(), action));
+        log.info("Post manually moderated postId={} action={} byAdminId={}", postId, action, adminId);
+
+        return postMapper.toAdminModerationResponse(
+                post,
+                postMapper.toPostMediaResponseList(post.getMedias()),
+                postMapper.toModerationLogResponse(savedLog)
+        );
     }
 
     private CursorResponse<PostResponse> buildCursorResponse(List<Post> posts, int limit, Long currentUserId) {

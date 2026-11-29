@@ -67,42 +67,29 @@
   font-size: 14px;
 }
 
+/* Options Menu Button (overlay top-right, cùng hàng với DeckStatsPill) */
+.user-deck-card__options-btn {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-sm);
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+}
+
 /* Stats Pill */
 .user-deck-card__stats-pill {
   position: absolute;
   top: var(--spacing-md);
-  right: var(--spacing-md);
+  right: calc(var(--spacing-sm) + 36px + var(--spacing-xs));
   z-index: 2;
   pointer-events: none;
-}
-
-/* Cover Image / Placeholder */
-.user-deck-card__cover {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-  border-bottom: 1px solid var(--color-outline-variant);
-}
-
-.user-deck-card__cover-placeholder {
-  width: 100%;
-  height: 160px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, rgba(67, 95, 139, 0.08) 0%, rgba(155, 183, 232, 0.15) 100%);
-  border-bottom: 1px solid var(--color-outline-variant);
-}
-
-.user-deck-card__cover-placeholder span {
-  font-size: 48px;
-  color: var(--color-primary);
-  opacity: 0.55;
 }
 
 /* Card Body */
 .user-deck-card__body {
   padding: var(--spacing-lg);
+  padding-top: calc(var(--spacing-lg) + var(--spacing-xl));
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
@@ -151,56 +138,6 @@
   min-height: 24px;
 }
 
-/* Action Footer */
-.user-deck-card__actions {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: var(--spacing-sm);
-  border-top: 1px solid var(--color-outline-variant);
-  gap: var(--spacing-sm);
-}
-
-.user-deck-card__action-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.user-deck-card__btn-status {
-  color: var(--color-primary);
-}
-
-.user-deck-card__btn-status--published {
-  color: var(--color-success);
-}
-
 .user-deck-card__cefr-tag {
   font-weight: var(--font-weight-bold);
-}
-
-.user-deck-card__btn-edit {
-  color: var(--color-text-mid);
-}
-
-.user-deck-card__btn-delete {
-  color: var(--color-error);
-}
-
-.user-deck-card__btn-delete:hover {
-  background: rgba(186, 26, 26, 0.12);
-  color: var(--color-error);
-}
-
-[data-theme='dark'] .user-deck-card__btn-delete:hover {
-  background: rgba(255, 180, 171, 0.16);
-}
-
-@media (max-width: 600px) {
-  .user-deck-card__actions {
-    flex-wrap: wrap;
-  }
 }

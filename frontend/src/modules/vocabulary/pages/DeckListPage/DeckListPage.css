@@ -162,6 +162,15 @@
   font-size: 14px;
 }
 
+.vocabulary-card__options-btn {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-sm);
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+}
+
 .vocabulary-card__word-count {
   position: absolute;
   top: var(--spacing-md);
@@ -169,11 +178,9 @@
   z-index: 2;
 }
 
-.vocabulary-card__cover-image {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-  border-bottom: 1px solid var(--color-outline-variant);
+/* Khi có nút Options -> dịch DeckStatsPill sang trái để tránh đè */
+.vocabulary-card--with-options .vocabulary-card__word-count {
+  right: calc(var(--spacing-sm) + 36px + var(--spacing-xs));
 }
 
 .vocabulary-card__body {
@@ -182,6 +189,18 @@
   flex-direction: column;
   gap: var(--spacing-md);
   flex: 1;
+}
+
+.vocabulary-card__cover-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.vocabulary-card--without-cover .vocabulary-card__body {
+  padding-top: calc(var(--spacing-lg) + var(--spacing-xl));
 }
 
 .vocabulary-card:hover {

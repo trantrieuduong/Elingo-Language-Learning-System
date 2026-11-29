@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
@@ -15,27 +15,46 @@ import FlashcardReviewPage from './modules/learning/flashcard/pages/FlashcardRev
 import LessonListPage from './modules/learning/lesson/pages/LessonListPage';
 import DictationPage from './modules/learning/dictation/pages/DictationPage';
 import ShadowingPage from './modules/learning/shadowing/pages/ShadowingPage';
+import CommunityFeedPage from './modules/community/pages/CommunityFeedPage/CommunityFeedPage';
+import PostGroupPage from './modules/community/pages/PostGroupPage/PostGroupPage';
+import MyFeedPage from './modules/community/pages/MyFeedPage/MyFeedPage';
+import PostDetailPage from './modules/community/pages/PostDetailPage/PostDetailPage';
+import { BattleSocketProvider } from './modules/battle/context/BattleSocketContext';
+import BattleLobbyPage from './modules/battle/pages/BattleLobbyPage';
+import BattlePlayPage from './modules/battle/pages/BattlePlayPage';
+import PremiumListPage from './modules/premium/pages/PremiumListPage/PremiumListPage';
+import MySubscriptionPage from './modules/premium/pages/MySubscriptionPage/MySubscriptionPage';
+import BattleHistoryPage from './modules/battle/pages/BattleHistoryPage';
+import BattleMatchDetailPage from './modules/battle/pages/BattleMatchDetailPage';
+import { SpeakingSocketProvider } from './modules/speaking/context/SpeakingSocketContext';
+import { SpeakingRoomProvider } from './modules/speaking/context/SpeakingRoomContext';
+import SpeakingLobbyPage from './modules/speaking/pages/SpeakingLobbyPage';
+import SpeakingRoomPage from './modules/speaking/pages/SpeakingRoomPage';
+import SpeakingHistoryPage from './modules/speaking/pages/SpeakingHistoryPage';
+import ReportPage from './modules/report/pages/ReportPage';
+import MyProfilePage from './modules/user/pages/MyProfilePage';
+import UserProfilePage from './modules/user/pages/UserProfilePage';
+import GamificationPage from './modules/gamification/pages/GamificationPage';
 import './App.css';
 
-const PUBLIC_PATHS = ['/login', '/signup', '/account-verification', '/reset-password'];
+const AdminRoutes = lazy(() => import('./modules/admin/routes'));
 
-// Các public route có thể xem cả khi chưa đăng nhập và khi đã đăng nhập (không redirect về /dashboard nếu đã đăng nhập)
-const SHARED_PUBLIC_PATHS = ['/', '/decks', '/lessons'];
+const AUTH_PATHS = ['/login', '/signup', '/account-verification', '/reset-password'];
 
 const PRIVATE_USER_PATHS = [
   '/dashboard',
   '/review',
   '/battle',
   '/speaking',
+  '/speaking/history',
   '/community',
-  '/community/topics',
+  '/community/groups',
   '/community/my-posts',
   '/progress',
   '/gamification',
-  '/premium',
   '/premium/my-subscription',
   '/profile',
-  '/notification',
+  '/reports',
 ];
 
 function App() {
@@ -57,23 +76,27 @@ function App() {
   const flashcardStudyMatch = currentPath.match(/^\/decks\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
   const dictationMatch = currentPath.match(/^\/lessons\/dictation\/([^/]+)$/);
   const shadowingMatch = currentPath.match(/^\/lessons\/shadowing\/([^/]+)$/);
-  const deckListMatch = currentPath === '/decks';
+  const battlePlayMatch = currentPath.match(/^\/battle\/play\/(\d+)$/);
+  const battleDetailMatch = currentPath.match(/^\/battle\/history\/(\d+)$/);
+  const speakingRoomMatch = currentPath.match(/^\/speaking\/room\/([A-Za-z0-9]{6})$/);
   const deckTopicsMatch = currentPath.match(/^\/decks\/([^/]+)\/topics$/);
-  const topicCardsMatch = currentPath.match(/^\/decks\/([^/]+)\/topics\/([^/]+)\/cards$/);
+  const postDetailMatch = currentPath.match(/^\/community\/posts\/(\d+)$/);
+  const userProfileMatch = currentPath.match(/^\/profile\/([^/]+)$/);
   const isPrivateUserPath =
     PRIVATE_USER_PATHS.some((path) => {
       return currentPath === path || currentPath.startsWith(`${path}/`);
     }) ||
     !!flashcardStudyMatch ||
     !!deckTopicsMatch ||
-    !!topicCardsMatch ||
     !!dictationMatch ||
-    !!shadowingMatch;
+    !!shadowingMatch ||
+    !!speakingRoomMatch ||
+    !!userProfileMatch;
 
   useEffect(() => {
     if (loading) return;
 
-    const isAuthOnlyPath = PUBLIC_PATHS.includes(currentPath);
+    const isAuthOnlyPath = AUTH_PATHS.includes(currentPath);
     const isAdmin = user?.role === 'ADMIN';
     const isAdminPath = currentPath.startsWith('/admin');
 
@@ -89,17 +112,17 @@ function App() {
 
     if (user && isAdminPath && !isAdmin) {
       navigate('/dashboard');
-      return;
-    }
-
-    if (user && isAdmin && !isAdminPath) {
-      navigate('/admin');
     }
   }, [currentPath, user, loading, isPrivateUserPath]);
 
   const navigate = (path, param) => {
+    if (path === -1) {
+      window.history.back();
+      return;
+    }
+
     const stateObj = param && typeof param === 'object' ? param : {};
-    window.history.pushState(stateObj, '', path);
+    window.history.pushState({ ...stateObj, previousPath: window.location.pathname }, '', path);
     setCurrentPath(window.location.pathname);
 
     if (path === '/account-verification') {
@@ -118,21 +141,50 @@ function App() {
 
   const renderAdminContent = () => {
     return (
-      <main className="placeholder-page">
-        <div className="placeholder-page__card glass-card">
-          <span className="material-symbols-outlined placeholder-page__icon">
-            admin_panel_settings
-          </span>
-          <h1 className="text-headline-md">Admin area</h1>
-          <p className="text-body-md text-disabled">
-            This module is outside the current implementation scope.
-          </p>
-        </div>
-      </main>
+      <Suspense
+        fallback={
+          <div className="app-loading-screen">
+            <div className="app-loading-spinner" />
+          </div>
+        }
+      >
+        <AdminRoutes currentPath={currentPath} onNavigate={navigate} />
+      </Suspense>
     );
   };
 
+  const renderBattle = (page) => <BattleSocketProvider>{page}</BattleSocketProvider>;
+  const renderSpeaking = (page) => <SpeakingSocketProvider>{page}</SpeakingSocketProvider>;
+  const renderSpeakingRoom = (page) => <SpeakingRoomProvider>{page}</SpeakingRoomProvider>;
+
   const renderContent = () => {
+    if (postDetailMatch) {
+      return (
+        <PostDetailPage
+          key={currentPath}
+          postId={postDetailMatch[1]}
+          canGoBack={['/community', '/community/my-posts'].includes(
+            window.history.state?.previousPath
+          )}
+          onNavigate={navigate}
+        />
+      );
+    }
+    if (battleDetailMatch) {
+      return <BattleMatchDetailPage matchId={battleDetailMatch[1]} onNavigate={navigate} />;
+    }
+
+    if (battlePlayMatch) {
+      return renderBattle(<BattlePlayPage matchId={battlePlayMatch[1]} onNavigate={navigate} />);
+    }
+
+    if (speakingRoomMatch) {
+      const code = speakingRoomMatch[1].toUpperCase();
+      return renderSpeakingRoom(
+        <SpeakingRoomPage key={code} roomCode={code} onNavigate={navigate} />
+      );
+    }
+
     if (flashcardStudyMatch) {
       return (
         <FlashcardStudyPage
@@ -157,6 +209,16 @@ function App() {
       return <ShadowingPage slug={decodeURIComponent(shadowingMatch[1])} onNavigate={navigate} />;
     }
 
+    if (userProfileMatch) {
+      return (
+        <UserProfilePage
+          key={currentPath}
+          userId={decodeURIComponent(userProfileMatch[1])}
+          onNavigate={navigate}
+        />
+      );
+    }
+
     switch (currentPath) {
       case '/':
         return <LandingPage onNavigate={navigate} />;
@@ -175,29 +237,39 @@ function App() {
       case '/review':
         return <FlashcardReviewPage onNavigate={navigate} />;
       case '/battle':
-        return <PlaceholderPage title="Battle" path={currentPath} />;
+        return renderBattle(<BattleLobbyPage onNavigate={navigate} />);
+      case '/battle/history':
+        return <BattleHistoryPage onNavigate={navigate} />;
       case '/speaking':
-        return <PlaceholderPage title="Speaking" path={currentPath} />;
+        return renderSpeaking(<SpeakingLobbyPage onNavigate={navigate} />);
+      case '/speaking/history':
+        return renderSpeaking(<SpeakingHistoryPage onNavigate={navigate} />);
       case '/community':
-        return <PlaceholderPage title="Community Feed" path={currentPath} />;
-      case '/community/topics':
-        return <PlaceholderPage title="Community Topics" path={currentPath} />;
+        return (
+          <CommunityFeedPage
+            initialSelectedGroupId={window.history.state?.selectedGroupId}
+            onNavigate={navigate}
+          />
+        );
       case '/community/my-posts':
-        return <PlaceholderPage title="My Posts" path={currentPath} />;
+        return <MyFeedPage onNavigate={navigate} />;
+      case '/community/groups':
+        return <PostGroupPage onNavigate={navigate} />;
+
       case '/progress':
         return <PlaceholderPage title="Progress" path={currentPath} />;
       case '/gamification':
-        return <PlaceholderPage title="Gamification" path={currentPath} />;
+        return <GamificationPage onNavigate={navigate} userId={user.id} />;
       case '/premium':
-        return <PlaceholderPage title="Premium" path={currentPath} />;
+        return <PremiumListPage onNavigate={navigate} />;
       case '/premium/my-subscription':
-        return <PlaceholderPage title="My Subscription" path={currentPath} />;
+        return <MySubscriptionPage onNavigate={navigate} />;
       case '/profile':
-        return <PlaceholderPage title="Profile" path={currentPath} />;
+        return <MyProfilePage onNavigate={navigate} />;
+      case '/reports':
+        return <ReportPage onNavigate={navigate} />;
       case '/decks':
         return <DeckListPage onNavigate={navigate} />;
-      case '/notification':
-        return <PlaceholderPage title="Notifications" path={currentPath} />;
       default:
         return <NotFoundPage onNavigate={navigate} />;
     }
@@ -217,11 +289,7 @@ function App() {
         <div className="ambient-bg__orb ambient-bg__orb--ambient" />
       </div>
       <Header onNavigate={navigate} currentPath={currentPath} />
-      <div
-        className={`app-main ${deckListMatch || deckTopicsMatch || topicCardsMatch ? 'app-main--vocabulary' : ''} ${topicCardsMatch ? 'app-main--card-management' : ''}`}
-      >
-        {renderContent()}
-      </div>
+      <div className={'app-main'}>{renderContent()}</div>
       <Footer onNavigate={navigate} />
     </>
   );

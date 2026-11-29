@@ -1,7 +1,19 @@
 app:
+  config-encryption-key: ${TEST_CONFIG_ENCRYPTION_KEY:0d3ad204de788e7ee2c5cf22d69ec946003aba98ffd642d07cbef987c7de7b93} # dev, test only
   front-end-domain: "http://localhost:5173"
   google:
     client-id: ${TEST_GOOGLE_CLIENT_ID:test}
+  ffmpeg:
+    path: ffmpeg
+    ffprobe-path: ffprobe
+    max-concurrent: 1
+  community:
+    moderation:
+      scheduler:
+        enabled: false
+      moderation-service:
+        base-url: http://localhost:8000/v1/moderate/text
+        token: test-token
 
 spring:
   datasource:

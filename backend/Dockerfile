@@ -25,6 +25,8 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 COPY --from=builder --chown=appuser:appgroup /app/target/*.jar app.jar
 
+RUN apk add --no-cache ffmpeg
+
 USER appuser
 
 EXPOSE 8080
@@ -32,6 +34,6 @@ EXPOSE 8080
 ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD wget -qO- http://localhost:8080/api/v1/tags || exit 1
+  CMD wget -qO- http://localhost:8080/api/v1/actuator/health || exit 1
 
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]
