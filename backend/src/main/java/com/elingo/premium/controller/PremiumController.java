@@ -3,6 +3,8 @@ package com.elingo.premium.controller;
 import com.elingo.common.annotation.CurrentUserId;
 import com.elingo.common.dto.ApiResponse;
 import com.elingo.common.dto.PageResponse;
+import com.elingo.common.enums.RateLimitRule;
+import com.elingo.common.service.RateLimiterService;
 import com.elingo.premium.dto.request.CreateCheckoutRequest;
 import com.elingo.premium.dto.response.CheckoutResponse;
 import com.elingo.premium.dto.response.MySubscriptionResponse;
@@ -33,6 +35,7 @@ import java.util.List;
 public class PremiumController {
 
     private final PremiumService premiumService;
+    private final RateLimiterService limiter;
 
     @GetMapping("/plans")
     @Operation(summary = "Get list of active premium plans")
@@ -50,6 +53,7 @@ public class PremiumController {
             @CurrentUserId Long userId,
             @Valid @RequestBody CreateCheckoutRequest request
     ) {
+        limiter.check(RateLimitRule.CHECKOUT_USER, String.valueOf(userId));
         CheckoutResponse response = premiumService.checkout(userId, request);
         return ApiResponse.<CheckoutResponse>builder()
                 .success(true)

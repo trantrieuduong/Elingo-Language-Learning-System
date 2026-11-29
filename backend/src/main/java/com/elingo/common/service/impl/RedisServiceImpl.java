@@ -24,9 +24,21 @@ public class RedisServiceImpl implements RedisService {
         return c
         """, Long.class); // INCR và PEXPIRE chạy trong một bước
 
+    private static final DefaultRedisScript<Long> RELEASE_LOCK = new DefaultRedisScript<>("""
+        if redis.call('GET', KEYS[1]) == ARGV[1] then
+            return redis.call('DEL', KEYS[1])
+        end
+        return 0
+        """, Long.class);
+
     @Override
     public void save(String key, String value, long timeoutInMinutes) {
         stringRedisTemplate.opsForValue().set(key, value, timeoutInMinutes, TimeUnit.MINUTES);
+    }
+
+    @Override
+    public void save(String key, String value, Duration ttl) {
+        stringRedisTemplate.opsForValue().set(key, value, ttl);
     }
 
     @Override
@@ -42,6 +54,16 @@ public class RedisServiceImpl implements RedisService {
     @Override
     public boolean exists(String key) {
         return Boolean.TRUE.equals(stringRedisTemplate.hasKey(key));
+    }
+
+    @Override
+    public boolean tryLock(String key, String token, Duration ttl) {
+        return Boolean.TRUE.equals(stringRedisTemplate.opsForValue().setIfAbsent(key, token, ttl));
+    }
+
+    @Override
+    public void releaseLock(String key, String token) {
+        stringRedisTemplate.execute(RELEASE_LOCK, List.of(key), token);
     }
 
     @Override
