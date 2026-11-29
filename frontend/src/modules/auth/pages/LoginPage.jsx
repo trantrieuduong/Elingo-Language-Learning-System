@@ -54,6 +54,18 @@ const extractFieldErrors = (errors) => {
   return Object.keys(fieldErrors).length > 0 ? fieldErrors : null;
 };
 
+const AUTH_ONLY_PATHS = ['/login', '/signup', '/account-verification', '/reset-password'];
+
+function resolvePostLoginDestination(role) {
+  if (role === 'ADMIN') return '/admin';
+  const returnTo = window.history.state?.returnTo;
+  const isValidReturnTo =
+    typeof returnTo === 'string' &&
+    returnTo.startsWith('/') &&
+    !AUTH_ONLY_PATHS.some((p) => returnTo.startsWith(p));
+  return isValidReturnTo ? returnTo : '/dashboard';
+}
+
 function LoginPage({ onNavigate }) {
   const { t, i18n } = useTranslation('auth');
   const { login, loginWithGoogle } = useAuth();
@@ -91,7 +103,7 @@ function LoginPage({ onNavigate }) {
     setIsSubmitting(false);
 
     if (result.success) {
-      onNavigate?.(result.user?.role === 'ADMIN' ? '/admin' : '/dashboard');
+      onNavigate?.(resolvePostLoginDestination(result.user?.role));
       return;
     }
 
@@ -138,7 +150,7 @@ function LoginPage({ onNavigate }) {
       setIsGoogleSubmitting(false);
 
       if (result.success) {
-        if (onNavigate) onNavigate(result.user?.role === 'ADMIN' ? '/admin' : '/dashboard');
+        if (onNavigate) onNavigate(resolvePostLoginDestination(result.user?.role));
         return;
       }
 
