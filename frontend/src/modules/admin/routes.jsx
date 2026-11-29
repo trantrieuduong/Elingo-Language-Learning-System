@@ -25,7 +25,13 @@ export default function AdminRoutes({ currentPath, onNavigate }) {
 
   const renderPage = () => {
     const [pathname, queryString] = currentPath.split('?');
-    const searchParams = new URLSearchParams(queryString || '');
+    const rawSearch =
+      queryString !== undefined
+        ? queryString
+        : typeof window !== 'undefined'
+          ? window.location.search
+          : '';
+    const searchParams = new URLSearchParams(rawSearch);
 
     // 1. Nested topic detail: /admin/decks/{deck_id}/topics/{topic_id}
     const topicDetailMatch = pathname.match(/^\/admin\/decks\/(\d+)\/topics\/(\d+)$/);
