@@ -115,6 +115,9 @@ public interface UserCardStateRepository extends JpaRepository<UserCardState, Lo
               and (d.status = com.elingo.vocabulary.entity.DeckStatus.PUBLISHED
                    or (d.ownerType = com.elingo.vocabulary.entity.OwnerType.USER and d.owner.id = :userId))
               and (d.isPremium = false or :hasPremium = true)
+              and (:keywordPattern is null
+                   or lower(c.term) like :keywordPattern
+                   or lower(coalesce(c.translation, '')) like :keywordPattern)
             """,
             countQuery = """
             select count(s) from UserCardState s
@@ -126,9 +129,13 @@ public interface UserCardStateRepository extends JpaRepository<UserCardState, Lo
               and (d.status = com.elingo.vocabulary.entity.DeckStatus.PUBLISHED
                    or (d.ownerType = com.elingo.vocabulary.entity.OwnerType.USER and d.owner.id = :userId))
               and (d.isPremium = false or :hasPremium = true)
+              and (:keywordPattern is null
+                   or lower(c.term) like :keywordPattern
+                   or lower(coalesce(c.translation, '')) like :keywordPattern)
             """)
     Page<UserCardState> findAllStarred(@Param("userId") Long userId,
                                        @Param("hasPremium") boolean hasPremium,
+                                       @Param("keywordPattern") String keywordPattern,
                                        Pageable pageable);
 
     @Query(value = """
@@ -141,6 +148,9 @@ public interface UserCardStateRepository extends JpaRepository<UserCardState, Lo
               and (d.status = com.elingo.vocabulary.entity.DeckStatus.PUBLISHED
                    or (d.ownerType = com.elingo.vocabulary.entity.OwnerType.USER and d.owner.id = :userId))
               and (d.isPremium = false or :hasPremium = true)
+              and (:keywordPattern is null
+                   or lower(c.term) like :keywordPattern
+                   or lower(coalesce(c.translation, '')) like :keywordPattern)
             """,
             countQuery = """
             select count(s) from UserCardState s
@@ -152,8 +162,12 @@ public interface UserCardStateRepository extends JpaRepository<UserCardState, Lo
               and (d.status = com.elingo.vocabulary.entity.DeckStatus.PUBLISHED
                    or (d.ownerType = com.elingo.vocabulary.entity.OwnerType.USER and d.owner.id = :userId))
               and (d.isPremium = false or :hasPremium = true)
+              and (:keywordPattern is null
+                   or lower(c.term) like :keywordPattern
+                   or lower(coalesce(c.translation, '')) like :keywordPattern)
             """)
     Page<UserCardState> findAllHidden(@Param("userId") Long userId,
                                       @Param("hasPremium") boolean hasPremium,
+                                      @Param("keywordPattern") String keywordPattern,
                                       Pageable pageable);
 }

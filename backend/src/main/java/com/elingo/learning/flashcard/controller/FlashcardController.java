@@ -76,23 +76,25 @@ public class FlashcardController {
 
     @GetMapping("/stars")
     public ApiResponse<PageResponse<CardResponse>> getStarredCards(
+            @RequestParam(required = false) String keyword,
             @ParameterObject
             @PageableDefault(size = 20, sort = {"updatedAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable,
             @CurrentUserId Long currentUserId) {
         return ApiResponse.<PageResponse<CardResponse>>builder()
                 .success(true)
-                .data(cardStateService.getAllStarredCards(currentUserId, pageable))
+                .data(cardStateService.getAllStarredCards(currentUserId, keyword, pageable))
                 .build();
     }
 
     @GetMapping("/hidden")
     public ApiResponse<PageResponse<CardResponse>> getHiddenCards(
+            @RequestParam(required = false) String keyword,
             @ParameterObject
             @PageableDefault(size = 20, sort = {"updatedAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable,
             @CurrentUserId Long currentUserId) {
         return ApiResponse.<PageResponse<CardResponse>>builder()
                 .success(true)
-                .data(cardStateService.getAllHiddenCards(currentUserId, pageable))
+                .data(cardStateService.getAllHiddenCards(currentUserId, keyword, pageable))
                 .build();
     }
 }

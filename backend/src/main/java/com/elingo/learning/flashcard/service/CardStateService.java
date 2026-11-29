@@ -16,6 +16,6 @@ public interface CardStateService {
     void setStarred(Long userId, Long cardId, boolean starred);
     void setHidden(Long userId, Long cardId, boolean hidden);
     List<CardResponse> getDueCards(Long userId, int limit);
-    PageResponse<CardResponse> getAllStarredCards(Long userId, Pageable pageable);
-    PageResponse<CardResponse> getAllHiddenCards(Long userId, Pageable pageable);
+    PageResponse<CardResponse> getAllStarredCards(Long userId, String keyword, Pageable pageable);
+    PageResponse<CardResponse> getAllHiddenCards(Long userId, String keyword, Pageable pageable);
 }

@@ -12,6 +12,7 @@ import DeckListPage from './modules/vocabulary/pages/DeckListPage/DeckListPage';
 import TopicListPage from './modules/vocabulary/pages/TopicListPage/TopicListPage';
 import FlashcardStudyPage from './modules/learning/flashcard/pages/FlashcardStudyPage';
 import FlashcardReviewPage from './modules/learning/flashcard/pages/FlashcardReviewPage';
+import FlashcardListPage from './modules/learning/flashcard/pages/FlashcardListPage';
 import LessonListPage from './modules/learning/lesson/pages/LessonListPage';
 import DictationPage from './modules/learning/dictation/pages/DictationPage';
 import ShadowingPage from './modules/learning/shadowing/pages/ShadowingPage';
@@ -44,6 +45,7 @@ const AUTH_PATHS = ['/login', '/signup', '/account-verification', '/reset-passwo
 
 const PRIVATE_USER_PATHS = [
   '/dashboard',
+  '/flashcards',
   '/review',
   '/battle',
   '/speaking',
@@ -113,6 +115,11 @@ function App() {
 
     if (user && isAdminPath && !isAdmin) {
       navigate('/dashboard');
+      return;
+    }
+
+    if (user && isAdmin && currentPath === '/flashcards') {
+      navigate('/admin');
     }
   }, [currentPath, user, loading, isPrivateUserPath]);
 
@@ -235,6 +242,8 @@ function App() {
         return <PlaceholderPage title="Dashboard" path={currentPath} />;
       case '/lessons':
         return <LessonListPage onNavigate={navigate} />;
+      case '/flashcards':
+        return <FlashcardListPage onNavigate={navigate} />;
       case '/review':
         return <FlashcardReviewPage onNavigate={navigate} />;
       case '/battle':

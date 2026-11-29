@@ -44,7 +44,7 @@ describe('Header', () => {
   })
 
   // ─────────────────────────────────────────────────────────────
-  // Test gốc: giữ nguyên
+  // Original tests: preserved as-is
   // ─────────────────────────────────────────────────────────────
   it('language switch: toggles vi <-> en, updates UI text, <html lang> and persisted choice', async () => {
     const user = userEvent.setup()
@@ -69,8 +69,8 @@ describe('Header', () => {
   // ─────────────────────────────────────────────────────────────
   // Chung: brand, theme toggle, class theo path
   // ─────────────────────────────────────────────────────────────
-  describe('Brand, theme toggle và class', () => {
-    it('click brand điều hướng về "/"', async () => {
+  describe('Brand, theme toggle, and classes', () => {
+    it('navigates to "/" when clicking brand', async () => {
       const user = userEvent.setup()
       render(<Header onNavigate={mockNavigate} currentPath="/login" />)
 
@@ -78,7 +78,7 @@ describe('Header', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/')
     })
 
-    it('theme light: nút hiển thị "dark mode" và click gọi toggleTheme', async () => {
+    it('light theme: displays "dark_mode" icon and calls toggleTheme on click', async () => {
       const user = userEvent.setup()
       render(<Header onNavigate={mockNavigate} currentPath="/" />)
 
@@ -89,14 +89,14 @@ describe('Header', () => {
       expect(mockToggleTheme).toHaveBeenCalledTimes(1)
     })
 
-    it('theme dark: nút hiển thị "light mode"', () => {
+    it('dark theme: displays "light_mode" icon', () => {
       mockTheme(true)
       render(<Header onNavigate={mockNavigate} currentPath="/" />)
 
       expect(screen.getByText('light_mode').closest('button')).toHaveTextContent('light_mode')
     })
 
-    it('thêm class header--auth khi không ở trang chủ', () => {
+    it('adds header--auth class when not on home page', () => {
       const { container, rerender } = render(<Header onNavigate={mockNavigate} currentPath="/" />)
       expect(container.querySelector('header')).not.toHaveClass('header--auth')
 
@@ -108,8 +108,8 @@ describe('Header', () => {
   // ─────────────────────────────────────────────────────────────
   // Chưa đăng nhập
   // ─────────────────────────────────────────────────────────────
-  describe('Chưa đăng nhập', () => {
-    it('hiển thị nút login/signup, có hamburger khi ở các trang ngoài landing page, không có chuông/user menu', () => {
+  describe('Logged out', () => {
+    it('shows login/signup buttons and hamburger on non-landing pages, hides bell and user menu', () => {
       render(<Header onNavigate={mockNavigate} currentPath="/login" />)
 
       expect(screen.getByRole('button', { name: tr('nav:login') })).toBeInTheDocument()
@@ -118,7 +118,7 @@ describe('Header', () => {
       expect(getHeaderButton('.header__avatar')).not.toBeInTheDocument()
     })
 
-    it('click login / signup gọi onNavigate đúng path', async () => {
+    it('calls onNavigate with correct path when clicking login or signup', async () => {
       const user = userEvent.setup()
       render(<Header onNavigate={mockNavigate} currentPath="/" />)
 
@@ -129,7 +129,7 @@ describe('Header', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/signup')
     })
 
-    it('đánh dấu nút login/signup active theo currentPath', () => {
+    it('marks login/signup button as active based on currentPath', () => {
       const { rerender } = render(<Header onNavigate={mockNavigate} currentPath="/login" />)
       expect(screen.getByRole('button', { name: tr('nav:login') })).toHaveClass('btn-primary', 'header__auth-button--active')
       expect(screen.getByRole('button', { name: tr('nav:signup') })).toHaveClass('btn-secondary')
@@ -139,7 +139,7 @@ describe('Header', () => {
       expect(screen.getByRole('button', { name: tr('nav:login') })).toHaveClass('btn-secondary')
     })
 
-    it('hiển thị đầy đủ nav link khi chưa đăng nhập ở trang auth (/login)', () => {
+    it('displays full nav links when logged out on auth page (/login)', () => {
       render(<Header onNavigate={mockNavigate} currentPath="/login" />)
 
       const nav = getDesktopNav()
@@ -148,7 +148,7 @@ describe('Header', () => {
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:features')) })).toBeInTheDocument()
     })
 
-    it('không gắn scroll listener khi không ở trang chủ', () => {
+    it('does not attach scroll listener when not on home page', () => {
       const addSpy = vi.spyOn(window, 'addEventListener')
       render(<Header onNavigate={mockNavigate} currentPath="/login" />)
 
@@ -156,7 +156,7 @@ describe('Header', () => {
       addSpy.mockRestore()
     })
 
-    it('không gọi onNavigate được khi prop không truyền (không crash)', async () => {
+    it('does not crash when onNavigate prop is omitted', async () => {
       const user = userEvent.setup()
       render(<Header currentPath="/" />)
 
@@ -166,7 +166,7 @@ describe('Header', () => {
       expect(screen.getByRole('button', { name: tr('nav:login') })).toBeInTheDocument()
     })
 
-    it('ở trang chủ "/" khi chưa đăng nhập, nav vẫn đồng bộ và click home link dẫn về "/"', async () => {
+    it('keeps nav synced on home page "/" when logged out and navigates to "/" on home link click', async () => {
       const user = userEvent.setup()
       render(<Header onNavigate={mockNavigate} currentPath="/" />)
 
@@ -183,12 +183,12 @@ describe('Header', () => {
   // ─────────────────────────────────────────────────────────────
   // Đã đăng nhập
   // ─────────────────────────────────────────────────────────────
-  describe('Đã đăng nhập', () => {
+  describe('Logged in', () => {
     beforeEach(() => {
       mockAuth({ user: MOCK_USER })
     })
 
-    it('hiển thị 5 mục nav chính, chuông thông báo, user menu; ẩn login/signup', () => {
+    it('shows 5 main nav items, notification bell, user menu; hides login/signup', () => {
       render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
 
       const nav = getDesktopNav()
@@ -203,7 +203,7 @@ describe('Header', () => {
       expect(screen.queryByRole('button', { name: tr('nav:signup') })).not.toBeInTheDocument()
     })
 
-    it('hover hoặc click dropdown nav item mở menu và click sub-item gọi onNavigate với path tương ứng', async () => {
+    it('opens dropdown nav menu on hover/click and calls onNavigate with sub-item path on click', async () => {
       const user = userEvent.setup()
       render(<Header onNavigate={mockNavigate} currentPath="/dashboard" />)
 
@@ -219,7 +219,7 @@ describe('Header', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/speaking')
     })
 
-    it('active link khớp đúng path của dropdown sub-item và kích hoạt active trên parent button', () => {
+    it('matches active link to dropdown sub-item path and activates parent button', () => {
       const { rerender } = render(<Header onNavigate={mockNavigate} currentPath="/lessons" />)
       const nav = getDesktopNav()
 
@@ -233,7 +233,7 @@ describe('Header', () => {
       expect(within(nav).getByRole('link', { name: tr('nav:home') })).toHaveClass(ACTIVE_NAV)
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:learning')) })).not.toHaveClass(ACTIVE_NAV)
 
-      // Kiểm tra route lồng nhau: /community/my-posts chỉ active mục "Bài viết của tôi", không active nhầm mục "Bảng tin" (/community)
+      // Nested route check: /community/my-posts should only activate "My posts", not "Feed" (/community)
       rerender(<Header onNavigate={mockNavigate} currentPath="/community/my-posts" />)
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:community')) })).toHaveClass(ACTIVE_NAV)
       const communityBtn = within(nav).getByRole('button', { name: new RegExp(tr('nav:community')) })
@@ -246,7 +246,7 @@ describe('Header', () => {
       expect(feedLink).not.toHaveClass('header__dropdown-item--active')
     })
 
-    it('click chuông thông báo mở/đóng notification panel', async () => {
+    it('toggles notification panel when clicking notification bell', async () => {
       const user = userEvent.setup()
       render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
 
@@ -260,7 +260,7 @@ describe('Header', () => {
       expect(document.querySelector('.notification-panel')).not.toBeInTheDocument()
     })
 
-    it('không gắn scroll listener khi đã đăng nhập (kể cả ở "/")', () => {
+    it('does not attach scroll listener when logged in (even on "/")', () => {
       const addSpy = vi.spyOn(window, 'addEventListener')
       render(<Header onNavigate={mockNavigate} currentPath="/" />)
 
@@ -275,7 +275,7 @@ describe('Header', () => {
         return trigger
       }
 
-      it('mở/đóng dropdown khi click avatar', async () => {
+      it('opens/closes user dropdown when clicking avatar', async () => {
         const user = userEvent.setup()
         render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
         const trigger = getHeaderButton('.header__avatar')
@@ -290,7 +290,7 @@ describe('Header', () => {
         expect(screen.queryByText(MOCK_USER.email)).not.toBeInTheDocument()
       })
 
-      it('hiển thị email thay cho tên khi user không có fullName', async () => {
+      it('displays email as fallback when user has no fullName', async () => {
         mockAuth({ user: { ...MOCK_USER, fullName: undefined } })
         const user = userEvent.setup()
         render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
@@ -304,7 +304,7 @@ describe('Header', () => {
         ['profile', '/profile'],
         ['gamification', '/gamification'],
         ['premium', '/premium'],
-      ])('click "%s" điều hướng tới %s và đóng dropdown', async (key, path) => {
+      ])('clicking "%s" navigates to %s and closes dropdown', async (key, path) => {
         const user = userEvent.setup()
         render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
 
@@ -315,7 +315,7 @@ describe('Header', () => {
         expect(screen.queryByText(MOCK_USER.email)).not.toBeInTheDocument()
       })
 
-      it('click ra ngoài thì đóng dropdown, click bên trong thì giữ nguyên', async () => {
+      it('closes dropdown when clicking outside and keeps it open when clicking inside', async () => {
         const user = userEvent.setup()
         render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
 
@@ -328,7 +328,7 @@ describe('Header', () => {
         expect(screen.queryByText(MOCK_USER.email)).not.toBeInTheDocument()
       })
 
-      it('logout từ dropdown: đóng menu, gọi logout rồi điều hướng /login', async () => {
+      it('logout from dropdown: closes menu, calls logout, and navigates to /login', async () => {
         const user = userEvent.setup()
         render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
 
@@ -343,7 +343,7 @@ describe('Header', () => {
       })
     })
 
-    it('logout bằng nút icon trên header: gọi logout rồi điều hướng /login', async () => {
+    it('logout via header icon button: calls logout and navigates to /login', async () => {
       const user = userEvent.setup()
       render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
 
@@ -355,7 +355,7 @@ describe('Header', () => {
       })
     })
 
-    it('logout vẫn chạy bình thường khi không truyền onNavigate', async () => {
+    it('runs logout normally when onNavigate is omitted', async () => {
       const user = userEvent.setup()
       render(<Header currentPath="/learning" />)
 
@@ -367,7 +367,7 @@ describe('Header', () => {
     })
 
     describe('Mobile menu', () => {
-      it('hamburger mở và đóng menu khi click lần nữa', async () => {
+      it('hamburger opens and closes mobile menu on second click', async () => {
         const user = userEvent.setup()
         render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
 
@@ -383,7 +383,7 @@ describe('Header', () => {
         expect(getMobileNav()).not.toBeInTheDocument()
       })
 
-      it('mobile nav có các mục và nhóm dropdown, đánh dấu active và click thì điều hướng + đóng menu', async () => {
+      it('mobile nav renders items and dropdown groups, marks active, and navigates + closes menu on click', async () => {
         const user = userEvent.setup()
         render(<Header onNavigate={mockNavigate} currentPath="/lessons" />)
 
@@ -400,7 +400,7 @@ describe('Header', () => {
         expect(getMobileNav()).not.toBeInTheDocument()
       })
 
-      it('tự đóng mobile menu khi currentPath thay đổi', async () => {
+      it('automatically closes mobile menu when currentPath changes', async () => {
         const user = userEvent.setup()
         const { rerender } = render(<Header onNavigate={mockNavigate} currentPath="/lessons" />)
 
@@ -410,6 +410,49 @@ describe('Header', () => {
         rerender(<Header onNavigate={mockNavigate} currentPath="/battle" />)
         expect(getMobileNav()).not.toBeInTheDocument()
       })
+    })
+  })
+
+  describe('My flashcards item in Learning dropdown', () => {
+    it('does not display when logged out', () => {
+      render(<Header onNavigate={mockNavigate} currentPath="/" />)
+
+      const desktopNav = getDesktopNav()
+      const learningBtn = within(desktopNav).getByRole('button', { name: new RegExp(tr('nav:learning')) })
+      fireEvent.mouseEnter(learningBtn.closest('.header__nav-item'))
+
+      expect(within(desktopNav).queryByRole('link', { name: new RegExp(tr('nav:myFlashcards')) })).not.toBeInTheDocument()
+    })
+
+    it('does not display when user has ADMIN role', () => {
+      mockAuth({ user: { ...MOCK_USER, role: 'ADMIN' } })
+      render(<Header onNavigate={mockNavigate} currentPath="/" />)
+
+      const desktopNav = getDesktopNav()
+      const learningBtn = within(desktopNav).getByRole('button', { name: new RegExp(tr('nav:learning')) })
+      fireEvent.mouseEnter(learningBtn.closest('.header__nav-item'))
+
+      expect(within(desktopNav).queryByRole('link', { name: new RegExp(tr('nav:myFlashcards')) })).not.toBeInTheDocument()
+    })
+
+    it('displays when user has USER role, navigates to /flashcards, and marks active', async () => {
+      const user = userEvent.setup()
+      mockAuth({ user: MOCK_USER })
+      render(<Header onNavigate={mockNavigate} currentPath="/flashcards" />)
+
+      const desktopNav = getDesktopNav()
+      const learningBtn = within(desktopNav).getByRole('button', { name: new RegExp(tr('nav:learning')) })
+      expect(learningBtn).toHaveClass('header__nav-link--active')
+
+      fireEvent.mouseEnter(learningBtn.closest('.header__nav-item'))
+
+      const myFlashcardsLink = within(desktopNav).getByRole('link', {
+        name: new RegExp(tr('nav:myFlashcards')),
+      })
+      expect(myFlashcardsLink).toHaveClass('header__dropdown-item--active')
+
+      await user.click(myFlashcardsLink)
+      expect(mockNavigate).toHaveBeenCalledWith('/flashcards')
     })
   })
 })

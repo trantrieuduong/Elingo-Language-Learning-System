@@ -118,18 +118,27 @@ public class CardStateServiceImpl implements CardStateService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<CardResponse> getAllStarredCards(Long userId, Pageable pageable) {
+    public PageResponse<CardResponse> getAllStarredCards(Long userId, String keyword, Pageable pageable) {
         boolean hasPremium = premiumAccessService.hasActivePremium(userId);
-        Page<UserCardState> statePage = stateRepository.findAllStarred(userId, hasPremium, pageable);
+        Page<UserCardState> statePage = stateRepository.findAllStarred(
+                userId, hasPremium, normalizeKeywordPattern(keyword), pageable);
         return toCardResponsePage(statePage);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<CardResponse> getAllHiddenCards(Long userId, Pageable pageable) {
+    public PageResponse<CardResponse> getAllHiddenCards(Long userId, String keyword, Pageable pageable) {
         boolean hasPremium = premiumAccessService.hasActivePremium(userId);
-        Page<UserCardState> statePage = stateRepository.findAllHidden(userId, hasPremium, pageable);
+        Page<UserCardState> statePage = stateRepository.findAllHidden(
+                userId, hasPremium, normalizeKeywordPattern(keyword), pageable);
         return toCardResponsePage(statePage);
+    }
+
+    private String normalizeKeywordPattern(String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return null;
+        }
+        return "%" + keyword.trim().toLowerCase() + "%";
     }
 
     private PageResponse<CardResponse> toCardResponsePage(Page<UserCardState> statePage) {

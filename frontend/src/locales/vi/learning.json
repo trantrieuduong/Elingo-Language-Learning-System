@@ -65,6 +65,25 @@
     "studyCompleted": "Bạn đã học xong toàn bộ thẻ trong chủ đề này.",
     "upgradePremium": "Nâng cấp Premium"
   },
+  "flashcardList": {
+    "title": "Flashcard của tôi",
+    "subtitle": "Xem lại các flashcard của bạn",
+    "tabs": {
+      "starred": "Đã đánh dấu sao",
+      "hidden": "Đã thuộc"
+    },
+    "emptyStarredTitle": "Chưa có flashcard đánh dấu sao",
+    "emptyHiddenTitle": "Chưa có flashcard đã thuộc",
+    "emptyStarredDescription": "Các thẻ đã đánh dấu sao sẽ xuất hiện tại đây",
+    "emptyHiddenDescription": "Các thẻ đã thuộc sẽ xuất hiện tại đây",
+    "loadError": "Không thể tải danh sách flashcard",
+    "unstarSuccess": "Đã bỏ đánh dấu sao",
+    "unstarError": "Không thể bỏ đánh dấu sao",
+    "totalCards": "Tổng cộng: {{count}} flashcard",
+    "searchPlaceholder": "Tìm kiếm theo từ vựng hoặc nghĩa...",
+    "noSearchResultsTitle": "Không tìm thấy flashcard phù hợp",
+    "noSearchResults": "Không có thẻ nào khớp với \"{{query}}\"."
+  },
   "lessonList": {
     "dictation": "Dictation",
     "emptyDefault": "Chưa có bài học nào được đăng tải.",

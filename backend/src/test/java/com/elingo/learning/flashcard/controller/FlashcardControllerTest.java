@@ -231,7 +231,7 @@ class FlashcardControllerTest {
             );
             PageResponse<CardResponse> pageResponse = new PageResponse<>(List.of(cardResponse), 1, 20, 1, 1, true);
             Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
-            when(cardStateService.getAllStarredCards(USER_ID, expectedPageable)).thenReturn(pageResponse);
+            when(cardStateService.getAllStarredCards(USER_ID, null, expectedPageable)).thenReturn(pageResponse);
 
             mockMvc.perform(get("/flashcards/stars"))
                     .andExpect(status().isOk())
@@ -245,7 +245,21 @@ class FlashcardControllerTest {
                     .andExpect(jsonPath("$.data.totalPages").value(1))
                     .andExpect(jsonPath("$.data.isLast").value(true));
 
-            verify(cardStateService).getAllStarredCards(USER_ID, expectedPageable);
+            verify(cardStateService).getAllStarredCards(USER_ID, null, expectedPageable);
+        }
+
+        @Test
+        @DisplayName("should forward keyword param when searching starred cards")
+        void shouldForwardKeyword_whenSearchingStarredCards() throws Exception {
+            PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 20, 0, 0, true);
+            Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
+            when(cardStateService.getAllStarredCards(USER_ID, "hello", expectedPageable)).thenReturn(emptyPage);
+
+            mockMvc.perform(get("/flashcards/stars").param("keyword", "hello"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            verify(cardStateService).getAllStarredCards(USER_ID, "hello", expectedPageable);
         }
 
         @Test
@@ -253,7 +267,7 @@ class FlashcardControllerTest {
         void shouldReturnEmptyPage_whenNoStarredCards() throws Exception {
             PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 10, 0, 0, true);
             Pageable expectedPageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
-            when(cardStateService.getAllStarredCards(USER_ID, expectedPageable)).thenReturn(emptyPage);
+            when(cardStateService.getAllStarredCards(USER_ID, null, expectedPageable)).thenReturn(emptyPage);
 
             mockMvc.perform(get("/flashcards/stars")
                             .param("page", "1")
@@ -263,7 +277,7 @@ class FlashcardControllerTest {
                     .andExpect(jsonPath("$.data.content.length()").value(0))
                     .andExpect(jsonPath("$.data.totalElements").value(0));
 
-            verify(cardStateService).getAllStarredCards(USER_ID, expectedPageable);
+            verify(cardStateService).getAllStarredCards(USER_ID, null, expectedPageable);
         }
     }
 
@@ -282,7 +296,7 @@ class FlashcardControllerTest {
             );
             PageResponse<CardResponse> pageResponse = new PageResponse<>(List.of(cardResponse), 1, 20, 1, 1, true);
             Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
-            when(cardStateService.getAllHiddenCards(USER_ID, expectedPageable)).thenReturn(pageResponse);
+            when(cardStateService.getAllHiddenCards(USER_ID, null, expectedPageable)).thenReturn(pageResponse);
 
             mockMvc.perform(get("/flashcards/hidden"))
                     .andExpect(status().isOk())
@@ -293,7 +307,21 @@ class FlashcardControllerTest {
                     .andExpect(jsonPath("$.data.totalElements").value(1))
                     .andExpect(jsonPath("$.data.isLast").value(true));
 
-            verify(cardStateService).getAllHiddenCards(USER_ID, expectedPageable);
+            verify(cardStateService).getAllHiddenCards(USER_ID, null, expectedPageable);
+        }
+
+        @Test
+        @DisplayName("should forward keyword param when searching hidden cards")
+        void shouldForwardKeyword_whenSearchingHiddenCards() throws Exception {
+            PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 20, 0, 0, true);
+            Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
+            when(cardStateService.getAllHiddenCards(USER_ID, "world", expectedPageable)).thenReturn(emptyPage);
+
+            mockMvc.perform(get("/flashcards/hidden").param("keyword", "world"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            verify(cardStateService).getAllHiddenCards(USER_ID, "world", expectedPageable);
         }
 
         @Test
@@ -301,7 +329,7 @@ class FlashcardControllerTest {
         void shouldReturnEmptyPage_whenNoHiddenCards() throws Exception {
             PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 10, 0, 0, true);
             Pageable expectedPageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
-            when(cardStateService.getAllHiddenCards(USER_ID, expectedPageable)).thenReturn(emptyPage);
+            when(cardStateService.getAllHiddenCards(USER_ID, null, expectedPageable)).thenReturn(emptyPage);
 
             mockMvc.perform(get("/flashcards/hidden")
                             .param("page", "1")
@@ -311,7 +339,7 @@ class FlashcardControllerTest {
                     .andExpect(jsonPath("$.data.content.length()").value(0))
                     .andExpect(jsonPath("$.data.totalElements").value(0));
 
-            verify(cardStateService).getAllHiddenCards(USER_ID, expectedPageable);
+            verify(cardStateService).getAllHiddenCards(USER_ID, null, expectedPageable);
         }
     }
 }

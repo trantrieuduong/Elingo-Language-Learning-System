@@ -65,6 +65,25 @@
     "studyCompleted": "You have completed all flashcards in this topic.",
     "upgradePremium": "Upgrade to Premium"
   },
+  "flashcardList": {
+    "title": "My flashcards",
+    "subtitle": "Revisit your flashcards",
+    "tabs": {
+      "starred": "Starred",
+      "hidden": "Mastered"
+    },
+    "emptyStarredTitle": "No starred flashcards",
+    "emptyHiddenTitle": "No mastered flashcards",
+    "emptyStarredDescription": "Your starred flashcards will appear here",
+    "emptyHiddenDescription": "Your mastered flashcards will appear here",
+    "loadError": "Failed to load flashcards",
+    "unstarSuccess": "Flashcard unstarred",
+    "unstarError": "Failed to unstar flashcard",
+    "totalCards": "Total: {{count}} flashcards",
+    "searchPlaceholder": "Search by word or meaning...",
+    "noSearchResultsTitle": "No matching flashcards found",
+    "noSearchResults": "No flashcards matched \"{{query}}\"."
+  },
   "lessonList": {
     "dictation": "Dictation",
     "emptyDefault": "No lessons have been published yet.",
