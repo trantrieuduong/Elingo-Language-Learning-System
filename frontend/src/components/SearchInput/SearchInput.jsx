@@ -10,8 +10,18 @@ import './SearchInput.css';
  * @param {Function} onClear - Callback xóa nội dung tìm kiếm
  * @param {string} clearLabel - Nhãn truy cập cho nút xóa
  * @param {string} className - Class bổ sung cho wrapper
+ * @param {number} [maxLength] - Giới hạn số ký tự tối đa
  */
-function SearchInput({ id, placeholder, value, onChange, onClear, clearLabel, className = '' }) {
+function SearchInput({
+  id,
+  placeholder,
+  value,
+  onChange,
+  onClear,
+  clearLabel,
+  className = '',
+  maxLength,
+}) {
   return (
     <div className={`search-input ${className}`.trim()}>
       <input
@@ -21,6 +31,7 @@ function SearchInput({ id, placeholder, value, onChange, onClear, clearLabel, cl
         placeholder={placeholder}
         value={value}
         onChange={onChange}
+        maxLength={maxLength}
       />
       {value && onClear && (
         <button

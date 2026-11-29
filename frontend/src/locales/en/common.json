@@ -16,6 +16,8 @@
   "filter": {
     "clearFilters": "Clear filters",
     "level": "Level",
+    "maxCefr": "You can select up to {{max}} levels.",
+    "maxTags": "You can select up to {{max}} topics.",
     "topic": "Topic"
   },
   "firstFilesSelected": "Selected the first {{slots}} files to stay within the limit.",

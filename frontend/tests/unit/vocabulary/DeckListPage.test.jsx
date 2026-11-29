@@ -215,5 +215,72 @@ describe('DeckListPage (unit)', () => {
         expect(getDecksApi).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }))
       })
     })
+
+    it('limits search input to 100 characters to match backend validation', async () => {
+      const user = userEvent.setup()
+      render(<DeckListPage onNavigate={mockNavigate} />)
+
+      const searchInput = screen.getByPlaceholderText(tr('learning:deckList.searchPlaceholder'))
+      expect(searchInput).toHaveAttribute('maxLength', '100')
+
+      await user.click(searchInput)
+      await user.paste('a'.repeat(120))
+
+      expect(searchInput).toHaveValue('a'.repeat(100))
+    })
+
+    it('renders backend error message in EmptyState when getDecksApi returns HTTP 400', async () => {
+      getDecksApi.mockRejectedValueOnce({
+        response: {
+          status: 400,
+          data: { message: 'Yêu cầu không hợp lệ.' },
+        },
+      })
+
+      render(<DeckListPage onNavigate={mockNavigate} />)
+
+      expect(await screen.findByText('Yêu cầu không hợp lệ.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: tr('common:retry') })).toBeInTheDocument()
+    })
+
+    it('shows Toast and blocks selecting more than 6 CEFR levels', async () => {
+      const user = userEvent.setup()
+      const sevenCefrLevels = Array.from({ length: 7 }, (_, i) => ({
+        id: `cefr-${i + 1}`,
+        label: `L${i + 1}`,
+      }))
+      getCefrLevelsApi.mockResolvedValue({ success: true, data: sevenCefrLevels })
+
+      render(<DeckListPage onNavigate={mockNavigate} />)
+      await screen.findByRole('button', { name: 'L7' })
+
+      for (let i = 1; i <= 7; i += 1) {
+        await user.click(screen.getByRole('button', { name: `L${i}` }))
+      }
+
+      expect(await screen.findByText(tr('common:filter.maxCefr', { max: 6 }))).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'L6' })).toHaveClass('filter-pill--active')
+      expect(screen.getByRole('button', { name: 'L7' })).not.toHaveClass('filter-pill--active')
+    })
+
+    it('shows Toast and blocks selecting more than 10 tags', async () => {
+      const user = userEvent.setup()
+      const elevenTags = Array.from({ length: 11 }, (_, i) => ({
+        id: `tag-${i + 1}`,
+        label: `Tag ${i + 1}`,
+      }))
+      getTagsApi.mockResolvedValue({ success: true, data: elevenTags })
+
+      render(<DeckListPage onNavigate={mockNavigate} />)
+      await screen.findByRole('button', { name: 'Tag 11' })
+
+      for (let i = 1; i <= 11; i += 1) {
+        await user.click(screen.getByRole('button', { name: `Tag ${i}` }))
+      }
+
+      expect(await screen.findByText(tr('common:filter.maxTags', { max: 10 }))).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Tag 10' })).toHaveClass('filter-pill--active')
+      expect(screen.getByRole('button', { name: 'Tag 11' })).not.toHaveClass('filter-pill--active')
+    })
   })
 })
