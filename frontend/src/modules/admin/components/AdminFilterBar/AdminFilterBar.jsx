@@ -1,13 +1,20 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { SearchIcon } from '../icons/AdminIcons';
+import { SearchIcon, RefreshIcon } from '../icons/AdminIcons';
 import styles from './AdminFilterBar.module.css';
 
 /**
- * Ô tìm kiếm từ khóa chuẩn cho thanh bộ lọc Admin.
+ * Ô tìm kiếm từ khóa chuẩn cho thanh bộ lọc Admin (dùng với debounce ở trang cha).
  */
-export function AdminFilterSearch({ value, onChange, placeholder, ariaLabel, maxLength = 100 }) {
-  return (
+export function AdminFilterSearch({
+  value,
+  onChange,
+  placeholder,
+  ariaLabel,
+  label,
+  maxLength = 100,
+}) {
+  const control = (
     <div className={styles.searchBox}>
       <SearchIcon size={15} className={styles.searchIcon} />
       <input
@@ -17,8 +24,19 @@ export function AdminFilterSearch({ value, onChange, placeholder, ariaLabel, max
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        aria-label={ariaLabel || placeholder}
+        aria-label={ariaLabel || label || placeholder}
       />
+    </div>
+  );
+
+  if (!label) {
+    return control;
+  }
+
+  return (
+    <div className={`${styles.filterItem} ${styles.searchItem}`}>
+      <span className={styles.filterLabel}>{label}</span>
+      {control}
     </div>
   );
 }
@@ -28,19 +46,20 @@ AdminFilterSearch.propTypes = {
   onChange: PropTypes.func.isRequired,
   placeholder: PropTypes.string.isRequired,
   ariaLabel: PropTypes.string,
+  label: PropTypes.string,
   maxLength: PropTypes.number,
 };
 
 /**
  * Ô chọn (select) chuẩn cho thanh bộ lọc Admin.
  */
-export function AdminFilterSelect({ value, onChange, ariaLabel, options }) {
-  return (
+export function AdminFilterSelect({ value, onChange, ariaLabel, label, options }) {
+  const control = (
     <select
       className={styles.selectInput}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel || label}
     >
       {options.map((opt) => (
         <option key={String(opt.value)} value={opt.value}>
@@ -49,12 +68,24 @@ export function AdminFilterSelect({ value, onChange, ariaLabel, options }) {
       ))}
     </select>
   );
+
+  if (!label) {
+    return control;
+  }
+
+  return (
+    <div className={styles.filterItem}>
+      <span className={styles.filterLabel}>{label}</span>
+      {control}
+    </div>
+  );
 }
 
 AdminFilterSelect.propTypes = {
   value: PropTypes.string.isRequired,
   onChange: PropTypes.func.isRequired,
   ariaLabel: PropTypes.string.isRequired,
+  label: PropTypes.string,
   options: PropTypes.arrayOf(
     PropTypes.shape({
       value: PropTypes.string.isRequired,
@@ -66,8 +97,8 @@ AdminFilterSelect.propTypes = {
 /**
  * Ô nhập số ID dương chuẩn cho thanh bộ lọc Admin.
  */
-export function AdminFilterNumber({ value, onChange, placeholder, ariaLabel }) {
-  return (
+export function AdminFilterNumber({ value, onChange, placeholder, ariaLabel, label }) {
+  const control = (
     <input
       type="number"
       min="1"
@@ -76,8 +107,19 @@ export function AdminFilterNumber({ value, onChange, placeholder, ariaLabel }) {
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      aria-label={ariaLabel || placeholder}
+      aria-label={ariaLabel || label || placeholder}
     />
+  );
+
+  if (!label) {
+    return control;
+  }
+
+  return (
+    <div className={styles.filterItem}>
+      <span className={styles.filterLabel}>{label}</span>
+      {control}
+    </div>
   );
 }
 
@@ -86,73 +128,92 @@ AdminFilterNumber.propTypes = {
   onChange: PropTypes.func.isRequired,
   placeholder: PropTypes.string.isRequired,
   ariaLabel: PropTypes.string,
+  label: PropTypes.string,
 };
 
 /**
  * Thanh bộ lọc dùng chung cho các trang quản trị Admin.
- * Hàng trên nhận children (các trường lọc đặc thù); hàng dưới chuẩn hóa khoảng ngày, sắp xếp, nút Áp dụng/Đặt lại và thông báo lỗi.
+ * Tìm kiếm từ khóa/ID dùng debounce ở trang cha; không có nút Tìm kiếm/Áp dụng, chỉ có nút Xóa bộ lọc.
  */
 export default function AdminFilterBar({
   children,
-  fromLabel,
-  fromValue,
+  showDateRange = true,
+  fromLabel = '',
+  fromValue = '',
   onFromChange,
-  toLabel,
-  toValue,
+  toLabel = '',
+  toValue = '',
   onToChange,
-  sortValue,
+  showSort = true,
+  sortValue = '',
   onSortChange,
-  sortLabel,
-  sortOptions,
-  applyLabel,
+  sortLabel = '',
+  sortOptions = [],
   resetLabel,
   filterError,
   errorVariant = 'text',
-  onApply,
   onReset,
+  loading = false,
 }) {
+  const hasSecondRow = showDateRange || showSort;
+
+  const resetButton = (
+    <button
+      type="button"
+      className={styles.resetBtn}
+      onClick={onReset}
+      disabled={loading}
+    >
+      <RefreshIcon size={15} />
+      <span>{resetLabel}</span>
+    </button>
+  );
+
   return (
-    <form className={styles.filterCard} onSubmit={onApply}>
-      <div className={styles.filterRow}>{children}</div>
-
+    <div className={styles.filterCard}>
       <div className={styles.filterRow}>
-        <div className={styles.dateGroup}>
-          <label className={styles.dateLabel}>
-            <span>{fromLabel}</span>
-            <input
-              type="date"
-              className={styles.dateInput}
-              value={fromValue}
-              onChange={(e) => onFromChange(e.target.value)}
-            />
-          </label>
-          <label className={styles.dateLabel}>
-            <span>{toLabel}</span>
-            <input
-              type="date"
-              className={styles.dateInput}
-              value={toValue}
-              onChange={(e) => onToChange(e.target.value)}
-            />
-          </label>
-        </div>
-
-        <AdminFilterSelect
-          value={sortValue}
-          onChange={onSortChange}
-          ariaLabel={sortLabel}
-          options={sortOptions}
-        />
-
-        <div className={styles.buttonGroup}>
-          <button type="submit" className={styles.applyBtn}>
-            {applyLabel}
-          </button>
-          <button type="button" className={styles.resetBtn} onClick={onReset}>
-            {resetLabel}
-          </button>
-        </div>
+        {children}
+        {!hasSecondRow && <div className={styles.buttonGroup}>{resetButton}</div>}
       </div>
+
+      {hasSecondRow && (
+        <div className={styles.filterRow}>
+          {showDateRange && (
+            <div className={styles.dateGroup}>
+              <label className={styles.filterItem}>
+                <span className={styles.filterLabel}>{fromLabel}</span>
+                <input
+                  type="date"
+                  className={styles.dateInput}
+                  value={fromValue}
+                  onChange={(e) => onFromChange?.(e.target.value)}
+                />
+              </label>
+              <label className={styles.filterItem}>
+                <span className={styles.filterLabel}>{toLabel}</span>
+                <input
+                  type="date"
+                  className={styles.dateInput}
+                  value={toValue}
+                  onChange={(e) => onToChange?.(e.target.value)}
+                />
+              </label>
+            </div>
+          )}
+
+          {showSort && (
+            <AdminFilterSelect
+              value={sortValue}
+              onChange={(val) => onSortChange?.(val)}
+              ariaLabel={sortLabel}
+              label={sortLabel}
+              options={sortOptions}
+            />
+          )}
+
+          <div className={styles.buttonGroup}>{resetButton}</div>
+        </div>
+      )}
 
       {filterError &&
         (errorVariant === 'banner' ? (
@@ -160,31 +221,32 @@ export default function AdminFilterBar({
         ) : (
           <p className={styles.filterError}>{filterError}</p>
         ))}
-    </form>
+    </div>
   );
 }
 
 AdminFilterBar.propTypes = {
   children: PropTypes.node.isRequired,
-  fromLabel: PropTypes.string.isRequired,
-  fromValue: PropTypes.string.isRequired,
-  onFromChange: PropTypes.func.isRequired,
-  toLabel: PropTypes.string.isRequired,
-  toValue: PropTypes.string.isRequired,
-  onToChange: PropTypes.func.isRequired,
-  sortValue: PropTypes.string.isRequired,
-  onSortChange: PropTypes.func.isRequired,
-  sortLabel: PropTypes.string.isRequired,
+  showDateRange: PropTypes.bool,
+  fromLabel: PropTypes.string,
+  fromValue: PropTypes.string,
+  onFromChange: PropTypes.func,
+  toLabel: PropTypes.string,
+  toValue: PropTypes.string,
+  onToChange: PropTypes.func,
+  showSort: PropTypes.bool,
+  sortValue: PropTypes.string,
+  onSortChange: PropTypes.func,
+  sortLabel: PropTypes.string,
   sortOptions: PropTypes.arrayOf(
     PropTypes.shape({
       value: PropTypes.string.isRequired,
       label: PropTypes.string.isRequired,
     }),
-  ).isRequired,
-  applyLabel: PropTypes.string.isRequired,
+  ),
   resetLabel: PropTypes.string.isRequired,
   filterError: PropTypes.string,
   errorVariant: PropTypes.oneOf(['text', 'banner']),
-  onApply: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
+  loading: PropTypes.bool,
 };

@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   BookOpenIcon,
   RefreshIcon,
@@ -39,11 +40,13 @@ export default function LessonListPage({ onNavigate }) {
 
   // Filter state
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebouncedValue(keyword, 400);
   const [status, setStatus] = useState('');
   const [isPremium, setIsPremium] = useState('');
   const [tagId, setTagId] = useState('');
   const [cefrId, setCefrId] = useState('');
   const [page, setPage] = useState(1);
+  const isFirstKeywordMount = useRef(true);
 
   // Catalogs
   const [tags, setTags] = useState([]);
@@ -91,7 +94,7 @@ export default function LessonListPage({ onNavigate }) {
         setError(null);
 
         const res = await fetchAdminLessons({
-          keyword: keyword.trim() || undefined,
+          keyword: debouncedKeyword.trim() || undefined,
           status: status || undefined,
           isPremium: isPremium === '' ? undefined : isPremium === 'true',
           tagIds: tagId ? [Number(tagId)] : undefined,
@@ -109,8 +112,16 @@ export default function LessonListPage({ onNavigate }) {
         setRefreshing(false);
       }
     },
-    [keyword, status, isPremium, tagId, cefrId, page, t]
+    [debouncedKeyword, status, isPremium, tagId, cefrId, page, t]
   );
+
+  useEffect(() => {
+    if (isFirstKeywordMount.current) {
+      isFirstKeywordMount.current = false;
+      return;
+    }
+    setPage(1);
+  }, [debouncedKeyword]);
 
   useEffect(() => {
     void loadLessons();

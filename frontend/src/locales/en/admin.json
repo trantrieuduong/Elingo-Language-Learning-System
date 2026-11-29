@@ -245,6 +245,7 @@
     "filter": "Filter",
     "apply": "Apply",
     "reset": "Reset",
+    "clearFilters": "Clear filters",
     "cancel": "Cancel",
     "save": "Save Changes",
     "actions": "Actions",

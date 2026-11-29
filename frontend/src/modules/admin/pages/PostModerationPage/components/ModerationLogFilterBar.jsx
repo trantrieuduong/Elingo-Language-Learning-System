@@ -23,8 +23,8 @@ export default function ModerationLogFilterBar({
   sort,
   onSortChange,
   filterError,
-  onApply,
   onReset,
+  loading = false,
 }) {
   const { t } = useTranslation('admin');
 
@@ -61,30 +61,33 @@ export default function ModerationLogFilterBar({
       onSortChange={onSortChange}
       sortLabel={t('postModeration.filter.sortLabel')}
       sortOptions={sortOptions}
-      applyLabel={t('postModeration.filter.apply')}
-      resetLabel={t('postModeration.filter.reset')}
+      resetLabel={t('common.clearFilters')}
       filterError={filterError}
-      onApply={onApply}
       onReset={onReset}
+      loading={loading}
     >
       <AdminFilterNumber
+        label={t('postModeration.logs.postIdPlaceholder')}
         value={postId}
         onChange={onPostIdChange}
         placeholder={t('postModeration.logs.postIdPlaceholder')}
       />
       <AdminFilterSelect
+        label={t('postModeration.logs.columns.actor')}
         value={actorType}
         onChange={onActorTypeChange}
         ariaLabel={t('postModeration.logs.columns.actor')}
         options={actorTypeOptions}
       />
       <AdminFilterSelect
+        label={t('postModeration.logs.columns.action')}
         value={action}
         onChange={onActionChange}
         ariaLabel={t('postModeration.logs.columns.action')}
         options={actionOptions}
       />
       <AdminFilterSearch
+        label={t('postModeration.logs.aiLabelPlaceholder')}
         value={aiLabel}
         onChange={onAiLabelChange}
         placeholder={t('postModeration.logs.aiLabelPlaceholder')}
@@ -109,6 +112,6 @@ ModerationLogFilterBar.propTypes = {
   sort: PropTypes.string.isRequired,
   onSortChange: PropTypes.func.isRequired,
   filterError: PropTypes.string,
-  onApply: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
+  loading: PropTypes.bool,
 };

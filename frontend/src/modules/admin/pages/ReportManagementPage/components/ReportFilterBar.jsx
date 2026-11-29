@@ -22,8 +22,8 @@ export default function ReportFilterBar({
   sort,
   onSortChange,
   filterError,
-  onApply,
   onReset,
+  loading = false,
 }) {
   const { t } = useTranslation('admin');
 
@@ -62,30 +62,33 @@ export default function ReportFilterBar({
       onSortChange={onSortChange}
       sortLabel={t('reports.filter.sortLabel')}
       sortOptions={sortOptions}
-      applyLabel={t('reports.filter.apply')}
-      resetLabel={t('reports.filter.reset')}
+      resetLabel={t('common.clearFilters')}
       filterError={filterError}
-      onApply={onApply}
       onReset={onReset}
+      loading={loading}
     >
       <AdminFilterSelect
+        label={t('reports.columns.status')}
         value={status}
         onChange={onStatusChange}
         ariaLabel={t('reports.columns.status')}
         options={statusOptions}
       />
       <AdminFilterSelect
+        label={t('reports.columns.targetType')}
         value={targetType}
         onChange={onTargetTypeChange}
         ariaLabel={t('reports.columns.targetType')}
         options={targetTypeOptions}
       />
       <AdminFilterNumber
+        label={t('reports.filter.reporterIdPlaceholder')}
         value={reporterId}
         onChange={onReporterIdChange}
         placeholder={t('reports.filter.reporterIdPlaceholder')}
       />
       <AdminFilterNumber
+        label={t('reports.filter.targetIdPlaceholder')}
         value={targetId}
         onChange={onTargetIdChange}
         placeholder={t('reports.filter.targetIdPlaceholder')}
@@ -110,6 +113,6 @@ ReportFilterBar.propTypes = {
   sort: PropTypes.string.isRequired,
   onSortChange: PropTypes.func.isRequired,
   filterError: PropTypes.string,
-  onApply: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
+  loading: PropTypes.bool,
 };

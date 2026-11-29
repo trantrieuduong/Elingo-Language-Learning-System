@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   ActivityIcon,
   RefreshIcon,
@@ -46,32 +47,21 @@ export default function WebhookLogPage({ initialTransactionId = '', onNavigate: 
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
 
   const [providerId, setProviderId] = useState('');
+  const debouncedProviderId = useDebouncedValue(providerId, 400);
   const [transactionId, setTransactionId] = useState(initialTransactionId);
+  const debouncedTransactionId = useDebouncedValue(transactionId, 400);
   const [status, setStatus] = useState('');
   const [signatureValid, setSignatureValid] = useState('');
   const [receivedFrom, setReceivedFrom] = useState('');
   const [receivedTo, setReceivedTo] = useState('');
   const [sort, setSort] = useState('receivedAt,desc');
   const [filterError, setFilterError] = useState('');
-
-  const [appliedFilters, setAppliedFilters] = useState({
-    providerId: '',
-    transactionId: initialTransactionId,
-    status: '',
-    signatureValid: '',
-    receivedFrom: '',
-    receivedTo: '',
-    sort: 'receivedAt,desc',
-  });
+  const isFirstFilterMount = useRef(true);
 
   // Đồng bộ khi chuyển từ chi tiết giao dịch sang với query ?transactionId=...
   useEffect(() => {
     setTransactionId(initialTransactionId);
     setPage(1);
-    setAppliedFilters((prev) => ({
-      ...prev,
-      transactionId: initialTransactionId,
-    }));
   }, [initialTransactionId]);
 
   const [page, setPage] = useState(1);
@@ -93,6 +83,12 @@ export default function WebhookLogPage({ initialTransactionId = '', onNavigate: 
 
   const loadLogs = useCallback(
     async (isManualRefresh = false) => {
+      if (!isValidDateRange(receivedFrom, receivedTo)) {
+        setFilterError(t('premiumWebhookLogs.errors.invalidDateRange'));
+        return;
+      }
+      setFilterError('');
+
       try {
         if (isManualRefresh) {
           setRefreshing(true);
@@ -102,7 +98,13 @@ export default function WebhookLogPage({ initialTransactionId = '', onNavigate: 
         setError(null);
 
         const res = await searchWebhookLogs({
-          ...appliedFilters,
+          providerId: debouncedProviderId,
+          transactionId: debouncedTransactionId,
+          status,
+          signatureValid,
+          receivedFrom,
+          receivedTo,
+          sort,
           page,
           size: pageSize,
         });
@@ -114,31 +116,38 @@ export default function WebhookLogPage({ initialTransactionId = '', onNavigate: 
         setRefreshing(false);
       }
     },
-    [appliedFilters, page]
-  );
-
-  useEffect(() => {
-    void loadLogs(false);
-  }, [loadLogs]);
-
-  const handleApplyFilters = (e) => {
-    if (e) e.preventDefault();
-    if (!isValidDateRange(receivedFrom, receivedTo)) {
-      setFilterError(t('premiumWebhookLogs.errors.invalidDateRange'));
-      return;
-    }
-    setFilterError('');
-    setPage(1);
-    setAppliedFilters({
-      providerId,
-      transactionId,
+    [
+      debouncedProviderId,
+      debouncedTransactionId,
       status,
       signatureValid,
       receivedFrom,
       receivedTo,
       sort,
-    });
-  };
+      page,
+      t,
+    ]
+  );
+
+  useEffect(() => {
+    if (isFirstFilterMount.current) {
+      isFirstFilterMount.current = false;
+      return;
+    }
+    setPage(1);
+  }, [
+    debouncedProviderId,
+    debouncedTransactionId,
+    status,
+    signatureValid,
+    receivedFrom,
+    receivedTo,
+    sort,
+  ]);
+
+  useEffect(() => {
+    void loadLogs(false);
+  }, [loadLogs]);
 
   const handleResetFilters = () => {
     setProviderId('');
@@ -150,15 +159,6 @@ export default function WebhookLogPage({ initialTransactionId = '', onNavigate: 
     setSort('receivedAt,desc');
     setFilterError('');
     setPage(1);
-    setAppliedFilters({
-      providerId: '',
-      transactionId: '',
-      status: '',
-      signatureValid: '',
-      receivedFrom: '',
-      receivedTo: '',
-      sort: 'receivedAt,desc',
-    });
   };
 
   const renderStatusBadge = useCallback(
@@ -306,8 +306,8 @@ export default function WebhookLogPage({ initialTransactionId = '', onNavigate: 
         sort={sort}
         onSortChange={setSort}
         filterError={filterError}
-        onApply={handleApplyFilters}
         onReset={handleResetFilters}
+        loading={loading || refreshing}
       />
 
       {error ? (

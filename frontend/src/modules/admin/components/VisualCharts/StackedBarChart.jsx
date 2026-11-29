@@ -115,7 +115,10 @@ export default function StackedBarChart({ data = [], keys = [], height = 240, em
         {/* X Axis labels */}
         {data.map((d, index) => {
           const step = Math.max(1, Math.floor(data.length / 7));
-          if (index % step !== 0 && index !== data.length - 1) return null;
+          const minGapToLast = step === 1 ? 0 : Math.max(2, Math.ceil(step / 2));
+          const isLast = index === data.length - 1;
+          const isStepTick = index % step === 0 && data.length - 1 - index >= minGapToLast;
+          if (!isLast && !isStepTick) return null;
           const x =
             padding.left +
             (index / (data.length - 1 || 1)) * (chartWidth - barWidth) +

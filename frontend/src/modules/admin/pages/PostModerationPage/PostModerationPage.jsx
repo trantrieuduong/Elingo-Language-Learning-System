@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   ActivityIcon,
   CheckCircleIcon,
@@ -72,22 +73,16 @@ export default function PostModerationPage({ initialPostId = '' }) {
 
   // Tab 1: Posts filter state (mặc định NEEDS_REVIEW)
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebouncedValue(keyword, 400);
   const [status, setStatus] = useState(DEFAULT_POST_STATUS);
   const [groupId, setGroupId] = useState('');
   const [userId, setUserId] = useState('');
+  const debouncedUserId = useDebouncedValue(userId, 400);
   const [createdFrom, setCreatedFrom] = useState('');
   const [createdTo, setCreatedTo] = useState('');
   const [sort, setSort] = useState('createdAt,desc');
   const [postFilterError, setPostFilterError] = useState('');
-  const [appliedPostFilters, setAppliedPostFilters] = useState({
-    keyword: '',
-    status: DEFAULT_POST_STATUS,
-    groupId: '',
-    userId: '',
-    createdFrom: '',
-    createdTo: '',
-    sort: 'createdAt,desc',
-  });
+  const isFirstPostFilterMount = useRef(true);
   const [postPage, setPostPage] = useState(1);
   const [postData, setPostData] = useState({
     content: [],
@@ -102,22 +97,16 @@ export default function PostModerationPage({ initialPostId = '' }) {
 
   // Tab 2: Logs filter state
   const [logPostId, setLogPostId] = useState('');
+  const debouncedLogPostId = useDebouncedValue(logPostId, 400);
   const [logActorType, setLogActorType] = useState('');
   const [logAction, setLogAction] = useState('');
   const [logAiLabel, setLogAiLabel] = useState('');
+  const debouncedLogAiLabel = useDebouncedValue(logAiLabel, 400);
   const [logCreatedFrom, setLogCreatedFrom] = useState('');
   const [logCreatedTo, setLogCreatedTo] = useState('');
   const [logSort, setLogSort] = useState('createdAt,desc');
   const [logFilterError, setLogFilterError] = useState('');
-  const [appliedLogFilters, setAppliedLogFilters] = useState({
-    postId: '',
-    actorType: '',
-    action: '',
-    aiLabel: '',
-    createdFrom: '',
-    createdTo: '',
-    sort: 'createdAt,desc',
-  });
+  const isFirstLogFilterMount = useRef(true);
   const [logPage, setLogPage] = useState(1);
   const [logData, setLogData] = useState({
     content: [],
@@ -158,12 +147,24 @@ export default function PostModerationPage({ initialPostId = '' }) {
   }, []);
 
   const fetchPosts = useCallback(async (isRefresh = false) => {
+    if (!isValidDateRange(createdFrom, createdTo)) {
+      setPostFilterError(t('postModeration.filter.invalidDateRange'));
+      return;
+    }
+    setPostFilterError('');
+
     if (isRefresh) setRefreshing(true);
     else setPostLoading(true);
     setPostError(null);
     try {
       const result = await searchModerationPosts({
-        ...appliedPostFilters,
+        keyword: debouncedKeyword,
+        status,
+        groupId,
+        userId: debouncedUserId,
+        createdFrom,
+        createdTo,
+        sort,
         page: postPage,
         size: 20,
       });
@@ -174,15 +175,27 @@ export default function PostModerationPage({ initialPostId = '' }) {
       setPostLoading(false);
       setRefreshing(false);
     }
-  }, [appliedPostFilters, postPage]);
+  }, [debouncedKeyword, status, groupId, debouncedUserId, createdFrom, createdTo, sort, postPage, t]);
 
   const fetchLogs = useCallback(async (isRefresh = false) => {
+    if (!isValidDateRange(logCreatedFrom, logCreatedTo)) {
+      setLogFilterError(t('postModeration.filter.invalidDateRange'));
+      return;
+    }
+    setLogFilterError('');
+
     if (isRefresh) setRefreshing(true);
     else setLogLoading(true);
     setLogError(null);
     try {
       const result = await searchModerationLogs({
-        ...appliedLogFilters,
+        postId: debouncedLogPostId,
+        actorType: logActorType,
+        action: logAction,
+        aiLabel: debouncedLogAiLabel,
+        createdFrom: logCreatedFrom,
+        createdTo: logCreatedTo,
+        sort: logSort,
         page: logPage,
         size: 20,
       });
@@ -193,7 +206,41 @@ export default function PostModerationPage({ initialPostId = '' }) {
       setLogLoading(false);
       setRefreshing(false);
     }
-  }, [appliedLogFilters, logPage]);
+  }, [
+    debouncedLogPostId,
+    logActorType,
+    logAction,
+    debouncedLogAiLabel,
+    logCreatedFrom,
+    logCreatedTo,
+    logSort,
+    logPage,
+    t,
+  ]);
+
+  useEffect(() => {
+    if (isFirstPostFilterMount.current) {
+      isFirstPostFilterMount.current = false;
+      return;
+    }
+    setPostPage(1);
+  }, [debouncedKeyword, status, groupId, debouncedUserId, createdFrom, createdTo, sort]);
+
+  useEffect(() => {
+    if (isFirstLogFilterMount.current) {
+      isFirstLogFilterMount.current = false;
+      return;
+    }
+    setLogPage(1);
+  }, [
+    debouncedLogPostId,
+    logActorType,
+    logAction,
+    debouncedLogAiLabel,
+    logCreatedFrom,
+    logCreatedTo,
+    logSort,
+  ]);
 
   useEffect(() => {
     if (activeTab === 'posts') {
@@ -202,33 +249,6 @@ export default function PostModerationPage({ initialPostId = '' }) {
       void fetchLogs();
     }
   }, [activeTab, fetchPosts, fetchLogs]);
-
-  const handleApplyPostFilters = (e) => {
-    e.preventDefault();
-    if (!isValidDateRange(createdFrom, createdTo)) {
-      setPostFilterError(t('postModeration.filter.invalidDateRange'));
-      return;
-    }
-    setPostFilterError('');
-    setPageResetAndApplyPosts({
-      keyword,
-      status,
-      groupId,
-      userId,
-      createdFrom,
-      createdTo,
-      sort,
-    });
-  };
-
-  const setPageResetAndApplyPosts = (nextFilters) => {
-    setPageForPosts(nextFilters);
-  };
-
-  const setPageForPosts = (nextFilters) => {
-    setPostPage(1);
-    setAppliedPostFilters(nextFilters);
-  };
 
   const handleResetPostFilters = () => {
     setKeyword('');
@@ -239,34 +259,7 @@ export default function PostModerationPage({ initialPostId = '' }) {
     setCreatedTo('');
     setSort('createdAt,desc');
     setPostFilterError('');
-    setPageForPosts({
-      keyword: '',
-      status: DEFAULT_POST_STATUS,
-      groupId: '',
-      userId: '',
-      createdFrom: '',
-      createdTo: '',
-      sort: 'createdAt,desc',
-    });
-  };
-
-  const handleApplyLogFilters = (e) => {
-    e.preventDefault();
-    if (!isValidDateRange(logCreatedFrom, logCreatedTo)) {
-      setLogFilterError(t('postModeration.filter.invalidDateRange'));
-      return;
-    }
-    setLogFilterError('');
-    setLogPage(1);
-    setAppliedLogFilters({
-      postId: logPostId,
-      actorType: logActorType,
-      action: logAction,
-      aiLabel: logAiLabel,
-      createdFrom: logCreatedFrom,
-      createdTo: logCreatedTo,
-      sort: logSort,
-    });
+    setPostPage(1);
   };
 
   const handleResetLogFilters = () => {
@@ -279,15 +272,6 @@ export default function PostModerationPage({ initialPostId = '' }) {
     setLogSort('createdAt,desc');
     setLogFilterError('');
     setLogPage(1);
-    setAppliedLogFilters({
-      postId: '',
-      actorType: '',
-      action: '',
-      aiLabel: '',
-      createdFrom: '',
-      createdTo: '',
-      sort: 'createdAt,desc',
-    });
   };
 
   const handleDecisionSuccess = (mode) => {
@@ -576,8 +560,8 @@ export default function PostModerationPage({ initialPostId = '' }) {
             sort={sort}
             onSortChange={setSort}
             filterError={postFilterError}
-            onApply={handleApplyPostFilters}
             onReset={handleResetPostFilters}
+            loading={postLoading || refreshing}
           />
 
           {postError ? (
@@ -620,8 +604,8 @@ export default function PostModerationPage({ initialPostId = '' }) {
             sort={logSort}
             onSortChange={setLogSort}
             filterError={logFilterError}
-            onApply={handleApplyLogFilters}
             onReset={handleResetLogFilters}
+            loading={logLoading || refreshing}
           />
 
           {logError ? (

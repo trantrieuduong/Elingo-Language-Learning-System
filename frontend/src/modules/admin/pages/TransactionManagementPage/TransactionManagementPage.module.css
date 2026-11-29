@@ -236,6 +236,7 @@
 .actionBtn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   height: 30px;
   padding: 0 9px;
@@ -245,8 +246,14 @@
   color: var(--adm-text-main);
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.actionBtn svg {
+  flex-shrink: 0;
 }
 
 .actionBtn:hover {
@@ -268,4 +275,15 @@
 
 .dangerBtn:hover {
   background: var(--adm-badge-red-bg);
+}
+
+@media (max-width: 1024px) {
+  .actionBtn {
+    width: 30px;
+    padding: 0;
+  }
+
+  .actionBtn span {
+    display: none;
+  }
 }

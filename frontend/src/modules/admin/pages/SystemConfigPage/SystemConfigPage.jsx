@@ -3,9 +3,12 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import AdminFilterBar, {
+  AdminFilterSearch,
+  AdminFilterSelect,
+} from '../../components/AdminFilterBar/AdminFilterBar';
 import {
   RefreshIcon,
-  SearchIcon,
   EditIcon,
   ShieldCheckIcon,
 } from '../../components/icons/AdminIcons';
@@ -13,6 +16,7 @@ import {
   fetchSystemConfigs,
   fetchConfigModules,
 } from '../../services/adminSystemConfigApi';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import ConfigEditModal from './components/ConfigEditModal';
 import styles from './SystemConfigPage.module.css';
 
@@ -22,6 +26,7 @@ export default function SystemConfigPage({ onNavigate: _onNavigate }) {
   // Filter state
   const [selectedModule, setSelectedModule] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
 
   // Data & loading state
   const [configs, setConfigs] = useState([]);
@@ -76,18 +81,23 @@ export default function SystemConfigPage({ onNavigate: _onNavigate }) {
     void loadConfigs(false);
   }, [loadConfigs]);
 
-  // Client-side quick search filter
+  // Client-side quick search filter (debounced)
   const filteredConfigs = useMemo(() => {
-    if (!searchQuery.trim()) {
+    if (!debouncedSearchQuery.trim()) {
       return configs;
     }
-    const q = searchQuery.toLowerCase().trim();
+    const q = debouncedSearchQuery.toLowerCase().trim();
     return configs.filter(
       (c) =>
         (c.configKey && c.configKey.toLowerCase().includes(q)) ||
         (c.description && c.description.toLowerCase().includes(q))
     );
-  }, [configs, searchQuery]);
+  }, [configs, debouncedSearchQuery]);
+
+  const handleResetFilters = () => {
+    setSelectedModule('');
+    setSearchQuery('');
+  };
 
   // Statistics counters
   const totalCount = configs.length;
@@ -261,39 +271,31 @@ export default function SystemConfigPage({ onNavigate: _onNavigate }) {
         </div>
       </div>
 
-      {/* Filter Toolbar */}
-      <div className={styles.toolbar}>
-        {/* Module Filter */}
-        <div className={styles.filterGroup}>
-          <select
-            className={styles.select}
-            value={selectedModule}
-            onChange={(e) => setSelectedModule(e.target.value)}
-            aria-label={t('systemConfig.module')}
-          >
-            <option value="">{t('systemConfig.allModules')}</option>
-            {modules.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Quick Search */}
-        <div className={styles.searchGroup}>
-          <div className={styles.searchBox}>
-            <SearchIcon size={16} className={styles.searchIcon} />
-            <input
-              type="text"
-              className={styles.searchInput}
-              placeholder={t('systemConfig.searchPlaceholder')}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </div>
-      </div>
+      {/* Filter Bar */}
+      <AdminFilterBar
+        showDateRange={false}
+        showSort={false}
+        resetLabel={t('common.clearFilters')}
+        onReset={handleResetFilters}
+        loading={loading || refreshing}
+      >
+        <AdminFilterSearch
+          label={t('systemConfig.searchPlaceholder')}
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder={t('systemConfig.searchPlaceholder')}
+        />
+        <AdminFilterSelect
+          label={t('systemConfig.module')}
+          value={selectedModule}
+          onChange={setSelectedModule}
+          ariaLabel={t('systemConfig.module')}
+          options={[
+            { value: '', label: t('systemConfig.allModules') },
+            ...modules.map((m) => ({ value: m, label: m })),
+          ]}
+        />
+      </AdminFilterBar>
 
       {/* Content Area */}
       {error ? (

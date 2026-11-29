@@ -65,20 +65,18 @@ describe('TransactionManagementPage', () => {
       );
       await user.type(searchInput, 'ELGO');
 
-      const applyBtn = screen.getByRole('button', {
-        name: lng === 'vi' ? 'Tìm kiếm' : 'Search',
-      });
-      await user.click(applyBtn);
-
-      await waitFor(() => {
-        expect(adminPremiumApi.searchTransactions).toHaveBeenLastCalledWith(
-          expect.objectContaining({
-            keyword: 'ELGO',
-            page: 1,
-            size: 20,
-          })
-        );
-      });
+      await waitFor(
+        () => {
+          expect(adminPremiumApi.searchTransactions).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+              keyword: 'ELGO',
+              page: 1,
+              size: 20,
+            })
+          );
+        },
+        { timeout: 1500 }
+      );
     });
 
     it('confirms pending transaction with mandatory reason', async () => {
