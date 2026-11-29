@@ -226,7 +226,10 @@ public class AdminLevelController {
     }
 
     @DeleteMapping("/{levelNo}")
-    @Operation(summary = "Delete level", description = "Deletes a level threshold. Default level 1 cannot be deleted")
+    @Operation(
+            summary = "Delete level",
+            description = "Deletes the highest level threshold if no user is currently at that level. Default level 1 and intermediate levels cannot be deleted"
+    )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
                     description = "Level milestone deleted successfully",
@@ -244,7 +247,7 @@ public class AdminLevelController {
                             )
                     )
             )
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Bad Request - Default level 1 cannot be deleted")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Bad Request - DEFAULT_LEVEL_CANNOT_BE_MODIFIED, LEVEL_NOT_HIGHEST, or LEVEL_HAS_ACTIVE_USERS")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized - Authentication token is missing or expired")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Forbidden - Admin privileges required")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Not Found - Level milestone does not exist")

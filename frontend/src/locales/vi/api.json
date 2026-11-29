@@ -152,6 +152,7 @@
     "LEVEL_ALREADY_EXISTS": "Cấp độ này đã tồn tại.",
     "LEVEL_REQUIRED_XP_INVALID": "Điểm XP yêu cầu phải là số dương và tăng dần theo cấp độ.",
     "LEVEL_HAS_ACTIVE_USERS": "Không thể xóa cấp độ vì đang có người dùng ở cấp độ này.",
+    "LEVEL_NOT_HIGHEST": "Chỉ có thể xóa cấp độ cao nhất hiện tại.",
     "BADGE_IN_USE": "Huy hiệu đã được trao cho người dùng nên không thể xóa.",
     "POST_GROUP_NOT_FOUND": "Nhóm bài viết không tồn tại.",
     "POST_NOT_FOUND": "Bài viết không tồn tại.",

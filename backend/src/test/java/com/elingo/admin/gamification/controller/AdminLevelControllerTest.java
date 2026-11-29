@@ -194,5 +194,16 @@ class AdminLevelControllerTest {
                     .isInstanceOf(AppException.class)
                     .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.LEVEL_HAS_ACTIVE_USERS));
         }
+
+        @Test
+        @DisplayName("Should throw LEVEL_NOT_HIGHEST when level is not the highest level")
+        void deleteLevel_NotHighest_ThrowsException() {
+            doThrow(new AppException(AppError.LEVEL_NOT_HIGHEST))
+                    .when(adminLevelService).deleteLevel(LEVEL_NO);
+
+            assertThatThrownBy(() -> controller.deleteLevel(LEVEL_NO))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.LEVEL_NOT_HIGHEST));
+        }
     }
 }

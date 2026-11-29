@@ -183,6 +183,7 @@ public enum AppError {
     LEVEL_ALREADY_EXISTS("LEVEL_ALREADY_EXISTS", "Level number already exists", HttpStatus.BAD_REQUEST),
     LEVEL_REQUIRED_XP_INVALID("LEVEL_REQUIRED_XP_INVALID", "Required XP must be positive and follow level progression", HttpStatus.BAD_REQUEST),
     LEVEL_HAS_ACTIVE_USERS("LEVEL_HAS_ACTIVE_USERS", "Cannot delete level because users are currently at this level", HttpStatus.BAD_REQUEST),
+    LEVEL_NOT_HIGHEST("LEVEL_NOT_HIGHEST", "Only the highest level can be deleted", HttpStatus.BAD_REQUEST),
     BADGE_IN_USE("BADGE_IN_USE", "Badge has already been earned by users and cannot be deleted", HttpStatus.BAD_REQUEST),
 
     // ==========================================
