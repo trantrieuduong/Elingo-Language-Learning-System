@@ -835,4 +835,226 @@ public class FlashcardIntegrationTest extends BaseIntegrationTest {
             assertThat(state.getFlagsHidden()).isTrue();
         }
     }
+
+    @Nested
+    @DisplayName("getStarredAndHiddenCards")
+    class GetStarredAndHiddenCardsTests {
+        private Deck deck;
+        private Topic topic;
+
+        @BeforeEach
+        void setUp() {
+            deck = persistDeck();
+            topic = persistTopic(deck);
+        }
+
+        @Test
+        @DisplayName("Get starred and hidden: empty lists return HTTP 200")
+        void testGetStarredAndHidden_EmptyReturns200() throws Exception {
+            mockMvc.perform(get("/flashcards/stars")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.content.length()").value(0))
+                    .andExpect(jsonPath("$.data.totalElements").value(0));
+
+            mockMvc.perform(get("/flashcards/hidden")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.content.length()").value(0))
+                    .andExpect(jsonPath("$.data.totalElements").value(0));
+        }
+
+        @Test
+        @DisplayName("Get starred and hidden: card with both flags appears in both lists, hidden works without learned")
+        void testGetStarredAndHidden_BothFlagsAndHiddenWithoutLearned() throws Exception {
+            Card starredOnly = persistCard(deck, topic);
+            Card hiddenOnly = persistCard(deck, topic);
+            Card bothCard = persistCard(deck, topic);
+            Card normalCard = persistCard(deck, topic);
+
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(starredOnly)
+                    .flagsStarred(true).flagsHidden(false).build());
+
+            // Hidden without any SRS review (srsNextReviewAt = null, srsLastGrade = null)
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(hiddenOnly)
+                    .flagsStarred(false).flagsHidden(true).build());
+
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(bothCard)
+                    .flagsStarred(true).flagsHidden(true).build());
+
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(normalCard)
+                    .flagsStarred(false).flagsHidden(false).build());
+
+            mockMvc.perform(get("/flashcards/stars")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.totalElements").value(2));
+
+            mockMvc.perform(get("/flashcards/hidden")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.totalElements").value(2));
+        }
+
+        @Test
+        @DisplayName("Get starred: pagination works with page and size")
+        void testGetStarred_Pagination() throws Exception {
+            for (int i = 0; i < 3; i++) {
+                Card c = persistCard(deck, topic);
+                userCardStateRepository.save(UserCardState.builder()
+                        .user(testUser).card(c)
+                        .flagsStarred(true).build());
+            }
+
+            mockMvc.perform(get("/flashcards/stars")
+                            .header("Authorization", "Bearer " + authToken)
+                            .param("page", "1")
+                            .param("size", "2"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content.length()").value(2))
+                    .andExpect(jsonPath("$.data.page").value(1))
+                    .andExpect(jsonPath("$.data.size").value(2))
+                    .andExpect(jsonPath("$.data.totalElements").value(3))
+                    .andExpect(jsonPath("$.data.totalPages").value(2))
+                    .andExpect(jsonPath("$.data.isLast").value(false));
+
+            mockMvc.perform(get("/flashcards/stars")
+                            .header("Authorization", "Bearer " + authToken)
+                            .param("page", "2")
+                            .param("size", "2"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content.length()").value(1))
+                    .andExpect(jsonPath("$.data.page").value(2))
+                    .andExpect(jsonPath("$.data.isLast").value(true));
+        }
+
+        @Test
+        @DisplayName("Get starred and hidden: enforces user isolation, card lifecycle, deck access, and premium")
+        void testGetStarredAndHidden_AccessControlAndLifecycle() throws Exception {
+            // 1. Accessible published card
+            Card accessibleCard = persistCard(deck, topic);
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(accessibleCard)
+                    .flagsStarred(true).flagsHidden(true).build());
+
+            // 2. User's own DRAFT deck card -> should be visible
+            Deck userDraftDeck = deckRepository.save(Deck.builder()
+                    .title("My Draft Deck").slug("my-draft-deck")
+                    .status(DeckStatus.DRAFT).ownerType(OwnerType.USER).owner(testUser)
+                    .isPremium(false).build());
+            Topic userDraftTopic = persistTopic(userDraftDeck);
+            Card userDraftCard = persistCard(userDraftDeck, userDraftTopic);
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(userDraftCard)
+                    .flagsStarred(true).flagsHidden(true).build());
+
+            // 3. System DRAFT deck card -> should be excluded
+            Deck systemDraftDeck = persistDeckWithStatusAndPremium("Sys Draft", "sys-draft", DeckStatus.DRAFT, false);
+            Topic systemDraftTopic = persistTopic(systemDraftDeck);
+            Card systemDraftCard = persistCard(systemDraftDeck, systemDraftTopic);
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(systemDraftCard)
+                    .flagsStarred(true).flagsHidden(true).build());
+
+            // 4. Orphaned card (deck = null, topic = null) -> should be excluded
+            Card orphanCard = cardRepository.save(Card.builder()
+                    .term("orphan").translation("mo coi").order(1).build());
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(orphanCard)
+                    .flagsStarred(true).flagsHidden(true).build());
+
+            // 5. Other user's card -> should be excluded
+            User otherUser = userRepository.save(User.builder()
+                    .username("other_star_user")
+                    .email("other_star_user@elingo.test")
+                    .passwordHash(passwordEncoder.encode("Password123@"))
+                    .fullName("Other User")
+                    .isActive(true).isVerified(true).build());
+            Card otherCard = persistCard(deck, topic);
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(otherUser).card(otherCard)
+                    .flagsStarred(true).flagsHidden(true).build());
+
+            // 6. Premium deck card -> excluded without subscription, included with subscription
+            Deck premiumDeck = persistDeckWithStatusAndPremium("Prem List Deck", "prem-list-deck", DeckStatus.PUBLISHED, true);
+            Topic premiumTopic = persistTopic(premiumDeck);
+            Card premiumCard = persistCard(premiumDeck, premiumTopic);
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(premiumCard)
+                    .flagsStarred(true).flagsHidden(true).build());
+
+            // Without premium: only accessibleCard + userDraftCard = 2
+            mockMvc.perform(get("/flashcards/stars")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.totalElements").value(2));
+
+            mockMvc.perform(get("/flashcards/hidden")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.totalElements").value(2));
+
+            // With active premium: accessibleCard + userDraftCard + premiumCard = 3
+            persistActiveSubscription(testUser);
+
+            mockMvc.perform(get("/flashcards/stars")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.totalElements").value(3));
+
+            mockMvc.perform(get("/flashcards/hidden")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.totalElements").value(3));
+        }
+
+        @Test
+        @DisplayName("Unstar via PUT /flashcards/stars removes from starred list without affecting hidden or SRS")
+        void testUnstar_DoesNotAffectHiddenOrSrs() throws Exception {
+            Card card = persistCard(deck, topic);
+            LocalDateTime nextReview = LocalDateTime.now().plusDays(3).truncatedTo(ChronoUnit.SECONDS);
+            userCardStateRepository.save(UserCardState.builder()
+                    .user(testUser).card(card)
+                    .flagsStarred(true)
+                    .flagsHidden(true)
+                    .srsInterval(3)
+                    .srsLastGrade((short) 2)
+                    .srsNextReviewAt(nextReview)
+                    .build());
+
+            mockMvc.perform(put("/flashcards/stars")
+                            .header("Authorization", "Bearer " + authToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"cardId\": " + card.getId() + ", \"starred\": false}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            // Removed from starred list
+            mockMvc.perform(get("/flashcards/stars")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.totalElements").value(0));
+
+            // Still in hidden list
+            mockMvc.perform(get("/flashcards/hidden")
+                            .header("Authorization", "Bearer " + authToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.totalElements").value(1));
+
+            // SRS state preserved
+            UserCardState state = userCardStateRepository
+                    .findForUpdate(testUser.getId(), card.getId()).orElseThrow();
+            assertThat(state.getFlagsStarred()).isFalse();
+            assertThat(state.getFlagsHidden()).isTrue();
+            assertThat(state.getSrsInterval()).isEqualTo(3);
+            assertThat(state.getSrsLastGrade()).isEqualTo((short) 2);
+            assertThat(state.getSrsNextReviewAt()).isCloseTo(nextReview, within(1, ChronoUnit.SECONDS));
+        }
+    }
 }

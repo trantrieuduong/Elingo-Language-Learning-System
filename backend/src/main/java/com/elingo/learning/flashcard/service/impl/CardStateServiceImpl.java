@@ -1,5 +1,6 @@
 package com.elingo.learning.flashcard.service.impl;
 
+import com.elingo.common.dto.PageResponse;
 import com.elingo.common.event.XpGainedEvent;
 import com.elingo.common.exception.AppError;
 import com.elingo.common.exception.AppException;
@@ -11,6 +12,7 @@ import com.elingo.learning.flashcard.entity.UserCardState;
 import com.elingo.learning.flashcard.repository.UserCardStateRepository;
 import com.elingo.learning.flashcard.service.CardStateService;
 import com.elingo.learning.flashcard.service.SpacedRepetitionService;
+import com.elingo.premium.service.PremiumAccessService;
 import com.elingo.user.entity.User;
 import com.elingo.user.repository.UserRepository;
 import com.elingo.vocabulary.dto.response.CardResponse;
@@ -22,7 +24,10 @@ import com.elingo.vocabulary.service.DeckAccessPolicy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +36,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,6 +51,7 @@ public class CardStateServiceImpl implements CardStateService {
     private final CardRepository cardRepository;
     private final DeckRepository deckRepository;
     private final DeckAccessPolicy accessPolicy;
+    private final PremiumAccessService premiumAccessService;
     private final UserRepository userRepository;
     private final CardMapper cardMapper;
     private final SpacedRepetitionService spacedRepetitionService;
@@ -107,6 +114,48 @@ public class CardStateServiceImpl implements CardStateService {
                                 state.getFlagsHidden()
                         )
                 )).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<CardResponse> getAllStarredCards(Long userId, Pageable pageable) {
+        boolean hasPremium = premiumAccessService.hasActivePremium(userId);
+        Page<UserCardState> statePage = stateRepository.findAllStarred(userId, hasPremium, pageable);
+        return toCardResponsePage(statePage);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<CardResponse> getAllHiddenCards(Long userId, Pageable pageable) {
+        boolean hasPremium = premiumAccessService.hasActivePremium(userId);
+        Page<UserCardState> statePage = stateRepository.findAllHidden(userId, hasPremium, pageable);
+        return toCardResponsePage(statePage);
+    }
+
+    private PageResponse<CardResponse> toCardResponsePage(Page<UserCardState> statePage) {
+        if (statePage.isEmpty()) {
+            return PageResponse.of(new PageImpl<>(List.of(), statePage.getPageable(), statePage.getTotalElements()));
+        }
+
+        List<Long> cardIds = statePage.getContent().stream()
+                .map(state -> state.getCard().getId())
+                .toList();
+
+        Map<Long, Card> cardsWithPhonetics = cardRepository.findAllByIdWithPhonetics(cardIds).stream()
+                .collect(Collectors.toMap(Card::getId, Function.identity()));
+
+        Page<CardResponse> responsePage = statePage.map(state -> {
+            Card card = cardsWithPhonetics.getOrDefault(state.getCard().getId(), state.getCard());
+            return cardMapper.toCardResponse(
+                    card,
+                    CardLearningState.of(
+                            state.getSrsLastGrade(),
+                            state.getFlagsStarred(),
+                            state.getFlagsHidden()
+                    )
+            );
+        });
+        return PageResponse.of(responsePage);
     }
 
     private void guardDuplicateSubmit(Long userId, Long cardId) {

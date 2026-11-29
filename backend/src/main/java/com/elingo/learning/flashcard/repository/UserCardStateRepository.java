@@ -2,6 +2,7 @@ package com.elingo.learning.flashcard.repository;
 
 import com.elingo.learning.flashcard.entity.UserCardState;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -103,4 +104,56 @@ public interface UserCardStateRepository extends JpaRepository<UserCardState, Lo
     """)
     FlashcardProgressStats getFlashcardProgressStats(@Param("userId") Long userId,
                                                      @Param("now") LocalDateTime now);
+
+    @Query(value = """
+            select s from UserCardState s
+            join fetch s.card c
+            join c.deck d
+            where s.user.id = :userId
+              and s.flagsStarred = true
+              and c.topic is not null
+              and (d.status = com.elingo.vocabulary.entity.DeckStatus.PUBLISHED
+                   or (d.ownerType = com.elingo.vocabulary.entity.OwnerType.USER and d.owner.id = :userId))
+              and (d.isPremium = false or :hasPremium = true)
+            """,
+            countQuery = """
+            select count(s) from UserCardState s
+            join s.card c
+            join c.deck d
+            where s.user.id = :userId
+              and s.flagsStarred = true
+              and c.topic is not null
+              and (d.status = com.elingo.vocabulary.entity.DeckStatus.PUBLISHED
+                   or (d.ownerType = com.elingo.vocabulary.entity.OwnerType.USER and d.owner.id = :userId))
+              and (d.isPremium = false or :hasPremium = true)
+            """)
+    Page<UserCardState> findAllStarred(@Param("userId") Long userId,
+                                       @Param("hasPremium") boolean hasPremium,
+                                       Pageable pageable);
+
+    @Query(value = """
+            select s from UserCardState s
+            join fetch s.card c
+            join c.deck d
+            where s.user.id = :userId
+              and s.flagsHidden = true
+              and c.topic is not null
+              and (d.status = com.elingo.vocabulary.entity.DeckStatus.PUBLISHED
+                   or (d.ownerType = com.elingo.vocabulary.entity.OwnerType.USER and d.owner.id = :userId))
+              and (d.isPremium = false or :hasPremium = true)
+            """,
+            countQuery = """
+            select count(s) from UserCardState s
+            join s.card c
+            join c.deck d
+            where s.user.id = :userId
+              and s.flagsHidden = true
+              and c.topic is not null
+              and (d.status = com.elingo.vocabulary.entity.DeckStatus.PUBLISHED
+                   or (d.ownerType = com.elingo.vocabulary.entity.OwnerType.USER and d.owner.id = :userId))
+              and (d.isPremium = false or :hasPremium = true)
+            """)
+    Page<UserCardState> findAllHidden(@Param("userId") Long userId,
+                                      @Param("hasPremium") boolean hasPremium,
+                                      Pageable pageable);
 }

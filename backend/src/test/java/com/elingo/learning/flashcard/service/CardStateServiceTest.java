@@ -1,5 +1,6 @@
 package com.elingo.learning.flashcard.service;
 
+import com.elingo.common.dto.PageResponse;
 import com.elingo.common.event.XpGainedEvent;
 import com.elingo.common.exception.AppError;
 import com.elingo.common.exception.AppException;
@@ -9,6 +10,7 @@ import com.elingo.learning.flashcard.dto.response.CardLearningState;
 import com.elingo.learning.flashcard.entity.UserCardState;
 import com.elingo.learning.flashcard.repository.UserCardStateRepository;
 import com.elingo.learning.flashcard.service.impl.CardStateServiceImpl;
+import com.elingo.premium.service.PremiumAccessService;
 import com.elingo.user.entity.User;
 import com.elingo.user.repository.UserRepository;
 import com.elingo.vocabulary.dto.response.CardResponse;
@@ -33,6 +35,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
@@ -68,6 +72,9 @@ class CardStateServiceTest {
 
     @Mock
     private DeckAccessPolicy accessPolicy;
+
+    @Mock
+    private PremiumAccessService premiumAccessService;
 
     @Mock
     private UserRepository userRepository;
@@ -291,6 +298,28 @@ class CardStateServiceTest {
         }
 
         @Test
+        @DisplayName("should unstar without affecting hidden, SRS, or XP when state exists")
+        void shouldUnstarWithoutAffectingHiddenSrsOrXp_whenStateExists() {
+            LocalDateTime nextReview = LocalDateTime.now().plusDays(3);
+            testState.setFlagsStarred(true);
+            testState.setFlagsHidden(true);
+            testState.setSrsInterval(3);
+            testState.setSrsLastGrade((short) 2);
+            testState.setSrsNextReviewAt(nextReview);
+            when(stateRepository.findForUpdate(USER_ID, CARD_ID)).thenReturn(Optional.of(testState));
+
+            cardStateService.setStarred(USER_ID, CARD_ID, false);
+
+            assertThat(testState.getFlagsStarred()).isFalse();
+            assertThat(testState.getFlagsHidden()).isTrue();
+            assertThat(testState.getSrsInterval()).isEqualTo(3);
+            assertThat(testState.getSrsLastGrade()).isEqualTo((short) 2);
+            assertThat(testState.getSrsNextReviewAt()).isEqualTo(nextReview);
+            verifyNoInteractions(eventPublisher);
+            verify(stateRepository, never()).save(any(UserCardState.class));
+        }
+
+        @Test
         @DisplayName("Set starred successfully: state does not exist yet")
         void setStarred_Success_StateNotExists() {
             when(stateRepository.findForUpdate(USER_ID, CARD_ID)).thenReturn(Optional.empty());
@@ -468,6 +497,110 @@ class CardStateServiceTest {
             assertThat(cardStateService.getStates(null, List.of(CARD_ID))).isEmpty();
             assertThat(cardStateService.getStates(USER_ID, List.of())).isEmpty();
             verifyNoInteractions(stateRepository);
+        }
+    }
+
+    @Nested
+    @DisplayName("getAllStarredCards")
+    class GetAllStarredCardsTests {
+        @Test
+        @DisplayName("should return paginated starred cards with batch-fetched phonetics")
+        void shouldReturnStarredCards_whenCardsExist() {
+            Pageable pageable = PageRequest.of(0, 20);
+            testState.setFlagsStarred(true);
+            testState.setSrsLastGrade((short) 2);
+            Page<UserCardState> statePage = new PageImpl<>(List.of(testState), pageable, 1);
+
+            Card cardWithPhonetics = Card.builder().id(CARD_ID).deck(testDeck).topic(testTopic).build();
+            CardResponse mockResponse = mock(CardResponse.class);
+
+            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(false);
+            when(stateRepository.findAllStarred(USER_ID, false, pageable)).thenReturn(statePage);
+            when(cardRepository.findAllByIdWithPhonetics(List.of(CARD_ID))).thenReturn(List.of(cardWithPhonetics));
+            when(cardMapper.toCardResponse(eq(cardWithPhonetics), any(CardLearningState.class))).thenReturn(mockResponse);
+
+            PageResponse<CardResponse> result = cardStateService.getAllStarredCards(USER_ID, pageable);
+
+            assertThat(result.content()).containsExactly(mockResponse);
+            assertThat(result.page()).isEqualTo(1);
+            assertThat(result.size()).isEqualTo(20);
+            assertThat(result.totalElements()).isEqualTo(1);
+            assertThat(result.totalPages()).isEqualTo(1);
+            assertThat(result.isLast()).isTrue();
+            verify(cardRepository).findAllByIdWithPhonetics(List.of(CARD_ID));
+        }
+
+        @Test
+        @DisplayName("should return empty page response and skip phonetics query when no starred cards exist")
+        void shouldReturnEmptyPage_whenNoStarredCardsExist() {
+            Pageable pageable = PageRequest.of(0, 20);
+            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(true);
+            when(stateRepository.findAllStarred(USER_ID, true, pageable)).thenReturn(Page.empty(pageable));
+
+            PageResponse<CardResponse> result = cardStateService.getAllStarredCards(USER_ID, pageable);
+
+            assertThat(result.content()).isEmpty();
+            assertThat(result.totalElements()).isZero();
+            verifyNoInteractions(cardRepository, cardMapper);
+        }
+
+        @Test
+        @DisplayName("should fallback to state card when phonetics batch fetch returns empty")
+        void shouldFallbackToStateCard_whenPhoneticsQueryReturnsEmpty() {
+            Pageable pageable = PageRequest.of(0, 20);
+            testState.setFlagsStarred(true);
+            Page<UserCardState> statePage = new PageImpl<>(List.of(testState), pageable, 1);
+            CardResponse mockResponse = mock(CardResponse.class);
+
+            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(false);
+            when(stateRepository.findAllStarred(USER_ID, false, pageable)).thenReturn(statePage);
+            when(cardRepository.findAllByIdWithPhonetics(List.of(CARD_ID))).thenReturn(List.of());
+            when(cardMapper.toCardResponse(eq(testCard), any(CardLearningState.class))).thenReturn(mockResponse);
+
+            PageResponse<CardResponse> result = cardStateService.getAllStarredCards(USER_ID, pageable);
+
+            assertThat(result.content()).containsExactly(mockResponse);
+        }
+    }
+
+    @Nested
+    @DisplayName("getAllHiddenCards")
+    class GetAllHiddenCardsTests {
+        @Test
+        @DisplayName("should return paginated hidden cards with batch-fetched phonetics")
+        void shouldReturnHiddenCards_whenCardsExist() {
+            Pageable pageable = PageRequest.of(0, 20);
+            testState.setFlagsHidden(true);
+            Page<UserCardState> statePage = new PageImpl<>(List.of(testState), pageable, 1);
+
+            Card cardWithPhonetics = Card.builder().id(CARD_ID).deck(testDeck).topic(testTopic).build();
+            CardResponse mockResponse = mock(CardResponse.class);
+
+            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(true);
+            when(stateRepository.findAllHidden(USER_ID, true, pageable)).thenReturn(statePage);
+            when(cardRepository.findAllByIdWithPhonetics(List.of(CARD_ID))).thenReturn(List.of(cardWithPhonetics));
+            when(cardMapper.toCardResponse(eq(cardWithPhonetics), any(CardLearningState.class))).thenReturn(mockResponse);
+
+            PageResponse<CardResponse> result = cardStateService.getAllHiddenCards(USER_ID, pageable);
+
+            assertThat(result.content()).containsExactly(mockResponse);
+            assertThat(result.page()).isEqualTo(1);
+            assertThat(result.totalElements()).isEqualTo(1);
+            verify(cardRepository).findAllByIdWithPhonetics(List.of(CARD_ID));
+        }
+
+        @Test
+        @DisplayName("should return empty page response and skip phonetics query when no hidden cards exist")
+        void shouldReturnEmptyPage_whenNoHiddenCardsExist() {
+            Pageable pageable = PageRequest.of(0, 20);
+            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(false);
+            when(stateRepository.findAllHidden(USER_ID, false, pageable)).thenReturn(Page.empty(pageable));
+
+            PageResponse<CardResponse> result = cardStateService.getAllHiddenCards(USER_ID, pageable);
+
+            assertThat(result.content()).isEmpty();
+            assertThat(result.totalElements()).isZero();
+            verifyNoInteractions(cardRepository, cardMapper);
         }
     }
 }
