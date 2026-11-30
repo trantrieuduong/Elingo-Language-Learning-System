@@ -68,6 +68,9 @@ storybook-static
 # Python
 __pycache__/
 .venv/
+.pytest_cache/
+coverage.xml
+.coverage
 
 ai-logs.txt
 
