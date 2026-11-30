@@ -509,7 +509,7 @@ function DeckCardTags({ cefrLevels, tags }) {
   );
 }
 
-function SystemDeckCard({ deck, activeTab, canReport, onOptionsClick, onDeckClick, t }) {
+function SystemDeckCard({ deck, activeTab, canReport, onOptionsClick, onDeckClick, t, user }) {
   const totalCards = deck.cardCount ?? 0;
   const learnedCards = deck.learnedCardCount ?? 0;
   const deckCefrLevels = deck.cefrLevels || [];
@@ -558,7 +558,13 @@ function SystemDeckCard({ deck, activeTab, canReport, onOptionsClick, onDeckClic
           </p>
         </div>
         <div className="vocabulary-card__progress">
-          <ProgressBar title={t('deckList.progress')} current={learnedCards} total={totalCards} />
+          {user && (
+            <ProgressBar
+              title={t('deckList.progress')}
+              current={learnedCards}
+              total={totalCards}
+            />
+          )}
         </div>
       </div>
     </article>
@@ -639,6 +645,7 @@ function PublicDecksSection({
             canReport={canReportDeck(deck, user)}
             onOptionsClick={onOptionsClick}
             onDeckClick={onDeckClick}
+            user={user}
             t={t}
           />
         ))}
