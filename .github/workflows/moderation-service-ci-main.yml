@@ -47,20 +47,65 @@ jobs:
           cache-dependency-path: moderation-service/requirements.txt
 
       - name: Install dependencies (PyTorch CPU)
-        run: pip install -r requirements.txt pytest httpx
+        run: pip install -r requirements.txt
 
       - name: Compile check
         run: python -m compileall -q app
 
-      - name: Run tests
+      - name: Run tests (+ coverage)
         if: ${{ hashFiles('moderation-service/tests/**') != '' }}
-        run: python -m pytest -q
+        run: python -m pytest -q --cov=app --cov-report=xml:coverage.xml
+
+      - name: Upload coverage report
+        if: always() && hashFiles('moderation-service/coverage.xml') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: moderation-coverage-report
+          path: moderation-service/coverage.xml
+          retention-days: 7
 
   # ---------------------------------------------------------------------------
-  # 2. SECURITY / DEPENDENCY SCANNING
+  # 2. SONARQUBE (SonarCloud)
+  # ---------------------------------------------------------------------------
+  sonar:
+    name: 2. SonarQube (SonarCloud)
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_MODERATION }}
+    steps:
+      - name: Checkout
+        if: ${{ env.SONAR_TOKEN != '' }}
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # Sonar cần full history để blame/new-code
+
+      - name: Download coverage report
+        if: ${{ env.SONAR_TOKEN != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: moderation-coverage-report
+          path: moderation-service
+
+      - name: SonarCloud Scan
+        if: ${{ env.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@v8.1.0
+        with:
+          projectBaseDir: ./moderation-service
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_MODERATION }}
+
+      - name: Skip notice
+        if: ${{ env.SONAR_TOKEN == '' }}
+        run: echo "::notice::SONAR_TOKEN_MODERATION không có (PR từ fork hoặc chưa cấu hình) - bỏ qua SonarCloud."
+
+  # ---------------------------------------------------------------------------
+  # 3. SECURITY / DEPENDENCY SCANNING
   # ---------------------------------------------------------------------------
   security:
-    name: 2. Security & Dependency Scanning
+    name: 3. Security & Dependency Scanning
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -117,11 +162,11 @@ jobs:
           category: trivy-moderation
 
   # ---------------------------------------------------------------------------
-  # 3. PACKAGING (Docker Build & Push)
+  # 4. PACKAGING (Docker Build & Push)
   # ---------------------------------------------------------------------------
   package:
-    name: 3. Packaging (Docker Build & Push)
-    needs: [test, security]
+    name: 4. Packaging (Docker Build & Push)
+    needs: [test, sonar, security]
     runs-on: ubuntu-latest
     timeout-minutes: 30   # build lần đầu phải tải model từ Hugging Face
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
@@ -163,10 +208,10 @@ jobs:
           cache-to: type=gha,mode=max,scope=moderation-service
 
   # ---------------------------------------------------------------------------
-  # 4. AUTO-DEPLOY (chỉ cập nhật container moderation-service)
+  # 5. AUTO-DEPLOY (chỉ cập nhật container moderation-service)
   # ---------------------------------------------------------------------------
   deploy:
-    name: 4. Auto-Deploy
+    name: 5. Auto-Deploy
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 15
