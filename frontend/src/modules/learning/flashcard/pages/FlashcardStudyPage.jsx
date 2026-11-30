@@ -173,10 +173,10 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
    * Xử lý lỗi chung khi tương tác với flashcard (Review, Star, Hide).
    */
   const handleCardActionError = (err) => {
-    const errorCode = err.response?.data?.code;
+    const errorCode = err?.response?.data?.code;
     const mappedMessage = errorCode && t(`api:error.${errorCode}`, { defaultValue: '' });
     const errorMessage =
-      mappedMessage || err.response?.data?.message || t('api:common.UNKNOWN_ERROR');
+      mappedMessage || err?.response?.data?.message || t('api:common.UNKNOWN_ERROR');
 
     if (errorCode === 'PREMIUM_REQUIRED') {
       setError({
@@ -221,6 +221,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
         removeCurrentCardAndUpdateProgress();
       } else {
         console.error('Đánh giá thẻ không thành công:', res);
+        setToastMessage(res?.message || t('api:common.UNKNOWN_ERROR'));
       }
     } catch (err) {
       console.error(`Lỗi khi gửi đánh giá SRS thẻ ID ${currentCard.id} (${gradeLabel}):`, err);
@@ -268,6 +269,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
         });
       } else {
         console.error('Đổi trạng thái gắn sao không thành công:', res);
+        setToastMessage(res?.message || t('api:common.UNKNOWN_ERROR'));
       }
     } catch (err) {
       console.error(`Lỗi khi đổi trạng thái gắn sao thẻ ID ${currentCard.id}:`, err);
@@ -293,6 +295,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
         removeCurrentCardAndUpdateProgress();
       } else {
         console.error('Ẩn thẻ không thành công:', res);
+        setToastMessage(res?.message || t('api:common.UNKNOWN_ERROR'));
       }
     } catch (err) {
       console.error(`Lỗi khi ẩn thẻ ID ${currentCard.id}:`, err);
