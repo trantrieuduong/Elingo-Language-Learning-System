@@ -9,6 +9,7 @@ import './FilterSection.css';
  * @param {string} searchQuery - Giá trị tìm kiếm hiện tại
  * @param {Function} onSearchChange - (e) => void - Callback khi giá trị tìm kiếm thay đổi
  * @param {string} searchPlaceholder - Placeholder cho ô tìm kiếm
+ * @param {number} [searchMaxLength] - Giới hạn ký tự tối đa cho ô tìm kiếm
  * @param {Array} cefrLevels - [{_id, name}] — danh sách CEFR levels
  * @param {Array} tags - [{_id, name}] — danh sách tags
  * @param {Array} selectedCefrLevelIds - Các ID CEFR đang chọn
@@ -21,6 +22,7 @@ function FilterSection({
   searchQuery,
   onSearchChange,
   searchPlaceholder,
+  searchMaxLength,
   cefrLevels = [],
   tags = [],
   selectedCefrLevelIds = [],
@@ -31,6 +33,9 @@ function FilterSection({
   onClearFilters,
   extraControls = null,
   showCategoryFilters = true,
+  maxCefrCount,
+  maxTagCount,
+  onFilterLimitExceeded,
 }) {
   const { t } = useTranslation(['common']);
 
@@ -53,6 +58,7 @@ function FilterSection({
           onChange={onSearchChange}
           onClear={handleClearSearch}
           clearLabel={t('clearSearch')}
+          maxLength={searchMaxLength}
         />
 
         {/* Extra controls (như status pills cho My Decks) */}
@@ -76,6 +82,9 @@ function FilterSection({
           selectedTagIds={selectedTagIds}
           onCefrChange={onCefrChange}
           onTagChange={onTagChange}
+          maxCefrCount={maxCefrCount}
+          maxTagCount={maxTagCount}
+          onLimitExceeded={onFilterLimitExceeded}
         />
       )}
     </section>

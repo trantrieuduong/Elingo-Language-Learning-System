@@ -29,6 +29,9 @@ import { useReportModal } from '../../../report/hooks/useReportModal';
 import './DeckListPage.css';
 
 const DECK_TABS = new Set(['system-decks', 'community-decks', 'my-decks']);
+const SEARCH_MAX_LENGTH = 100;
+const MAX_CEFR_FILTER_COUNT = 6;
+const MAX_TAG_FILTER_COUNT = 10;
 const USER_DECK_STATUSES = new Set(['ALL', 'PUBLISHED', 'DRAFT']);
 
 const parsePositivePage = (value) => {
@@ -207,8 +210,7 @@ async function executeFetchPublicDecks({ params, isCancelled, onSuccess, onError
     }
   } catch (err) {
     if (isCancelled()) return;
-    console.error('Failed to fetch decks:', err);
-    onError();
+    onError(err?.response?.status === 400 ? err?.response?.data?.message : undefined);
   } finally {
     if (!isCancelled()) onFinally();
   }
@@ -232,7 +234,7 @@ async function executeFetchUserDecks({ params, isCancelled, onSuccess, onError, 
   } catch (err) {
     if (isCancelled()) return;
     console.error('Failed to fetch user decks:', err);
-    onError();
+    onError(err?.response?.status === 400 ? err?.response?.data?.message : undefined);
   } finally {
     if (!isCancelled()) onFinally();
   }
@@ -401,7 +403,7 @@ function usePublicDecks({
         setDecks(fetchedDecks);
         setTotalPages(pages);
       },
-      onError: () => setError(translationRef.current('common:loadError')),
+      onError: (errorMessage) => setError(errorMessage || translationRef.current('common:loadError')),
       onFinally: () => setLoading(false),
     });
 
@@ -448,7 +450,7 @@ function useUserDecks({
         setDecks(fetchedDecks);
         setTotalPages(pages);
       },
-      onError: () => setError(translationRef.current('common:loadError')),
+      onError: (errorMessage) => setError(errorMessage || translationRef.current('common:loadError')),
       onFinally: () => setLoading(false),
     });
 
@@ -874,6 +876,11 @@ function DeckListPage({ onNavigate }) {
     setUserDeckPage(1);
   };
 
+  const handleFilterLimitExceeded = (type, max) => {
+    const key = type === 'cefr' ? 'common:filter.maxCefr' : 'common:filter.maxTags';
+    showToast(t(key, { max }), 'error');
+  };
+
   const handleOpenCreateModal = () => {
     setFormModalMode('create');
     setSelectedDeckForEdit(null);
@@ -1027,8 +1034,9 @@ function DeckListPage({ onNavigate }) {
         {/* Thanh lọc & tìm kiếm */}
         <FilterSection
           searchQuery={searchQuery}
-          onSearchChange={(event) => setSearchQuery(event.target.value)}
+          onSearchChange={(event) => setSearchQuery(event.target.value.slice(0, SEARCH_MAX_LENGTH))}
           searchPlaceholder={t('deckList.searchPlaceholder')}
+          searchMaxLength={SEARCH_MAX_LENGTH}
           cefrLevels={cefrLevels}
           tags={tags}
           selectedCefrLevelIds={resolvedCefrLevelIds}
@@ -1038,6 +1046,9 @@ function DeckListPage({ onNavigate }) {
           hasActiveFilters={hasActiveFilters}
           onClearFilters={handleClearFilters}
           showCategoryFilters={activeTab === 'system-decks'}
+          maxCefrCount={MAX_CEFR_FILTER_COUNT}
+          maxTagCount={MAX_TAG_FILTER_COUNT}
+          onFilterLimitExceeded={handleFilterLimitExceeded}
           extraControls={
             activeTab === 'my-decks' && (
               <StatusFilterPills

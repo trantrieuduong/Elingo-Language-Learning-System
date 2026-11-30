@@ -8,12 +8,20 @@ function Filter({
   selectedTagIds = [],
   onCefrChange,
   onTagChange,
+  maxCefrCount,
+  maxTagCount,
+  onLimitExceeded,
 }) {
   const { t } = useTranslation();
 
-  const handleToggle = (selectedIds, id, onChange) => {
+  const handleToggle = (selectedIds, id, onChange, maxCount, limitType) => {
+    const isSelected = selectedIds.includes(id);
+    if (!isSelected && maxCount && selectedIds.length >= maxCount) {
+      onLimitExceeded?.(limitType, maxCount);
+      return;
+    }
     onChange(
-      selectedIds.includes(id)
+      isSelected
         ? selectedIds.filter((selectedValue) => selectedValue !== id)
         : [...selectedIds, id]
     );
@@ -38,7 +46,9 @@ function Filter({
                 key={level._id}
                 type="button"
                 className={`filter-pill ${selectedCefrLevelIds.includes(level._id) ? 'filter-pill--active' : ''}`}
-                onClick={() => handleToggle(selectedCefrLevelIds, level._id, onCefrChange)}
+                onClick={() =>
+                  handleToggle(selectedCefrLevelIds, level._id, onCefrChange, maxCefrCount, 'cefr')
+                }
               >
                 {level.name}
               </button>
@@ -64,7 +74,9 @@ function Filter({
                 key={tag._id}
                 type="button"
                 className={`filter-pill ${selectedTagIds.includes(tag._id) ? 'filter-pill--active' : ''}`}
-                onClick={() => handleToggle(selectedTagIds, tag._id, onTagChange)}
+                onClick={() =>
+                  handleToggle(selectedTagIds, tag._id, onTagChange, maxTagCount, 'tag')
+                }
               >
                 {tag.name}
               </button>
