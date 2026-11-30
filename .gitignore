@@ -73,6 +73,7 @@ coverage.xml
 .coverage
 
 ai-logs.txt
+!qa-reports/**/*.log
 
 coverage/
 .scannerwork/

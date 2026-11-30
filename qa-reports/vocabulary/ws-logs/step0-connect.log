@@ -1,0 +1,8 @@
+# WebSocket Log - Bước 0 (Đăng nhập qa0001)
+[open_attempt] ws://localhost:8080/api/v1/ws
+[open] ws://localhost:8080/api/v1/ws
+[out] CONNECT\nAuthorization:Bearer ***JWT***\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\u0000
+[in] CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:92\n\n\u0000
+[out] SUBSCRIBE\nid:sub-0\ndestination:/user/queue/xp-event\n\n\u0000
+[out] SUBSCRIBE\nid:sub-1\ndestination:/user/queue/errors\n\n\u0000
+[out] SUBSCRIBE\nid:sub-2\ndestination:/user/queue/notifications\n\n\u0000

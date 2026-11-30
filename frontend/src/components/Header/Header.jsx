@@ -30,11 +30,6 @@ function Header({ onNavigate, currentPath }) {
 
   const USER_NAV_ITEMS = [
     {
-      key: 'home',
-      label: t('home'),
-      path: user ? '/dashboard' : '/',
-    },
-    {
       key: 'features',
       label: t('features'),
       children: [
@@ -214,7 +209,7 @@ function Header({ onNavigate, currentPath }) {
 
   return (
     <header
-      className={`header ${currentPath !== '/' ? 'header--auth' : ''} ${isMobileMenuOpen ? 'header--open' : ''} glass-capsule glass-sheen`}
+      className={`header ${currentPath !== '/' ? 'header--auth' : ''} ${isMobileMenuOpen ? 'header--open' : ''} glass-modal glass-sheen`}
     >
       <div className="header__inner container">
         {/* Brand */}
@@ -517,7 +512,7 @@ function Header({ onNavigate, currentPath }) {
 
       {/* Mobile Navigation */}
       {isMobileMenuOpen && (
-        <nav className="header__mobile-nav glass-capsule">
+        <nav className="header__mobile-nav glass-modal">
           {USER_NAV_ITEMS.map((item) => {
             const itemIsActive = isItemActive(item);
             if (item.children) {

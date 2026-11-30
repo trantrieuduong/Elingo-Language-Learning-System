@@ -1,0 +1,16 @@
+# WebSocket Log - Phần C (Học thẻ & XP ban đầu trên qa0001)
+# (Đã che JWT và token Vite)
+[open_attempt] ws://localhost:8080/api/v1/ws
+[open] ws://localhost:8080/api/v1/ws
+[out] CONNECT\nAuthorization:Bearer ***JWT***\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\u0000
+[in] CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:92\n\n\u0000
+[out] SUBSCRIBE\nid:sub-0\ndestination:/user/queue/xp-event\n\n\u0000
+[out] SUBSCRIBE\nid:sub-1\ndestination:/user/queue/errors\n\n\u0000
+[out] SUBSCRIBE\nid:sub-2\ndestination:/user/queue/notifications\n\n\u0000
+[in] MESSAGE\ndestination:/user/queue/xp-event\nsubscription:sub-0\n{"event":"xp:gained","data":{"xpGained":5},"timestamp":1795861281305}
+[in] MESSAGE\ndestination:/user/queue/xp-event\nsubscription:sub-0\n{"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861281358}
+[in] MESSAGE\ndestination:/user/queue/xp-event\nsubscription:sub-0\n{"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861299995}
+[in] MESSAGE\ndestination:/user/queue/xp-event\nsubscription:sub-0\n{"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861310549}
+[in] MESSAGE\ndestination:/user/queue/xp-event\nsubscription:sub-0\n{"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861319868}
+[in] MESSAGE\ndestination:/user/queue/xp-event\nsubscription:sub-0\n{"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861354611}
+[in] MESSAGE\ndestination:/user/queue/xp-event\nsubscription:sub-0\n{"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861379981}

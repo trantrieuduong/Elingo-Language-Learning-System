@@ -153,12 +153,14 @@ function App() {
     }
 
     if (user && isAuthOnlyPath) {
-      navigate(isAdmin ? '/admin' : '/dashboard');
+      const returnTo = window.history.state?.returnTo;
+      const hasValidReturnTo = !isAdmin && typeof returnTo === 'string' && returnTo.startsWith('/');
+      navigate(isAdmin ? '/admin' : hasValidReturnTo ? returnTo : '/');
       return;
     }
 
     if (user && isAdminPath && !isAdmin) {
-      navigate('/dashboard');
+      navigate('/');
     }
   }, [currentPath, user, loading, isPrivateUserPath]);
 
@@ -263,8 +265,6 @@ function App() {
         return <ResetPasswordPage onNavigate={navigate} />;
       case '/account-verification':
         return <AccountVerificationPage email={verificationEmail} onNavigate={navigate} />;
-      case '/dashboard':
-        return <PlaceholderPage title="Dashboard" path={currentPath} />;
       case '/lessons':
         return <LessonListPage onNavigate={navigate} />;
       case '/flashcards':
