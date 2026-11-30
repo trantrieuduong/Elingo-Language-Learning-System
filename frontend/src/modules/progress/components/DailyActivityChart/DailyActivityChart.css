@@ -227,6 +227,14 @@
     border-radius: var(--radius-card);
   }
 
+  .progress-daily-pill {
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .progress-daily-summary {
     grid-template-columns: 1fr;
     gap: var(--spacing-sm);

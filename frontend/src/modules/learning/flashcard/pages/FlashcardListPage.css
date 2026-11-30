@@ -139,6 +139,11 @@
   .flashcard-list-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .flashcard-list-card {
+    height: auto;
+    min-height: 420px;
+  }
 }
 
 @media (max-width: 600px) {

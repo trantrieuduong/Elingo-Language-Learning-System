@@ -80,7 +80,8 @@
     "loadError": "Failed to load flashcards",
     "unstarSuccess": "Flashcard unstarred",
     "unhideSuccess": "Flashcard unmarked as learned",
-    "totalCards": "Total: {{count}} flashcards",
+    "totalCards_one": "Total: {{count}} flashcard",
+    "totalCards_other": "Total: {{count}} flashcards",
     "searchPlaceholder": "Search by word or meaning...",
     "noSearchResultsTitle": "No matching flashcards found",
     "noSearchResults": "No flashcards matched \"{{query}}\"."
