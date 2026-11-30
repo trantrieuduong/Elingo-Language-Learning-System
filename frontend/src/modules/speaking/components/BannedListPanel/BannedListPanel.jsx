@@ -99,6 +99,8 @@ const BannedListPanel = ({
   return createPortal(
     <div
       className="app-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget && !actionUserId) onClose?.();
       }}

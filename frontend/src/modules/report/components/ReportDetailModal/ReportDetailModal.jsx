@@ -93,6 +93,7 @@ function ReportDetailModal({ isOpen, onClose, reportId, initialReport }) {
     <div className="app-modal-backdrop">
       <div
         className="app-modal report-detail-modal__container"
+        role="dialog"
       >
         <header className="app-modal__header report-detail-modal__header">
           <h2 className="text-headline-sm">
