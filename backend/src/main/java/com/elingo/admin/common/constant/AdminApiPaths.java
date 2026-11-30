@@ -17,6 +17,7 @@ public final class AdminApiPaths {
 
     public static final String GAMIFICATION_BADGES = BASE + "/gamification/badges";
     public static final String GAMIFICATION_LEVELS = BASE + "/gamification/levels";
+    public static final String GAMIFICATION_USERS = BASE + "/gamification/users";
 
     public static final String SYSTEM_CONFIGS = BASE + "/system-configs";
     public static final String AUDIT_LOGS = BASE + "/audit-logs";
