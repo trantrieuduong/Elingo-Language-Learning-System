@@ -2,6 +2,7 @@ package com.elingo.admin.users.controller;
 
 import com.elingo.user.dto.request.AdminUserSearchRequest;
 import com.elingo.admin.users.dto.request.LockUserRequest;
+import com.elingo.admin.users.dto.request.ResetUserPasswordRequest;
 import com.elingo.user.dto.response.AdminUserResponse;
 import com.elingo.admin.users.service.AdminUserService;
 import com.elingo.common.dto.ApiResponse;
@@ -299,6 +300,78 @@ class AdminUserControllerTest {
                     .isInstanceOf(AppException.class)
                     .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_NOT_FOUND));
             verify(adminUserService).unlockUser(ADMIN_ID, 999L);
+        }
+    }
+
+    @Nested
+    @DisplayName("resetUserPassword Tests")
+    class ResetUserPasswordTests {
+
+        @Test
+        @DisplayName("Should return ApiResponse with updated user when password reset request is valid")
+        void resetUserPassword_WhenValid_ShouldReturnUpdatedUser() {
+            ResetUserPasswordRequest request = new ResetUserPasswordRequest("Account recovery");
+            when(adminUserService.resetPassword(ADMIN_ID, USER_ID, request)).thenReturn(SAMPLE_USER_RESPONSE);
+
+            ApiResponse<AdminUserResponse> response = adminUserController.resetUserPassword(ADMIN_ID, USER_ID, request);
+
+            assertThat(response).isNotNull();
+            assertThat(response.isSuccess()).isTrue();
+            assertThat(response.getData()).isNotNull();
+            assertThat(response.getData().id()).isEqualTo(USER_ID);
+            verify(adminUserService).resetPassword(ADMIN_ID, USER_ID, request);
+        }
+
+        @Test
+        @DisplayName("Should propagate CANNOT_MODIFY_SELF when admin tries to reset own password")
+        void resetUserPassword_WhenAdminResetsSelf_ShouldPropagateException() {
+            ResetUserPasswordRequest request = new ResetUserPasswordRequest("Account recovery");
+            when(adminUserService.resetPassword(ADMIN_ID, ADMIN_ID, request))
+                    .thenThrow(new AppException(AppError.CANNOT_MODIFY_SELF));
+
+            assertThatThrownBy(() -> adminUserController.resetUserPassword(ADMIN_ID, ADMIN_ID, request))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.CANNOT_MODIFY_SELF));
+            verify(adminUserService).resetPassword(ADMIN_ID, ADMIN_ID, request);
+        }
+
+        @Test
+        @DisplayName("Should propagate CANNOT_MODIFY_ADMIN when target user is an administrator")
+        void resetUserPassword_WhenTargetIsAdmin_ShouldPropagateException() {
+            ResetUserPasswordRequest request = new ResetUserPasswordRequest("Account recovery");
+            when(adminUserService.resetPassword(ADMIN_ID, USER_ID, request))
+                    .thenThrow(new AppException(AppError.CANNOT_MODIFY_ADMIN));
+
+            assertThatThrownBy(() -> adminUserController.resetUserPassword(ADMIN_ID, USER_ID, request))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.CANNOT_MODIFY_ADMIN));
+            verify(adminUserService).resetPassword(ADMIN_ID, USER_ID, request);
+        }
+
+        @Test
+        @DisplayName("Should propagate USER_INACTIVE when target user is locked")
+        void resetUserPassword_WhenUserInactive_ShouldPropagateException() {
+            ResetUserPasswordRequest request = new ResetUserPasswordRequest("Account recovery");
+            when(adminUserService.resetPassword(ADMIN_ID, USER_ID, request))
+                    .thenThrow(new AppException(AppError.USER_INACTIVE));
+
+            assertThatThrownBy(() -> adminUserController.resetUserPassword(ADMIN_ID, USER_ID, request))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_INACTIVE));
+            verify(adminUserService).resetPassword(ADMIN_ID, USER_ID, request);
+        }
+
+        @Test
+        @DisplayName("Should propagate USER_NOT_FOUND when user does not exist")
+        void resetUserPassword_WhenUserNotFound_ShouldPropagateException() {
+            ResetUserPasswordRequest request = new ResetUserPasswordRequest("Account recovery");
+            when(adminUserService.resetPassword(ADMIN_ID, 999L, request))
+                    .thenThrow(new AppException(AppError.USER_NOT_FOUND));
+
+            assertThatThrownBy(() -> adminUserController.resetUserPassword(ADMIN_ID, 999L, request))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_NOT_FOUND));
+            verify(adminUserService).resetPassword(ADMIN_ID, 999L, request);
         }
     }
 }
