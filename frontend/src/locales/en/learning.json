@@ -77,6 +77,7 @@
     "shadowing": "Shadowing"
   },
   "lessonMode": {
+    "close": "Close",
     "completedPct": "100% completed",
     "continue": "Continue",
     "dictationDesc": "Listen and transcribe each sentence from the video to sharpen listening comprehension.",

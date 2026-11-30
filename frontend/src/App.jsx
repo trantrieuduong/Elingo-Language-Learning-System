@@ -93,28 +93,6 @@ function App() {
     !!speakingRoomMatch ||
     !!userProfileMatch;
 
-  useEffect(() => {
-    if (loading) return;
-
-    const isAuthOnlyPath = AUTH_PATHS.includes(currentPath);
-    const isAdmin = user?.role === 'ADMIN';
-    const isAdminPath = currentPath.startsWith('/admin');
-
-    if (!user && (isAdminPath || isPrivateUserPath)) {
-      navigate('/login');
-      return;
-    }
-
-    if (user && isAuthOnlyPath) {
-      navigate(isAdmin ? '/admin' : '/dashboard');
-      return;
-    }
-
-    if (user && isAdminPath && !isAdmin) {
-      navigate('/dashboard');
-    }
-  }, [currentPath, user, loading, isPrivateUserPath]);
-
   const navigate = (path, param) => {
     if (path === -1) {
       window.history.back();
@@ -130,6 +108,28 @@ function App() {
       if (email) setVerificationEmail(email);
     }
   };
+
+  useEffect(() => {
+    if (loading) return;
+
+    const isAuthOnlyPath = AUTH_PATHS.includes(currentPath);
+    const isAdmin = user?.role === 'ADMIN';
+    const isAdminPath = currentPath.startsWith('/admin');
+
+    if (!user && (isAdminPath || isPrivateUserPath)) {
+      navigate('/login', { returnTo: currentPath });
+      return;
+    }
+
+    if (user && isAuthOnlyPath) {
+      navigate(isAdmin ? '/admin' : '/dashboard');
+      return;
+    }
+
+    if (user && isAdminPath && !isAdmin) {
+      navigate('/dashboard');
+    }
+  }, [currentPath, user, loading, isPrivateUserPath]);
 
   if (loading) {
     return (
@@ -186,6 +186,7 @@ function App() {
     }
 
     if (flashcardStudyMatch) {
+      if (!user) return null;
       return (
         <FlashcardStudyPage
           deckSlug={flashcardStudyMatch[1]}
@@ -196,6 +197,7 @@ function App() {
     }
 
     if (deckTopicsMatch) {
+      if (!user) return null;
       return (
         <TopicListPage deckId={decodeURIComponent(deckTopicsMatch[1])} onNavigate={navigate} />
       );

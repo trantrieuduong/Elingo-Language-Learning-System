@@ -6,6 +6,7 @@
   "searching": "Searching for an opponent...",
   "searchingMode": "Mode: {{mode}}",
   "searchingTime": "Waiting time: {{time}}",
+  "modal": { "close": "Close" },
   "mode": {
     "title": "Select battle mode",
     "multipleChoice": "Multiple Choice",
