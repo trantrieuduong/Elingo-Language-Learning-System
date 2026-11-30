@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   CreditCardIcon,
@@ -97,12 +98,6 @@ export default function TransactionManagementPage({ onNavigate }) {
     transaction: null,
     mode: 'confirm',
   });
-
-  useEffect(() => {
-    if (!toastMessage) return undefined;
-    const timer = setTimeout(() => setToastMessage(null), 3500);
-    return () => clearTimeout(timer);
-  }, [toastMessage]);
 
   useEffect(() => {
     getAllPlans()
@@ -336,20 +331,11 @@ export default function TransactionManagementPage({ onNavigate }) {
 
   return (
     <div className={styles.pageContainer}>
-      {toastMessage && (
-        <div className={styles.toast} role="status" aria-live="polite">
-          <CheckCircleIcon size={16} className={styles.toastIcon} />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className={styles.toastCloseBtn}
-            onClick={() => setToastMessage(null)}
-            aria-label={t('common.close')}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <AdminToast
+        message={toastMessage}
+        duration={3500}
+        onClose={() => setToastMessage(null)}
+      />
 
       {/* Header */}
       <div className={styles.pageHeader}>

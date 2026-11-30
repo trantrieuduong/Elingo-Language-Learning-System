@@ -3,6 +3,9 @@ package com.elingo.gamification.repository;
 import com.elingo.gamification.dto.projection.ActivityByDateProjection;
 import com.elingo.gamification.dto.projection.DateCountProjection;
 import com.elingo.gamification.entity.XpEvent;
+import com.elingo.gamification.entity.XpSource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,9 +22,24 @@ public interface XpEventRepository extends JpaRepository<XpEvent, Long> {
 
     @Query("SELECT e.user.id AS userId, SUM(e.amount) AS totalXp " +
             "FROM XpEvent e " +
-            "WHERE e.createdAt >= :since " +
+            "WHERE e.createdAt >= :since AND e.source <> com.elingo.gamification.entity.XpSource.ADMIN_ADJUST " +
             "GROUP BY e.user.id")
     List<UserPeriodXp> sumXpGroupByUserSince(@Param("since") LocalDateTime since);
+
+    @Query("""
+            SELECT e FROM XpEvent e
+            WHERE e.user.id = :userId
+              AND (:source IS NULL OR e.source = :source)
+              AND (:from IS NULL OR e.createdAt >= :from)
+              AND (:to IS NULL OR e.createdAt <= :to)
+            """)
+    Page<XpEvent> findByUserIdWithFilters(
+            @Param("userId") Long userId,
+            @Param("source") XpSource source,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to,
+            Pageable pageable
+    );
 
     @Query(value = "SELECT DATE_FORMAT(e.created_at, '%Y-%m-%d') AS periodKey, COUNT(DISTINCT e.user_id) AS countVal " +
             "FROM xp_events e " +

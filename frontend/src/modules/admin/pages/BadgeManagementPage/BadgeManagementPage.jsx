@@ -7,13 +7,13 @@ import AdminFilterBar, {
   AdminFilterSelect,
 } from '../../components/AdminFilterBar/AdminFilterBar';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import {
   AwardIcon,
   RefreshIcon,
   PlusIcon,
   EditIcon,
   TrashIcon,
-  CheckCircleIcon,
 } from '../../components/icons/AdminIcons';
 import {
   getAllBadges,
@@ -52,12 +52,6 @@ export default function BadgeManagementPage({ onNavigate: _onNavigate }) {
   const [toastMessage, setToastMessage] = useState(null);
   const [formModal, setFormModal] = useState({ isOpen: false, badge: null });
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, badge: null });
-
-  useEffect(() => {
-    if (!toastMessage) return undefined;
-    const timer = setTimeout(() => setToastMessage(null), 3500);
-    return () => clearTimeout(timer);
-  }, [toastMessage]);
 
   useEffect(() => {
     let active = true;
@@ -254,20 +248,12 @@ export default function BadgeManagementPage({ onNavigate: _onNavigate }) {
 
   return (
     <div className={styles.pageContainer}>
-      {toastMessage && (
-        <div className={styles.toast} role="status" aria-live="polite">
-          <CheckCircleIcon size={16} className={styles.toastIcon} />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className={styles.toastCloseBtn}
-            onClick={() => setToastMessage(null)}
-            aria-label={t('badges.form.close')}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <AdminToast
+        message={toastMessage}
+        duration={3500}
+        onClose={() => setToastMessage(null)}
+        closeLabel={t('badges.form.close')}
+      />
 
       <div className={styles.pageHeader}>
         <div className={styles.headerInfo}>

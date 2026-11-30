@@ -42,10 +42,11 @@ const NAV_ITEMS = [
     key: 'gamification',
     labelKey: 'sidebar.gamification',
     Icon: AwardIcon,
-    matchPrefixes: ['/admin/levels', '/admin/badges'],
+    matchPrefixes: ['/admin/levels', '/admin/badges', '/admin/user-xp'],
     items: [
       { path: '/admin/levels', labelKey: 'sidebar.levels', matchPrefix: '/admin/levels' },
       { path: '/admin/badges', labelKey: 'sidebar.badges', matchPrefix: '/admin/badges' },
+      { path: '/admin/user-xp', labelKey: 'sidebar.userXp', matchPrefix: '/admin/user-xp' },
     ],
   },
   {

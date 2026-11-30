@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   BookOpenIcon,
   RefreshIcon,
   CrownIcon,
-  CheckCircleIcon,
   PlusIcon,
   EditIcon,
   EyeIcon,
@@ -126,13 +126,6 @@ export default function LessonListPage({ onNavigate }) {
   useEffect(() => {
     void loadLessons();
   }, [loadLessons]);
-
-  // Auto-dismiss toast after 4s
-  useEffect(() => {
-    if (!toastMessage) return undefined;
-    const timer = setTimeout(() => setToastMessage(null), 4000);
-    return () => clearTimeout(timer);
-  }, [toastMessage]);
 
   const handleApplyFilter = () => {
     setPage(1);
@@ -382,21 +375,7 @@ export default function LessonListPage({ onNavigate }) {
 
   return (
     <div className={styles.pageContainer}>
-      {/* Toast Feedback */}
-      {toastMessage && (
-        <div className={styles.toast} role="status">
-          <CheckCircleIcon size={16} className={styles.toastIcon} />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className={styles.toastCloseBtn}
-            onClick={() => setToastMessage(null)}
-            aria-label={t('common.close')}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <AdminToast message={toastMessage} onClose={() => setToastMessage(null)} />
 
       {/* Page Header */}
       <div className={styles.pageHeader}>

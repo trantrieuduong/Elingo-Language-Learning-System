@@ -5,13 +5,13 @@ import DataTable from '../../components/DataTable/DataTable';
 import AdminFilterBar, { AdminFilterSearch } from '../../components/AdminFilterBar/AdminFilterBar';
 import MetricCard from '../../components/MetricCard/MetricCard';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import {
   TrendingUpIcon,
   RefreshIcon,
   PlusIcon,
   EditIcon,
   TrashIcon,
-  CheckCircleIcon,
   LayersIcon,
   AwardIcon,
 } from '../../components/icons/AdminIcons';
@@ -46,12 +46,6 @@ export default function LevelManagementPage({ onNavigate: _onNavigate }) {
   const [toastMessage, setToastMessage] = useState(null);
   const [formModal, setFormModal] = useState({ isOpen: false, level: null });
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, level: null });
-
-  useEffect(() => {
-    if (!toastMessage) return undefined;
-    const timer = setTimeout(() => setToastMessage(null), 3500);
-    return () => clearTimeout(timer);
-  }, [toastMessage]);
 
   const loadLevels = useCallback(async (isManualRefresh = false) => {
     try {
@@ -217,20 +211,12 @@ export default function LevelManagementPage({ onNavigate: _onNavigate }) {
 
   return (
     <div className={styles.pageContainer}>
-      {toastMessage && (
-        <div className={styles.toast} role="status" aria-live="polite">
-          <CheckCircleIcon size={16} className={styles.toastIcon} />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className={styles.toastCloseBtn}
-            onClick={() => setToastMessage(null)}
-            aria-label={t('levels.form.close')}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <AdminToast
+        message={toastMessage}
+        duration={3500}
+        onClose={() => setToastMessage(null)}
+        closeLabel={t('levels.form.close')}
+      />
 
       <div className={styles.pageHeader}>
         <div className={styles.headerInfo}>

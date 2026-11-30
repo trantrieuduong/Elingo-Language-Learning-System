@@ -17,6 +17,7 @@ import {
 } from '../../components/icons/AdminIcons';
 import { searchUsers } from '../../services/adminUserApi';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import UserFilterBar from './components/UserFilterBar';
 import UserDetailModal from './components/UserDetailModal';
 import LockUserModal from './components/LockUserModal';
@@ -133,14 +134,6 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
     setCreatedTo('');
     setPage(1);
   };
-
-  // Toast Auto-Dismiss
-  useEffect(() => {
-    if (toastMessage) {
-      const timer = setTimeout(() => setToastMessage(null), 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [toastMessage]);
 
   // Helper check if target user can be modified by current administrator
   const canModifyUser = useCallback(
@@ -375,20 +368,7 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
 
   return (
     <div className={styles.pageContainer}>
-      {/* Toast Alert */}
-      {toastMessage && (
-        <div className={styles.toast}>
-          <CheckCircleIcon size={16} className={styles.toastIcon} />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className={styles.toastCloseBtn}
-            onClick={() => setToastMessage(null)}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <AdminToast message={toastMessage} onClose={() => setToastMessage(null)} />
 
       {/* Page Header */}
       <div className={styles.pageHeader}>
