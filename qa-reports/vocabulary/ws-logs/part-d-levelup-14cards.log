@@ -1,0 +1,33 @@
+# WebSocket Log - Phần D (14 thẻ nhanh, Lên Cấp 2, Huy hiệu Word Seeker, Đổi ngôn ngữ)
+# (Đã che JWT)
+[open_attempt] ws://localhost:8080/api/v1/ws
+[open] ws://localhost:8080/api/v1/ws
+[out] CONNECT\nAuthorization:Bearer ***JWT***\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\u0000
+[in] CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:92\n\n\u0000
+[out] SUBSCRIBE\nid:sub-0\ndestination:/user/queue/xp-event\n\n\u0000
+[out] SUBSCRIBE\nid:sub-1\ndestination:/user/queue/errors\n\n\u0000
+[out] SUBSCRIBE\nid:sub-2\ndestination:/user/queue/notifications\n\n\u0000
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861604183}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861604650}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861605103}
+[in] MESSAGE /user/queue/notifications (sub-2) {"event":"notification:new","data":{"id":13,"type":"BADGE_EARNED","titleKey":"notification.BADGE_EARNED.title","title":"You earned the Word Seeker badge","params":{"badgeName":"Word Seeker"},"refType":"BADGE","refId":21,"read":false,"createdAt":"2026-11-28T17:26:45.107589"},"timestamp":1795861605115}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861605553}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861606011}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861606485}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861606925}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861607389}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861607852}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861608299}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861608751}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861609216}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861609670}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861610119}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"level:up","data":{"newLevel":2,"title":"Beginner","unlockedAt":"2026-11-28T17:26:50.1141165"},"timestamp":1795861610120}
+[out] UNSUBSCRIBE id:sub-0
+[out] UNSUBSCRIBE id:sub-1
+[out] SUBSCRIBE id:sub-3 /user/queue/xp-event
+[out] SUBSCRIBE id:sub-4 /user/queue/errors
+[out] UNSUBSCRIBE id:sub-3
+[out] UNSUBSCRIBE id:sub-4
+[out] SUBSCRIBE id:sub-5 /user/queue/xp-event
+[out] SUBSCRIBE id:sub-6 /user/queue/errors
