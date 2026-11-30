@@ -12,6 +12,9 @@ import {
   createBadge,
   updateBadge,
   deleteBadge,
+  getUserGamificationProfile,
+  getUserXpEvents,
+  adjustUserXp,
 } from '@/modules/admin/services/adminGamificationApi';
 
 vi.mock('@/services/apiClient', () => ({
@@ -171,6 +174,56 @@ describe('adminGamificationApi service', () => {
       await deleteBadge(10);
 
       expect(apiClient.delete).toHaveBeenCalledWith('/admin/gamification/badges/10');
+    });
+  });
+
+  describe('User XP APIs', () => {
+    it('getUserGamificationProfile calls GET /admin/gamification/users/:userId', async () => {
+      const mockProfile = { userId: 42, totalXp: 250, levelNo: 2 };
+      apiClient.get.mockResolvedValueOnce({ data: { data: mockProfile } });
+
+      const result = await getUserGamificationProfile(42);
+
+      expect(apiClient.get).toHaveBeenCalledWith('/admin/gamification/users/42');
+      expect(result).toEqual(mockProfile);
+    });
+
+    it('getUserXpEvents calls GET /admin/gamification/users/:userId/xp-events with cleaned params', async () => {
+      const mockPage = { content: [], page: 1, size: 20, totalElements: 0, totalPages: 0, isLast: true };
+      apiClient.get.mockResolvedValueOnce({ data: { data: mockPage } });
+
+      const result = await getUserXpEvents(42, {
+        source: 'ADMIN_ADJUST',
+        from: '2026-11-01T00:00:00',
+        to: '',
+        page: 1,
+        size: 20,
+        sort: 'createdAt,desc',
+      });
+
+      expect(apiClient.get).toHaveBeenCalledWith('/admin/gamification/users/42/xp-events', {
+        params: {
+          source: 'ADMIN_ADJUST',
+          from: '2026-11-01T00:00:00',
+          page: 1,
+          size: 20,
+          sort: 'createdAt,desc',
+        },
+      });
+      expect(result).toEqual(mockPage);
+    });
+
+    it('adjustUserXp calls POST /admin/gamification/users/:userId/xp-adjustments with trimmed reason', async () => {
+      const mockAdjustment = { userId: 42, totalXp: 200, adjustedAmount: -50, currentLevel: 2 };
+      apiClient.post.mockResolvedValueOnce({ data: { data: mockAdjustment } });
+
+      const result = await adjustUserXp(42, { amount: '-50', reason: '  Farming penalty  ' });
+
+      expect(apiClient.post).toHaveBeenCalledWith('/admin/gamification/users/42/xp-adjustments', {
+        amount: -50,
+        reason: 'Farming penalty',
+      });
+      expect(result).toEqual(mockAdjustment);
     });
   });
 });

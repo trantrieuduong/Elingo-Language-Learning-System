@@ -19,6 +19,7 @@ const SEGMENT_KEY_MAP = {
   tags: 'sidebar.tags',
   levels: 'sidebar.levels',
   badges: 'sidebar.badges',
+  'user-xp': 'sidebar.userXp',
   lessons: 'sidebar.lessons',
   topics: 'routes.topics',
   plans: 'sidebar.subscriptionPlans',

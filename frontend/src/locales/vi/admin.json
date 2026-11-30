@@ -30,6 +30,7 @@
     "gamification": "Gamification",
     "levels": "Cấp độ (Level)",
     "badges": "Huy hiệu (Badge)",
+    "userXp": "Quản lý XP người dùng",
     "premiumAndBilling": "Premium và thanh toán",
     "subscriptionPlans": "Gói thuê bao",
     "transactions": "Lịch sử giao dịch",
@@ -1363,6 +1364,110 @@
       "created": "Đã tạo huy hiệu \"{{name}}\" thành công",
       "updated": "Đã cập nhật huy hiệu \"{{name}}\" thành công",
       "deleted": "Đã xóa huy hiệu \"{{name}}\" thành công"
+    }
+  },
+  "userXp": {
+    "title": "Quản lý XP người dùng",
+    "subtitle": "Tra cứu hồ sơ gamification, lịch sử biến động XP và điều chỉnh XP thủ công",
+    "backToUserList": "Chọn người dùng khác",
+    "refresh": "Làm mới",
+    "adjustXpBtn": "Điều chỉnh XP",
+    "userSelect": {
+      "title": "Chọn người dùng để xem và điều chỉnh XP",
+      "searchLabel": "Tìm người dùng",
+      "searchPlaceholder": "Tìm theo tên đăng nhập, email hoặc họ tên...",
+      "resetFilter": "Xóa bộ lọc",
+      "emptyTitle": "Không tìm thấy người dùng",
+      "emptyDesc": "Thử thay đổi từ khóa tìm kiếm để tìm người học",
+      "usersCountSuffix": "người dùng",
+      "columns": {
+        "id": "ID",
+        "username": "Tên đăng nhập",
+        "email": "Email",
+        "role": "Vai trò",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "statusActive": "Hoạt động",
+      "statusLocked": "Bị khóa",
+      "viewXpBtn": "Xem XP"
+    },
+    "metrics": {
+      "totalXp": "Tổng XP hiện tại",
+      "level": "Cấp độ hiện tại",
+      "streak": "Chuỗi ngày học",
+      "badges": "Huy hiệu đã đạt",
+      "lastXpAt": "Lần nhận XP cuối: {{time}}",
+      "noXpYet": "Chưa có hoạt động XP",
+      "longestStreak": "Kỷ lục: {{days}} ngày",
+      "daysUnit": "{{count}} ngày"
+    },
+    "earnedBadges": {
+      "title": "Huy hiệu đã đạt ({{count}})",
+      "emptyTitle": "Người dùng chưa đạt huy hiệu nào",
+      "emptyDesc": "Huy hiệu sẽ hiển thị tại đây khi người học hoàn thành điều kiện mở khóa"
+    },
+    "history": {
+      "title": "Lịch sử biến động XP",
+      "sourceLabel": "Nguồn XP",
+      "allSources": "Tất cả nguồn",
+      "fromLabel": "Từ ngày",
+      "toLabel": "Đến ngày",
+      "sortLabel": "Sắp xếp",
+      "sortNewest": "Mới nhất trước",
+      "sortOldest": "Cũ nhất trước",
+      "resetFilter": "Xóa bộ lọc",
+      "invalidDateRange": "Ngày bắt đầu không được lớn hơn ngày kết thúc",
+      "dateRangeTooLong": "Khoảng thời gian lọc không được vượt quá 366 ngày",
+      "emptyMessage": "Chưa có lịch sử biến động XP nào phù hợp",
+      "eventsCountSuffix": "sự kiện XP",
+      "columns": {
+        "id": "ID",
+        "source": "Nguồn",
+        "amount": "Biến động XP",
+        "refId": "Mã tham chiếu",
+        "createdAt": "Thời gian"
+      }
+    },
+    "sources": {
+      "FLASHCARD_REVIEW": "Ôn tập Flashcard",
+      "SEGMENT_DICTATION": "Nghe chép chính tả",
+      "SEGMENT_SHADOWING": "Luyện nói Shadowing",
+      "BATTLE_WIN": "Thắng đấu từ vựng",
+      "BATTLE_LOSE": "Thua đấu từ vựng",
+      "DAILY_CHECKIN": "Điểm danh hằng ngày",
+      "ADMIN_ADJUST": "Admin điều chỉnh"
+    },
+    "adjustModal": {
+      "title": "Điều chỉnh XP thủ công",
+      "subtitle": "Thay đổi XP của người dùng {{target}} (ghi nhận nguồn ADMIN_ADJUST, không tính vào BXH)",
+      "close": "Đóng hộp thoại",
+      "currentXpLabel": "XP hiện tại",
+      "previewXpLabel": "XP dự kiến sau điều chỉnh",
+      "amountLabel": "Số XP điều chỉnh (cộng hoặc trừ)",
+      "amountPlaceholder": "Ví dụ: 50 hoặc -30",
+      "amountHint": "Nhập số dương để cộng XP, số âm để trừ XP (khác 0, từ -100000 đến 100000)",
+      "reasonLabel": "Lý do điều chỉnh",
+      "reasonPlaceholder": "Nhập lý do cụ thể (ví dụ: Bù XP do lỗi hệ thống hoặc thu hồi XP gian lận)...",
+      "cancel": "Hủy",
+      "submit": "Xác nhận điều chỉnh",
+      "submitting": "Đang xử lý...",
+      "validation": {
+        "amountInvalid": "Số XP điều chỉnh phải là số nguyên khác 0 trong khoảng -100000 đến 100000",
+        "insufficientXp": "Không thể trừ vượt quá tổng XP hiện có của người dùng ({{currentXp}} XP)",
+        "reasonRequired": "Vui lòng nhập lý do điều chỉnh XP",
+        "reasonMaxLength": "Lý do không được vượt quá 500 ký tự"
+      },
+      "errors": {
+        "INSUFFICIENT_XP": "Người dùng không đủ XP để trừ theo mức yêu cầu",
+        "INVALID_XP_AMOUNT": "Số XP điều chỉnh không hợp lệ hoặc bằng 0",
+        "INVALID_XP_ADJUST_REASON": "Lý do điều chỉnh không hợp lệ hoặc vượt quá 500 ký tự",
+        "USER_NOT_FOUND": "Không tìm thấy người dùng",
+        "fallback": "Không thể điều chỉnh XP. Vui lòng thử lại."
+      }
+    },
+    "toast": {
+      "adjusted": "Đã điều chỉnh {{amount}} XP (Tổng mới: {{totalXp}} XP, Cấp {{level}})"
     }
   }
 }

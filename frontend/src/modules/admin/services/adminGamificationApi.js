@@ -1,4 +1,5 @@
 import apiClient from '../../../services/apiClient';
+import { fetchPagedAdminResource } from '../utils/adminApiUtils';
 
 // =========================================================================
 // 1. QUẢN LÝ CẤP ĐỘ (AdminLevelController)
@@ -141,4 +142,45 @@ export const updateBadge = async (badgeId, payload) => {
  */
 export const deleteBadge = async (badgeId) => {
   await apiClient.delete(`/admin/gamification/badges/${badgeId}`);
+};
+
+// =========================================================================
+// 3. QUẢN LÝ XP NGƯỜI DÙNG (AdminGamificationUserController)
+// =========================================================================
+
+/**
+ * Lấy hồ sơ gamification của một người dùng
+ * @param {number|string} userId
+ * @returns {Promise<Object>} AdminUserGamificationProfileResponse
+ */
+export const getUserGamificationProfile = async (userId) => {
+  const res = await apiClient.get(`/admin/gamification/users/${userId}`);
+  return res.data?.data;
+};
+
+/**
+ * Lấy lịch sử biến động XP của một người dùng (phân trang 1-indexed)
+ * @param {number|string} userId
+ * @param {Object} [params] - { source, from, to, page, size, sort }
+ * @returns {Promise<Object>} PageResponse<AdminXpEventResponse>
+ */
+export const getUserXpEvents = (userId, params = {}) =>
+  fetchPagedAdminResource(`/admin/gamification/users/${userId}/xp-events`, params, {
+    source: 'string',
+    from: 'truthy',
+    to: 'truthy',
+  });
+
+/**
+ * Điều chỉnh XP thủ công cho người dùng (source ADMIN_ADJUST)
+ * @param {number|string} userId
+ * @param {Object} payload - { amount, reason }
+ * @returns {Promise<Object>} AdminXpAdjustmentResponse
+ */
+export const adjustUserXp = async (userId, payload) => {
+  const res = await apiClient.post(`/admin/gamification/users/${userId}/xp-adjustments`, {
+    amount: Number(payload.amount),
+    reason: payload.reason ? payload.reason.trim() : '',
+  });
+  return res.data?.data;
 };

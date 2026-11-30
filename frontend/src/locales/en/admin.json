@@ -30,6 +30,7 @@
     "gamification": "Gamification",
     "levels": "Levels",
     "badges": "Badges",
+    "userXp": "User XP Management",
     "premiumAndBilling": "Premium & Billing",
     "subscriptionPlans": "Subscription Plans",
     "transactions": "Transaction History",
@@ -1363,6 +1364,110 @@
       "created": "Badge \"{{name}}\" created successfully",
       "updated": "Badge \"{{name}}\" updated successfully",
       "deleted": "Badge \"{{name}}\" deleted successfully"
+    }
+  },
+  "userXp": {
+    "title": "User XP Management",
+    "subtitle": "Inspect user gamification profile, XP event history, and perform manual XP adjustments",
+    "backToUserList": "Choose another user",
+    "refresh": "Refresh",
+    "adjustXpBtn": "Adjust XP",
+    "userSelect": {
+      "title": "Select a user to inspect and adjust XP",
+      "searchLabel": "Search User",
+      "searchPlaceholder": "Search by username, email, or full name...",
+      "resetFilter": "Reset Filters",
+      "emptyTitle": "No users found",
+      "emptyDesc": "Try adjusting your search keyword to locate a learner",
+      "usersCountSuffix": "users",
+      "columns": {
+        "id": "ID",
+        "username": "Username",
+        "email": "Email",
+        "role": "Role",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "statusActive": "Active",
+      "statusLocked": "Locked",
+      "viewXpBtn": "View XP"
+    },
+    "metrics": {
+      "totalXp": "Current Total XP",
+      "level": "Current Level",
+      "streak": "Learning Streak",
+      "badges": "Earned Badges",
+      "lastXpAt": "Last XP gained: {{time}}",
+      "noXpYet": "No XP activity yet",
+      "longestStreak": "Best: {{days}} days",
+      "daysUnit": "{{count}} days"
+    },
+    "earnedBadges": {
+      "title": "Earned Badges ({{count}})",
+      "emptyTitle": "No badges earned yet",
+      "emptyDesc": "Badges will appear here once the learner meets unlock conditions"
+    },
+    "history": {
+      "title": "XP Event History",
+      "sourceLabel": "XP Source",
+      "allSources": "All Sources",
+      "fromLabel": "From Date",
+      "toLabel": "To Date",
+      "sortLabel": "Sort By",
+      "sortNewest": "Newest first",
+      "sortOldest": "Oldest first",
+      "resetFilter": "Reset Filters",
+      "invalidDateRange": "Start date cannot be after end date",
+      "dateRangeTooLong": "Date range cannot exceed 366 days",
+      "emptyMessage": "No XP events match the current filters",
+      "eventsCountSuffix": "XP events",
+      "columns": {
+        "id": "ID",
+        "source": "Source",
+        "amount": "XP Change",
+        "refId": "Reference ID",
+        "createdAt": "Timestamp"
+      }
+    },
+    "sources": {
+      "FLASHCARD_REVIEW": "Flashcard Review",
+      "SEGMENT_DICTATION": "Segment Dictation",
+      "SEGMENT_SHADOWING": "Segment Shadowing",
+      "BATTLE_WIN": "Battle Win",
+      "BATTLE_LOSE": "Battle Lose",
+      "DAILY_CHECKIN": "Daily Check-in",
+      "ADMIN_ADJUST": "Admin Adjust"
+    },
+    "adjustModal": {
+      "title": "Manual XP Adjustment",
+      "subtitle": "Adjust XP for user {{target}} (recorded as ADMIN_ADJUST, excluded from leaderboards)",
+      "close": "Close dialog",
+      "currentXpLabel": "Current XP",
+      "previewXpLabel": "Projected XP",
+      "amountLabel": "Adjustment Amount (add or deduct)",
+      "amountPlaceholder": "e.g. 50 or -30",
+      "amountHint": "Enter a positive integer to add XP or negative to deduct (non-zero, -100000 to 100000)",
+      "reasonLabel": "Adjustment Reason",
+      "reasonPlaceholder": "Enter reason (e.g. System bug compensation or farming penalty)...",
+      "cancel": "Cancel",
+      "submit": "Confirm Adjustment",
+      "submitting": "Processing...",
+      "validation": {
+        "amountInvalid": "XP amount must be a non-zero integer between -100000 and 100000",
+        "insufficientXp": "Cannot deduct more than the user's current total XP ({{currentXp}} XP)",
+        "reasonRequired": "Please enter a reason for the XP adjustment",
+        "reasonMaxLength": "Reason cannot exceed 500 characters"
+      },
+      "errors": {
+        "INSUFFICIENT_XP": "User does not have enough XP to deduct this amount",
+        "INVALID_XP_AMOUNT": "XP adjustment amount is invalid or zero",
+        "INVALID_XP_ADJUST_REASON": "Adjustment reason is invalid or exceeds 500 characters",
+        "USER_NOT_FOUND": "User not found",
+        "fallback": "Unable to adjust XP. Please try again."
+      }
+    },
+    "toast": {
+      "adjusted": "Adjusted {{amount}} XP (New total: {{totalXp}} XP, Level {{level}})"
     }
   }
 }
