@@ -5,6 +5,7 @@ import {
   getUserById,
   lockUser,
   unlockUser,
+  resetUserPassword,
 } from '@/modules/admin/services/adminUserApi';
 
 vi.mock('@/services/apiClient', () => ({
@@ -154,6 +155,35 @@ describe('adminUserApi service', () => {
 
       expect(apiClient.put).toHaveBeenCalledWith('/admin/users/10/unlock');
       expect(result).toEqual(mockUnlockedUser);
+    });
+  });
+
+  describe('resetUserPassword', () => {
+    it('calls PUT /admin/users/:id/password with trimmed reason', async () => {
+      const mockUpdatedUser = {
+        id: 10,
+        username: 'learner10',
+        hasPassword: true,
+        passwordChangedAt: '2026-11-30T22:15:00',
+      };
+      apiClient.put.mockResolvedValueOnce({ data: { data: mockUpdatedUser } });
+
+      const result = await resetUserPassword(10, '  Account recovery request  ');
+
+      expect(apiClient.put).toHaveBeenCalledWith('/admin/users/10/password', {
+        reason: 'Account recovery request',
+      });
+      expect(result).toEqual(mockUpdatedUser);
+    });
+
+    it('sends empty string if reason is not provided', async () => {
+      apiClient.put.mockResolvedValueOnce({ data: { data: { id: 10 } } });
+
+      await resetUserPassword(10);
+
+      expect(apiClient.put).toHaveBeenCalledWith('/admin/users/10/password', {
+        reason: '',
+      });
     });
   });
 });

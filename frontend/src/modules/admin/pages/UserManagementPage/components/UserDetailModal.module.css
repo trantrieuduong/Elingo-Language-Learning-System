@@ -301,6 +301,25 @@
   opacity: 0.85;
 }
 
+.resetPasswordActionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  background: var(--adm-badge-amber-bg);
+  color: var(--adm-badge-amber-text);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: opacity 0.15s ease;
+}
+
+.resetPasswordActionBtn:hover {
+  opacity: 0.85;
+}
+
 .closeModalBtn {
   height: 32px;
   padding: 0 14px;

@@ -335,6 +335,14 @@
   background: var(--adm-badge-green-bg);
 }
 
+.resetPasswordBtn {
+  color: var(--adm-badge-amber-text);
+}
+
+.resetPasswordBtn:hover:not(:disabled) {
+  background: var(--adm-badge-amber-bg);
+}
+
 .disabledBtn {
   opacity: 0.35;
   cursor: not-allowed !important;

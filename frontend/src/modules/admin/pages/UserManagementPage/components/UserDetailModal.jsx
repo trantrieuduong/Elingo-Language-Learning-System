@@ -17,6 +17,7 @@ export default function UserDetailModal({
   onClose,
   onOpenLock,
   onOpenUnlock,
+  onOpenResetPassword,
   canModify = true,
 }) {
   const { t } = useTranslation('admin');
@@ -217,6 +218,19 @@ export default function UserDetailModal({
         {/* Footer */}
         <div className={styles.footer}>
           <div className={styles.footerLeft}>
+            {canModify && user.isActive && onOpenResetPassword && (
+              <button
+                type="button"
+                className={styles.resetPasswordActionBtn}
+                onClick={() => {
+                  onClose();
+                  onOpenResetPassword(user);
+                }}
+              >
+                <KeyIcon size={14} />
+                <span>{t('users.detailModal.resetPasswordAction')}</span>
+              </button>
+            )}
             {canModify && user.isActive && (
               <button
                 type="button"
@@ -274,5 +288,6 @@ UserDetailModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   onOpenLock: PropTypes.func.isRequired,
   onOpenUnlock: PropTypes.func.isRequired,
+  onOpenResetPassword: PropTypes.func,
   canModify: PropTypes.bool,
 };
