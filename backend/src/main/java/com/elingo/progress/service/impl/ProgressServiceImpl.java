@@ -259,8 +259,6 @@ public class ProgressServiceImpl implements ProgressService {
             } else if (source == XpSource.BATTLE_WIN || source == XpSource.BATTLE_LOSE) {
                 battleCount++;
                 totalActivities++;
-            } else if (source == XpSource.DAILY_CHECKIN) {
-                totalActivities++;
             }
             if (event.getAmount() != null) {
                 xpEarned += event.getAmount();
