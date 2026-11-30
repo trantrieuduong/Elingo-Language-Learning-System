@@ -1,0 +1,11 @@
+# WebSocket Log - Phần B & C (Thông báo thanh toán thành công & cộng dồn)
+# Token / Authorization đã được che [REDACTED]
+
+[2026-11-30T05:53:45.135Z] IN  MESSAGE destination:/user/queue/notifications
+{"event":"notification:new","data":{"id":20,"type":"SUBSCRIPTION_ACTIVATED","titleKey":"notification.SUBSCRIPTION_ACTIVATED.title","title":"Your Premium 1 month plan is active until 30/12/2026","params":{"planName":"Premium 1 month","expiresAt":"30/12/2026"},"refType":"SUBSCRIPTION","refId":6,"read":false,"createdAt":"2026-11-30T12:53:45.112043"},"timestamp":1796018025127}
+
+[2026-11-30T05:56:28.537Z] IN  MESSAGE destination:/user/queue/notifications
+{"event":"notification:new","data":{"id":21,"type":"SUBSCRIPTION_ACTIVATED","titleKey":"notification.SUBSCRIPTION_ACTIVATED.title","title":"Your Premium 1 month plan is active until 29/01/2027","params":{"planName":"Premium 1 month","expiresAt":"29/01/2027"},"refType":"SUBSCRIPTION","refId":6,"read":false},"timestamp":...}
+
+[2026-11-30T05:57:42.799Z] IN  MESSAGE destination:/user/queue/notifications
+{"event":"notification:new","data":{"id":22,"type":"SUBSCRIPTION_ACTIVATED","titleKey":"notification.SUBSCRIPTION_ACTIVATED.title","title":"Your Premium 1 year plan is active until 29/01/2028","params":{"planName":"Premium 1 year","expiresAt":"29/01/2028"},"refType":"SUBSCRIPTION","refId":6,"read":false},"timestamp":...}
