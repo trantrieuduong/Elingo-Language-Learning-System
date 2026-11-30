@@ -1,5 +1,6 @@
 {
   "xpToast": "+{{xp}} XP",
+  "levelUpToast": "Congratulations! You reached Level {{level}} - {{title}}",
   "title": "Gamification & Achievements",
   "subtitle": "Track your learning progress, badges, and rankings on the leaderboard.",
   "tabs": {
@@ -91,8 +92,7 @@
       "diff": "Behind next rank: +{{xp}} XP"
     },
     "emptyTitle": "No rankings yet",
-    "emptyDesc": "No leaderboard rankings available for this period.",
-    "anonymousUser": "Elingo Learner"
+    "emptyDesc": "No leaderboard rankings available for this period."
   },
   "common": {
     "loading": "Loading...",

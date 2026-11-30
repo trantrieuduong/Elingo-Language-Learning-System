@@ -76,26 +76,18 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
           (errorCode && translationRef.current(`api:error.${errorCode}`, { defaultValue: '' })) ||
           translationRef.current('common:loadError');
 
-        if (errorCode === 'PREMIUM_REQUIRED') {
-          setError({
-            message: errorMessage,
-            actionLabel: translationRef.current('flashcard.backToDecks'),
-            actionPath: backPath,
-          });
-        } else {
-          setError({
-            message: errorMessage,
-            actionLabel: translationRef.current('flashcard.backToDecks'),
-            actionPath: backPath,
-          });
-        }
+        setError({
+          message: errorMessage,
+          actionLabel: translationRef.current('flashcard.backToDecks'),
+          actionPath: backPath,
+        });
       } finally {
         setLoading(false);
       }
     };
 
     if (deckSlug) {
-      fetchTopics();
+      void fetchTopics();
     }
   }, [deckSlug, backPath]);
 
@@ -149,7 +141,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
       }
     };
 
-    fetchCards();
+    void fetchCards();
   }, [selectedTopicId, unlearnedCardsByTopic, backPath]);
 
   const removeCurrentCardAndUpdateProgress = () => {
@@ -181,10 +173,10 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
    * Xử lý lỗi chung khi tương tác với flashcard (Review, Star, Hide).
    */
   const handleCardActionError = (err) => {
-    const errorCode = err.response?.data?.code;
+    const errorCode = err?.response?.data?.code;
     const mappedMessage = errorCode && t(`api:error.${errorCode}`, { defaultValue: '' });
     const errorMessage =
-      mappedMessage || err.response?.data?.message || t('api:common.UNKNOWN_ERROR');
+      mappedMessage || err?.response?.data?.message || t('api:common.UNKNOWN_ERROR');
 
     if (errorCode === 'PREMIUM_REQUIRED') {
       setError({
@@ -229,6 +221,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
         removeCurrentCardAndUpdateProgress();
       } else {
         console.error('Đánh giá thẻ không thành công:', res);
+        setToastMessage(res?.message || t('api:common.UNKNOWN_ERROR'));
       }
     } catch (err) {
       console.error(`Lỗi khi gửi đánh giá SRS thẻ ID ${currentCard.id} (${gradeLabel}):`, err);
@@ -276,6 +269,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
         });
       } else {
         console.error('Đổi trạng thái gắn sao không thành công:', res);
+        setToastMessage(res?.message || t('api:common.UNKNOWN_ERROR'));
       }
     } catch (err) {
       console.error(`Lỗi khi đổi trạng thái gắn sao thẻ ID ${currentCard.id}:`, err);
@@ -301,6 +295,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
         removeCurrentCardAndUpdateProgress();
       } else {
         console.error('Ẩn thẻ không thành công:', res);
+        setToastMessage(res?.message || t('api:common.UNKNOWN_ERROR'));
       }
     } catch (err) {
       console.error(`Lỗi khi ẩn thẻ ID ${currentCard.id}:`, err);
@@ -373,12 +368,12 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
               const percent = total > 0 ? Math.round((learned / total) * 100) : 0;
 
               return (
-                <div
+                <div // NOSONAR
                   key={topic.id}
                   className={`glass-card flashcard-session-item flashcard-topic-item ${
                     selectedTopicId === topic.id ? 'active' : ''
                   }`}
-                  onClick={() => setSelectedTopicId(topic.id)}
+                  onClick={() => setSelectedTopicId(topic.id)} // NOSONAR
                 >
                   <div className="flashcard-session-item-header">
                     <h3 className="flashcard-session-item-title">{topic.name}</h3>

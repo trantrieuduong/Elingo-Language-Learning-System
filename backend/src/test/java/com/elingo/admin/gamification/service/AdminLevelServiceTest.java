@@ -177,5 +177,16 @@ class AdminLevelServiceTest {
                     .isInstanceOf(AppException.class)
                     .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.LEVEL_HAS_ACTIVE_USERS));
         }
+
+        @Test
+        @DisplayName("Should propagate LEVEL_NOT_HIGHEST when deleting non-highest level")
+        void deleteLevel_NotHighest_ThrowsException() {
+            doThrow(new AppException(AppError.LEVEL_NOT_HIGHEST))
+                    .when(levelService).deleteLevel(LEVEL_NO);
+
+            assertThatThrownBy(() -> adminLevelService.deleteLevel(LEVEL_NO))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.LEVEL_NOT_HIGHEST));
+        }
     }
 }

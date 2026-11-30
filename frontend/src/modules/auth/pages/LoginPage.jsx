@@ -14,7 +14,7 @@ const loadGoogleIdentityScript = (lang = 'vi') => {
 
   if (
     currentScript &&
-    currentScript.getAttribute('data-lang') === lang &&
+    currentScript.dataset.lang === lang &&
     window.google?.accounts?.id
   ) {
     return Promise.resolve();
@@ -33,7 +33,7 @@ const loadGoogleIdentityScript = (lang = 'vi') => {
     script.src = targetSrc;
     script.async = true;
     script.defer = true;
-    script.setAttribute('data-lang', lang);
+    script.dataset.lang = lang;
     script.onload = () => {
       setTimeout(resolve, 50);
     };
@@ -41,6 +41,25 @@ const loadGoogleIdentityScript = (lang = 'vi') => {
     document.head.appendChild(script);
   });
 };
+
+const extractFieldErrors = (errors) => {
+  if (!Array.isArray(errors)) return null;
+
+  const fieldErrors = {};
+  for (const err of errors) {
+    if (err.field && err.message) {
+      fieldErrors[err.field] = err.message;
+    }
+  }
+  return Object.keys(fieldErrors).length > 0 ? fieldErrors : null;
+};
+
+function resolvePostLoginDestination(role) {
+  if (role === 'ADMIN') return '/admin';
+  const returnTo = window.history.state?.returnTo;
+  const isValid = typeof returnTo === 'string' && returnTo.startsWith('/');
+  return isValid ? returnTo : '/dashboard';
+}
 
 function LoginPage({ onNavigate }) {
   const { t, i18n } = useTranslation('auth');
@@ -79,29 +98,20 @@ function LoginPage({ onNavigate }) {
     setIsSubmitting(false);
 
     if (result.success) {
-      if (onNavigate) {
-        onNavigate(result.user?.role === 'ADMIN' ? '/admin' : '/dashboard');
-      }
+      onNavigate?.(resolvePostLoginDestination(result.user?.role));
       return;
     }
 
     if (result.notVerified) {
-      if (onNavigate) onNavigate('/account-verification', { email: username.trim() });
+      onNavigate?.('/account-verification', { email: username.trim() });
       return;
     }
 
     // Xử lý validation errors từ backend
-    if (result.errors && Array.isArray(result.errors)) {
-      const newErrors = {};
-      result.errors.forEach((err) => {
-        if (err.field && err.message) {
-          newErrors[err.field] = err.message;
-        }
-      });
-      if (Object.keys(newErrors).length > 0) {
-        setErrors((prev) => ({ ...prev, ...newErrors }));
-        return;
-      }
+    const fieldErrors = extractFieldErrors(result.errors);
+    if (fieldErrors) {
+      setErrors((prev) => ({ ...prev, ...fieldErrors }));
+      return;
     }
 
     // Map code-specific errors: USER_NOT_FOUND vào field, còn lại vào general error
@@ -135,7 +145,7 @@ function LoginPage({ onNavigate }) {
       setIsGoogleSubmitting(false);
 
       if (result.success) {
-        if (onNavigate) onNavigate(result.user?.role === 'ADMIN' ? '/admin' : '/dashboard');
+        if (onNavigate) onNavigate(resolvePostLoginDestination(result.user?.role));
         return;
       }
 
@@ -184,9 +194,9 @@ function LoginPage({ onNavigate }) {
       }
     };
 
-    renderGoogleButton();
+    void renderGoogleButton();
     const resizeObserver = new ResizeObserver(() => {
-      renderGoogleButton();
+      void renderGoogleButton();
     });
     resizeObserver.observe(googleButtonRef.current);
 

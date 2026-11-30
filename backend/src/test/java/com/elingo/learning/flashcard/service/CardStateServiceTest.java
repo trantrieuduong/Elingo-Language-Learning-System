@@ -10,7 +10,6 @@ import com.elingo.learning.flashcard.dto.response.CardLearningState;
 import com.elingo.learning.flashcard.entity.UserCardState;
 import com.elingo.learning.flashcard.repository.UserCardStateRepository;
 import com.elingo.learning.flashcard.service.impl.CardStateServiceImpl;
-import com.elingo.premium.service.PremiumAccessService;
 import com.elingo.user.entity.User;
 import com.elingo.user.repository.UserRepository;
 import com.elingo.vocabulary.dto.response.CardResponse;
@@ -72,9 +71,6 @@ class CardStateServiceTest {
 
     @Mock
     private DeckAccessPolicy accessPolicy;
-
-    @Mock
-    private PremiumAccessService premiumAccessService;
 
     @Mock
     private UserRepository userRepository;
@@ -514,8 +510,7 @@ class CardStateServiceTest {
             Card cardWithPhonetics = Card.builder().id(CARD_ID).deck(testDeck).topic(testTopic).build();
             CardResponse mockResponse = mock(CardResponse.class);
 
-            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(false);
-            when(stateRepository.findAllStarred(USER_ID, false, null, pageable)).thenReturn(statePage);
+            when(stateRepository.findAllStarred(USER_ID, null, pageable)).thenReturn(statePage);
             when(cardRepository.findAllByIdWithPhonetics(List.of(CARD_ID))).thenReturn(List.of(cardWithPhonetics));
             when(cardMapper.toCardResponse(eq(cardWithPhonetics), any(CardLearningState.class))).thenReturn(mockResponse);
 
@@ -534,21 +529,19 @@ class CardStateServiceTest {
         @DisplayName("Get all starred cards successfully: normalizes keyword to lowercase wildcard pattern")
         void getAllStarredCards_Success_NormalizesKeyword() {
             Pageable pageable = PageRequest.of(0, 20);
-            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(false);
-            when(stateRepository.findAllStarred(USER_ID, false, "%hello%", pageable)).thenReturn(Page.empty(pageable));
+            when(stateRepository.findAllStarred(USER_ID, "%hello%", pageable)).thenReturn(Page.empty(pageable));
 
             PageResponse<CardResponse> result = cardStateService.getAllStarredCards(USER_ID, "  HeLLo  ", pageable);
 
             assertThat(result.content()).isEmpty();
-            verify(stateRepository).findAllStarred(USER_ID, false, "%hello%", pageable);
+            verify(stateRepository).findAllStarred(USER_ID, "%hello%", pageable);
         }
 
         @Test
         @DisplayName("Get all starred cards successfully: empty page skips phonetics query")
         void getAllStarredCards_Success_Empty() {
             Pageable pageable = PageRequest.of(0, 20);
-            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(true);
-            when(stateRepository.findAllStarred(USER_ID, true, null, pageable)).thenReturn(Page.empty(pageable));
+            when(stateRepository.findAllStarred(USER_ID, null, pageable)).thenReturn(Page.empty(pageable));
 
             PageResponse<CardResponse> result = cardStateService.getAllStarredCards(USER_ID, "   ", pageable);
 
@@ -565,8 +558,7 @@ class CardStateServiceTest {
             Page<UserCardState> statePage = new PageImpl<>(List.of(testState), pageable, 1);
             CardResponse mockResponse = mock(CardResponse.class);
 
-            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(false);
-            when(stateRepository.findAllStarred(USER_ID, false, null, pageable)).thenReturn(statePage);
+            when(stateRepository.findAllStarred(USER_ID, null, pageable)).thenReturn(statePage);
             when(cardRepository.findAllByIdWithPhonetics(List.of(CARD_ID))).thenReturn(List.of());
             when(cardMapper.toCardResponse(eq(testCard), any(CardLearningState.class))).thenReturn(mockResponse);
 
@@ -589,8 +581,7 @@ class CardStateServiceTest {
             Card cardWithPhonetics = Card.builder().id(CARD_ID).deck(testDeck).topic(testTopic).build();
             CardResponse mockResponse = mock(CardResponse.class);
 
-            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(true);
-            when(stateRepository.findAllHidden(USER_ID, true, null, pageable)).thenReturn(statePage);
+            when(stateRepository.findAllHidden(USER_ID, null, pageable)).thenReturn(statePage);
             when(cardRepository.findAllByIdWithPhonetics(List.of(CARD_ID))).thenReturn(List.of(cardWithPhonetics));
             when(cardMapper.toCardResponse(eq(cardWithPhonetics), any(CardLearningState.class))).thenReturn(mockResponse);
 
@@ -606,14 +597,13 @@ class CardStateServiceTest {
         @DisplayName("Get all hidden cards successfully: empty page skips phonetics query")
         void getAllHiddenCards_Success_Empty() {
             Pageable pageable = PageRequest.of(0, 20);
-            when(premiumAccessService.hasActivePremium(USER_ID)).thenReturn(false);
-            when(stateRepository.findAllHidden(USER_ID, false, "%apple%", pageable)).thenReturn(Page.empty(pageable));
+            when(stateRepository.findAllHidden(USER_ID, "%apple%", pageable)).thenReturn(Page.empty(pageable));
 
             PageResponse<CardResponse> result = cardStateService.getAllHiddenCards(USER_ID, "Apple", pageable);
 
             assertThat(result.content()).isEmpty();
             assertThat(result.totalElements()).isZero();
-            verify(stateRepository).findAllHidden(USER_ID, false, "%apple%", pageable);
+            verify(stateRepository).findAllHidden(USER_ID, "%apple%", pageable);
             verifyNoInteractions(cardRepository, cardMapper);
         }
     }

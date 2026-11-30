@@ -16,6 +16,8 @@
   "filter": {
     "clearFilters": "Xóa bộ lọc",
     "level": "Cấp độ",
+    "maxCefr": "Chỉ được chọn tối đa {{max}} cấp độ.",
+    "maxTags": "Chỉ được chọn tối đa {{max}} chủ đề.",
     "topic": "Chủ đề"
   },
   "firstFilesSelected": "Đã chọn {{slots}} tệp đầu tiên để không vượt quá giới hạn.",

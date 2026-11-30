@@ -80,7 +80,8 @@
     "loadError": "Không thể tải danh sách flashcard",
     "unstarSuccess": "Đã bỏ đánh dấu sao",
     "unhideSuccess": "Đã bỏ đánh dấu đã thuộc",
-    "totalCards": "Tổng cộng: {{count}} flashcard",
+    "totalCards_one": "Tổng cộng: {{count}} flashcard",
+    "totalCards_other": "Tổng cộng: {{count}} flashcard",
     "searchPlaceholder": "Tìm kiếm theo từ vựng hoặc nghĩa...",
     "noSearchResultsTitle": "Không tìm thấy flashcard phù hợp",
     "noSearchResults": "Không có thẻ nào khớp với \"{{query}}\"."
@@ -97,6 +98,7 @@
     "shadowing": "Shadowing"
   },
   "lessonMode": {
+    "close": "Đóng",
     "completedPct": "100% hoàn thành",
     "continue": "Tiếp tục",
     "dictationDesc": "Nghe và gõ lại từng câu trong đoạn video để rèn luyện khả năng nghe chi tiết.",
@@ -227,7 +229,6 @@
     "partOfSpeech": "Loại từ (POS)",
     "partOfSpeechPlaceholder": "Chọn loại từ",
     "posTooLong": "Loại từ không được vượt quá 50 ký tự.",
-    "saveError": "Có lỗi xảy ra khi lưu thẻ từ",
     "starred": "Đã đánh dấu sao",
     "termLabel": "Từ vựng *",
     "termPlaceholder": "Ví dụ: accomplish",
@@ -274,7 +275,6 @@
       "editTitle": "Chỉnh sửa bộ từ vựng",
       "published": "Công khai",
       "publishedDescription": "Chia sẻ cho mọi người",
-      "saveError": "Có lỗi xảy ra khi lưu bộ từ vựng",
       "statusLabel": "Trạng thái phát hành",
       "systemError": "Đã có lỗi hệ thống xảy ra",
       "tags": {

@@ -224,7 +224,7 @@ describe('FlashcardListPage', () => {
 
     await waitFor(() => {
       expect(flashcardApi.toggleStarApi).toHaveBeenCalledWith(101, false);
-      expect(screen.getByRole('alert')).toHaveTextContent(tr('learning:flashcardList.unstarSuccess'));
+      expect(screen.getByRole('status')).toHaveTextContent(tr('learning:flashcardList.unstarSuccess'));
       expect(screen.getByText(tr('learning:flashcardList.emptyStarredTitle'))).toBeInTheDocument();
     });
   });
@@ -270,7 +270,7 @@ describe('FlashcardListPage', () => {
     resolveUnstar({ success: true });
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(tr('learning:flashcardList.unstarSuccess'));
+      expect(screen.getByRole('status')).toHaveTextContent(tr('learning:flashcardList.unstarSuccess'));
     });
   });
 
@@ -440,7 +440,7 @@ describe('FlashcardListPage', () => {
 
     await waitFor(() => {
       expect(flashcardApi.toggleHideApi).toHaveBeenCalledWith(201, false);
-      expect(screen.getByRole('alert')).toHaveTextContent(tr('learning:flashcardList.unhideSuccess'));
+      expect(screen.getByRole('status')).toHaveTextContent(tr('learning:flashcardList.unhideSuccess'));
       expect(screen.getByText(tr('learning:flashcardList.emptyHiddenTitle'))).toBeInTheDocument();
     });
   });
@@ -473,7 +473,7 @@ describe('FlashcardListPage', () => {
     resolveUnhide({ success: true });
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(tr('learning:flashcardList.unhideSuccess'));
+      expect(screen.getByRole('status')).toHaveTextContent(tr('learning:flashcardList.unhideSuccess'));
     });
   });
 

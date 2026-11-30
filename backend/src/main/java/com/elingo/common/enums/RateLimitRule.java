@@ -29,6 +29,9 @@ public enum RateLimitRule {
 
     // BR-07: Đăng bài viết
     CREATE_POST("create-post", Scope.USERID, 5, Duration.ofHours(1)),
+
+    // BR-08: Tạo giao dịch checkout gói Premium
+    CHECKOUT_USER("checkout", Scope.USERID, 5, Duration.ofMinutes(1)),
     ;
 
     public enum Scope {

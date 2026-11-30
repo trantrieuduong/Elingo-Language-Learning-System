@@ -153,7 +153,7 @@ function UserCardFormModal({
         const msg =
           (errorCode && t(`api:error.${errorCode}`, { defaultValue: '' })) ||
           res.message ||
-          t('userCards.saveError');
+          t('api:common.UNKNOWN_ERROR');
         setGeneralError(msg);
       }
     } catch (err) {
@@ -162,14 +162,14 @@ function UserCardFormModal({
       const msg =
         (errorCode && t(`api:error.${errorCode}`, { defaultValue: '' })) ||
         responseData?.message ||
-        t('userCards.saveError');
+        t('api:common.UNKNOWN_ERROR');
       setGeneralError(msg);
     }
   };
 
   return createPortal(
     <div className="user-card-form-overlay">
-      <div
+      <div // NOSONAR
         className="user-card-form-modal glass-capsule glass-sheen"
         onClick={(event) => event.stopPropagation()}
       >

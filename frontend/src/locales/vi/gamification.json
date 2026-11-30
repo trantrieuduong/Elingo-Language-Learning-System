@@ -1,5 +1,6 @@
 {
   "xpToast": "+{{xp}} XP",
+  "levelUpToast": "Chúc mừng! Bạn đã đạt Cấp {{level}} - {{title}}",
   "title": "Gamification & Thành tích",
   "subtitle": "Theo dõi tiến trình học tập, huy hiệu và thứ hạng của bạn trên bảng xếp hạng.",
   "tabs": {
@@ -91,8 +92,7 @@
       "diff": "Khoảng cách đến hạng kế: +{{xp}} XP"
     },
     "emptyTitle": "Chưa có bảng xếp hạng",
-    "emptyDesc": "Hiện tại chưa có dữ liệu xếp hạng cho kỳ này.",
-    "anonymousUser": "Học viên Elingo"
+    "emptyDesc": "Hiện tại chưa có dữ liệu xếp hạng cho kỳ này."
   },
   "common": {
     "loading": "Đang tải dữ liệu...",

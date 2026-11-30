@@ -1,16 +1,26 @@
-.toast.glass-card {
+.toast-container {
   --toast-side-margin: max(1.5rem, calc((100vw - var(--header-max-width)) / 2));
   position: fixed;
   top: calc(var(--header-total-offset) + var(--spacing-md));
   right: var(--toast-side-margin);
   z-index: var(--z-toast);
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
   gap: var(--spacing-sm);
   max-width: min(480px, calc(100vw - 2 * var(--toast-side-margin)));
-  padding: var(--spacing-sm) var(--spacing-lg);
+  pointer-events: none;
+}
+
+.toast.glass-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  max-width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) var(--spacing-lg);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-pill);
+  pointer-events: auto;
   animation: toast-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -24,6 +34,12 @@
   background: var(--color-pastel-pink);
   border: 1px solid var(--color-error);
   color: var(--color-error);
+}
+
+.toast.toast--level-up {
+  background: var(--color-pastel-lavender);
+  border: 1px solid var(--color-pastel-lavender-text);
+  color: var(--color-pastel-lavender-text);
 }
 
 .toast__icon {
@@ -40,6 +56,38 @@
   overflow-wrap: anywhere;
 }
 
+.toast__close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: var(--transition-fast);
+}
+
+.toast__close .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.toast__close:hover {
+  opacity: 1;
+  background: var(--glass-well-bg);
+}
+
+.toast__close:focus-visible {
+  opacity: 1;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 @keyframes toast-slide-in {
   from {
     opacity: 0;
@@ -53,7 +101,7 @@
 }
 
 @media (max-width: 1024px) {
-  .toast.glass-card {
+  .toast-container {
     top: calc(var(--header-total-offset) + var(--spacing-sm));
     right: 0.75rem;
     max-width: calc(100vw - 1.5rem);
@@ -61,7 +109,7 @@
 }
 
 @media (max-width: 600px) {
-  .toast.glass-card {
+  .toast-container {
     top: calc(var(--header-total-offset) + var(--spacing-xs));
     right: 0.5rem;
     max-width: calc(100vw - 1rem);

@@ -30,13 +30,19 @@ public enum AdminAuditAction {
     LESSON_CREATE,
     LESSON_UPDATE,
     LESSON_DELETE,
+    LESSON_PUBLISH,
+    LESSON_UNPUBLISH,
+    LESSON_ARCHIVE,
     SEGMENT_CREATE,
     SEGMENT_UPDATE,
     SEGMENT_DELETE,
 
-    // Kiểm duyệt cộng đồng
+    // Cộng đồng
     POST_APPROVE,
     POST_REJECT,
+    POST_GROUP_CREATE,
+    POST_GROUP_UPDATE,
+    POST_GROUP_DELETE,
 
     // Báo cáo vi phạm
     REPORT_RESOLVE,
@@ -46,6 +52,9 @@ public enum AdminAuditAction {
     PLAN_CREATE,
     PLAN_UPDATE,
     PLAN_DISABLE,
+    PLAN_ENABLE,
+    TRANSACTION_MANUAL_CONFIRM,
+    TRANSACTION_REFUND,
     SUBSCRIPTION_GRANT,
     SUBSCRIPTION_REVOKE,
 
@@ -58,5 +67,6 @@ public enum AdminAuditAction {
     LEVEL_DELETE,
     BADGE_CREATE,
     BADGE_UPDATE,
-    BADGE_DELETE
+    BADGE_DELETE,
+    USER_XP_ADJUST
 }

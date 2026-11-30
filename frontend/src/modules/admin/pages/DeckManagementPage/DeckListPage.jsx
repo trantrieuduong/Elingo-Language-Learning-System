@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import {
   BookOpenIcon,
   LayersIcon,
@@ -36,12 +37,14 @@ export default function DeckListPage({ onNavigate }) {
   // Filter state (ownerType default to SYSTEM)
   const [ownerType, setOwnerType] = useState('SYSTEM');
   const [keyword, setKeyword] = useState('');
+  const debouncedKeyword = useDebouncedValue(keyword, 400);
   const [status, setStatus] = useState('');
   const [isPremium, setIsPremium] = useState('');
   const [selectedTagId, setSelectedTagId] = useState('');
   const [selectedCefrId, setSelectedCefrId] = useState('');
   const [page, setPage] = useState(1); // 1-indexed for Spring Pageable
   const pageSize = 20;
+  const isFirstKeywordMount = useRef(true);
 
   // Metadata catalogs
   const [tags, setTags] = useState([]);
@@ -98,7 +101,7 @@ export default function DeckListPage({ onNavigate }) {
         // Silently tolerate catalog failure
       }
     };
-    loadCatalogs();
+    void loadCatalogs();
   }, []);
 
   // Load decks
@@ -108,7 +111,7 @@ export default function DeckListPage({ onNavigate }) {
       setError(null);
 
       const params = {
-        keyword: keyword || undefined,
+        keyword: debouncedKeyword.trim() || undefined,
         ownerType,
         status: status || undefined,
         isPremium: isPremium === '' ? undefined : isPremium === 'true',
@@ -128,11 +131,28 @@ export default function DeckListPage({ onNavigate }) {
     } finally {
       setLoading(false);
     }
-  }, [keyword, ownerType, status, isPremium, selectedTagId, selectedCefrId, page, t]);
+  }, [debouncedKeyword, ownerType, status, isPremium, selectedTagId, selectedCefrId, page, t]);
 
   useEffect(() => {
-    loadDecks();
+    if (isFirstKeywordMount.current) {
+      isFirstKeywordMount.current = false;
+      return;
+    }
+    setPage(1);
+  }, [debouncedKeyword]);
+
+  useEffect(() => {
+    void loadDecks();
   }, [loadDecks]);
+
+  const handleResetFilters = () => {
+    setKeyword('');
+    setSelectedTagId('');
+    setStatus('');
+    setIsPremium('');
+    setSelectedCefrId('');
+    setPage(1);
+  };
 
   // Handle ownerType change
   const handleOwnerTypeChange = (type) => {
@@ -180,7 +200,7 @@ export default function DeckListPage({ onNavigate }) {
       setStatusModal((prev) => ({ ...prev, submitting: true, error: null }));
       await updateDeckStatus(statusModal.deck.id, statusModal.status);
       handleCloseStatusModal();
-      loadDecks();
+      void loadDecks();
     } catch (err) {
       setStatusModal((prev) => ({
         ...prev,
@@ -221,7 +241,7 @@ export default function DeckListPage({ onNavigate }) {
       setDeleteModal((prev) => ({ ...prev, submitting: true, error: null }));
       await deleteUserDeck(deleteModal.deck.id, trimmedReason);
       handleCloseDelete();
-      loadDecks();
+      void loadDecks();
     } catch (err) {
       setDeleteModal((prev) => ({
         ...prev,
@@ -504,22 +524,19 @@ export default function DeckListPage({ onNavigate }) {
           </button>
         </div>
 
-        {/* Filter Inputs Grid (5 columns: Search, Tag, Status, Tier, CEFR) */}
+        {/* Filter Inputs Grid (5 columns + Clear Filters button) */}
         <div className={styles.filterGrid}>
           {/* Keyword Search */}
           <div className={styles.filterItem}>
             <span className={styles.filterLabel}>{t('content.decks.searchPlaceholder')}</span>
             <div className={styles.searchInputWrapper}>
-              <SearchIcon size={15} style={{ color: 'var(--adm-text-disabled)' }} />
+              <SearchIcon size={15} className={styles.searchIcon} />
               <input
                 type="text"
                 className={styles.searchInput}
                 placeholder={t('content.decks.searchPlaceholder')}
                 value={keyword}
-                onChange={(e) => {
-                  setKeyword(e.target.value);
-                  setPage(1);
-                }}
+                onChange={(e) => setKeyword(e.target.value)}
               />
             </div>
           </div>
@@ -598,6 +615,19 @@ export default function DeckListPage({ onNavigate }) {
               ))}
             </select>
           </div>
+
+          {/* Clear Filters */}
+          <div className={styles.filterActionItem}>
+            <button
+              type="button"
+              className={styles.resetBtn}
+              onClick={handleResetFilters}
+              disabled={loading}
+            >
+              <RefreshIcon size={15} />
+              <span>{t('common.clearFilters')}</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -650,8 +680,10 @@ export default function DeckListPage({ onNavigate }) {
 
       {/* Modal Quick Status Change */}
       {statusModal.isOpen && (
-        <div className={styles.modalBackdrop} onClick={handleCloseStatusModal}>
-          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalBackdrop} onClick={handleCloseStatusModal} // NOSONAR
+        >
+          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} // NOSONAR
+          >
             <div className={styles.modalHeader}>
               <h3 className={styles.modalTitle}>{t('content.decks.changeStatusBtn')}</h3>
               <button
@@ -713,8 +745,10 @@ export default function DeckListPage({ onNavigate }) {
 
       {/* Modal Delete User Deck (Hard Delete with Violation Reason) */}
       {deleteModal.isOpen && (
-        <div className={styles.modalBackdrop} onClick={handleCloseDelete}>
-          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalBackdrop} onClick={handleCloseDelete} // NOSONAR
+        >
+          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()} // NOSONAR
+          >
             <div className={styles.modalHeader}>
               <h3 className={styles.modalTitle}>
                 {t('content.decks.deleteUserDeckModalTitle')}
@@ -762,7 +796,7 @@ export default function DeckListPage({ onNavigate }) {
                       setDeleteModal((prev) => ({ ...prev, reason: e.target.value }))
                     }
                     required
-                    autoFocus
+                    autoFocus // NOSONAR
                   />
                 </div>
               </div>

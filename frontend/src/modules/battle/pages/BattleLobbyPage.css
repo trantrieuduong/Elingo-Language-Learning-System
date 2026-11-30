@@ -445,74 +445,28 @@
 /* ============================================================
    Popup Modal Tìm trận ngẫu nhiên & Chờ phòng riêng
    ============================================================ */
-.battle-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal, 400);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-lg);
-  background-color: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: battle-modal-fade-in 0.2s ease;
-}
+.app-modal.battle-search-modal,
+.app-modal.battle-room-modal { width: min(100%, 440px); }
 
-@keyframes battle-modal-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.battle-search-modal,
-.battle-room-modal {
+.battle-search-modal__body,
+.battle-room-modal__body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 440px;
-  padding: 32px 28px 28px;
-  border-radius: 24px;
-  background: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 20px 48px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  gap: var(--spacing-md);
   text-align: center;
-  animation: confirm-modal-enter 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-sizing: border-box;
-}
-
-[data-theme='dark'] .battle-search-modal,
-[data-theme='dark'] .battle-room-modal {
-  background: #1b2434;
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 20px 48px -8px rgba(0, 0, 0, 0.6);
 }
 
 .battle-search-modal__spinner {
   width: 44px;
   height: 44px;
   border-width: 3.5px;
-  margin-bottom: 16px;
-}
-
-.battle-search-modal__title {
-  color: var(--color-text-high);
-  margin: 0 0 8px 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.35;
 }
 
 .battle-search-modal__meta {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin: 8px 0 20px;
 }
 
 .battle-search-modal__mode {
@@ -526,50 +480,18 @@
   color: var(--color-text-disabled);
 }
 
-.battle-search-modal__cancel-btn {
-  min-width: 130px;
-  padding: 10px 28px;
-  border-radius: var(--radius-pill);
-  font-weight: 600;
-  font-size: 14px;
-  background: #eef2f7;
-  color: var(--color-text-high);
-  border: none;
-  cursor: pointer;
-  transition: all var(--transition-base);
-}
-
-.battle-search-modal__cancel-btn:hover {
-  background: #e2e8f0;
-}
-
-[data-theme='dark'] .battle-search-modal__cancel-btn {
-  background: #2a374a;
-  color: #f1f5f9;
-}
-
-[data-theme='dark'] .battle-search-modal__cancel-btn:hover {
-  background: #33435c;
-}
-
 /* Khối mã phòng trong Modal */
 .battle-room-modal .battle-lobby-room-code-display {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 20px;
-  border-radius: 18px;
-  margin: 16px 0;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container-lowest);
   width: 100%;
   box-sizing: border-box;
-}
-
-[data-theme='dark'] .battle-room-modal .battle-lobby-room-code-display {
-  background: #141c28;
-  border-color: #263345;
 }
 
 .battle-lobby-room-code-text {
@@ -577,46 +499,19 @@
   font-size: 28px;
   font-weight: 800;
   letter-spacing: 5px;
-  color: #1d4ed8;
-}
-
-[data-theme='dark'] .battle-lobby-room-code-text {
-  color: #60a5fa;
+  color: var(--color-primary);
 }
 
 .battle-lobby-room-code-copy-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: var(--radius-pill);
   white-space: nowrap;
-  background: #ffffff;
-  color: var(--color-text-high);
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-[data-theme='dark'] .battle-lobby-room-code-copy-btn {
-  background: #232f42;
-  border-color: #3b4c63;
-  color: #e2e8f0;
-}
-
-.battle-lobby-room-waiting__desc {
-  max-width: 360px;
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--color-text-disabled);
 }
 
 .battle-lobby-room-waiting__mode {
   font-size: 13.5px;
   color: var(--color-text-mid);
-  margin-bottom: 20px;
 }
 
 /* Responsive mobile <= 768px */

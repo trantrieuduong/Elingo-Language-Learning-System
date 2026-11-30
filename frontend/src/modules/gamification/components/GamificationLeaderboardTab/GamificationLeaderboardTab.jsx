@@ -111,7 +111,7 @@ function GamificationLeaderboardTab() {
         return;
       }
     }
-    fetchLeaderboard();
+    void fetchLeaderboard();
   }, [mode, periodType, periodKey, page]);
 
   const columns = [
@@ -157,7 +157,7 @@ function GamificationLeaderboardTab() {
               <span className="material-symbols-outlined">person</span>
             </div>
           )}
-          <span className="leaderboard-username">{value || t('leaderboard.anonymousUser')}</span>
+          <span className="leaderboard-username">{value}</span>
         </div>
       ),
     },

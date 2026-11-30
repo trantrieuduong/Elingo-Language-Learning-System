@@ -38,7 +38,7 @@ public enum AppError {
     // 2. Auth & User (Xác thực & Người dùng)
     // ==========================================
     USERNAME_INVALID("USERNAME_INVALID", "Username must be 3-15 characters, letters and numbers only, no spaces", HttpStatus.BAD_REQUEST),
-    PASSWORD_INVALID("PASSWORD_INVALID", "Password must be at least 8 characters and include uppercase, lowercase, number, and special character", HttpStatus.BAD_REQUEST),
+    PASSWORD_INVALID("PASSWORD_INVALID", "Password must be 8-72 characters and include uppercase, lowercase, number, and special character", HttpStatus.BAD_REQUEST),
     EMAIL_INVALID("EMAIL_INVALID", "Email format is invalid", HttpStatus.BAD_REQUEST),
     IDENTIFIER_INVALID("IDENTIFIER_INVALID", "Email or username must not be blank", HttpStatus.BAD_REQUEST),
     FULL_NAME_INVALID("FULL_NAME_INVALID", "Full name must not be blank and less than 150 characters", HttpStatus.BAD_REQUEST),
@@ -131,6 +131,9 @@ public enum AppError {
     PROGRESS_UPDATE_CONFLICT("PROGRESS_UPDATE_CONFLICT", "Progress was updated concurrently, please retry", HttpStatus.CONFLICT),
     SOURCE_URL_INVALID("SOURCE_URL_INVALID", "Source url must be a valid YouTube link", HttpStatus.BAD_REQUEST),
     LESSON_PUBLISHED_FAILED("LESSON_PUBLISHED_FAILED", "Cannot publish a lesson without segments", HttpStatus.BAD_REQUEST),
+    SEGMENT_EXCEEDS_DURATION("SEGMENT_EXCEEDS_DURATION", "Segment end time exceeds the lesson duration", HttpStatus.BAD_REQUEST),
+    SEGMENT_TIME_OVERLAP("SEGMENT_TIME_OVERLAP", "Segment time range overlaps with another segment", HttpStatus.BAD_REQUEST),
+    LESSON_SEGMENT_REQUIRED("LESSON_SEGMENT_REQUIRED", "A published lesson must keep at least one segment", HttpStatus.BAD_REQUEST),
 
     // ==========================================
     // 6. Battle (Đấu trường từ vựng 1vs1)
@@ -176,16 +179,21 @@ public enum AppError {
     BADGE_ALREADY_EARNED("BADGE_ALREADY_EARNED", "User has already earned this badge", HttpStatus.BAD_REQUEST),
     LEADERBOARD_SNAPSHOT_NOT_FOUND("LEADERBOARD_SNAPSHOT_NOT_FOUND", "Leaderboard snapshot not found", HttpStatus.NOT_FOUND),
     INVALID_XP_AMOUNT("INVALID_XP_AMOUNT", "XP adjustment amount must not be zero", HttpStatus.BAD_REQUEST),
+    INSUFFICIENT_XP("INSUFFICIENT_XP", "User does not have enough XP to deduct", HttpStatus.BAD_REQUEST),
+    INVALID_XP_ADJUST_REASON("INVALID_XP_ADJUST_REASON", "XP adjustment reason must not be blank or exceed 500 characters", HttpStatus.BAD_REQUEST),
     DEFAULT_LEVEL_CANNOT_BE_MODIFIED("DEFAULT_LEVEL_CANNOT_BE_MODIFIED", "Level 1 with required XP 0 is default and cannot be modified or deleted", HttpStatus.BAD_REQUEST),
     LEVEL_ALREADY_EXISTS("LEVEL_ALREADY_EXISTS", "Level number already exists", HttpStatus.BAD_REQUEST),
     LEVEL_REQUIRED_XP_INVALID("LEVEL_REQUIRED_XP_INVALID", "Required XP must be positive and follow level progression", HttpStatus.BAD_REQUEST),
     LEVEL_HAS_ACTIVE_USERS("LEVEL_HAS_ACTIVE_USERS", "Cannot delete level because users are currently at this level", HttpStatus.BAD_REQUEST),
+    LEVEL_NOT_HIGHEST("LEVEL_NOT_HIGHEST", "Only the highest level can be deleted", HttpStatus.BAD_REQUEST),
     BADGE_IN_USE("BADGE_IN_USE", "Badge has already been earned by users and cannot be deleted", HttpStatus.BAD_REQUEST),
 
     // ==========================================
     // 9. Community (Bài viết, Bình luận, Tương tác)
     // ==========================================
     POST_GROUP_NOT_FOUND("POST_GROUP_NOT_FOUND", "Post group not found", HttpStatus.NOT_FOUND),
+    POST_GROUP_ALREADY_EXISTS("POST_GROUP_ALREADY_EXISTS", "Post group name already exists", HttpStatus.CONFLICT),
+    POST_GROUP_IN_USE("POST_GROUP_IN_USE", "Cannot delete post group because it still contains posts", HttpStatus.CONFLICT),
     POST_NOT_FOUND("POST_NOT_FOUND", "Post not found", HttpStatus.NOT_FOUND),
     POST_ACCESS_DENIED("POST_ACCESS_DENIED", "You do not have permission to modify or delete this post", HttpStatus.FORBIDDEN),
     POST_NOT_PUBLISHED("POST_NOT_PUBLISHED", "Post is currently not published or has been hidden", HttpStatus.BAD_REQUEST),
@@ -222,6 +230,12 @@ public enum AppError {
     PAYMENT_AMOUNT_MISMATCH("PAYMENT_AMOUNT_MISMATCH", "Paid amount does not match transaction plan price", HttpStatus.BAD_REQUEST),
     USER_SUBSCRIPTION_NOT_FOUND("USER_SUBSCRIPTION_NOT_FOUND", "User subscription not found", HttpStatus.NOT_FOUND),
     ACTIVE_SUBSCRIPTION_ALREADY_EXISTS("ACTIVE_SUBSCRIPTION_ALREADY_EXISTS", "User already has an active premium subscription", HttpStatus.BAD_REQUEST),
+    PREMIUM_PLAN_ALREADY_ACTIVE("PREMIUM_PLAN_ALREADY_ACTIVE", "Premium plan is already active", HttpStatus.BAD_REQUEST),
+    PREMIUM_PLAN_ALREADY_INACTIVE("PREMIUM_PLAN_ALREADY_INACTIVE", "Premium plan is already inactive", HttpStatus.BAD_REQUEST),
+    PAYMENT_TRANSACTION_NOT_REFUNDABLE("PAYMENT_TRANSACTION_NOT_REFUNDABLE", "Only successful payment transactions can be refunded", HttpStatus.BAD_REQUEST),
+    PAYMENT_TRANSACTION_REFUND_EXPIRED("PAYMENT_TRANSACTION_REFUND_EXPIRED", "Payment transaction has exceeded the allowed refund window", HttpStatus.BAD_REQUEST),
+    PAYMENT_WEBHOOK_LOG_NOT_FOUND("PAYMENT_WEBHOOK_LOG_NOT_FOUND", "Payment webhook log not found", HttpStatus.NOT_FOUND),
+    CHECKOUT_IN_PROGRESS("CHECKOUT_IN_PROGRESS", "A checkout request is already being processed, please try again", HttpStatus.CONFLICT),
 
     // ==========================================
     // 12. Notification (Thông báo)

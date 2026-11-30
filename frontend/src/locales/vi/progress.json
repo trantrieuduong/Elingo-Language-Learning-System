@@ -10,7 +10,8 @@
     "units": {
       "cards": "thẻ",
       "segments": "đoạn",
-      "minutes": "phút"
+      "minutes_one": "phút",
+      "minutes_other": "phút"
     }
   },
   "skills": {

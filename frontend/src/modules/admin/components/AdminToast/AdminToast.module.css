@@ -1,0 +1,83 @@
+.toast {
+  position: fixed;
+  top: 70px;
+  right: 24px;
+  background: var(--adm-bg-surface);
+  border: 1px solid var(--adm-badge-green-text);
+  box-shadow: 0 4px 12px var(--adm-bg-overlay);
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--adm-text-main);
+  z-index: 1100;
+  max-width: calc(100vw - 32px);
+  animation: adminToastFadeIn 0.2s ease;
+}
+
+@keyframes adminToastFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.success {
+  border-color: var(--adm-badge-green-text);
+}
+
+.success .toastIcon {
+  color: var(--adm-badge-green-text);
+}
+
+.error {
+  border-color: var(--adm-badge-red-text);
+}
+
+.error .toastIcon {
+  color: var(--adm-badge-red-text);
+}
+
+.warning {
+  border-color: var(--adm-badge-amber-text);
+}
+
+.warning .toastIcon {
+  color: var(--adm-badge-amber-text);
+}
+
+.info {
+  border-color: var(--adm-badge-blue-text);
+}
+
+.info .toastIcon {
+  color: var(--adm-badge-blue-text);
+}
+
+.toastIcon {
+  flex-shrink: 0;
+}
+
+.toastMessage {
+  line-height: 1.4;
+}
+
+.toastCloseBtn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: var(--adm-text-subtle);
+  cursor: pointer;
+  padding: 0 0 0 6px;
+  line-height: 1;
+}
+
+.toastCloseBtn:hover {
+  color: var(--adm-text-main);
+}

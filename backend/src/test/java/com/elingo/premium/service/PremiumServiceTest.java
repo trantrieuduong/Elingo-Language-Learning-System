@@ -4,6 +4,7 @@ import com.elingo.common.dto.PageResponse;
 import com.elingo.common.enums.SystemConfigKey;
 import com.elingo.common.exception.AppError;
 import com.elingo.common.exception.AppException;
+import com.elingo.common.service.RedisService;
 import com.elingo.common.service.SystemConfigService;
 import com.elingo.premium.dto.PaymentQrInfo;
 import com.elingo.premium.dto.request.CreateCheckoutRequest;
@@ -24,6 +25,8 @@ import com.elingo.premium.repository.UserSubscriptionRepository;
 import com.elingo.premium.service.impl.PremiumServiceImpl;
 import com.elingo.user.entity.User;
 import com.elingo.user.repository.UserRepository;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -37,8 +40,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +52,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -74,6 +83,15 @@ class PremiumServiceTest {
     @Mock
     private SystemConfigService systemConfigService;
 
+    @Mock
+    private RedisService redisService;
+
+    @Mock
+    private ObjectMapper objectMapper;
+
+    @Mock
+    private TransactionTemplate transactionTemplate;
+
     @InjectMocks
     private PremiumServiceImpl premiumService;
 
@@ -97,9 +115,31 @@ class PremiumServiceTest {
     @DisplayName("checkout tests")
     class CheckoutTests {
 
+        private void stubLockAcquiredAndTransactionPassThrough() {
+            when(redisService.tryLock(eq("lock:checkout:1"), anyString(), eq(Duration.ofSeconds(5)))).thenReturn(true);
+            when(transactionTemplate.execute(any())).thenAnswer(invocation ->
+                    invocation.<TransactionCallback<CheckoutResponse>>getArgument(0).doInTransaction(null));
+        }
+
+        private CheckoutResponse sampleCheckoutResponse() {
+            return new CheckoutResponse(
+                    100L,
+                    "ELGO1234567890",
+                    new BigDecimal("99000"),
+                    "VND",
+                    "MBBank",
+                    "0123456789",
+                    "ELINGO",
+                    "https://vietqr.app/img?acc=123",
+                    LocalDateTime.now()
+            );
+        }
+
         @Test
-        @DisplayName("Should create checkout transaction successfully and return QR info")
-        void checkout_Success() {
+        @DisplayName("Should create checkout transaction successfully, cache result, and release lock")
+        void checkout_Success() throws Exception {
+            when(redisService.get("checkout:result:1:10")).thenReturn(null);
+            stubLockAcquiredAndTransactionPassThrough();
             when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
             when(premiumPlanRepository.findById(10L)).thenReturn(Optional.of(testPlan));
             when(systemConfigService.getString(SystemConfigKey.BANK_CODE_PREFIX, "ELGO")).thenReturn("ELGO");
@@ -118,6 +158,7 @@ class PremiumServiceTest {
                     "ELINGO"
             );
             when(paymentQrService.generateQrInfo(any(), any(), any())).thenReturn(qrInfo);
+            when(objectMapper.writeValueAsString(any(CheckoutResponse.class))).thenReturn("{\"transactionId\":100}");
 
             CreateCheckoutRequest request = new CreateCheckoutRequest(10L);
             CheckoutResponse response = premiumService.checkout(1L, request);
@@ -132,11 +173,125 @@ class PremiumServiceTest {
             assertThat(response.providerRefCode()).startsWith("ELGO");
 
             verify(paymentTransactionRepository).save(any(PaymentTransaction.class));
+            verify(redisService).save(eq("checkout:result:1:10"), eq("{\"transactionId\":100}"), eq(Duration.ofSeconds(5)));
+            verify(redisService).releaseLock(eq("lock:checkout:1"), anyString());
         }
 
         @Test
-        @DisplayName("Should throw USER_NOT_FOUND when user does not exist")
+        @DisplayName("Should return cached response immediately when cache hits before acquiring lock")
+        void shouldReturnCachedResponse_whenCacheHitBeforeLock() throws Exception {
+            CheckoutResponse cached = sampleCheckoutResponse();
+            when(redisService.get("checkout:result:1:10")).thenReturn("{\"transactionId\":100}");
+            when(objectMapper.readValue("{\"transactionId\":100}", CheckoutResponse.class)).thenReturn(cached);
+
+            CheckoutResponse response = premiumService.checkout(1L, new CreateCheckoutRequest(10L));
+
+            assertThat(response).isEqualTo(cached);
+            verify(redisService, never()).tryLock(anyString(), anyString(), any());
+            verify(paymentTransactionRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should return cached response when cache hits after acquiring lock without hitting DB")
+        void shouldReturnCachedResponse_whenCacheHitAfterAcquiringLock() throws Exception {
+            CheckoutResponse cached = sampleCheckoutResponse();
+            when(redisService.get("checkout:result:1:10")).thenReturn(null, "{\"transactionId\":100}");
+            when(redisService.tryLock(eq("lock:checkout:1"), anyString(), eq(Duration.ofSeconds(5)))).thenReturn(true);
+            when(objectMapper.readValue("{\"transactionId\":100}", CheckoutResponse.class)).thenReturn(cached);
+
+            CheckoutResponse response = premiumService.checkout(1L, new CreateCheckoutRequest(10L));
+
+            assertThat(response).isEqualTo(cached);
+            verify(transactionTemplate, never()).execute(any());
+            verify(redisService).releaseLock(eq("lock:checkout:1"), anyString());
+        }
+
+        @Test
+        @DisplayName("Should wait and return cached response when lock is held by concurrent request")
+        void shouldWaitAndReturnCachedResponse_whenLockHeldByConcurrentRequest() throws Exception {
+            CheckoutResponse cached = sampleCheckoutResponse();
+            when(redisService.get("checkout:result:1:10")).thenReturn(null, "{\"transactionId\":100}");
+            when(redisService.tryLock(eq("lock:checkout:1"), anyString(), eq(Duration.ofSeconds(5)))).thenReturn(false);
+            when(objectMapper.readValue("{\"transactionId\":100}", CheckoutResponse.class)).thenReturn(cached);
+
+            CheckoutResponse response = premiumService.checkout(1L, new CreateCheckoutRequest(10L));
+
+            assertThat(response).isEqualTo(cached);
+            verify(transactionTemplate, never()).execute(any());
+        }
+
+        @Test
+        @DisplayName("Should throw CHECKOUT_IN_PROGRESS when lock wait times out")
+        void shouldThrowCheckoutInProgress_whenLockWaitTimesOut() {
+            when(redisService.get("checkout:result:1:10")).thenReturn(null);
+            when(redisService.tryLock(eq("lock:checkout:1"), anyString(), eq(Duration.ofSeconds(5)))).thenReturn(false);
+
+            CreateCheckoutRequest request = new CreateCheckoutRequest(10L);
+
+            assertThatThrownBy(() -> premiumService.checkout(1L, request))
+                    .isInstanceOf(AppException.class)
+                    .hasFieldOrPropertyWithValue("appError", AppError.CHECKOUT_IN_PROGRESS);
+        }
+
+        @Test
+        @DisplayName("Should ignore corrupt cached JSON and proceed to create new checkout transaction")
+        void shouldIgnoreInvalidCacheAndProceed_whenCachedJsonIsCorrupt() throws Exception {
+            when(redisService.get("checkout:result:1:10")).thenReturn("invalid-json");
+            when(objectMapper.readValue("invalid-json", CheckoutResponse.class))
+                    .thenThrow(new JacksonException("corrupt") {});
+            stubLockAcquiredAndTransactionPassThrough();
+            when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+            when(premiumPlanRepository.findById(10L)).thenReturn(Optional.of(testPlan));
+            when(systemConfigService.getString(SystemConfigKey.BANK_CODE_PREFIX, "ELGO")).thenReturn("ELGO");
+            when(paymentTransactionRepository.save(any(PaymentTransaction.class)))
+                    .thenAnswer(invocation -> {
+                        PaymentTransaction tx = invocation.getArgument(0);
+                        tx.setId(101L);
+                        return tx;
+                    });
+            when(paymentQrService.generateQrInfo(any(), any(), any()))
+                    .thenReturn(new PaymentQrInfo("url", "MBBank", "0123", "ELINGO"));
+            when(objectMapper.writeValueAsString(any(CheckoutResponse.class))).thenReturn("{\"transactionId\":101}");
+
+            CheckoutResponse response = premiumService.checkout(1L, new CreateCheckoutRequest(10L));
+
+            assertThat(response.transactionId()).isEqualTo(101L);
+            verify(redisService).releaseLock(eq("lock:checkout:1"), anyString());
+        }
+
+        @Test
+        @DisplayName("Should still return response and release lock when cache serialization fails")
+        void shouldStillReturnResponseAndReleaseLock_whenCachingSerializationFails() throws Exception {
+            when(redisService.get("checkout:result:1:10")).thenReturn(null);
+            stubLockAcquiredAndTransactionPassThrough();
+            when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
+            when(premiumPlanRepository.findById(10L)).thenReturn(Optional.of(testPlan));
+            when(systemConfigService.getString(SystemConfigKey.BANK_CODE_PREFIX, "ELGO")).thenReturn("ELGO");
+            when(paymentTransactionRepository.save(any(PaymentTransaction.class)))
+                    .thenAnswer(invocation -> {
+                        PaymentTransaction tx = invocation.getArgument(0);
+                        tx.setId(102L);
+                        return tx;
+                    });
+            when(paymentQrService.generateQrInfo(any(), any(), any()))
+                    .thenReturn(new PaymentQrInfo("url", "MBBank", "0123", "ELINGO"));
+            when(objectMapper.writeValueAsString(any(CheckoutResponse.class)))
+                    .thenThrow(new JacksonException("serialize error") {});
+
+            CheckoutResponse response = premiumService.checkout(1L, new CreateCheckoutRequest(10L));
+
+            assertThat(response.transactionId()).isEqualTo(102L);
+            verify(redisService, never()).save(anyString(), anyString(), any(Duration.class));
+            verify(redisService).releaseLock(eq("lock:checkout:1"), anyString());
+        }
+
+        @Test
+        @DisplayName("Should throw USER_NOT_FOUND and release lock when user does not exist")
         void checkout_ThrowsException_WhenUserNotFound() {
+            when(redisService.get("checkout:result:999:10")).thenReturn(null);
+            when(redisService.tryLock(eq("lock:checkout:999"), anyString(), eq(Duration.ofSeconds(5)))).thenReturn(true);
+            when(transactionTemplate.execute(any())).thenAnswer(invocation ->
+                    invocation.<TransactionCallback<CheckoutResponse>>getArgument(0).doInTransaction(null));
             when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
             CreateCheckoutRequest request = new CreateCheckoutRequest(10L);
@@ -144,11 +299,16 @@ class PremiumServiceTest {
             assertThatThrownBy(() -> premiumService.checkout(999L, request))
                     .isInstanceOf(AppException.class)
                     .hasFieldOrPropertyWithValue("appError", AppError.USER_NOT_FOUND);
+
+            verify(redisService, never()).save(anyString(), anyString(), any(Duration.class));
+            verify(redisService).releaseLock(eq("lock:checkout:999"), anyString());
         }
 
         @Test
-        @DisplayName("Should throw PREMIUM_PLAN_NOT_FOUND when plan does not exist")
+        @DisplayName("Should throw PREMIUM_PLAN_NOT_FOUND and release lock when plan does not exist")
         void checkout_ThrowsException_WhenPlanNotFound() {
+            when(redisService.get("checkout:result:1:999")).thenReturn(null);
+            stubLockAcquiredAndTransactionPassThrough();
             when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
             when(premiumPlanRepository.findById(999L)).thenReturn(Optional.empty());
 
@@ -157,12 +317,17 @@ class PremiumServiceTest {
             assertThatThrownBy(() -> premiumService.checkout(1L, request))
                     .isInstanceOf(AppException.class)
                     .hasFieldOrPropertyWithValue("appError", AppError.PREMIUM_PLAN_NOT_FOUND);
+
+            verify(redisService, never()).save(anyString(), anyString(), any(Duration.class));
+            verify(redisService).releaseLock(eq("lock:checkout:1"), anyString());
         }
 
         @Test
-        @DisplayName("Should throw PREMIUM_PLAN_INACTIVE when plan is inactive")
+        @DisplayName("Should throw PREMIUM_PLAN_INACTIVE and release lock when plan is inactive")
         void checkout_ThrowsException_WhenPlanInactive() {
             testPlan.setIsActive(false);
+            when(redisService.get("checkout:result:1:10")).thenReturn(null);
+            stubLockAcquiredAndTransactionPassThrough();
             when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
             when(premiumPlanRepository.findById(10L)).thenReturn(Optional.of(testPlan));
 
@@ -171,6 +336,9 @@ class PremiumServiceTest {
             assertThatThrownBy(() -> premiumService.checkout(1L, request))
                     .isInstanceOf(AppException.class)
                     .hasFieldOrPropertyWithValue("appError", AppError.PREMIUM_PLAN_INACTIVE);
+
+            verify(redisService, never()).save(anyString(), anyString(), any(Duration.class));
+            verify(redisService).releaseLock(eq("lock:checkout:1"), anyString());
         }
     }
 

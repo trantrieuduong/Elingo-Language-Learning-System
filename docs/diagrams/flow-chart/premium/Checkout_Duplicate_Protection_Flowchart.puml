@@ -1,0 +1,72 @@
+@startuml
+
+skinparam roundcorner 8
+skinparam shadowing false
+skinparam conditionStyle diamond
+
+skinparam activity {
+    BackgroundColor #EEF4FF
+    BorderColor     #4A7CFF
+    FontColor       #1E293B
+    DiamondBackgroundColor #FFF8E7
+    DiamondBorderColor     #D97706
+    StartColor      #2563EB
+    EndColor        #DC2626
+    ArrowColor      #475569
+}
+
+start
+
+:Client POST /premium/checkout;
+
+:Lớp 1: Limiter check;
+
+if (Vượt ngưỡng?) then (Có)
+    :429 Too Many Requests\n(RATE_LIMIT_EXCEEDED);
+    stop
+else (Không)
+    :Kiểm tra cache Redis:\ncheckout:result:{userId}:{planId};
+
+    if (Cache Hit) then (Hit)
+        :return CheckoutResponse từ Redis;
+        stop
+    else (Miss)
+        :Thử lấy Redis Lock:\nlock:checkout:{userId} (TTL 5s);
+
+        if (Lấy được Lock?) then (Có)
+            :Double-check cache Redis;
+
+            if (Cache Hit?) then (Hit)
+                :Nhả Lock Redis (Lua script);
+                :return CheckoutResponse từ Redis;
+                stop
+            else (Miss)
+                :Tạo PaymentTransaction (PENDING) + QR;
+
+                if (Thành công?) then (Có)
+                    :Lưu CheckoutResponse vào Redis (TTL 5s);
+                    :Nhả Lock Redis (Lua script);
+                    :return CheckoutResponse mới;
+                    stop
+                else (Không)
+                    :Không lưu cache;
+                    :Nhả Lock Redis (Lua script);
+                    :Ném exception tương ứng;
+                    stop
+                endif
+            endif
+        else (Không)
+            :Poll/Wait ngắn (100ms/lần, tối đa 30 lần ~3s)\nđọc cache Redis;
+
+            if (Đọc được kết quả?) then (Có)
+                :Trả về cùng CheckoutResponse;
+                stop
+            else (Timeout)
+                :409 Conflict\n(CHECKOUT_IN_PROGRESS);
+                stop
+            endif
+        endif
+    endif
+endif
+
+@enduml

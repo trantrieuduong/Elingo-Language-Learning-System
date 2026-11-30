@@ -17,10 +17,14 @@ const SEGMENT_KEY_MAP = {
   dashboard: 'sidebar.dashboard',
   decks: 'sidebar.decks',
   tags: 'sidebar.tags',
+  levels: 'sidebar.levels',
+  badges: 'sidebar.badges',
+  'user-xp': 'sidebar.userXp',
   lessons: 'sidebar.lessons',
   topics: 'routes.topics',
   plans: 'sidebar.subscriptionPlans',
   transactions: 'sidebar.transactions',
+  'webhook-logs': 'sidebar.webhookLogs',
   posts: 'sidebar.posts',
   comments: 'sidebar.comments',
   groups: 'sidebar.groups',
@@ -66,7 +70,7 @@ export default function AdminHeader({
 
   const handleToggleLang = () => {
     const nextLang = currentLang.startsWith('vi') ? 'en' : 'vi';
-    i18n.changeLanguage(nextLang);
+    void i18n.changeLanguage(nextLang);
   };
 
   const handleBackToLearnerApp = () => {
@@ -150,7 +154,8 @@ export default function AdminHeader({
       return crumbs;
     }
 
-    const segments = currentPath
+    const cleanPath = currentPath.split('?')[0];
+    const segments = cleanPath
       .replace(/^\/admin\/?/, '')
       .split('/')
       .filter(Boolean);
@@ -163,7 +168,7 @@ export default function AdminHeader({
 
       if (i18nKey) {
         label = t(i18nKey);
-      } else if (!isNaN(Number(seg))) {
+      } else if (!Number.isNaN(Number(seg))) {
         label = `#${seg}`;
       }
 

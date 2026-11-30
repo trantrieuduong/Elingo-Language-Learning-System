@@ -190,6 +190,10 @@ public class LevelServiceImpl implements LevelService {
         Level level = levelRepository.findById(levelNo)
                 .orElseThrow(() -> new AppException(AppError.LEVEL_NOT_FOUND));
 
+        if (levelRepository.existsByLevelNoGreaterThan(levelNo)) {
+            throw new AppException(AppError.LEVEL_NOT_HIGHEST);
+        }
+
         if (userXpRepository.existsByLevelLevelNo(levelNo)) {
             throw new AppException(AppError.LEVEL_HAS_ACTIVE_USERS);
         }

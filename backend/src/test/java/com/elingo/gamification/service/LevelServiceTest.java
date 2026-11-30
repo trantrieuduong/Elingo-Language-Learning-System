@@ -281,23 +281,42 @@ class LevelServiceTest {
         }
 
         @Test
+        @DisplayName("deleteLevel fails when level is not the highest level")
+        void deleteLevel_Fail_LevelNotHighest() {
+            Level level2 = Level.builder().levelNo((short) 2).requiredXp(100).build();
+            when(levelRepository.findById((short) 2)).thenReturn(Optional.of(level2));
+            when(levelRepository.existsByLevelNoGreaterThan((short) 2)).thenReturn(true);
+
+            assertThatThrownBy(() -> levelService.deleteLevel((short) 2))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.LEVEL_NOT_HIGHEST));
+
+            verify(levelRepository, never()).delete(any());
+        }
+
+        @Test
         @DisplayName("deleteLevel fails when level has active users")
         void deleteLevel_Fail_LevelHasActiveUsers() {
             Level level2 = Level.builder().levelNo((short) 2).requiredXp(100).build();
             when(levelRepository.findById((short) 2)).thenReturn(Optional.of(level2));
+            when(levelRepository.existsByLevelNoGreaterThan((short) 2)).thenReturn(false);
             when(userXpRepository.existsByLevelLevelNo((short) 2)).thenReturn(true);
 
             assertThatThrownBy(() -> levelService.deleteLevel((short) 2))
                     .isInstanceOf(AppException.class)
                     .satisfies(ex -> assertThat(((AppException) ex).getAppError())
                             .isEqualTo(AppError.LEVEL_HAS_ACTIVE_USERS));
+
+            verify(levelRepository, never()).delete(any());
         }
 
         @Test
-        @DisplayName("deleteLevel succeeds when level has no users")
+        @DisplayName("deleteLevel succeeds when level is highest and has no users")
         void deleteLevel_Success() {
             Level level2 = Level.builder().levelNo((short) 2).requiredXp(100).build();
             when(levelRepository.findById((short) 2)).thenReturn(Optional.of(level2));
+            when(levelRepository.existsByLevelNoGreaterThan((short) 2)).thenReturn(false);
             when(userXpRepository.existsByLevelLevelNo((short) 2)).thenReturn(false);
 
             levelService.deleteLevel((short) 2);

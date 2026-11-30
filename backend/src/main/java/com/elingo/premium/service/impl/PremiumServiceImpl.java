@@ -4,6 +4,7 @@ import com.elingo.common.dto.PageResponse;
 import com.elingo.common.enums.SystemConfigKey;
 import com.elingo.common.exception.AppError;
 import com.elingo.common.exception.AppException;
+import com.elingo.common.service.RedisService;
 import com.elingo.common.service.SystemConfigService;
 import com.elingo.premium.dto.PaymentQrInfo;
 import com.elingo.premium.dto.request.CreateCheckoutRequest;
@@ -30,9 +31,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,6 +47,12 @@ import java.util.UUID;
 @Slf4j(topic = "PREMIUM-SERVICE")
 public class PremiumServiceImpl implements PremiumService {
 
+    private static final String CHECKOUT_LOCK_PREFIX = "lock:checkout:";
+    private static final String CHECKOUT_CACHE_PREFIX = "checkout:result:";
+    private static final Duration CHECKOUT_TTL = Duration.ofSeconds(5);
+    private static final long LOCK_WAIT_INTERVAL_MS = 100L;
+    private static final int LOCK_MAX_WAIT_ATTEMPTS = 30;
+
     private final PremiumPlanRepository premiumPlanRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final UserSubscriptionRepository userSubscriptionRepository;
@@ -49,6 +60,9 @@ public class PremiumServiceImpl implements PremiumService {
     private final PremiumMapper premiumMapper;
     private final PaymentQrService paymentQrService;
     private final SystemConfigService systemConfigService;
+    private final RedisService redisService;
+    private final ObjectMapper objectMapper;
+    private final TransactionTemplate transactionTemplate;
 
     @Override
     @Transactional(readOnly = true)
@@ -58,8 +72,36 @@ public class PremiumServiceImpl implements PremiumService {
     }
 
     @Override
-    @Transactional
     public CheckoutResponse checkout(Long userId, CreateCheckoutRequest request) {
+        String cacheKey = CHECKOUT_CACHE_PREFIX + userId + ":" + request.planId();
+        CheckoutResponse cached = getCachedCheckout(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+
+        String lockKey = CHECKOUT_LOCK_PREFIX + userId;
+        String lockToken = UUID.randomUUID().toString();
+        if (!redisService.tryLock(lockKey, lockToken, CHECKOUT_TTL)) {
+            return waitForConcurrentCheckoutResult(cacheKey);
+        }
+
+        try {
+            cached = getCachedCheckout(cacheKey);
+            if (cached != null) {
+                return cached;
+            }
+
+            CheckoutResponse response = transactionTemplate.execute(
+                    status -> createCheckoutTransaction(userId, request)
+            );
+            cacheCheckout(cacheKey, response);
+            return response;
+        } finally {
+            redisService.releaseLock(lockKey, lockToken);
+        }
+    }
+
+    private CheckoutResponse createCheckoutTransaction(Long userId, CreateCheckoutRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
@@ -106,6 +148,44 @@ public class PremiumServiceImpl implements PremiumService {
         );
     }
 
+    private CheckoutResponse getCachedCheckout(String cacheKey) {
+        String json = redisService.get(cacheKey);
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(json, CheckoutResponse.class);
+        } catch (JacksonException e) {
+            log.warn("Failed to deserialize checkout cache key={}: {}", cacheKey, e.getMessage());
+            return null;
+        }
+    }
+
+    private void cacheCheckout(String cacheKey, CheckoutResponse response) {
+        try {
+            String json = objectMapper.writeValueAsString(response);
+            redisService.save(cacheKey, json, CHECKOUT_TTL);
+        } catch (JacksonException e) {
+            log.warn("Failed to serialize checkout cache key={}: {}", cacheKey, e.getMessage());
+        }
+    }
+
+    private CheckoutResponse waitForConcurrentCheckoutResult(String cacheKey) {
+        for (int attempt = 0; attempt < LOCK_MAX_WAIT_ATTEMPTS; attempt++) {
+            try {
+                Thread.sleep(LOCK_WAIT_INTERVAL_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new AppException(AppError.CHECKOUT_IN_PROGRESS);
+            }
+            CheckoutResponse cached = getCachedCheckout(cacheKey);
+            if (cached != null) {
+                return cached;
+            }
+        }
+        throw new AppException(AppError.CHECKOUT_IN_PROGRESS);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public PaymentStatusResponse getTransactionStatus(Long userId, Long transactionId) {
@@ -132,10 +212,11 @@ public class PremiumServiceImpl implements PremiumService {
         }
 
         UserSubscription sub = subOpt.get();
-        LocalDateTime now = LocalDateTime.now();
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDateTime now = LocalDateTime.now(zone);
         long remainingDays = 0L;
         if (sub.getEndAt() != null && sub.getEndAt().isAfter(now)) {
-            remainingDays = Duration.between(now, sub.getEndAt()).toDays();
+            remainingDays = Duration.between(now.atZone(zone), sub.getEndAt().atZone(zone)).toDays();
         }
 
         return new MySubscriptionResponse(

@@ -1003,19 +1003,19 @@ public class FlashcardIntegrationTest extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Get starred cards: enforces user isolation, card lifecycle and deck access")
+        @DisplayName("Get starred cards: enforces user isolation and includes all existing user card states")
         void testGetStarredCards_Success_AccessControlAndLifecycle() throws Exception {
             seedAccessControlCards(deck, topic, true, false);
 
-            // Only accessibleCard + userDraftCard = 2
+            // accessibleCard + userDraftCard + systemDraftCard + orphanCard = 4 (excludes otherUser)
             mockMvc.perform(get("/flashcards/stars")
                             .header("Authorization", "Bearer " + authToken))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.totalElements").value(2));
+                    .andExpect(jsonPath("$.data.totalElements").value(4));
         }
 
         @Test
-        @DisplayName("Get starred cards: excludes premium deck without subscription and includes with active subscription")
+        @DisplayName("Get starred cards: includes existing state on premium deck even without active subscription")
         void testGetStarredCards_Success_PremiumAccess() throws Exception {
             Deck premiumDeck = persistDeckWithStatusAndPremium("Prem Star Deck", "prem-star-deck", DeckStatus.PUBLISHED, true);
             Topic premiumTopic = persistTopic(premiumDeck);
@@ -1027,7 +1027,7 @@ public class FlashcardIntegrationTest extends BaseIntegrationTest {
             mockMvc.perform(get("/flashcards/stars")
                             .header("Authorization", "Bearer " + authToken))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.totalElements").value(0));
+                    .andExpect(jsonPath("$.data.totalElements").value(1));
 
             persistActiveSubscription(testUser);
 
@@ -1090,19 +1090,19 @@ public class FlashcardIntegrationTest extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("Get hidden cards: enforces user isolation, card lifecycle and deck access")
+        @DisplayName("Get hidden cards: enforces user isolation and includes all existing user card states")
         void testGetHiddenCards_Success_AccessControlAndLifecycle() throws Exception {
             seedAccessControlCards(deck, topic, false, true);
 
-            // Only accessibleCard + userDraftCard = 2
+            // accessibleCard + userDraftCard + systemDraftCard + orphanCard = 4 (excludes otherUser)
             mockMvc.perform(get("/flashcards/hidden")
                             .header("Authorization", "Bearer " + authToken))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.totalElements").value(2));
+                    .andExpect(jsonPath("$.data.totalElements").value(4));
         }
 
         @Test
-        @DisplayName("Get hidden cards: excludes premium deck without subscription and includes with active subscription")
+        @DisplayName("Get hidden cards: includes existing state on premium deck even without active subscription")
         void testGetHiddenCards_Success_PremiumAccess() throws Exception {
             Deck premiumDeck = persistDeckWithStatusAndPremium("Prem Hidden Deck", "prem-hidden-deck", DeckStatus.PUBLISHED, true);
             Topic premiumTopic = persistTopic(premiumDeck);
@@ -1114,7 +1114,7 @@ public class FlashcardIntegrationTest extends BaseIntegrationTest {
             mockMvc.perform(get("/flashcards/hidden")
                             .header("Authorization", "Bearer " + authToken))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.totalElements").value(0));
+                    .andExpect(jsonPath("$.data.totalElements").value(1));
 
             persistActiveSubscription(testUser);
 

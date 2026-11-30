@@ -17,7 +17,6 @@ export default function UserFilterBar({
   onCreatedFromChange,
   createdTo,
   onCreatedToChange,
-  onApply,
   onReset,
   loading = false,
 }) {
@@ -25,36 +24,31 @@ export default function UserFilterBar({
 
   const isInvalidDateRange = Boolean(createdFrom && createdTo && createdFrom > createdTo);
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      if (!isInvalidDateRange) {
-        onApply();
-      }
-    }
-  };
-
   return (
     <div className={styles.filterCard}>
-      {/* Hàng 1: Tìm kiếm từ khóa và các dropdown chọn lọc */}
+      {/* Hàng 1: Tìm kiếm từ khóa (debounce) và các dropdown chọn lọc */}
       <div className={styles.topRow}>
         {/* Keyword Search */}
-        <div className={styles.searchBox}>
-          <SearchIcon size={16} className={styles.searchIcon} />
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder={t('users.filters.searchPlaceholder')}
-            value={keyword}
-            onChange={(e) => onKeywordChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={loading}
-          />
+        <div className={`${styles.filterItem} ${styles.searchItem}`}>
+          <label className={styles.filterLabel} htmlFor="user-filter-keyword">
+            {t('users.filters.searchPlaceholder')}
+          </label>
+          <div className={styles.searchBox}>
+            <SearchIcon size={15} className={styles.searchIcon} />
+            <input
+              id="user-filter-keyword"
+              type="text"
+              className={styles.searchInput}
+              placeholder={t('users.filters.searchPlaceholder')}
+              value={keyword}
+              onChange={(e) => onKeywordChange(e.target.value)}
+            />
+          </div>
         </div>
 
         {/* Role Select */}
-        <div className={styles.selectWrapper}>
-          <label className={styles.visuallyHidden} htmlFor="user-filter-role">
+        <div className={`${styles.filterItem} ${styles.selectWrapper}`}>
+          <label className={styles.filterLabel} htmlFor="user-filter-role">
             {t('users.filters.role')}
           </label>
           <select
@@ -71,8 +65,8 @@ export default function UserFilterBar({
         </div>
 
         {/* Verification Status */}
-        <div className={styles.selectWrapper}>
-          <label className={styles.visuallyHidden} htmlFor="user-filter-verified">
+        <div className={`${styles.filterItem} ${styles.selectWrapper}`}>
+          <label className={styles.filterLabel} htmlFor="user-filter-verified">
             {t('users.filters.verified')}
           </label>
           <select
@@ -89,8 +83,8 @@ export default function UserFilterBar({
         </div>
 
         {/* Account Status */}
-        <div className={styles.selectWrapper}>
-          <label className={styles.visuallyHidden} htmlFor="user-filter-status">
+        <div className={`${styles.filterItem} ${styles.selectWrapper}`}>
+          <label className={styles.filterLabel} htmlFor="user-filter-status">
             {t('users.filters.status')}
           </label>
           <select
@@ -107,11 +101,11 @@ export default function UserFilterBar({
         </div>
       </div>
 
-      {/* Hàng 2: Bộ chọn khoảng ngày và các nút thao tác */}
+      {/* Hàng 2: Bộ chọn khoảng ngày và nút Xóa bộ lọc */}
       <div className={styles.bottomRow}>
         <div className={styles.dateGroup}>
-          <div className={styles.dateField}>
-            <span className={styles.dateLabel}>{t('users.filters.createdFrom')}</span>
+          <label className={styles.filterItem}>
+            <span className={styles.filterLabel}>{t('users.filters.createdFrom')}</span>
             <input
               type="date"
               className={styles.dateInput}
@@ -119,10 +113,9 @@ export default function UserFilterBar({
               onChange={(e) => onCreatedFromChange(e.target.value)}
               disabled={loading}
             />
-          </div>
-          <span className={styles.dateSeparator}>—</span>
-          <div className={styles.dateField}>
-            <span className={styles.dateLabel}>{t('users.filters.createdTo')}</span>
+          </label>
+          <label className={styles.filterItem}>
+            <span className={styles.filterLabel}>{t('users.filters.createdTo')}</span>
             <input
               type="date"
               className={styles.dateInput}
@@ -130,20 +123,11 @@ export default function UserFilterBar({
               onChange={(e) => onCreatedToChange(e.target.value)}
               disabled={loading}
             />
-          </div>
+          </label>
         </div>
 
-        {/* Action Buttons */}
+        {/* Clear Filters Button */}
         <div className={styles.actionsGroup}>
-          <button
-            type="button"
-            className={styles.applyBtn}
-            onClick={onApply}
-            disabled={loading || isInvalidDateRange}
-          >
-            <SearchIcon size={15} />
-            <span>{t('users.filters.searchBtn')}</span>
-          </button>
           <button
             type="button"
             className={styles.resetBtn}
@@ -151,7 +135,7 @@ export default function UserFilterBar({
             disabled={loading}
           >
             <RefreshIcon size={15} />
-            <span>{t('users.filters.resetBtn')}</span>
+            <span>{t('common.clearFilters')}</span>
           </button>
         </div>
       </div>
@@ -178,7 +162,6 @@ UserFilterBar.propTypes = {
   onCreatedFromChange: PropTypes.func.isRequired,
   createdTo: PropTypes.string.isRequired,
   onCreatedToChange: PropTypes.func.isRequired,
-  onApply: PropTypes.func.isRequired,
   onReset: PropTypes.func.isRequired,
   loading: PropTypes.bool,
 };

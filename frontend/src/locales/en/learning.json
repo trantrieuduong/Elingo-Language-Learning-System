@@ -98,6 +98,7 @@
     "shadowing": "Shadowing"
   },
   "lessonMode": {
+    "close": "Close",
     "completedPct": "100% completed",
     "continue": "Continue",
     "dictationDesc": "Listen and transcribe each sentence from the video to sharpen listening comprehension.",
@@ -228,7 +229,6 @@
     "partOfSpeech": "Part of speech (POS)",
     "partOfSpeechPlaceholder": "Select part of speech",
     "posTooLong": "Part of speech must not exceed 50 characters.",
-    "saveError": "An error occurred while saving the card",
 
     "starred": "Starred",
     "termLabel": "Term *",
@@ -276,7 +276,6 @@
       "editTitle": "Edit vocabulary deck",
       "published": "Published",
       "publishedDescription": "Share this deck with the community",
-      "saveError": "Something went wrong while saving the vocabulary deck",
       "statusLabel": "Publication status",
       "systemError": "A system error occurred",
       "tags": {

@@ -159,6 +159,7 @@
   },
   "chat": {
     "title": "Trò chuyện",
+    "subtitle": "Trao đổi cùng mọi người trong phòng",
     "toggle": "Mở khung chat",
     "close": "Đóng khung chat",
     "placeholder": "Nhập tin nhắn…",
