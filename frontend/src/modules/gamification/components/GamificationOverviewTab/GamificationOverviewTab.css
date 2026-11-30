@@ -23,6 +23,7 @@
 }
 .gamification-overview__card {
   padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--radius-card);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);

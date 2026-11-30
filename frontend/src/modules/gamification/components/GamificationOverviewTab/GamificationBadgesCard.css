@@ -1,5 +1,6 @@
 .gamification-overview__badges-card {
   padding: var(--spacing-lg);
+  border-radius: var(--radius-card);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);
