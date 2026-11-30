@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../../context/AuthContext';
 import {
@@ -29,10 +29,107 @@ import { useReportModal } from '../../../report/hooks/useReportModal';
 import './DeckListPage.css';
 
 const DECK_TABS = new Set(['system-decks', 'community-decks', 'my-decks']);
+const USER_DECK_STATUSES = new Set(['ALL', 'PUBLISHED', 'DRAFT']);
 
-const getInitialTab = () => {
-  const tab = new URLSearchParams(window.location.search).get('tab');
-  return DECK_TABS.has(tab) ? tab : 'system-decks';
+const parsePositivePage = (value) => {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+};
+
+const parseFilterIds = (searchParams, key) => {
+  const rawValues = searchParams
+    .getAll(key)
+    .flatMap((item) => item.split(','))
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  const seen = new Set();
+  const result = [];
+  for (const val of rawValues) {
+    const normalized = /^\d+$/.test(val) ? Number(val) : val;
+    const dedupeKey = String(normalized);
+    if (!seen.has(dedupeKey)) {
+      seen.add(dedupeKey);
+      result.push(normalized);
+    }
+  }
+  return result;
+};
+
+const getInitialFiltersFromUrl = () => {
+  const searchParams = new URLSearchParams(window.location.search);
+  const rawTab = searchParams.get('tab');
+  const tab = DECK_TABS.has(rawTab) ? rawTab : 'system-decks';
+  const q = searchParams.get('q') ?? '';
+  const cefrIds = parseFilterIds(searchParams, 'cefr');
+  const tagIds = parseFilterIds(searchParams, 'tag');
+  const rawStatus = searchParams.get('status');
+  const status = USER_DECK_STATUSES.has(rawStatus) ? rawStatus : 'ALL';
+  const page = parsePositivePage(searchParams.get('page'));
+
+  return { tab, q, cefrIds, tagIds, status, page };
+};
+
+const buildDecksQueryString = ({
+  tab,
+  q,
+  cefrIds,
+  tagIds,
+  status,
+  page,
+  includeDefaultTab = false,
+}) => {
+  const params = new URLSearchParams();
+
+  if (includeDefaultTab || tab !== 'system-decks') {
+    params.set('tab', tab);
+  }
+  if (q && q.trim()) {
+    params.set('q', q.trim());
+  }
+  if (tab === 'system-decks') {
+    if (cefrIds.length > 0) {
+      params.set('cefr', cefrIds.join(','));
+    }
+    if (tagIds.length > 0) {
+      params.set('tag', tagIds.join(','));
+    }
+  }
+  if (tab === 'my-decks' && status !== 'ALL') {
+    params.set('status', status);
+  }
+  if (page > 1) {
+    params.set('page', String(page));
+  }
+
+  return params.toString();
+};
+
+const reconcileSelectedIds = (selectedIds, options) => {
+  if (selectedIds.length === 0 || options.length === 0) return selectedIds;
+
+  let changed = false;
+  const nextIds = [];
+  const seen = new Set();
+
+  for (const selected of selectedIds) {
+    const selectedStr = String(selected).toLowerCase();
+    const matched = options.find(
+      (opt) =>
+        String(opt._id) === String(selected) || (opt.name && opt.name.toLowerCase() === selectedStr)
+    );
+    const resolved = matched ? matched._id : selected;
+    if (resolved !== selected) changed = true;
+    const key = String(resolved);
+    if (!seen.has(key)) {
+      seen.add(key);
+      nextIds.push(resolved);
+    } else {
+      changed = true;
+    }
+  }
+
+  return changed ? nextIds : selectedIds;
 };
 
 function canReportDeck(deck, user) {
@@ -52,8 +149,7 @@ function computeHasActiveFilters({
   userDeckStatusFilter,
 }) {
   const hasSystemFilters =
-    activeTab === 'system-decks' &&
-    (selectedTagIds.length > 0 || selectedCefrLevelIds.length > 0);
+    activeTab === 'system-decks' && (selectedTagIds.length > 0 || selectedCefrLevelIds.length > 0);
   const hasMyDeckFilters = activeTab === 'my-decks' && userDeckStatusFilter !== 'ALL';
   return searchQuery !== '' || hasSystemFilters || hasMyDeckFilters;
 }
@@ -176,8 +272,7 @@ async function toggleDeckStatus({ deck, t, onSuccess, showToast }) {
     }
   } catch (err) {
     console.error('Lỗi khi cập nhật trạng thái:', err);
-    const errorMsg =
-      err.response?.data?.message || err.message || t('userDeck.statusChangeError');
+    const errorMsg = err.response?.data?.message || err.message || t('userDeck.statusChangeError');
     showToast(errorMsg, 'error');
   }
 }
@@ -429,7 +524,6 @@ function SystemDeckCard({ deck, activeTab, canReport, onOptionsClick, onDeckClic
       }`}
       onClick={() => onDeckClick(deck)}
     >
-      
       {deck.isPremium && (
         <span className="vocabulary-card__premium-badge">
           <span className="material-symbols-outlined vocabulary-card__premium-icon">
@@ -638,34 +732,46 @@ function DeckListPage({ onNavigate }) {
   const { isReportOpen, targetType, targetId, targetLabel, openReport, closeReport } =
     useReportModal();
   const [targetDeckForOptions, setTargetDeckForOptions] = useState(null);
-  const [selectedTab, setSelectedTab] = useState(getInitialTab);
+  const [initialFilters] = useState(getInitialFiltersFromUrl);
+  const [selectedTab, setSelectedTab] = useState(initialFilters.tab);
   const activeTab = selectedTab === 'my-decks' && !user ? 'system-decks' : selectedTab;
 
   // States danh mục dùng chung
   const { tags, cefrLevels } = useDeckMetadata();
 
   // States filter và tìm kiếm
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [selectedTagIds, setSelectedTagIds] = useState([]);
-  const [selectedCefrLevelIds, setSelectedCefrLevelIds] = useState([]);
+  const [searchQuery, setSearchQuery] = useState(initialFilters.q);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialFilters.q);
+  const [selectedTagIds, setSelectedTagIds] = useState(initialFilters.tagIds);
+  const [selectedCefrLevelIds, setSelectedCefrLevelIds] = useState(initialFilters.cefrIds);
+  const resolvedCefrLevelIds = useMemo(
+    () => reconcileSelectedIds(selectedCefrLevelIds, cefrLevels),
+    [selectedCefrLevelIds, cefrLevels]
+  );
+  const resolvedTagIds = useMemo(
+    () => reconcileSelectedIds(selectedTagIds, tags),
+    [selectedTagIds, tags]
+  );
+  const prevSearchQueryRef = useRef(initialFilters.q);
 
   // States cho tab "Bộ từ hệ thống" và "Bộ từ cộng đồng"
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialFilters.tab === 'my-decks' ? 1 : initialFilters.page);
   const [retryCount, setRetryCount] = useState(0);
   const { decks, loading, error, totalPages } = usePublicDecks({
     activeTab,
     debouncedQuery,
-    selectedTagIds,
-    selectedCefrLevelIds,
+    selectedTagIds: resolvedTagIds,
+    selectedCefrLevelIds: resolvedCefrLevelIds,
     page,
     retryCount,
     translationRef,
   });
 
   // States cho tab "Bộ từ của tôi"
-  const [userDeckStatusFilter, setUserDeckStatusFilter] = useState('ALL'); // ALL | PUBLISHED | DRAFT
-  const [userDeckPage, setUserDeckPage] = useState(1);
+  const [userDeckStatusFilter, setUserDeckStatusFilter] = useState(initialFilters.status); // ALL | PUBLISHED | DRAFT
+  const [userDeckPage, setUserDeckPage] = useState(
+    initialFilters.tab === 'my-decks' ? initialFilters.page : 1
+  );
   const [userDeckRefreshTrigger, setUserDeckRefreshTrigger] = useState(0);
   const { userDecks, userDecksLoading, userDecksError, userDeckTotalPages } = useUserDecks({
     activeTab,
@@ -694,9 +800,61 @@ function DeckListPage({ onNavigate }) {
     setToastMessage(message);
   };
 
+  const currentTabPage = activeTab === 'my-decks' ? userDeckPage : page;
+
+  // Đồng bộ trạng thái lọc, tìm kiếm, tab và trang hiện tại lên URL query params
+  useEffect(() => {
+    if (window.location.pathname !== '/decks') return;
+
+    const queryString = buildDecksQueryString({
+      tab: activeTab,
+      q: debouncedQuery,
+      cefrIds: resolvedCefrLevelIds,
+      tagIds: resolvedTagIds,
+      status: userDeckStatusFilter,
+      page: currentTabPage,
+    });
+    const nextUrl = queryString ? `/decks?${queryString}` : '/decks';
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(window.history.state, '', nextUrl);
+    }
+  }, [
+    activeTab,
+    debouncedQuery,
+    resolvedCefrLevelIds,
+    resolvedTagIds,
+    userDeckStatusFilter,
+    currentTabPage,
+  ]);
+
+  // Đồng bộ lại state khi browser Back/Forward thay đổi query params trên /decks
+  useEffect(() => {
+    const handlePopState = () => {
+      if (window.location.pathname !== '/decks') return;
+      const next = getInitialFiltersFromUrl();
+      prevSearchQueryRef.current = next.q;
+      setSelectedTab(next.tab);
+      setSearchQuery(next.q);
+      setDebouncedQuery(next.q);
+      setSelectedCefrLevelIds(next.cefrIds);
+      setSelectedTagIds(next.tagIds);
+      setUserDeckStatusFilter(next.status);
+      setPage(next.tab === 'my-decks' ? 1 : next.page);
+      setUserDeckPage(next.tab === 'my-decks' ? next.page : 1);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   // Debounce tìm kiếm chung
   useEffect(() => {
+    if (searchQuery === prevSearchQueryRef.current) return;
+
     const timer = setTimeout(() => {
+      prevSearchQueryRef.current = searchQuery;
       setDebouncedQuery(searchQuery);
       setPage(1); // Reset về trang 1 khi đổi keyword
       setUserDeckPage(1);
@@ -788,18 +946,28 @@ function DeckListPage({ onNavigate }) {
   };
 
   const handleDeckClick = (deck) => {
-    onNavigate(`/decks/${deck.slug}`, { returnTo: `/decks?tab=${activeTab}` });
+    const queryString = buildDecksQueryString({
+      tab: activeTab,
+      q: debouncedQuery,
+      cefrIds: resolvedCefrLevelIds,
+      tagIds: resolvedTagIds,
+      status: userDeckStatusFilter,
+      page: currentTabPage,
+      includeDefaultTab: true,
+    });
+    onNavigate(`/decks/${deck.slug}`, { returnTo: `/decks?${queryString}` });
   };
 
   const hasActiveFilters = computeHasActiveFilters({
     searchQuery,
     activeTab,
-    selectedTagIds,
-    selectedCefrLevelIds,
+    selectedTagIds: resolvedTagIds,
+    selectedCefrLevelIds: resolvedCefrLevelIds,
     userDeckStatusFilter,
   });
 
   const handleClearFilters = () => {
+    prevSearchQueryRef.current = '';
     setSearchQuery('');
     setDebouncedQuery('');
     setSelectedTagIds([]);
@@ -863,8 +1031,8 @@ function DeckListPage({ onNavigate }) {
           searchPlaceholder={t('deckList.searchPlaceholder')}
           cefrLevels={cefrLevels}
           tags={tags}
-          selectedCefrLevelIds={selectedCefrLevelIds}
-          selectedTagIds={selectedTagIds}
+          selectedCefrLevelIds={resolvedCefrLevelIds}
+          selectedTagIds={resolvedTagIds}
           onCefrChange={handleCefrChange}
           onTagChange={handleTagChange}
           hasActiveFilters={hasActiveFilters}
