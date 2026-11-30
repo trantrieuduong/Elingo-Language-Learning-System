@@ -9,6 +9,7 @@ import {
   getPremiumTransactionStatusApi,
 } from '../../premiumApi';
 import CopyButton from '../../../../components/CopyButton/CopyButton';
+import '../../../../components/ModalBase/ModalBase.css';
 import './PremiumCheckoutModal.css';
 
 const POLLING_INTERVAL_MS = 5000;
@@ -389,11 +390,11 @@ function PremiumCheckoutModal({ plan, onClose, onSuccess, onNavigate }) {
 
   return createPortal(
     <div // NOSONAR
-      className="premium-checkout-modal-overlay"
+      className="app-modal-backdrop"
       onClick={onClose}
     >
       <div // NOSONAR
-        className="premium-checkout-modal-container glass-modal"
+        className="app-modal premium-checkout-modal-container"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="premium-checkout-modal__header">
@@ -407,7 +408,7 @@ function PremiumCheckoutModal({ plan, onClose, onSuccess, onNavigate }) {
           </div>
           <button
             type="button"
-            className="btn-icon premium-checkout-modal__close-btn"
+            className="btn-icon app-modal__close premium-checkout-modal__close-btn"
             onClick={onClose}
             title={t('common:close')}
           >

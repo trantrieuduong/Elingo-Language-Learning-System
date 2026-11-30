@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import '../ModalBase/ModalBase.css';
 import './ConfirmModal.css';
 
 function ConfirmModal({
@@ -31,10 +32,13 @@ function ConfirmModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="confirm-modal-overlay" onClick={() => !isLoading && onCancel?.()} // NOSONAR
+    <div
+      className="app-modal-backdrop"
+      role="dialog"
+      onClick={() => !isLoading && onCancel?.()} // NOSONAR
     >
       <div // NOSONAR
-        className="confirm-modal-container glass-capsule"
+        className="app-modal confirm-modal-container"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="confirm-modal-title" className="confirm-modal-title text-headline-sm">

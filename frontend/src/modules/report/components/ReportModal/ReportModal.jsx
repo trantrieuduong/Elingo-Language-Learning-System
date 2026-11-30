@@ -6,6 +6,7 @@ import { uploadFileForVerification } from '../../../../services/uploadFile';
 import { ALLOWED_IMAGE_ACCEPT } from '../../../../constants/fileTypes';
 import { createReportApi } from '../../reportApi';
 import '../../../../components/Input/Input.css';
+import '../../../../components/ModalBase/ModalBase.css';
 import './ReportModal.css';
 
 const DESCRIPTION_MIN_LENGTH = 10;
@@ -163,19 +164,18 @@ function ReportModal({
   };
 
   return createPortal(
-    <div className="report-modal__overlay">
+    <div className="app-modal-backdrop">
       <div
-        className="report-modal__container glass-card"
-        role="dialog"
+        className="app-modal report-modal__container"
       >
-        <header className="report-modal__header">
+        <header className="app-modal__header report-modal__header">
           <h2 id="report-modal-title" className="text-headline-sm">
             <span className="material-symbols-outlined report-modal__header-icon">flag</span>
             <span>{t('report:modalTitle')}</span>
           </h2>
           <button
             type="button"
-            className="btn-icon report-modal__close"
+            className="btn-icon app-modal__close"
             onClick={handleClose}
             disabled={isSubmitting}
           >

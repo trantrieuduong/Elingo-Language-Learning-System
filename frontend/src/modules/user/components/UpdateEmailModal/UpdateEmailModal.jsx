@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Input from '../../../../components/Input/Input';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
 import { sendOtpUpdateEmailApi, updateEmailApi } from '../../profileApi';
+import '../../../../components/ModalBase/ModalBase.css';
 import './UpdateEmailModal.css';
 
 const EMAIL_REGEX = /^[^\s@]+@[^.\s@]+(?:\.[^.\s@]+)+$/;
@@ -203,9 +204,9 @@ function UpdateEmailModal({ isOpen, onClose, onSuccess, onOtpSent }) {
   };
 
   return createPortal(
-    <div className="update-email-modal-overlay">
+    <div className="app-modal-backdrop">
       <div
-        className="update-email-modal-container glass-modal"
+        className="app-modal update-email-modal-container"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
       >
@@ -215,7 +216,7 @@ function UpdateEmailModal({ isOpen, onClose, onSuccess, onOtpSent }) {
           </h2>
           <button
             type="button"
-            className="btn-icon update-email-modal-close"
+            className="btn-icon app-modal__close"
             onClick={handleClose}
             disabled={isSubmitting || isSendingOtp}
           >

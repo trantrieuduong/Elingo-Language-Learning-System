@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { formatDateTime } from '../../../../utils/utils';
 import { getMyReportApi } from '../../reportApi';
+import '../../../../components/ModalBase/ModalBase.css';
 import './ReportDetailModal.css';
 
 /**
@@ -89,12 +90,11 @@ function ReportDetailModal({ isOpen, onClose, reportId, initialReport }) {
   const images = report?.imageUrls || [];
 
   return createPortal(
-    <div className="report-detail-modal__overlay">
+    <div className="app-modal-backdrop">
       <div
-        className="report-detail-modal__container glass-card"
-        role="dialog"
+        className="app-modal report-detail-modal__container"
       >
-        <header className="report-detail-modal__header">
+        <header className="app-modal__header report-detail-modal__header">
           <h2 className="text-headline-sm">
             <span className="material-symbols-outlined report-detail-modal__header-icon">
               info
@@ -103,7 +103,7 @@ function ReportDetailModal({ isOpen, onClose, reportId, initialReport }) {
           </h2>
           <button
             type="button"
-            className="btn-icon report-detail-modal__close"
+            className="btn-icon app-modal__close"
             onClick={onClose}
           >
             <span className="material-symbols-outlined">close</span>
@@ -177,7 +177,7 @@ function ReportDetailModal({ isOpen, onClose, reportId, initialReport }) {
 
                 <div className="report-detail-modal__field report-detail-modal__field--full">
                   <span className="report-detail-modal__label">{t('report:fields.resolutionNote')}</span>
-                  <div className="report-detail-modal__text-box report-detail-modal__resolution-box">
+                  <div className="report-detail-modal__text-box">
                     {report.resolutionNote ? (
                       report.resolutionNote
                     ) : (
@@ -189,7 +189,7 @@ function ReportDetailModal({ isOpen, onClose, reportId, initialReport }) {
           ) : null}
         </div>
 
-        <footer className="report-detail-modal__footer">
+        <footer className="app-modal__actions report-detail-modal__footer">
           <button type="button" className="btn-secondary" onClick={onClose}>
             {t('common:close')}
           </button>

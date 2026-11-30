@@ -1,26 +1,6 @@
-.deck-form-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-md);
-  background-color: rgba(15, 23, 42, 0.32);
-  backdrop-filter: blur(8px);
-}
-
-.deck-form-modal {
+.app-modal.deck-form-modal {
   width: min(100%, 640px);
-  max-height: calc(100dvh - 2 * var(--spacing-md));
-  padding: var(--spacing-xl);
-  overflow-y: auto;
-  border: 1.5px solid var(--color-glass-border-strong);
-  border-radius: var(--radius-card-lg);
-  background: var(--glass-modal-bg);
-  backdrop-filter: var(--blur-2xl) saturate(190%);
-  -webkit-backdrop-filter: var(--blur-2xl) saturate(190%);
-  box-shadow: var(--shadow-modal);
+  gap: 0;
 }
 
 .deck-form-header,

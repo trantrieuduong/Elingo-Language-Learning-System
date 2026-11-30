@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
 import { getBansApi } from '../../speakingApi';
 import SpeakingAvatar from '../SpeakingAvatar/SpeakingAvatar';
+import '../../../../components/ModalBase/ModalBase.css';
 import './BannedListPanel.css';
 
 const BannedListPanel = ({
@@ -97,36 +98,33 @@ const BannedListPanel = ({
 
   return createPortal(
     <div
-      className="speaking-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="banned-list-title"
+      className="app-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget && !actionUserId) onClose?.();
       }}
     >
-      <div className="speaking-modal glass-capsule" onClick={(e) => e.stopPropagation()} // NOSONAR
+      <div className="app-modal" onClick={(e) => e.stopPropagation()} // NOSONAR
       >
-        <header className="speaking-modal__header">
-          <div className="speaking-modal__header-info">
-            <span className="material-symbols-outlined speaking-modal__header-icon speaking-banned-modal__icon">
+        <header className="app-modal__header">
+          <div className="app-modal__header-info">
+            <span className="material-symbols-outlined app-modal__header-icon speaking-banned-modal__icon">
               block
             </span>
             <div>
-              <h2 id="banned-list-title" className="text-headline-sm">
+              <h2 id="banned-list-title" className="app-modal__title text-headline-sm">
                 {t('room.bans.titleWithCount', {
                   count: bans.length,
                   defaultValue: `${t('room.bans.title')} (${bans.length})`,
                 })}
               </h2>
-              <p className="speaking-modal__header-subtitle text-body-sm">
+              <p className="app-modal__subtitle text-body-sm">
                 {t('room.bans.hint')}
               </p>
             </div>
           </div>
           <button
             type="button"
-            className="btn-icon speaking-modal__close"
+            className="btn-icon app-modal__close"
             onClick={onClose}
             disabled={Boolean(actionUserId)}
             aria-label={t('room.bans.close')}
@@ -136,7 +134,7 @@ const BannedListPanel = ({
         </header>
 
         {(loadError || actionError) && (
-          <div className="speaking-modal__alert">
+          <div className="app-modal__alert">
             <FormAlert message={actionError || loadError} />
           </div>
         )}
@@ -206,7 +204,7 @@ const BannedListPanel = ({
           )}
         </div>
 
-        <footer className="speaking-modal__actions">
+        <footer className="app-modal__actions">
           <button
             type="button"
             className="btn-secondary"
