@@ -2,10 +2,10 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { AdminErrorState, AdminSkeletonCard } from '../../components/Feedback/AdminFeedback';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import {
   ArrowLeftIcon,
   BookOpenIcon,
-  CheckCircleIcon,
   CloseIcon,
   CrownIcon,
   EditIcon,
@@ -104,12 +104,6 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
       })
       .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (!toastMessage) return undefined;
-    const timer = setTimeout(() => setToastMessage(null), 4000);
-    return () => clearTimeout(timer);
-  }, [toastMessage]);
 
   // Đồng bộ phát -> chọn đoạn (300ms)
   useEffect(() => {
@@ -320,20 +314,7 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
 
   return (
     <div className={styles.pageContainer}>
-      {toastMessage && (
-        <div className={styles.toast} role="status">
-          <CheckCircleIcon size={16} className={styles.toastIcon} />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className={styles.toastCloseBtn}
-            onClick={() => setToastMessage(null)}
-            aria-label={t('common.close')}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <AdminToast message={toastMessage} onClose={() => setToastMessage(null)} />
 
       {/* Header */}
       <div className={styles.pageHeader}>
