@@ -143,7 +143,6 @@ describe('Header', () => {
       render(<Header onNavigate={mockNavigate} currentPath="/login" />)
 
       const nav = getDesktopNav()
-      expect(within(nav).getByRole('link', { name: tr('nav:home') })).toBeInTheDocument()
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:learning')) })).toBeInTheDocument()
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:features')) })).toBeInTheDocument()
     })
@@ -166,17 +165,11 @@ describe('Header', () => {
       expect(screen.getByRole('button', { name: tr('nav:login') })).toBeInTheDocument()
     })
 
-    it('ở trang chủ "/" khi chưa đăng nhập, nav vẫn đồng bộ và click home link dẫn về "/"', async () => {
-      const user = userEvent.setup()
+    it('không hiển thị mục Trang chủ trong nav ở trang "/" khi chưa đăng nhập', () => {
       render(<Header onNavigate={mockNavigate} currentPath="/" />)
 
       const nav = getDesktopNav()
-      const homeLink = within(nav).getByRole('link', { name: tr('nav:home') })
-      expect(homeLink).toBeInTheDocument()
-      expect(homeLink).toHaveClass(ACTIVE_NAV)
-
-      await user.click(homeLink)
-      expect(mockNavigate).toHaveBeenCalledWith('/')
+      expect(within(nav).queryByRole('link')).not.toBeInTheDocument()
     })
   })
 
@@ -188,11 +181,10 @@ describe('Header', () => {
       mockAuth({ user: MOCK_USER })
     })
 
-    it('hiển thị 5 mục nav chính, chuông thông báo, user menu; ẩn login/signup', () => {
+    it('hiển thị 4 mục nav chính, chuông thông báo, user menu; ẩn login/signup', () => {
       render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
 
       const nav = getDesktopNav()
-      expect(within(nav).getByRole('link', { name: tr('nav:home') })).toBeInTheDocument()
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:features')) })).toBeInTheDocument()
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:learning')) })).toBeInTheDocument()
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:community')) })).toBeInTheDocument()
@@ -205,7 +197,7 @@ describe('Header', () => {
 
     it('hover hoặc click dropdown nav item mở menu và click sub-item gọi onNavigate với path tương ứng', async () => {
       const user = userEvent.setup()
-      render(<Header onNavigate={mockNavigate} currentPath="/dashboard" />)
+      render(<Header onNavigate={mockNavigate} currentPath="/" />)
 
       const nav = getDesktopNav()
       const featuresBtn = within(nav).getByRole('button', { name: new RegExp(tr('nav:features')) })
@@ -229,8 +221,7 @@ describe('Header', () => {
       rerender(<Header onNavigate={mockNavigate} currentPath="/decks" />)
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:learning')) })).toHaveClass(ACTIVE_NAV)
 
-      rerender(<Header onNavigate={mockNavigate} currentPath="/dashboard" />)
-      expect(within(nav).getByRole('link', { name: tr('nav:home') })).toHaveClass(ACTIVE_NAV)
+      rerender(<Header onNavigate={mockNavigate} currentPath="/" />)
       expect(within(nav).getByRole('button', { name: new RegExp(tr('nav:learning')) })).not.toHaveClass(ACTIVE_NAV)
 
       // Kiểm tra route lồng nhau: /community/my-posts chỉ active mục "Bài viết của tôi", không active nhầm mục "Bảng tin" (/community)
@@ -390,13 +381,12 @@ describe('Header', () => {
         await user.click(getHeaderButton('.header__hamburger'))
         const mobileNav = getMobileNav()
 
-        expect(within(mobileNav).getByRole('link', { name: tr('nav:home') })).toBeInTheDocument()
         expect(within(mobileNav).getByRole('button', { name: new RegExp(tr('nav:learning')) })).toHaveClass('header__mobile-nav-link--active')
 
-        // Click home link -> navigates to /dashboard and closes menu
-        await user.click(within(mobileNav).getByRole('link', { name: tr('nav:home') }))
+        // Click sub-link trong nhóm Học tập (đang mở vì /lessons active) -> navigates to /lessons and closes menu
+        await user.click(within(mobileNav).getByRole('link', { name: new RegExp(tr('nav:lessons')) }))
 
-        expect(mockNavigate).toHaveBeenCalledWith('/dashboard')
+        expect(mockNavigate).toHaveBeenCalledWith('/lessons')
         expect(getMobileNav()).not.toBeInTheDocument()
       })
 

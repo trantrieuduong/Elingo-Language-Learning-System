@@ -58,7 +58,7 @@ function resolvePostLoginDestination(role) {
   if (role === 'ADMIN') return '/admin';
   const returnTo = window.history.state?.returnTo;
   const isValid = typeof returnTo === 'string' && returnTo.startsWith('/');
-  return isValid ? returnTo : '/dashboard';
+  return isValid ? returnTo : '/';
 }
 
 function LoginPage({ onNavigate }) {
