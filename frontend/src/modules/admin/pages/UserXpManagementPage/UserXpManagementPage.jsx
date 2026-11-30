@@ -123,7 +123,7 @@ export default function UserXpManagementPage({ userId, onNavigate }) {
   }, [debouncedUserKeyword]);
 
   useEffect(() => {
-    loadUsers();
+    void loadUsers();
   }, [loadUsers]);
 
   // ---- Load User Gamification Profile ----
@@ -146,7 +146,7 @@ export default function UserXpManagementPage({ userId, onNavigate }) {
   }, [hasSelectedUser, userId, t]);
 
   useEffect(() => {
-    loadProfile();
+    void loadProfile();
   }, [loadProfile]);
 
   // ---- Validate XP Event Date Filter ----
@@ -184,7 +184,7 @@ export default function UserXpManagementPage({ userId, onNavigate }) {
   }, [hasSelectedUser, userId, sourceFilter, fromDate, toDate, dateFilterError, eventPage, sortOrder, t]);
 
   useEffect(() => {
-    loadEvents();
+    void loadEvents();
   }, [loadEvents]);
 
   const handleResetEventFilters = () => {
@@ -401,10 +401,10 @@ export default function UserXpManagementPage({ userId, onNavigate }) {
             className={styles.refreshBtn}
             onClick={() => {
               if (hasSelectedUser) {
-                loadProfile();
-                loadEvents();
+                void loadProfile();
+                void loadEvents();
               } else {
-                loadUsers();
+                void loadUsers();
               }
             }}
             disabled={profileLoading || eventsLoading || userListLoading}

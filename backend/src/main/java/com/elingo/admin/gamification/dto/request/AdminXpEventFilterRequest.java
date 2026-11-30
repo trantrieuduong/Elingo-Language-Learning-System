@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 
 @Schema(description = "Filter criteria for querying a user's XP event history")
@@ -27,6 +26,6 @@ public record AdminXpEventFilterRequest(
         if (from == null || to == null) {
             return true;
         }
-        return !from.isAfter(to) && Duration.between(from, to).toDays() <= 366;
+        return !from.isAfter(to) && !to.isAfter(from.plusDays(366));
     }
 }
