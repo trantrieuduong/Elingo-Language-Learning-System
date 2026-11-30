@@ -34,6 +34,7 @@ function ProgressPage({ onNavigate }) {
 
   // Ref chống race condition khi đổi khoảng ngày liên tục
   const dailyRequestRef = useRef(0);
+  const pendingDaysRef = useRef(DEFAULT_DAYS);
 
   useEffect(() => {
     let cancelled = false;
@@ -73,10 +74,21 @@ function ProgressPage({ onNavigate }) {
   };
 
   const handleDaysChange = async (days) => {
-    if (days === selectedDays) return;
+    if (days === pendingDaysRef.current) return;
+
+    // Nếu người dùng bấm quay lại đúng khoảng ngày đang hiển thị (7-90-7) khi request khác đang chờ,
+    // hủy hiệu lực request cũ và giữ nguyên dữ liệu hiện tại
+    if (days === selectedDays) {
+      dailyRequestRef.current += 1;
+      pendingDaysRef.current = selectedDays;
+      setIsDailyLoading(false);
+      setDailyError('');
+      return;
+    }
 
     // Tăng request id - mọi response từ request cũ hơn sẽ bị bỏ qua
     const requestId = ++dailyRequestRef.current;
+    pendingDaysRef.current = days;
 
     setIsDailyLoading(true);
     setDailyError('');
@@ -90,10 +102,12 @@ function ProgressPage({ onNavigate }) {
         setSelectedDays(days);
         setDailyProgress(Array.isArray(dailyRes.data) ? dailyRes.data : []);
       } else {
+        pendingDaysRef.current = selectedDays;// khôi phục giá trị đang chờ về giá trị đã được chọn thành công trước đó (để cho reload) 
         setDailyError(dailyRes?.message || tCommon('loadError'));
       }
     } catch {
       if (requestId !== dailyRequestRef.current) return;
+      pendingDaysRef.current = selectedDays;
       setDailyError(tCommon('loadError'));
     } finally {
       // Chỉ tắt loading nếu đây vẫn là request mới nhất
