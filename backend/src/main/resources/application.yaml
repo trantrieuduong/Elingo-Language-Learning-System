@@ -47,6 +47,9 @@ springdoc:
     operations-sorter: alpha
 
 app:
+  auth:
+    refresh-cookie:
+      secure: true
   mail:
     from: "Elingo <no-reply@elingo.pro>"
   thread-pool:

@@ -59,6 +59,10 @@ public class AuthServiceImpl implements AuthService {
     @Value("${server.servlet.context-path:/api/v1}")
     private String contextPath;
 
+    @Value("${app.auth.refresh-cookie.secure:true}")
+    private boolean refreshCookieSecure;
+
+
     @Override
     @Transactional
     public UserMeResponse register(RegisterRequest request) {
@@ -250,7 +254,7 @@ public class AuthServiceImpl implements AuthService {
         String cookiePath = contextPath.endsWith("/") ? contextPath + "auth" : contextPath + "/auth";
         return ResponseCookie.from("refresh_token", value)
                 .httpOnly(true)
-                .secure(false)
+                .secure(refreshCookieSecure)
                 .path(cookiePath)
                 .maxAge(maxAge)
                 .sameSite("Lax")
