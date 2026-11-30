@@ -24,6 +24,7 @@ vi.mock('@/modules/admin/services/adminUserApi', () => ({
   getUserById: vi.fn(),
   lockUser: vi.fn(),
   unlockUser: vi.fn(),
+  resetUserPassword: vi.fn(),
 }));
 
 describe('UserManagementPage component', () => {
@@ -278,12 +279,100 @@ describe('UserManagementPage component', () => {
         expect(screen.getByText(/superadmin/)).toBeInTheDocument();
       });
 
-      // Superadmin row: lock button must be disabled
+      // Superadmin row: lock and reset password buttons must be disabled
       const superadminRow = screen.getByText(/superadmin/).closest('tr');
       const lockBtn = within(superadminRow).getByRole('button', {
         name: /Khóa tài khoản|Lock Account/i,
       });
+      const superadminResetBtn = within(superadminRow).getByRole('button', {
+        name: /Đặt lại mật khẩu|Reset Password/i,
+      });
       expect(lockBtn).toBeDisabled();
+      expect(superadminResetBtn).toBeDisabled();
+
+      // Locked user row: reset password button must be disabled
+      const lockedRow = screen.getByText(/locked_user/).closest('tr');
+      const lockedResetBtn = within(lockedRow).getByRole('button', {
+        name: /Đặt lại mật khẩu|Reset Password/i,
+      });
+      expect(lockedResetBtn).toBeDisabled();
+    });
+
+    it('opens reset password modal, submits reason and resets password for active user', async () => {
+      const user = userEvent.setup();
+
+      render(<UserManagementPage onNavigate={mockNavigate} />);
+
+      await waitFor(() => {
+        expect(screen.getByText(/learner_one/)).toBeInTheDocument();
+      });
+
+      const activeRow = screen.getByText(/learner_one/).closest('tr');
+      const resetBtn = within(activeRow).getByRole('button', {
+        name: /Đặt lại mật khẩu|Reset Password/i,
+      });
+      expect(resetBtn).toBeEnabled();
+      await user.click(resetBtn);
+
+      await waitFor(() => {
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+      });
+
+      const dialog = screen.getByRole('dialog');
+      const reasonInput = within(dialog).getByRole('textbox');
+      await user.type(reasonInput, 'Account recovery request');
+
+      const resetResponse = {
+        ...sampleUsers[0],
+        hasPassword: true,
+        passwordChangedAt: '2026-11-30T22:15:00',
+      };
+      adminUserApi.resetUserPassword.mockResolvedValueOnce(resetResponse);
+
+      const confirmBtn = within(dialog).getByRole('button', {
+        name: /Xác nhận đặt lại|Confirm Reset/i,
+      });
+      await user.click(confirmBtn);
+
+      await waitFor(() => {
+        expect(adminUserApi.resetUserPassword).toHaveBeenCalledWith(
+          101,
+          'Account recovery request'
+        );
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+    });
+
+    it('opens reset password modal from user detail modal footer', async () => {
+      const user = userEvent.setup();
+
+      render(<UserManagementPage onNavigate={mockNavigate} />);
+
+      await waitFor(() => {
+        expect(screen.getByText(/learner_one/)).toBeInTheDocument();
+      });
+
+      const detailBtns = screen.getAllByTitle(/Chi tiết|Details/i);
+      await user.click(detailBtns[0]);
+
+      await waitFor(() => {
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+      });
+
+      const detailDialog = screen.getByRole('dialog');
+      const resetFromDetailBtn = within(detailDialog).getByRole('button', {
+        name: /Đặt lại mật khẩu|Reset password/i,
+      });
+      await user.click(resetFromDetailBtn);
+
+      await waitFor(() => {
+        const resetDialog = screen.getByRole('dialog');
+        expect(
+          within(resetDialog).getByRole('button', {
+            name: /Xác nhận đặt lại|Confirm Reset/i,
+          })
+        ).toBeInTheDocument();
+      });
     });
 
     it('displays error state on API failure and retries successfully', async () => {

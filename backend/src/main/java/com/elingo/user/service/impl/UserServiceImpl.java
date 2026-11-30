@@ -37,6 +37,7 @@ import com.elingo.file.util.FileKey;
 import org.springframework.util.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.List;
@@ -278,6 +279,64 @@ public class UserServiceImpl implements UserService {
         log.info("User unlocked targetUserId={}", userId);
 
         return userMapper.toAdminUserResponse(user);
+    }
+
+    @Override
+    @Transactional
+    public AdminUserResponse resetPasswordByAdmin(Long adminId, Long userId) {
+        if (adminId != null && adminId.equals(userId)) {
+            throw new AppException(AppError.CANNOT_MODIFY_SELF);
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
+
+        if (Role.ADMIN.equals(user.getRole())) {
+            throw new AppException(AppError.CANNOT_MODIFY_ADMIN);
+        }
+
+        if (Boolean.FALSE.equals(user.getIsActive())) {
+            throw new AppException(AppError.USER_INACTIVE);
+        }
+
+        String temporaryPassword = generateTemporaryPassword();
+        user.setPasswordHash(passwordEncoder.encode(temporaryPassword));
+        user.setPasswordChangedAt(LocalDateTime.now());
+
+        emailService.sendAdminResetPasswordEmail(user.getEmail(), user.getUsername(), temporaryPassword);
+
+        log.info("Password reset by admin targetUserId={}", userId);
+
+        return userMapper.toAdminUserResponse(user);
+    }
+
+    private String generateTemporaryPassword() {
+        final String upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        final String lower = "abcdefghijklmnopqrstuvwxyz";
+        final String digits = "0123456789";
+        final String specials = "@#$%^&+=!";
+        final String all = upper + lower + digits + specials;
+        final int length = 12;
+
+        SecureRandom random = new SecureRandom();
+        char[] password = new char[length];
+        password[0] = upper.charAt(random.nextInt(upper.length()));
+        password[1] = lower.charAt(random.nextInt(lower.length()));
+        password[2] = digits.charAt(random.nextInt(digits.length()));
+        password[3] = specials.charAt(random.nextInt(specials.length()));
+
+        for (int i = 4; i < length; i++) {
+            password[i] = all.charAt(random.nextInt(all.length()));
+        }
+
+        for (int i = length - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            char tmp = password[i];
+            password[i] = password[j];
+            password[j] = tmp;
+        }
+
+        return new String(password);
     }
 
     private boolean validateUsernameChange(User user, String newUsername, Long userId) {

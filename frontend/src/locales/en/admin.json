@@ -660,8 +660,10 @@
       "viewDetail": "View Details",
       "lock": "Lock Account",
       "unlock": "Unlock Account",
-      "cannotModifySelfTooltip": "You cannot lock or unlock your own account",
-      "cannotModifyAdminTooltip": "Cannot lock or unlock another administrator account"
+      "resetPassword": "Reset Password",
+      "cannotModifySelfTooltip": "You cannot perform administrative actions on your own account",
+      "cannotModifyAdminTooltip": "Cannot perform administrative actions on another administrator account",
+      "cannotResetInactiveTooltip": "Cannot reset password for a locked user account"
     },
     "detailModal": {
       "title": "User Details",
@@ -684,6 +686,7 @@
       "never": "Never changed",
       "lockAction": "Lock this account",
       "unlockAction": "Unlock this account",
+      "resetPasswordAction": "Reset password",
       "close": "Close"
     },
     "lockModal": {
@@ -710,6 +713,21 @@
       "cancelling": "Cancel",
       "success": "User account unlocked successfully",
       "error": "Failed to unlock user account. Please try again."
+    },
+    "resetPasswordModal": {
+      "title": "Reset User Password",
+      "subtitle": "Generate a new temporary password and send it to the user's email",
+      "targetLabel": "Target Account",
+      "infoText": "Note: The user's current password will be replaced with a randomly generated temporary password and sent to their registered email address.",
+      "reasonLabel": "Reset Reason",
+      "reasonPlaceholder": "Enter mandatory reset reason (required, max 500 characters)...",
+      "reasonRequired": "Please enter a reason for resetting this password",
+      "reasonMaxLength": "Reset reason must not exceed 500 characters",
+      "charCount": "characters",
+      "confirmBtn": "Confirm Reset",
+      "cancelling": "Cancel",
+      "success": "Password reset and notification email sent successfully",
+      "error": "Failed to reset password. Please try again."
     },
     "errors": {
       "cannotModifySelf": "You cannot perform this action on your own account",

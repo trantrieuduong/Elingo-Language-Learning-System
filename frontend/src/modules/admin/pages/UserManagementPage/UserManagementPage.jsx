@@ -22,6 +22,7 @@ import UserFilterBar from './components/UserFilterBar';
 import UserDetailModal from './components/UserDetailModal';
 import LockUserModal from './components/LockUserModal';
 import UnlockUserModal from './components/UnlockUserModal';
+import ResetUserPasswordModal from './components/ResetUserPasswordModal';
 import styles from './UserManagementPage.module.css';
 
 export default function UserManagementPage({ onNavigate: _onNavigate }) {
@@ -62,6 +63,7 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
   const [detailModal, setDetailModal] = useState({ isOpen: false, user: null });
   const [lockModal, setLockModal] = useState({ isOpen: false, user: null });
   const [unlockModal, setUnlockModal] = useState({ isOpen: false, user: null });
+  const [resetPasswordModal, setResetPasswordModal] = useState({ isOpen: false, user: null });
 
   // Load users callback
   const loadUsers = useCallback(
@@ -168,6 +170,18 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
     }));
     setUnlockModal({ isOpen: false, user: null });
     setToastMessage(t('users.unlockModal.success'));
+  };
+
+  // Success handler for Reset Password
+  const handleResetPasswordSuccess = (updatedUser) => {
+    setUserData((prev) => ({
+      ...prev,
+      content: prev.content.map((item) =>
+        item.id === updatedUser.id ? { ...item, ...updatedUser } : item
+      ),
+    }));
+    setResetPasswordModal({ isOpen: false, user: null });
+    setToastMessage(t('users.resetPasswordModal.success'));
   };
 
   // Define Table Columns
@@ -326,6 +340,29 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
                 <EyeIcon size={16} />
               </button>
 
+              {/* Reset password button */}
+              <button
+                type="button"
+                className={`${styles.actionBtn} ${styles.resetPasswordBtn} ${
+                  !canModify || !record.isActive ? styles.disabledBtn : ''
+                }`}
+                title={
+                  tooltipText ||
+                  (!record.isActive
+                    ? t('users.actions.cannotResetInactiveTooltip')
+                    : t('users.actions.resetPassword'))
+                }
+                disabled={!canModify || !record.isActive}
+                onClick={() => {
+                  if (canModify && record.isActive) {
+                    setResetPasswordModal({ isOpen: true, user: record });
+                  }
+                }}
+                aria-label={t('users.actions.resetPassword')}
+              >
+                <KeyIcon size={16} />
+              </button>
+
               {/* Lock / Unlock button */}
               {record.isActive ? (
                 <button
@@ -456,6 +493,7 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
           onClose={() => setDetailModal({ isOpen: false, user: null })}
           onOpenLock={(u) => setLockModal({ isOpen: true, user: u })}
           onOpenUnlock={(u) => setUnlockModal({ isOpen: true, user: u })}
+          onOpenResetPassword={(u) => setResetPasswordModal({ isOpen: true, user: u })}
           canModify={canModifyUser(detailModal.user)}
         />
       )}
@@ -475,6 +513,15 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
           user={unlockModal.user}
           onClose={() => setUnlockModal({ isOpen: false, user: null })}
           onSuccess={handleUnlockSuccess}
+        />
+      )}
+
+      {/* Reset User Password Modal */}
+      {resetPasswordModal.isOpen && (
+        <ResetUserPasswordModal
+          user={resetPasswordModal.user}
+          onClose={() => setResetPasswordModal({ isOpen: false, user: null })}
+          onSuccess={handleResetPasswordSuccess}
         />
       )}
     </div>

@@ -660,8 +660,10 @@
       "viewDetail": "Xem chi tiết",
       "lock": "Khóa tài khoản",
       "unlock": "Mở khóa tài khoản",
-      "cannotModifySelfTooltip": "Không thể khóa hoặc mở khóa tài khoản của chính mình",
-      "cannotModifyAdminTooltip": "Không thể khóa hoặc mở khóa tài khoản của quản trị viên khác"
+      "resetPassword": "Đặt lại mật khẩu",
+      "cannotModifySelfTooltip": "Không thể thực hiện thao tác quản trị trên tài khoản của chính mình",
+      "cannotModifyAdminTooltip": "Không thể thực hiện thao tác quản trị trên tài khoản của quản trị viên khác",
+      "cannotResetInactiveTooltip": "Không thể đặt lại mật khẩu cho tài khoản đang bị khóa"
     },
     "detailModal": {
       "title": "Chi tiết người dùng",
@@ -684,6 +686,7 @@
       "never": "Chưa từng cập nhật",
       "lockAction": "Khóa tài khoản này",
       "unlockAction": "Mở khóa tài khoản này",
+      "resetPasswordAction": "Đặt lại mật khẩu",
       "close": "Đóng"
     },
     "lockModal": {
@@ -710,6 +713,21 @@
       "cancelling": "Hủy bỏ",
       "success": "Đã mở khóa tài khoản thành công",
       "error": "Không thể mở khóa tài khoản. Vui lòng thử lại."
+    },
+    "resetPasswordModal": {
+      "title": "Đặt lại mật khẩu người dùng",
+      "subtitle": "Hệ thống sẽ tạo mật khẩu tạm thời mới và gửi qua email của người dùng",
+      "targetLabel": "Tài khoản được đặt lại mật khẩu",
+      "infoText": "Lưu ý: Mật khẩu hiện tại của người dùng sẽ bị thay thế bằng mật khẩu tạm thời ngẫu nhiên và được gửi đến địa chỉ email đã đăng ký.",
+      "reasonLabel": "Lý do đặt lại mật khẩu",
+      "reasonPlaceholder": "Nhập lý do đặt lại mật khẩu (bắt buộc, tối đa 500 ký tự)...",
+      "reasonRequired": "Vui lòng nhập lý do đặt lại mật khẩu",
+      "reasonMaxLength": "Lý do đặt lại mật khẩu không được vượt quá 500 ký tự",
+      "charCount": "ký tự",
+      "confirmBtn": "Xác nhận đặt lại",
+      "cancelling": "Hủy bỏ",
+      "success": "Đã đặt lại mật khẩu và gửi email thông báo thành công",
+      "error": "Không thể đặt lại mật khẩu. Vui lòng thử lại."
     },
     "errors": {
       "cannotModifySelf": "Bạn không thể thực hiện thao tác này trên tài khoản của chính mình",

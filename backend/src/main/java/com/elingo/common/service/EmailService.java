@@ -24,4 +24,10 @@ public interface EmailService {
             LocalDateTime paidAt,
             LocalDateTime endAt
     );
+
+    void sendAdminResetPasswordEmail(
+            String toEmail,
+            String username,
+            String temporaryPassword
+    );
 }

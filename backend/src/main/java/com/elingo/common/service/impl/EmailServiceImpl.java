@@ -133,4 +133,43 @@ public class EmailServiceImpl implements EmailService {
             log.warn("Failed to send payment success email to={} refCode={}", toEmail, refCode, e);
         }
     }
+
+    @Async("emailTaskExecutor")
+    @Override
+    public void sendAdminResetPasswordEmail(
+            String toEmail,
+            String username,
+            String temporaryPassword
+    ) {
+        String templateName = EmailTemplateName.ADMIN_RESET_PASSWORD.getName();
+        String subject = "Your Elingo Password Has Been Reset";
+
+        try {
+            MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+            MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(
+                    mimeMessage,
+                    MimeMessageHelper.MULTIPART_MODE_MIXED,
+                    StandardCharsets.UTF_8.name()
+            );
+
+            Map<String, Object> properties = new HashMap<>();
+            properties.put("username", username != null ? username : "");
+            properties.put("temporaryPassword", temporaryPassword);
+            properties.put("subject", subject);
+
+            Context context = new Context();
+            context.setVariables(properties);
+            mimeMessageHelper.setFrom(mailFrom);
+            mimeMessageHelper.setTo(toEmail);
+            mimeMessageHelper.setSubject(subject);
+
+            String template = templateEngine.process(templateName, context);
+            mimeMessageHelper.setText(template, true);
+
+            javaMailSender.send(mimeMessage);
+            log.info("Admin reset password email sent to={} template={}", toEmail, templateName);
+        } catch (MessagingException | MailException e) {
+            log.warn("Failed to send admin reset password email to={} template={}", toEmail, templateName, e);
+        }
+    }
 }

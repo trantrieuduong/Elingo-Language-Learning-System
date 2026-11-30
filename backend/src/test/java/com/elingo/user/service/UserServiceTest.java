@@ -1190,5 +1190,121 @@ class UserServiceTest {
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_NOT_FOUND));
             }
         }
+
+        @Nested
+        @DisplayName("resetPasswordByAdmin Tests")
+        class ResetPasswordByAdminTests {
+
+            @Test
+            @DisplayName("Should generate valid temporary password, update hash and timestamp, and send email")
+            void resetPasswordByAdmin_Success() {
+                User activeUser = User.builder()
+                        .id(TARGET_USER_ID)
+                        .username("john_doe")
+                        .email("john@example.com")
+                        .passwordHash(PASSWORD_HASH)
+                        .role(Role.USER)
+                        .isActive(true)
+                        .build();
+                AdminUserResponse expected = sampleAdminUserResponse(TARGET_USER_ID, true);
+                org.mockito.ArgumentCaptor<String> rawPasswordCaptor = org.mockito.ArgumentCaptor.forClass(String.class);
+
+                when(userRepository.findById(TARGET_USER_ID)).thenReturn(Optional.of(activeUser));
+                when(passwordEncoder.encode(anyString())).thenReturn(NEW_PASSWORD_HASH);
+                when(userMapper.toAdminUserResponse(activeUser)).thenReturn(expected);
+
+                AdminUserResponse result = userService.resetPasswordByAdmin(ADMIN_ID, TARGET_USER_ID);
+
+                assertThat(result).isNotNull();
+                verify(passwordEncoder).encode(rawPasswordCaptor.capture());
+                String generatedPassword = rawPasswordCaptor.getValue();
+                assertThat(generatedPassword)
+                        .hasSize(12)
+                        .matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=!]).{8,}$");
+                assertThat(activeUser.getPasswordHash()).isEqualTo(NEW_PASSWORD_HASH);
+                assertThat(activeUser.getPasswordChangedAt()).isNotNull();
+                verify(emailService).sendAdminResetPasswordEmail("john@example.com", "john_doe", generatedPassword);
+            }
+
+            @Test
+            @DisplayName("Should reset password successfully when Google-linked user has no existing password")
+            void resetPasswordByAdmin_WhenGoogleUserWithoutPassword_Success() {
+                User googleUser = User.builder()
+                        .id(TARGET_USER_ID)
+                        .username("google_user")
+                        .email("google@example.com")
+                        .passwordHash(null)
+                        .role(Role.USER)
+                        .isActive(true)
+                        .build();
+                AdminUserResponse expected = sampleAdminUserResponse(TARGET_USER_ID, true);
+
+                when(userRepository.findById(TARGET_USER_ID)).thenReturn(Optional.of(googleUser));
+                when(passwordEncoder.encode(anyString())).thenReturn(NEW_PASSWORD_HASH);
+                when(userMapper.toAdminUserResponse(googleUser)).thenReturn(expected);
+
+                AdminUserResponse result = userService.resetPasswordByAdmin(ADMIN_ID, TARGET_USER_ID);
+
+                assertThat(result).isNotNull();
+                assertThat(googleUser.getPasswordHash()).isEqualTo(NEW_PASSWORD_HASH);
+                assertThat(googleUser.getPasswordChangedAt()).isNotNull();
+                verify(emailService).sendAdminResetPasswordEmail(eq("google@example.com"), eq("google_user"), anyString());
+            }
+
+            @Test
+            @DisplayName("Should throw CANNOT_MODIFY_SELF when admin tries to reset own password")
+            void resetPasswordByAdmin_WhenAdminResetsSelf_ThrowsCannotModifySelf() {
+                assertThatThrownBy(() -> userService.resetPasswordByAdmin(ADMIN_ID, ADMIN_ID))
+                        .isInstanceOf(AppException.class)
+                        .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.CANNOT_MODIFY_SELF));
+                verify(userRepository, never()).findById(any());
+                verifyNoInteractions(passwordEncoder, emailService);
+            }
+
+            @Test
+            @DisplayName("Should throw USER_NOT_FOUND when target user does not exist")
+            void resetPasswordByAdmin_WhenUserNotFound_ThrowsUserNotFound() {
+                when(userRepository.findById(999L)).thenReturn(Optional.empty());
+
+                assertThatThrownBy(() -> userService.resetPasswordByAdmin(ADMIN_ID, 999L))
+                        .isInstanceOf(AppException.class)
+                        .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_NOT_FOUND));
+                verifyNoInteractions(passwordEncoder, emailService);
+            }
+
+            @Test
+            @DisplayName("Should throw CANNOT_MODIFY_ADMIN when target user is an administrator")
+            void resetPasswordByAdmin_WhenTargetIsAdmin_ThrowsCannotModifyAdmin() {
+                User adminTarget = User.builder()
+                        .id(TARGET_USER_ID)
+                        .role(Role.ADMIN)
+                        .isActive(true)
+                        .build();
+
+                when(userRepository.findById(TARGET_USER_ID)).thenReturn(Optional.of(adminTarget));
+
+                assertThatThrownBy(() -> userService.resetPasswordByAdmin(ADMIN_ID, TARGET_USER_ID))
+                        .isInstanceOf(AppException.class)
+                        .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.CANNOT_MODIFY_ADMIN));
+                verifyNoInteractions(passwordEncoder, emailService);
+            }
+
+            @Test
+            @DisplayName("Should throw USER_INACTIVE when target user account is locked")
+            void resetPasswordByAdmin_WhenUserIsInactive_ThrowsUserInactive() {
+                User inactiveUser = User.builder()
+                        .id(TARGET_USER_ID)
+                        .role(Role.USER)
+                        .isActive(false)
+                        .build();
+
+                when(userRepository.findById(TARGET_USER_ID)).thenReturn(Optional.of(inactiveUser));
+
+                assertThatThrownBy(() -> userService.resetPasswordByAdmin(ADMIN_ID, TARGET_USER_ID))
+                        .isInstanceOf(AppException.class)
+                        .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_INACTIVE));
+                verifyNoInteractions(passwordEncoder, emailService);
+            }
+        }
     }
 }

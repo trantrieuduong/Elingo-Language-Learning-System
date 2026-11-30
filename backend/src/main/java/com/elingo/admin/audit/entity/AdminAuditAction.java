@@ -10,6 +10,7 @@ public enum AdminAuditAction {
     USER_LOCK,
     USER_UNLOCK,
     USER_ROLE_CHANGE,
+    USER_PASSWORD_RESET,
 
     // Nội dung học tập
     SYSTEM_DECK_PUBLISH,

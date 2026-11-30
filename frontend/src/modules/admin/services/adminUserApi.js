@@ -48,3 +48,16 @@ export const unlockUser = async (userId) => {
   const res = await apiClient.put(`/admin/users/${userId}/unlock`);
   return res.data?.data;
 };
+
+/**
+ * Đặt lại mật khẩu người dùng (sinh mật khẩu tạm và gửi qua email) kèm lý do bắt buộc
+ * @param {number|string} userId
+ * @param {string} reason - Lý do đặt lại mật khẩu (tối đa 500 ký tự)
+ * @returns {Promise<Object>} AdminUserResponse
+ */
+export const resetUserPassword = async (userId, reason) => {
+  const res = await apiClient.put(`/admin/users/${userId}/password`, {
+    reason: reason ? reason.trim() : '',
+  });
+  return res.data?.data;
+};
