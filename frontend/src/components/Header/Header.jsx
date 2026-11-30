@@ -49,6 +49,9 @@ function Header({ onNavigate, currentPath }) {
         { key: 'lessons', label: t('lessons'), path: '/lessons', icon: 'menu_book' },
         { key: 'vocabulary', label: t('vocabulary'), path: '/decks', icon: 'style' },
         { key: 'review', label: t('review'), path: '/review', icon: 'replay' },
+        ...(user?.role === 'USER'
+          ? [{ key: 'myFlashcards', label: t('myFlashcards'), path: '/flashcards', icon: 'star' }]
+          : []),
       ],
     },
     {
@@ -308,8 +311,14 @@ function Header({ onNavigate, currentPath }) {
           </button>
 
           {/* Theme toggle */}
-          <button type="button" className="btn-icon" onClick={toggleTheme}>
-            <span className="material-symbols-outlined">{isDark ? 'light_mode' : 'dark_mode'}</span>
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={toggleTheme}
+          >
+            <span className="material-symbols-outlined">
+              {isDark ? 'light_mode' : 'dark_mode'}
+            </span>
           </button>
 
           {user ? (
@@ -386,8 +395,20 @@ function Header({ onNavigate, currentPath }) {
                         handleNav('/gamification');
                       }}
                     >
-                      <span className="material-symbols-outlined">insights</span>
+                      <span className="material-symbols-outlined">trophy</span>
                       {t('gamification')}
+                    </a>
+                    <a
+                      href="/progress"
+                      className={`header__dropdown-item${currentPath === '/progress' ? ' header__dropdown-item--active' : ''}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsUserDropdownOpen(false);
+                        handleNav('/progress');
+                      }}
+                    >
+                      <span className="material-symbols-outlined">trending_up</span>
+                      {t('progress')}
                     </a>
                     <a
                       href="/premium"

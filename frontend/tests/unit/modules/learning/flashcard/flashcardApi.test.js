@@ -7,6 +7,8 @@ import {
   toggleStarApi,
   toggleHideApi,
   getCardsForReviewApi,
+  getStarredCardsApi,
+  getHiddenCardsApi,
 } from '@/modules/learning/flashcard/flashcardApi'
 
 vi.mock('@/services/apiClient', () => ({
@@ -133,6 +135,64 @@ describe('flashcardApi', () => {
       await getCardsForReviewApi(25)
 
       expect(apiClient.get).toHaveBeenCalledWith('/flashcards/due', { params: { limit: 25 } })
+    })
+  })
+
+  describe('getStarredCardsApi', () => {
+    it('calls GET /flashcards/stars with cleaned pagination/keyword params and returns response.data', async () => {
+      const mockPayload = {
+        success: true,
+        data: { content: [{ id: 1, term: 'Resilience' }], page: 2, size: 20, totalPages: 3 },
+      }
+      apiClient.get.mockResolvedValue({ data: mockPayload })
+
+      const result = await getStarredCardsApi({
+        page: 2,
+        size: 20,
+        keyword: '',
+        extra: null,
+        ignored: undefined,
+      })
+
+      expect(apiClient.get).toHaveBeenCalledTimes(1)
+      expect(apiClient.get).toHaveBeenCalledWith('/flashcards/stars', {
+        params: { page: 2, size: 20 },
+      })
+      expect(result).toEqual(mockPayload)
+    })
+
+    it('defaults params to empty object when omitted', async () => {
+      apiClient.get.mockResolvedValue({ data: { success: true, data: { content: [] } } })
+
+      await getStarredCardsApi()
+
+      expect(apiClient.get).toHaveBeenCalledWith('/flashcards/stars', { params: {} })
+    })
+  })
+
+  describe('getHiddenCardsApi', () => {
+    it('calls GET /flashcards/hidden with cleaned pagination/keyword params and returns response.data', async () => {
+      const mockPayload = {
+        success: true,
+        data: { content: [{ id: 2, term: 'Persistent' }], page: 1, size: 20, totalPages: 1 },
+      }
+      apiClient.get.mockResolvedValue({ data: mockPayload })
+
+      const result = await getHiddenCardsApi({ page: 1, size: 20, keyword: 'per' })
+
+      expect(apiClient.get).toHaveBeenCalledTimes(1)
+      expect(apiClient.get).toHaveBeenCalledWith('/flashcards/hidden', {
+        params: { page: 1, size: 20, keyword: 'per' },
+      })
+      expect(result).toEqual(mockPayload)
+    })
+
+    it('defaults params to empty object when omitted', async () => {
+      apiClient.get.mockResolvedValue({ data: { success: true, data: { content: [] } } })
+
+      await getHiddenCardsApi()
+
+      expect(apiClient.get).toHaveBeenCalledWith('/flashcards/hidden', { params: {} })
     })
   })
 })

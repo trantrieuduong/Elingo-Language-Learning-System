@@ -1,0 +1,180 @@
+.progress-skills-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.progress-skills-section__title {
+  font-family: var(--font-display);
+  color: var(--color-text-high);
+}
+
+.progress-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.progress-skill-card {
+  border-radius: var(--radius-card);
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  transition: var(--transition-spring);
+}
+
+.progress-skill-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.progress-skill-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.progress-skill-card__title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.progress-skill-card__icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-skill-card__icon .material-symbols-outlined {
+  font-size: 22px;
+}
+
+.progress-skill-card__icon--blue {
+  background: var(--color-pastel-soft-blue);
+  color: var(--color-pastel-soft-blue-text);
+}
+
+.progress-skill-card__icon--mint {
+  background: var(--color-pastel-mint);
+  color: var(--color-pastel-mint-text);
+}
+
+.progress-skill-card__icon--lavender {
+  background: var(--color-pastel-lavender);
+  color: var(--color-pastel-lavender-text);
+}
+
+.progress-skill-card__title {
+  font-family: var(--font-display);
+  color: var(--color-text-high);
+}
+
+.progress-skill-card__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+}
+
+.progress-skill-card__stats--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.progress-skill-stat {
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md) var(--spacing-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--spacing-xs);
+}
+
+.progress-skill-stat__value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-headline-sm);
+  font-weight: 700;
+  color: var(--color-text-high);
+  line-height: 1.2;
+}
+
+.progress-skill-stat__label {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-body);
+}
+
+.progress-skill-card__actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.progress-skill-card__actions .btn-primary,
+.progress-skill-card__actions .btn-secondary {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 0.7rem 1rem;
+  font-size: var(--font-size-label-lg);
+}
+
+.progress-skill-card__actions .material-symbols-outlined,
+.progress-skill-card__footer .btn-secondary .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.progress-skill-card__footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.progress-skill-card__study-time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-body);
+}
+
+.progress-skill-card__study-time .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.progress-skill-card__footer .btn-secondary {
+  padding: 0.65rem 1.25rem;
+  font-size: var(--font-size-label-lg);
+}
+
+@media (max-width: 1024px) {
+  .progress-skills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .progress-skills-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+  }
+
+  .progress-skill-card__stats--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .progress-skill-card__stats--three {
+    grid-template-columns: 1fr;
+  }
+}

@@ -540,8 +540,28 @@
 
   .header__right > .btn-icon,
   .header__right > .header__hamburger {
+    position: relative;
     width: 34px;
     height: 34px;
+  }
+
+  .header__right > .btn-icon::after,
+  .header__right > .header__hamburger::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+
+  .header__notification-btn,
+  .header__avatar {
+    position: relative;
+  }
+
+  .header__notification-btn::after,
+  .header__avatar::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
   }
 
   .header__mobile-nav {

@@ -2,17 +2,23 @@ package com.elingo.learning.flashcard.controller;
 
 import com.elingo.common.annotation.CurrentUserId;
 import com.elingo.common.dto.ApiResponse;
+import com.elingo.common.dto.PageResponse;
 import com.elingo.learning.flashcard.dto.request.HiddenCardRequest;
 import com.elingo.learning.flashcard.dto.request.SrsReviewRequest;
 import com.elingo.learning.flashcard.dto.request.StarCardRequest;
 
 import com.elingo.learning.flashcard.service.CardStateService;
 import com.elingo.vocabulary.dto.response.CardResponse;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -65,6 +71,30 @@ public class FlashcardController {
         return ApiResponse.<List<CardResponse>>builder()
                 .success(true)
                 .data(cardStateService.getDueCards(currentUserId, limit))
+                .build();
+    }
+
+    @GetMapping("/stars")
+    public ApiResponse<PageResponse<CardResponse>> getStarredCards(
+            @RequestParam(required = false) String keyword,
+            @ParameterObject
+            @PageableDefault(size = 20, sort = {"updatedAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable,
+            @CurrentUserId Long currentUserId) {
+        return ApiResponse.<PageResponse<CardResponse>>builder()
+                .success(true)
+                .data(cardStateService.getAllStarredCards(currentUserId, keyword, pageable))
+                .build();
+    }
+
+    @GetMapping("/hidden")
+    public ApiResponse<PageResponse<CardResponse>> getHiddenCards(
+            @RequestParam(required = false) String keyword,
+            @ParameterObject
+            @PageableDefault(size = 20, sort = {"updatedAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable,
+            @CurrentUserId Long currentUserId) {
+        return ApiResponse.<PageResponse<CardResponse>>builder()
+                .success(true)
+                .data(cardStateService.getAllHiddenCards(currentUserId, keyword, pageable))
                 .build();
     }
 }

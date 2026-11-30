@@ -2,6 +2,7 @@ package com.elingo.learning.flashcard.repository;
 
 import com.elingo.learning.flashcard.entity.UserCardState;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -26,6 +27,12 @@ public interface UserCardStateRepository extends JpaRepository<UserCardState, Lo
     interface LearnedCount {
         Long getRefId();
         Long getLearnedCount();
+    }
+
+    interface FlashcardProgressStats {
+        long getMasteredCards();
+        long getDueCards();
+        long getStarredCards();
     }
 
     @Query("""
@@ -86,4 +93,59 @@ public interface UserCardStateRepository extends JpaRepository<UserCardState, Lo
       and (s.srsNextReviewAt is not null or s.flagsHidden = true)
     """)
     long countLearnedCardsByUserId(@Param("userId") Long userId);
+
+    @Query("""
+    select
+      coalesce(sum(case when s.flagsHidden = true then 1 else 0 end), 0) as masteredCards,
+      coalesce(sum(case when s.flagsHidden = false and s.srsNextReviewAt is not null and s.srsNextReviewAt <= :now then 1 else 0 end), 0) as dueCards,
+      coalesce(sum(case when s.flagsStarred = true then 1 else 0 end), 0) as starredCards
+    from UserCardState s
+    where s.user.id = :userId
+    """)
+    FlashcardProgressStats getFlashcardProgressStats(@Param("userId") Long userId,
+                                                     @Param("now") LocalDateTime now);
+
+    @Query(value = """
+            select s from UserCardState s
+            join fetch s.card c
+            where s.user.id = :userId
+              and s.flagsStarred = true
+              and (:keywordPattern is null
+                   or lower(c.term) like :keywordPattern
+                   or lower(coalesce(c.translation, '')) like :keywordPattern)
+            """,
+            countQuery = """
+            select count(s) from UserCardState s
+            join s.card c
+            where s.user.id = :userId
+              and s.flagsStarred = true
+              and (:keywordPattern is null
+                   or lower(c.term) like :keywordPattern
+                   or lower(coalesce(c.translation, '')) like :keywordPattern)
+            """)
+    Page<UserCardState> findAllStarred(@Param("userId") Long userId,
+                                       @Param("keywordPattern") String keywordPattern,
+                                       Pageable pageable);
+
+    @Query(value = """
+            select s from UserCardState s
+            join fetch s.card c
+            where s.user.id = :userId
+              and s.flagsHidden = true
+              and (:keywordPattern is null
+                   or lower(c.term) like :keywordPattern
+                   or lower(coalesce(c.translation, '')) like :keywordPattern)
+            """,
+            countQuery = """
+            select count(s) from UserCardState s
+            join s.card c
+            where s.user.id = :userId
+              and s.flagsHidden = true
+              and (:keywordPattern is null
+                   or lower(c.term) like :keywordPattern
+                   or lower(coalesce(c.translation, '')) like :keywordPattern)
+            """)
+    Page<UserCardState> findAllHidden(@Param("userId") Long userId,
+                                      @Param("keywordPattern") String keywordPattern,
+                                      Pageable pageable);
 }

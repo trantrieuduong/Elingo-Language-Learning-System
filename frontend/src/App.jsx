@@ -12,6 +12,7 @@ import DeckListPage from './modules/vocabulary/pages/DeckListPage/DeckListPage';
 import TopicListPage from './modules/vocabulary/pages/TopicListPage/TopicListPage';
 import FlashcardStudyPage from './modules/learning/flashcard/pages/FlashcardStudyPage';
 import FlashcardReviewPage from './modules/learning/flashcard/pages/FlashcardReviewPage';
+import FlashcardListPage from './modules/learning/flashcard/pages/FlashcardListPage';
 import LessonListPage from './modules/learning/lesson/pages/LessonListPage';
 import DictationPage from './modules/learning/dictation/pages/DictationPage';
 import ShadowingPage from './modules/learning/shadowing/pages/ShadowingPage';
@@ -35,6 +36,7 @@ import ReportPage from './modules/report/pages/ReportPage';
 import MyProfilePage from './modules/user/pages/MyProfilePage';
 import UserProfilePage from './modules/user/pages/UserProfilePage';
 import GamificationPage from './modules/gamification/pages/GamificationPage';
+import ProgressPage from './modules/progress/pages/ProgressPage';
 import './App.css';
 
 const AdminRoutes = lazy(() => import('./modules/admin/routes'));
@@ -42,6 +44,8 @@ const AdminRoutes = lazy(() => import('./modules/admin/routes'));
 const AUTH_PATHS = ['/login', '/signup', '/account-verification', '/reset-password'];
 
 const PRIVATE_USER_PATHS = [
+  '/dashboard',
+  '/flashcards',
   '/review',
   '/battle',
   '/speaking',
@@ -92,6 +96,33 @@ function App() {
     !!speakingRoomMatch ||
     !!userProfileMatch;
 
+  useEffect(() => {
+    if (loading) return;
+
+    const isAuthOnlyPath = AUTH_PATHS.includes(currentPath);
+    const isAdmin = user?.role === 'ADMIN';
+    const isAdminPath = currentPath.startsWith('/admin');
+
+    if (!user && (isAdminPath || isPrivateUserPath)) {
+      navigate('/login');
+      return;
+    }
+
+    if (user && isAuthOnlyPath) {
+      navigate(isAdmin ? '/admin' : '/dashboard');
+      return;
+    }
+
+    if (user && isAdminPath && !isAdmin) {
+      navigate('/dashboard');
+      return;
+    }
+
+    if (user && isAdmin && currentPath === '/flashcards') {
+      navigate('/admin');
+    }
+  }, [currentPath, user, loading, isPrivateUserPath]);
+
   const navigate = (path, param) => {
     if (path === -1) {
       window.history.back();
@@ -101,6 +132,7 @@ function App() {
     const stateObj = param && typeof param === 'object' ? param : {};
     window.history.pushState({ ...stateObj, previousPath: window.location.pathname }, '', path);
     setCurrentPath(window.location.pathname);
+    window.scrollTo({ top: 0 });
 
     if (path === '/account-verification') {
       const email = typeof param === 'string' ? param : param?.email;
@@ -235,6 +267,8 @@ function App() {
         return <AccountVerificationPage email={verificationEmail} onNavigate={navigate} />;
       case '/lessons':
         return <LessonListPage onNavigate={navigate} />;
+      case '/flashcards':
+        return <FlashcardListPage onNavigate={navigate} />;
       case '/review':
         return <FlashcardReviewPage onNavigate={navigate} />;
       case '/battle':
@@ -258,7 +292,7 @@ function App() {
         return <PostGroupPage onNavigate={navigate} />;
 
       case '/progress':
-        return <PlaceholderPage title="Progress" path={currentPath} />;
+        return <ProgressPage onNavigate={navigate} />;
       case '/gamification':
         return <GamificationPage onNavigate={navigate} userId={user.id} />;
       case '/premium':
