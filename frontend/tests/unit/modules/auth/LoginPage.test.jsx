@@ -48,7 +48,7 @@ describe('LoginPage', () => {
   })
 
   describe('Form submission', () => {
-    it('should call login with correct credentials on submit and navigate to dashboard for USER role', async () => {
+    it('should call login with correct credentials on submit and navigate to home for USER role', async () => {
       const user = userEvent.setup()
       mockLogin.mockResolvedValue({ success: true, user: { role: 'USER' } })
       render(<LoginPage onNavigate={mockNavigate} />)
@@ -59,7 +59,7 @@ describe('LoginPage', () => {
 
       await waitFor(() => {
         expect(mockLogin).toHaveBeenCalledWith('testuser', 'Password123@')
-        expect(mockNavigate).toHaveBeenCalledWith('/dashboard')
+        expect(mockNavigate).toHaveBeenCalledWith('/')
       })
     })
 
@@ -131,7 +131,42 @@ describe('LoginPage', () => {
       if (callback) {
         await callback({ credential: 'mock-google-credential' })
         expect(mockLoginWithGoogle).toHaveBeenCalledWith('mock-google-credential')
-        expect(mockNavigate).toHaveBeenCalledWith('/dashboard')
+        expect(mockNavigate).toHaveBeenCalledWith('/')
+      }
+    })
+
+    it('should navigate to returnTo path after manual login for USER role', async () => {
+      window.history.replaceState({ returnTo: '/decks/ielts-core' }, '', '/login')
+      try {
+        const user = userEvent.setup()
+        mockLogin.mockResolvedValue({ success: true, user: { role: 'USER' } })
+        render(<LoginPage onNavigate={mockNavigate} />)
+
+        await user.type(screen.getByLabelText(tr('auth:usernameLabel')), 'testuser')
+        await user.type(screen.getByLabelText(tr('auth:passwordLabel')), 'Password123@')
+        await user.click(screen.getByRole('button', { name: trRx('auth:submit') }))
+
+        await waitFor(() => {
+          expect(mockNavigate).toHaveBeenCalledWith('/decks/ielts-core')
+        })
+      } finally {
+        window.history.replaceState({}, '', '/')
+      }
+    })
+
+    it('should navigate to returnTo path after Google login for USER role', async () => {
+      window.history.replaceState({ returnTo: '/decks/ielts-core' }, '', '/login')
+      try {
+        mockLoginWithGoogle.mockResolvedValue({ success: true, user: { role: 'USER' } })
+        render(<LoginPage onNavigate={mockNavigate} />)
+
+        const callback = window.google.accounts.id.initialize.mock.calls[0]?.[0]?.callback
+        if (callback) {
+          await callback({ credential: 'mock-google-credential' })
+          expect(mockNavigate).toHaveBeenCalledWith('/decks/ielts-core')
+        }
+      } finally {
+        window.history.replaceState({}, '', '/')
       }
     })
 
