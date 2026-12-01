@@ -18,6 +18,8 @@ public interface LessonRepository extends JpaRepository<Lesson, Long>, JpaSpecif
     Optional<Lesson> findByIdAndStatus(Long id, LessonStatus status);
     Optional<Lesson> findBySlugAndStatus(String slug, LessonStatus status);
 
+    long countByStatus(LessonStatus status);
+
     @Query("SELECT l.status AS status, COUNT(l.id) AS countVal FROM Lesson l GROUP BY l.status")
     List<LessonStatusCountProjection> countLessonsByStatus();
 

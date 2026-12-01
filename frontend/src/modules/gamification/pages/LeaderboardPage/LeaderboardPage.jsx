@@ -8,7 +8,7 @@ import Pagination from '../../../../components/Pagination/Pagination';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
 import PageLoading from '../../../../components/PageLoading/PageLoading';
 import Tabs from '../../../../components/Tabs/Tabs';
-import './GamificationLeaderboardTab.css';
+import './LeaderboardPage.css';
 
 dayjs.extend(isoWeek);
 
@@ -19,7 +19,7 @@ const formatIsoWeekKey = (date) => {
   return `${d.isoWeekYear()}-W${String(d.isoWeek()).padStart(2, '0')}`;
 };
 
-function GamificationLeaderboardTab() {
+function LeaderboardPage() {
   const { t } = useTranslation('gamification');
 
   const [mode, setMode] = useState('realtime'); // 'realtime' | 'history'
@@ -186,8 +186,19 @@ function GamificationLeaderboardTab() {
   };
 
   return (
-    <div className="gamification-leaderboard">
-      {/* Header and Controls */}
+    <div className="leaderboard-page container">
+      <header className="leaderboard-page__header glass-card">
+        <div className="leaderboard-page__header-icon">
+          <span className="material-symbols-outlined">leaderboard</span>
+        </div>
+        <div className="leaderboard-page__header-text">
+          <h1 className="leaderboard-page__title text-headline-md">{t('leaderboard.title')}</h1>
+          <p className="leaderboard-page__subtitle text-body-md">{t('leaderboard.desc')}</p>
+        </div>
+      </header>
+
+      <div className="gamification-leaderboard">
+        {/* Header and Controls */}
       <div className="gamification-leaderboard__controls glass-card">
         <Tabs
           tabs={modeTabs}
@@ -269,8 +280,9 @@ function GamificationLeaderboardTab() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
 
-export default GamificationLeaderboardTab;
+export default LeaderboardPage;

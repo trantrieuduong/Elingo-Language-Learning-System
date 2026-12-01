@@ -15,7 +15,6 @@ function PostCardHeader({
   createdAt,
   status,
   onAuthorClick,
-  onGroupClick,
   onOptionsClick,
 }) {
   const { t, i18n } = useTranslation();
@@ -79,13 +78,7 @@ function PostCardHeader({
             {group && (
               <>
                 <span className="post-card-header__dot">•</span>
-                <button
-                  type="button"
-                  onClick={onGroupClick}
-                  className="post-card-header__group-pill"
-                >
-                  {group}
-                </button>
+                <span className="post-card-header__group-pill">{group}</span>
               </>
             )}
           </div>

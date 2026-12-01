@@ -58,12 +58,6 @@ function Header({ onNavigate, currentPath }) {
       key: 'community',
       label: t('community'),
       children: [
-        {
-          key: 'postGroups',
-          label: t('postGroups'),
-          path: '/community/groups',
-          icon: 'diversity_3',
-        },
         { key: 'feed', label: t('feed'), path: '/community', icon: 'forum' },
         { key: 'myPosts', label: t('myPosts'), path: '/community/my-posts', icon: 'article' },
       ],
@@ -85,6 +79,11 @@ function Header({ onNavigate, currentPath }) {
           icon: 'credit_card',
         },
       ],
+    },
+    {
+      key: 'leaderboard',
+      label: t('leaderboard'),
+      path: '/leaderboard',
     },
   ];
 

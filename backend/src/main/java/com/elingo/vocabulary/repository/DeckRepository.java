@@ -71,6 +71,8 @@ public interface DeckRepository extends JpaRepository<Deck, Long>, JpaSpecificat
     @Query("update Deck d set d.topicCount = d.topicCount + :delta where d.id = :id")
     void adjustTopicCount(@Param("id") Long id, @Param("delta") int delta);
 
+    long countByStatus(DeckStatus status);
+
     @Query("SELECT d.status AS status, COUNT(d.id) AS countVal FROM Deck d GROUP BY d.status")
     List<StatusCountProjection> countDecksByStatus();
 

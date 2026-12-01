@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { tr, trRx } from '../../../../utils/i18n';
-import GamificationLeaderboardTab from '@/modules/gamification/components/GamificationLeaderboardTab/GamificationLeaderboardTab';
+import LeaderboardPage from '@/modules/gamification/pages/LeaderboardPage/LeaderboardPage';
 import * as gamificationApi from '@/modules/gamification/gamificationApi';
 
 vi.mock('@/modules/gamification/gamificationApi');
 
-describe('GamificationLeaderboardTab', () => {
+describe('LeaderboardPage', () => {
   const mockRealtimeRows = [
     { rank: 1, userId: 1, username: 'alice', avatarUrl: 'https://cdn.example.com/1.png', totalXp: 1500 },
     { rank: 2, userId: 2, username: 'bob', avatarUrl: null, totalXp: 1200 },
@@ -39,7 +39,7 @@ describe('GamificationLeaderboardTab', () => {
   });
 
   it('loads realtime weekly leaderboard, renders medals, fallback avatar, anonymous user, and period badge', async () => {
-    render(<GamificationLeaderboardTab />);
+    render(<LeaderboardPage />);
 
     await waitFor(() => {
       expect(screen.getByText('alice')).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe('GamificationLeaderboardTab', () => {
   });
 
   it('switches periodType to MONTHLY and supports pagination', async () => {
-    render(<GamificationLeaderboardTab />);
+    render(<LeaderboardPage />);
 
     await waitFor(() => {
       expect(screen.getByText('alice')).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('GamificationLeaderboardTab', () => {
   });
 
   it('switches to history mode, auto-selects suggested periodKey, and fetches historical leaderboard', async () => {
-    render(<GamificationLeaderboardTab />);
+    render(<LeaderboardPage />);
 
     await waitFor(() => {
       expect(screen.getByText('alice')).toBeInTheDocument();
@@ -128,7 +128,7 @@ describe('GamificationLeaderboardTab', () => {
       data: { periodKey: '2026-W47', leaderboard: { content: [], totalPages: 1 } },
     });
 
-    render(<GamificationLeaderboardTab />);
+    render(<LeaderboardPage />);
 
     await waitFor(() => {
       expect(screen.getByText(tr('gamification:leaderboard.emptyTitle'))).toBeInTheDocument();
@@ -138,7 +138,7 @@ describe('GamificationLeaderboardTab', () => {
   it('renders error EmptyState on API failure and retries on click', async () => {
     gamificationApi.getRealtimeLeaderboardApi.mockRejectedValueOnce(new Error('Network error'));
 
-    render(<GamificationLeaderboardTab />);
+    render(<LeaderboardPage />);
 
     await waitFor(() => {
       expect(screen.getByText(tr('gamification:common.loadError'))).toBeInTheDocument();

@@ -254,6 +254,7 @@ public class UserServiceImpl implements UserService {
 
         user.setIsActive(Boolean.FALSE);
         user.setBanReason(reason);
+        tokenInvalidationService.invalidateAllUserTokens(user.getId(), "ADMIN_USER_LOCKED");
 
         log.info("User locked targetUserId={} reason={}", userId, reason);
 

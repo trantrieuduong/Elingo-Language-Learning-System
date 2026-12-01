@@ -17,7 +17,6 @@ import LessonListPage from './modules/learning/lesson/pages/LessonListPage';
 import DictationPage from './modules/learning/dictation/pages/DictationPage';
 import ShadowingPage from './modules/learning/shadowing/pages/ShadowingPage';
 import CommunityFeedPage from './modules/community/pages/CommunityFeedPage/CommunityFeedPage';
-import PostGroupPage from './modules/community/pages/PostGroupPage/PostGroupPage';
 import MyFeedPage from './modules/community/pages/MyFeedPage/MyFeedPage';
 import PostDetailPage from './modules/community/pages/PostDetailPage/PostDetailPage';
 import { BattleSocketProvider } from './modules/battle/context/BattleSocketContext';
@@ -35,7 +34,8 @@ import SpeakingHistoryPage from './modules/speaking/pages/SpeakingHistoryPage';
 import ReportPage from './modules/report/pages/ReportPage';
 import MyProfilePage from './modules/user/pages/MyProfilePage';
 import UserProfilePage from './modules/user/pages/UserProfilePage';
-import GamificationPage from './modules/gamification/pages/GamificationPage';
+import GamificationPage from './modules/gamification/pages/GamificationPage/GamificationPage';
+import LeaderboardPage from './modules/gamification/pages/LeaderboardPage/LeaderboardPage';
 import ProgressPage from './modules/progress/pages/ProgressPage';
 import './App.css';
 
@@ -51,10 +51,10 @@ const PRIVATE_USER_PATHS = [
   '/speaking',
   '/speaking/history',
   '/community',
-  '/community/groups',
   '/community/my-posts',
   '/progress',
   '/gamification',
+  '/leaderboard',
   '/premium/my-subscription',
   '/profile',
   '/reports',
@@ -275,21 +275,16 @@ function App() {
       case '/speaking/history':
         return renderSpeaking(<SpeakingHistoryPage onNavigate={navigate} />);
       case '/community':
-        return (
-          <CommunityFeedPage
-            initialSelectedGroupId={window.history.state?.selectedGroupId}
-            onNavigate={navigate}
-          />
-        );
+        return <CommunityFeedPage onNavigate={navigate} />;
       case '/community/my-posts':
         return <MyFeedPage onNavigate={navigate} />;
-      case '/community/groups':
-        return <PostGroupPage onNavigate={navigate} />;
 
       case '/progress':
         return <ProgressPage onNavigate={navigate} />;
       case '/gamification':
         return <GamificationPage onNavigate={navigate} userId={user.id} />;
+      case '/leaderboard':
+        return <LeaderboardPage onNavigate={navigate} />;
       case '/premium':
         return <PremiumListPage onNavigate={navigate} />;
       case '/premium/my-subscription':

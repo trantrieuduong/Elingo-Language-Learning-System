@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { trRx } from '../../../utils/i18n';
-import GamificationPage from '../../../../src/modules/gamification/pages/GamificationPage';
+import GamificationPage from '../../../../src/modules/gamification/pages/GamificationPage/GamificationPage';
 import * as gamificationApi from '../../../../src/modules/gamification/gamificationApi';
 
 // Mock các API functions
@@ -56,41 +56,6 @@ describe('GamificationPage', () => {
     { levelNo: 3, requiredXp: 300, title: 'Challenger' },
   ];
 
-  const mockLeaderboard = {
-    periodType: 'WEEKLY',
-    periodKey: '2026-W46',
-    leaderboard: {
-      content: [
-        {
-          rank: 1,
-          userId: 10,
-          username: 'alex_master',
-          avatarUrl: 'https://cdn.elingo.com/avatars/user10.png',
-          totalXp: 1250,
-        },
-        {
-          rank: 2,
-          userId: 25,
-          username: 'sarah_lang',
-          avatarUrl: 'https://cdn.elingo.com/avatars/user25.png',
-          totalXp: 1100,
-        },
-      ],
-      page: 0,
-      size: 20,
-      totalElements: 2,
-      totalPages: 1,
-      isLast: true,
-    },
-    myRank: {
-      rank: 3,
-      totalXp: 850,
-      diffToNextRank: 250,
-      periodType: 'WEEKLY',
-      periodKey: '2026-W46',
-    },
-  };
-
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -113,18 +78,6 @@ describe('GamificationPage', () => {
     gamificationApi.getAllLevelsApi.mockResolvedValue({
       success: true,
       data: mockAllLevels,
-    });
-    gamificationApi.getRealtimeLeaderboardApi.mockResolvedValue({
-      success: true,
-      data: mockLeaderboard,
-    });
-    gamificationApi.getHistoricalLeaderboardApi.mockResolvedValue({
-      success: true,
-      data: {
-        content: mockLeaderboard.leaderboard.content,
-        totalPages: 1,
-        totalElements: 2,
-      },
     });
   });
 
@@ -160,22 +113,5 @@ describe('GamificationPage', () => {
 
     expect(gamificationApi.getAllLevelsApi).toHaveBeenCalledTimes(1);
     expect(gamificationApi.getUserLevelProgressApi).toHaveBeenCalledTimes(2);
-  });
-
-  it('switches to Leaderboard tab and renders realtime rankings and user banner', async () => {
-    render(<GamificationPage userId={1} />);
-
-    // Click tab Bảng xếp hạng / Leaderboard
-    const lbTabBtn = screen.getByRole('button', {
-      name: trRx('gamification:tabs.leaderboard'),
-    });
-    fireEvent.click(lbTabBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('alex_master')).toBeInTheDocument();
-      expect(screen.getByText('sarah_lang')).toBeInTheDocument();
-    });
-
-    expect(gamificationApi.getRealtimeLeaderboardApi).toHaveBeenCalled();
   });
 });

@@ -147,7 +147,7 @@ function FlashcardListPage({ onNavigate }) {
       }
     };
 
-    fetchCards();
+    void fetchCards();
 
     return () => {
       isActive = false;
@@ -199,12 +199,20 @@ function FlashcardListPage({ onNavigate }) {
 
   const handleUnstar = (card) => {
     if (!card?.state?.starred) return;
-    executeCardAction(card.id, () => toggleStarApi(card.id, false), 'flashcardList.unstarSuccess');
+    void executeCardAction(
+      card.id,
+      () => toggleStarApi(card.id, false),
+      'flashcardList.unstarSuccess'
+    );
   };
 
   const handleUnhide = (card) => {
     if (!card?.state?.hidden) return;
-    executeCardAction(card.id, () => toggleHideApi(card.id, false), 'flashcardList.unhideSuccess');
+    void executeCardAction(
+      card.id,
+      () => toggleHideApi(card.id, false),
+      'flashcardList.unhideSuccess'
+    );
   };
 
   if (!user) {

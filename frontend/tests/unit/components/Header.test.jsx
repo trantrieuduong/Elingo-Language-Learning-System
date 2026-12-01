@@ -169,7 +169,7 @@ describe('Header', () => {
       render(<Header onNavigate={mockNavigate} currentPath="/" />)
 
       const nav = getDesktopNav()
-      expect(within(nav).queryByRole('link')).not.toBeInTheDocument()
+      expect(nav.querySelector('a[href="/"]')).not.toBeInTheDocument()
     })
   })
 

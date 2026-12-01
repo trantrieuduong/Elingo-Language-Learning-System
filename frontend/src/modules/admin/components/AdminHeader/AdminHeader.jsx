@@ -75,7 +75,7 @@ export default function AdminHeader({
 
   const handleBackToLearnerApp = () => {
     setIsDropdownOpen(false);
-    onNavigate('/dashboard');
+    onNavigate('/');
   };
 
   const handleLogout = async () => {

@@ -1,24 +1,14 @@
 const getScoreClass = (score, passScore) => {
-  if (score < passScore) return "shadowing-score-circle-val--fail";
-  return score >= 80
-    ? "shadowing-score-circle-val--pass"
-    : "shadowing-score-circle-val--warning";
+  if (score < passScore) return 'shadowing-score-circle-val--fail';
+  return score >= 80 ? 'shadowing-score-circle-val--pass' : 'shadowing-score-circle-val--warning';
 };
 
 const getWordClass = (accuracy) => {
-  if (accuracy >= 80) return "shadowing-word-chip--good";
-  return accuracy >= 50
-    ? "shadowing-word-chip--medium"
-    : "shadowing-word-chip--poor";
+  if (accuracy >= 80) return 'shadowing-word-chip--good';
+  return accuracy >= 50 ? 'shadowing-word-chip--medium' : 'shadowing-word-chip--poor';
 };
 
-function ShadowingResult({
-  displayWordsList,
-  localAudioUrl,
-  passScore,
-  segmentResult,
-  t,
-}) {
+function ShadowingResult({ displayWordsList, localAudioUrl, passScore, segmentResult, t }) {
   const audioUrl = localAudioUrl || segmentResult.audioUrl;
   const hasWordsAccuracy = segmentResult.wordsAccuracy?.length > 0;
   return (
@@ -26,13 +16,8 @@ function ShadowingResult({
       <div className="shadowing-result-top">
         {/* Vòng tròn điểm số SVG */}
         <div className="shadowing-score-circle-wrapper">
-          <svg className="shadowing-score-svg" viewBox="0 0 100 100">
-            <circle
-              className="shadowing-score-circle-bg"
-              cx="50"
-              cy="50"
-              r="42"
-            />
+          <svg className="shadowing-score-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <circle className="shadowing-score-circle-bg" cx="50" cy="50" r="42" />
             <circle
               className={`shadowing-score-circle-val ${getScoreClass(
                 segmentResult.score,
@@ -42,16 +27,11 @@ function ShadowingResult({
               cy="50"
               r="42"
               strokeDasharray={264}
-              strokeDashoffset={
-                264 -
-                (264 * Math.max(0, Math.min(100, segmentResult.score))) / 100
-              }
+              strokeDashoffset={264 - (264 * Math.max(0, Math.min(100, segmentResult.score))) / 100}
             />
           </svg>
           <div className="shadowing-score-text-overlay">
-            <span className="shadowing-score-number">
-              {segmentResult.score}
-            </span>
+            <span className="shadowing-score-number">{segmentResult.score}</span>
             <span className="shadowing-score-unit">/ 100</span>
           </div>
         </div>
@@ -60,19 +40,15 @@ function ShadowingResult({
           <div className="shadowing-result-badge-row">
             <span
               className={`shadowing-badge ${
-                segmentResult.passed
-                  ? "shadowing-badge--pass"
-                  : "shadowing-badge--fail"
+                segmentResult.passed ? 'shadowing-badge--pass' : 'shadowing-badge--fail'
               }`}
             >
-              {segmentResult.passed
-                ? t("lessonStudy.passedBadge")
-                : t("lessonStudy.failedBadge")}
+              {segmentResult.passed ? t('lessonStudy.passedBadge') : t('lessonStudy.failedBadge')}
             </span>
           </div>
           {segmentResult.isHistorical ? (
             <p className="shadowing-best-score">
-              {t("shadowing.bestScoreLabel", { score: segmentResult.score })}
+              {t('shadowing.bestScoreLabel', { score: segmentResult.score })}
             </p>
           ) : (
             <ShadowingCurrentResultMeta segmentResult={segmentResult} t={t} />
@@ -83,9 +59,7 @@ function ShadowingResult({
       {audioUrl && (
         <div className="shadowing-audio-player-row">
           <span className="material-symbols-outlined">volume_up</span>
-          <span className="shadowing-audio-label">
-            {t("shadowing.latestRecordingLabel")}
-          </span>
+          <span className="shadowing-audio-label">{t('shadowing.latestRecordingLabel')}</span>
           <audio controls src={audioUrl} className="shadowing-audio-element">
             <track kind="captions" />
           </audio>
@@ -107,16 +81,16 @@ function ShadowingCurrentResultMeta({ segmentResult, t }) {
   return (
     <>
       <p className="shadowing-best-score">
-        {t("shadowing.scoreLabel")}: {segmentResult.score}
+        {t('shadowing.scoreLabel')}: {segmentResult.score}
       </p>
-      {typeof segmentResult.bestScore === "number" && (
+      {typeof segmentResult.bestScore === 'number' && (
         <p className="shadowing-best-score-sub">
-          {t("shadowing.bestScoreLabel", { score: segmentResult.bestScore })}
+          {t('shadowing.bestScoreLabel', { score: segmentResult.bestScore })}
         </p>
       )}
       {segmentResult.penalty > 0 && (
         <p className="shadowing-penalty-notice">
-          {t("shadowing.originalScoreNotice", {
+          {t('shadowing.originalScoreNotice', {
             raw: segmentResult.rawScore,
             penalty: segmentResult.penalty,
             attempts: segmentResult.attemptCount,
@@ -130,9 +104,7 @@ function ShadowingCurrentResultMeta({ segmentResult, t }) {
 function ShadowingWordsAccuracy({ displayWordsList, t, wordsAccuracy }) {
   return (
     <div className="shadowing-words-analysis">
-      <div className="shadowing-words-title">
-        {t("shadowing.wordAccuracyTitle")}
-      </div>
+      <div className="shadowing-words-title">{t('shadowing.wordAccuracyTitle')}</div>
       <div className="shadowing-words-flow">
         {wordsAccuracy.map((wordItem, index) => {
           const accuracy = wordItem.accuracy ?? 0;
@@ -151,15 +123,15 @@ function ShadowingWordsAccuracy({ displayWordsList, t, wordsAccuracy }) {
       <div className="shadowing-words-legend">
         <span className="shadowing-legend-item">
           <span className="shadowing-legend-dot shadowing-legend-dot--good"></span>
-          <span>{t("shadowing.wordAccuracyLegendGood")}</span>
+          <span>{t('shadowing.wordAccuracyLegendGood')}</span>
         </span>
         <span className="shadowing-legend-item">
           <span className="shadowing-legend-dot shadowing-legend-dot--medium"></span>
-          <span>{t("shadowing.wordAccuracyLegendMedium")}</span>
+          <span>{t('shadowing.wordAccuracyLegendMedium')}</span>
         </span>
         <span className="shadowing-legend-item">
           <span className="shadowing-legend-dot shadowing-legend-dot--poor"></span>
-          <span>{t("shadowing.wordAccuracyLegendPoor")}</span>
+          <span>{t('shadowing.wordAccuracyLegendPoor')}</span>
         </span>
       </div>
     </div>
