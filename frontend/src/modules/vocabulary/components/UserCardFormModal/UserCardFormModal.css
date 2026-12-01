@@ -1,40 +1,8 @@
-.user-card-form-modal__spinner {
-  width: 18px;
-  height: 18px;
-}
-
-.user-card-form-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: var(--spacing-md);
-  background-color: rgba(15, 23, 42, 0.32);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.user-card-form-modal {
-  box-sizing: border-box;
+.app-modal.user-card-form-modal {
   width: min(100%, 860px);
-  max-height: calc(100vh - 2 * var(--spacing-md));
-  max-height: calc(100dvh - 2 * var(--spacing-md));
   min-height: 0;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  padding: var(--spacing-xl);
-  border-radius: var(--radius-card-lg);
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: var(--blur-2xl) saturate(190%);
-  -webkit-backdrop-filter: var(--blur-2xl) saturate(190%);
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    0 24px 64px rgba(15, 23, 42, 0.18),
-    0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  gap: 0;
 }
 
 .user-card-form-modal__header,
@@ -267,8 +235,6 @@
   justify-content: flex-end;
   gap: var(--spacing-sm);
   margin-top: var(--spacing-md);
-  padding-top: var(--spacing-md);
-  border-top: 1px solid var(--color-outline-variant);
 }
 
 .user-card-form-modal__actions .btn-primary,
@@ -281,18 +247,6 @@
 
 .user-card-form-modal__actions .material-symbols-outlined {
   font-size: 20px;
-}
-
-[data-theme='dark'] .user-card-form-modal {
-  background: rgba(24, 39, 59, 0.88);
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
-}
-
-[data-theme='dark'] .user-card-form-modal::after {
-  display: none;
 }
 
 [data-theme='dark'] .user-card-form-modal .input-field:focus,

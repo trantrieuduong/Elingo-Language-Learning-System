@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Input from '../../../../components/Input/Input';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
 import { changePasswordApi, setPasswordApi } from '../../profileApi';
+import '../../../../components/ModalBase/ModalBase.css';
 import './SetPasswordModal.css';
 
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%^&+=!]).{8,}$/;
@@ -112,13 +113,13 @@ function SetPasswordModal({ isOpen, hasPassword = false, onClose, onSuccess }) {
   };
 
   return createPortal(
-    <div className="set-password-modal-overlay">
-      <div className="set-password-modal-container glass-modal" role="dialog" onClick={(event) => event.stopPropagation()}>
+    <div className="app-modal-backdrop">
+      <div className="app-modal set-password-modal-container" role="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="set-password-modal-header">
           <h2 className="set-password-modal-title text-headline-sm">
             {t(hasPassword ? 'user:setPasswordModal.changeTitle' : 'user:setPasswordModal.title')}
           </h2>
-          <button type="button" className="btn-icon set-password-modal-close" onClick={handleClose} disabled={isSubmitting}>
+          <button type="button" className="btn-icon app-modal__close" onClick={handleClose} disabled={isSubmitting}>
             <span className="material-symbols-outlined">close</span>
           </button>
         </header>

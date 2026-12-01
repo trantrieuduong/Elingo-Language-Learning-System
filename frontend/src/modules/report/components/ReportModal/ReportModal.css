@@ -1,54 +1,12 @@
-.report-modal__overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  background-color: var(--color-modal-overlay);
-  backdrop-filter: var(--blur-sm);
-  -webkit-backdrop-filter: var(--blur-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-md);
-  animation: reportModalFadeIn 0.2s ease-out;
-}
-
-@keyframes reportModalFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.report-modal__container {
-  width: 100%;
-  max-width: 620px;
+.app-modal.report-modal__container {
+  width: min(100%, 620px);
   max-height: calc(100svh - 2rem);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  border-radius: var(--radius-card-lg);
-  border: 1.5px solid var(--color-glass-border-strong);
-  background: var(--glass-modal-bg);
-  backdrop-filter: var(--blur-2xl) saturate(190%);
-  -webkit-backdrop-filter: var(--blur-2xl) saturate(190%);
-  box-shadow: var(--shadow-modal);
   padding: var(--spacing-lg);
-}
-
-.report-modal__container:hover {
-  background: var(--glass-modal-bg);
-  transform: none;
+  gap: 0;
 }
 
 .report-modal__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-md);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid var(--color-glass-border-subtle);
   flex-shrink: 0;
 }
 
@@ -218,7 +176,5 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--spacing-sm);
-  padding-top: var(--spacing-md);
-  border-top: 1px solid var(--color-glass-border-subtle);
   flex-shrink: 0;
 }

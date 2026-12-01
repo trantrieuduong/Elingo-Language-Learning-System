@@ -1,54 +1,12 @@
-.report-detail-modal__overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  background-color: var(--color-modal-overlay);
-  backdrop-filter: var(--blur-sm);
-  -webkit-backdrop-filter: var(--blur-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-md);
-  animation: reportDetailModalFadeIn 0.2s ease-out;
-}
-
-@keyframes reportDetailModalFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.report-detail-modal__container {
-  width: 100%;
-  max-width: 680px;
+.app-modal.report-detail-modal__container {
+  width: min(100%, 680px);
   max-height: calc(100svh - 2rem);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  border-radius: var(--radius-card-lg);
-  border: 1.5px solid var(--color-glass-border-strong);
-  background: var(--glass-modal-bg);
-  backdrop-filter: var(--blur-2xl) saturate(190%);
-  -webkit-backdrop-filter: var(--blur-2xl) saturate(190%);
-  box-shadow: var(--shadow-modal);
   padding: var(--spacing-lg);
-}
-
-.report-detail-modal__container:hover {
-  background: var(--glass-modal-bg);
-  transform: none;
+  gap: 0;
 }
 
 .report-detail-modal__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-md);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid var(--color-glass-border-subtle);
   flex-shrink: 0;
 }
 
@@ -107,11 +65,9 @@
 
 .report-detail-modal__label {
   font-family: var(--font-display);
-  font-size: var(--font-size-label-sm);
+  font-size: var(--font-size-label-md);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-mid);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wider);
 }
 
 .report-detail-modal__value {
@@ -132,16 +88,6 @@
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.report-detail-modal__resolution-box {
-  background: var(--color-info-bg);
-  border-color: var(--color-glass-border-standard);
-}
-
-[data-theme='dark'] .report-detail-modal__resolution-box {
-  background: var(--color-info-bg);
-  border-color: var(--color-glass-border-standard);
 }
 
 .report-detail-modal__images {
@@ -172,10 +118,9 @@
 }
 
 .report-detail-modal__footer {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: var(--spacing-md);
-  border-top: 1px solid var(--color-glass-border-subtle);
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
   flex-shrink: 0;
 }
 
