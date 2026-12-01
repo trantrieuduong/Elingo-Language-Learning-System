@@ -74,13 +74,6 @@ function FlashcardListPage({ onNavigate }) {
     setToastMessage(message);
   };
 
-  // Chuyển hướng ADMIN về trang quản trị
-  useEffect(() => {
-    if (user?.role === 'ADMIN' && onNavigate) {
-      onNavigate('/admin');
-    }
-  }, [user, onNavigate]);
-
   // Debounce từ khóa tìm kiếm để tránh gọi API liên tục khi đang gõ
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -98,6 +91,8 @@ function FlashcardListPage({ onNavigate }) {
 
   // Fetch danh sách flashcard theo tab, từ khóa và trang hiện tại
   useEffect(() => {
+    if (!user) return undefined;
+
     let isActive = true;
 
     const fetchCards = async () => {
@@ -211,6 +206,10 @@ function FlashcardListPage({ onNavigate }) {
     if (!card?.state?.hidden) return;
     executeCardAction(card.id, () => toggleHideApi(card.id, false), 'flashcardList.unhideSuccess');
   };
+
+  if (!user) {
+    return null;
+  }
 
   const tabs = [
     {

@@ -403,7 +403,7 @@ describe('FlashcardListPage', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('TC20: redirects ADMIN to /admin and does not fetch personal data', () => {
+  it('allows ADMIN to access and fetch personal data without redirecting', () => {
     useAuth.mockReturnValue({
       ...MOCK_AUTH_CONTEXT_DEFAULT,
       user: { ...MOCK_USER, role: 'ADMIN' },
@@ -411,10 +411,9 @@ describe('FlashcardListPage', () => {
 
     const { container } = render(<FlashcardListPage onNavigate={mockNavigate} />);
 
-    expect(flashcardApi.getStarredCardsApi).not.toHaveBeenCalled();
-    expect(flashcardApi.getHiddenCardsApi).not.toHaveBeenCalled();
-    expect(mockNavigate).toHaveBeenCalledWith('/admin');
-    expect(container.firstChild).toBeNull();
+    expect(flashcardApi.getStarredCardsApi).toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalledWith('/admin');
+    expect(container.firstChild).not.toBeNull();
   });
 
   it('shows Unhide button in Hidden tab (not in Starred tab) and unhides card with success toast', async () => {

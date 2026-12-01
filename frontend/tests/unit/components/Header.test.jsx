@@ -414,7 +414,7 @@ describe('Header', () => {
       expect(within(desktopNav).queryByRole('link', { name: new RegExp(tr('nav:myFlashcards')) })).not.toBeInTheDocument()
     })
 
-    it('does not display when user has ADMIN role', () => {
+    it('displays when user has ADMIN role', () => {
       mockAuth({ user: { ...MOCK_USER, role: 'ADMIN' } })
       render(<Header onNavigate={mockNavigate} currentPath="/" />)
 
@@ -422,7 +422,7 @@ describe('Header', () => {
       const learningBtn = within(desktopNav).getByRole('button', { name: new RegExp(tr('nav:learning')) })
       fireEvent.mouseEnter(learningBtn.closest('.header__nav-item'))
 
-      expect(within(desktopNav).queryByRole('link', { name: new RegExp(tr('nav:myFlashcards')) })).not.toBeInTheDocument()
+      expect(within(desktopNav).getByRole('link', { name: new RegExp(tr('nav:myFlashcards')) })).toBeInTheDocument()
     })
 
     it('displays when user has USER role, navigates to /flashcards, and marks active', async () => {
