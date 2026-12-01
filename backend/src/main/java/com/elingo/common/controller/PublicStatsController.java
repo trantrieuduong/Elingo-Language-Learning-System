@@ -19,7 +19,7 @@ public class PublicStatsController {
     private final PublicStatsService publicStatsService;
 
     @GetMapping
-    @Operation(summary = "Lấy thống kê công khai", description = "Trả về tổng số người học, bài học và bộ từ vựng")
+    @Operation(summary = "Fetch public statistics", description = "Returns the total number of learners, lessons, and vocabulary sets")
     public ApiResponse<PublicStatsResponse> getPublicStats() {
         return ApiResponse.<PublicStatsResponse>builder()
                 .success(true)
