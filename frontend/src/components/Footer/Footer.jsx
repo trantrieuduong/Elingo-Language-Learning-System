@@ -18,6 +18,16 @@ function Footer({ onNavigate }) {
         <div className="footer__brand">
           <span className="footer__brand-name">Elingo</span>
           <p className="footer__tagline text-body-sm">{t('footer.tagline')}</p>
+          <a
+            href="mailto:support@elingo.pro"
+            className="footer__nav-link"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: '16px' }} aria-hidden="true">
+              mail
+            </span>
+            support@elingo.pro
+          </a>
         </div>
 
         <nav className="footer__nav">
