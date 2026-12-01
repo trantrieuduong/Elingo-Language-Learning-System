@@ -8,6 +8,8 @@ import com.elingo.auth.dto.request.ResetPasswordRequest;
 import com.elingo.auth.dto.request.SendResetPasswordOtpRequest;
 import com.elingo.auth.dto.request.VerifyAccountRequest;
 import com.elingo.auth.dto.response.LoginResult;
+import com.elingo.auth.entity.RefreshToken;
+import com.elingo.auth.repository.RefreshTokenRepository;
 import com.elingo.auth.service.impl.AuthServiceImpl;
 import com.elingo.common.enums.EmailTemplateName;
 import com.elingo.common.enums.OtpType;
@@ -38,6 +40,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,6 +69,10 @@ class AuthServiceTest {
     private UserMapper userMapper;
     @Mock
     private GoogleTokenVerifierService googleTokenVerifierService;
+    @Mock
+    private RefreshTokenRepository refreshTokenRepository;
+    @Mock
+    private TokenInvalidationService tokenInvalidationService;
 
     @InjectMocks
     private AuthServiceImpl authService;
@@ -150,12 +157,18 @@ class AuthServiceTest {
             when(userRepository.findByUsernameOrEmail(USERNAME, USERNAME)).thenReturn(Optional.of(testUser));
             when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
             when(jwtService.generateAccessToken(String.valueOf(USER_ID), testUser.getRole().name())).thenReturn("accessToken");
-            when(jwtService.generateRefreshToken(String.valueOf(USER_ID))).thenReturn("refreshToken");
+            when(jwtService.generateRefreshToken(eq(String.valueOf(USER_ID)), anyString())).thenReturn("refreshToken");
 
             LoginResult result = authService.login(request);
 
             assertThat(result.response().accessToken()).isEqualTo("accessToken");
             assertThat(result.refreshCookie().getValue()).isEqualTo("refreshToken");
+            verify(refreshTokenRepository).save(argThat(token ->
+                    USER_ID.equals(token.getUserId())
+                            && token.getTokenId() != null
+                            && token.getExpiresAt().isAfter(LocalDateTime.now())
+                            && Boolean.FALSE.equals(token.getRevoked())
+            ));
         }
 
         @Test
@@ -230,12 +243,13 @@ class AuthServiceTest {
             when(googleTokenVerifierService.verify("googleToken")).thenReturn(payload);
             when(userRepository.findByGoogleProviderId("google123")).thenReturn(Optional.of(testUser));
             when(jwtService.generateAccessToken(String.valueOf(USER_ID), testUser.getRole().name())).thenReturn("accessToken");
-            when(jwtService.generateRefreshToken(String.valueOf(USER_ID))).thenReturn("refreshToken");
+            when(jwtService.generateRefreshToken(eq(String.valueOf(USER_ID)), anyString())).thenReturn("refreshToken");
 
             LoginResult result = authService.authenticateWithGoogle(request);
 
             assertThat(result.response().accessToken()).isEqualTo("accessToken");
             assertThat(result.refreshCookie().getValue()).isEqualTo("refreshToken");
+            verify(refreshTokenRepository).save(any(RefreshToken.class));
         }
 
         @Test
@@ -274,12 +288,13 @@ class AuthServiceTest {
             when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(testUser));
             when(userRepository.save(testUser)).thenReturn(testUser);
             when(jwtService.generateAccessToken(String.valueOf(USER_ID), testUser.getRole().name())).thenReturn("accessToken");
-            when(jwtService.generateRefreshToken(String.valueOf(USER_ID))).thenReturn("refreshToken");
+            when(jwtService.generateRefreshToken(eq(String.valueOf(USER_ID)), anyString())).thenReturn("refreshToken");
 
             LoginResult result = authService.authenticateWithGoogle(request);
 
             assertThat(result.response().accessToken()).isEqualTo("accessToken");
             assertThat(result.refreshCookie().getValue()).isEqualTo("refreshToken");
+            verify(refreshTokenRepository).save(any(RefreshToken.class));
             assertThat(testUser.getPasswordHash()).isNull();
             assertThat(testUser.getGoogleProviderId()).isEqualTo("google123");
             assertThat(testUser.getIsVerified()).isTrue();
@@ -302,7 +317,7 @@ class AuthServiceTest {
             when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(testUser));
             when(userRepository.save(testUser)).thenReturn(testUser);
             when(jwtService.generateAccessToken(String.valueOf(USER_ID), testUser.getRole().name())).thenReturn("accessToken");
-            when(jwtService.generateRefreshToken(String.valueOf(USER_ID))).thenReturn("refreshToken");
+            when(jwtService.generateRefreshToken(eq(String.valueOf(USER_ID)), anyString())).thenReturn("refreshToken");
 
             LoginResult result = authService.authenticateWithGoogle(request);
 
@@ -311,6 +326,7 @@ class AuthServiceTest {
             assertThat(testUser.getGoogleProviderId()).isEqualTo("google123");
             assertThat(testUser.getIsVerified()).isTrue();
             verify(userRepository).save(testUser);
+            verify(refreshTokenRepository).save(any(RefreshToken.class));
         }
 
         @Test
@@ -353,7 +369,7 @@ class AuthServiceTest {
                 return saved;
             });
             when(jwtService.generateAccessToken(String.valueOf(USER_ID), Role.USER.name())).thenReturn("accessToken");
-            when(jwtService.generateRefreshToken(String.valueOf(USER_ID))).thenReturn("refreshToken");
+            when(jwtService.generateRefreshToken(eq(String.valueOf(USER_ID)), anyString())).thenReturn("refreshToken");
 
             LoginResult result = authService.authenticateWithGoogle(request);
 
@@ -366,6 +382,7 @@ class AuthServiceTest {
                     Boolean.TRUE.equals(u.getIsVerified()) &&
                     u.getUsername() != null && u.getUsername().startsWith("u")
             ));
+            verify(refreshTokenRepository).save(any(RefreshToken.class));
         }
 
         @Test
@@ -385,12 +402,13 @@ class AuthServiceTest {
                 return saved;
             });
             when(jwtService.generateAccessToken(String.valueOf(USER_ID), Role.USER.name())).thenReturn("accessToken");
-            when(jwtService.generateRefreshToken(String.valueOf(USER_ID))).thenReturn("refreshToken");
+            when(jwtService.generateRefreshToken(eq(String.valueOf(USER_ID)), anyString())).thenReturn("refreshToken");
 
             LoginResult result = authService.authenticateWithGoogle(request);
 
             assertThat(result.response().accessToken()).isEqualTo("accessToken");
             verify(userRepository).save(argThat(u -> "john.doe".equals(u.getFullName())));
+            verify(refreshTokenRepository).save(any(RefreshToken.class));
         }
     }
 
@@ -398,6 +416,16 @@ class AuthServiceTest {
     @DisplayName("refreshToken")
     class RefreshTokenTests {
         private static final String REFRESH_TOKEN = "validRefreshToken";
+        private static final String TOKEN_ID = "token-id-123";
+
+        private RefreshToken buildActiveRefreshToken() {
+            return RefreshToken.builder()
+                    .userId(USER_ID)
+                    .tokenId(TOKEN_ID)
+                    .expiresAt(LocalDateTime.now().plusDays(7))
+                    .revoked(false)
+                    .build();
+        }
 
         @Test
         @DisplayName("Refresh token successfully")
@@ -405,14 +433,17 @@ class AuthServiceTest {
         void refreshToken_Success() {
             Jws<Claims> jwsMock = mock(Jws.class);
             Claims claimsMock = mock(Claims.class);
+            RefreshToken storedToken = buildActiveRefreshToken();
 
             when(jwtService.getClaimsJws(REFRESH_TOKEN)).thenReturn(jwsMock);
             when(jwsMock.getBody()).thenReturn(claimsMock);
             when(claimsMock.get("token_type", String.class)).thenReturn("REFRESH");
+            when(claimsMock.getId()).thenReturn(TOKEN_ID);
+            when(refreshTokenRepository.findByTokenId(TOKEN_ID)).thenReturn(Optional.of(storedToken));
             when(claimsMock.getSubject()).thenReturn(String.valueOf(USER_ID));
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             when(jwtService.generateAccessToken(String.valueOf(USER_ID), testUser.getRole().name())).thenReturn("newAccessToken");
-            when(jwtService.generateRefreshToken(String.valueOf(USER_ID))).thenReturn("newRefreshToken");
+            when(jwtService.generateRefreshToken(eq(String.valueOf(USER_ID)), anyString())).thenReturn("newRefreshToken");
 
             LoginResult result = authService.refreshToken(REFRESH_TOKEN);
 
@@ -423,6 +454,10 @@ class AuthServiceTest {
             assertThat(result.refreshCookie().isSecure()).isFalse();
             assertThat(result.refreshCookie().getPath()).isEqualTo("/api/v1/auth");
             assertThat(result.refreshCookie().getMaxAge()).isEqualTo(Duration.ofDays(14));
+            assertThat(storedToken.getRevoked()).isTrue();
+            assertThat(storedToken.getRevokedReason()).isEqualTo("ROTATED");
+            assertThat(storedToken.getRevokedAt()).isNotNull();
+            verify(refreshTokenRepository).save(any(RefreshToken.class));
         }
 
         @Test
@@ -496,6 +531,90 @@ class AuthServiceTest {
         }
 
         @Test
+        @DisplayName("Refresh token failed: Missing jti in claims")
+        @SuppressWarnings("unchecked")
+        void refreshToken_Fail_MissingTokenId() {
+            Jws<Claims> jwsMock = mock(Jws.class);
+            Claims claimsMock = mock(Claims.class);
+
+            when(jwtService.getClaimsJws(REFRESH_TOKEN)).thenReturn(jwsMock);
+            when(jwsMock.getBody()).thenReturn(claimsMock);
+            when(claimsMock.get("token_type", String.class)).thenReturn("REFRESH");
+            when(claimsMock.getId()).thenReturn("  ");
+
+            assertThatThrownBy(() -> authService.refreshToken(REFRESH_TOKEN))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.REFRESH_TOKEN_INVALID));
+
+            verifyNoInteractions(refreshTokenRepository);
+            verifyNoInteractions(userRepository);
+        }
+
+        @Test
+        @DisplayName("Refresh token failed: Token not found in repository")
+        @SuppressWarnings("unchecked")
+        void refreshToken_Fail_NotFoundInRepository() {
+            Jws<Claims> jwsMock = mock(Jws.class);
+            Claims claimsMock = mock(Claims.class);
+
+            when(jwtService.getClaimsJws(REFRESH_TOKEN)).thenReturn(jwsMock);
+            when(jwsMock.getBody()).thenReturn(claimsMock);
+            when(claimsMock.get("token_type", String.class)).thenReturn("REFRESH");
+            when(claimsMock.getId()).thenReturn(TOKEN_ID);
+            when(refreshTokenRepository.findByTokenId(TOKEN_ID)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> authService.refreshToken(REFRESH_TOKEN))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.REFRESH_TOKEN_INVALID));
+
+            verifyNoInteractions(userRepository);
+        }
+
+        @Test
+        @DisplayName("Refresh token failed: Token already revoked")
+        @SuppressWarnings("unchecked")
+        void refreshToken_Fail_AlreadyRevoked() {
+            Jws<Claims> jwsMock = mock(Jws.class);
+            Claims claimsMock = mock(Claims.class);
+            RefreshToken revokedToken = buildActiveRefreshToken();
+            revokedToken.setRevoked(true);
+
+            when(jwtService.getClaimsJws(REFRESH_TOKEN)).thenReturn(jwsMock);
+            when(jwsMock.getBody()).thenReturn(claimsMock);
+            when(claimsMock.get("token_type", String.class)).thenReturn("REFRESH");
+            when(claimsMock.getId()).thenReturn(TOKEN_ID);
+            when(refreshTokenRepository.findByTokenId(TOKEN_ID)).thenReturn(Optional.of(revokedToken));
+
+            assertThatThrownBy(() -> authService.refreshToken(REFRESH_TOKEN))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.REFRESH_TOKEN_INVALID));
+
+            verifyNoInteractions(userRepository);
+        }
+
+        @Test
+        @DisplayName("Refresh token failed: Token expired in repository")
+        @SuppressWarnings("unchecked")
+        void refreshToken_Fail_ExpiredInRepository() {
+            Jws<Claims> jwsMock = mock(Jws.class);
+            Claims claimsMock = mock(Claims.class);
+            RefreshToken expiredToken = buildActiveRefreshToken();
+            expiredToken.setExpiresAt(LocalDateTime.now().minusMinutes(1));
+
+            when(jwtService.getClaimsJws(REFRESH_TOKEN)).thenReturn(jwsMock);
+            when(jwsMock.getBody()).thenReturn(claimsMock);
+            when(claimsMock.get("token_type", String.class)).thenReturn("REFRESH");
+            when(claimsMock.getId()).thenReturn(TOKEN_ID);
+            when(refreshTokenRepository.findByTokenId(TOKEN_ID)).thenReturn(Optional.of(expiredToken));
+
+            assertThatThrownBy(() -> authService.refreshToken(REFRESH_TOKEN))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.REFRESH_TOKEN_INVALID));
+
+            verifyNoInteractions(userRepository);
+        }
+
+        @Test
         @DisplayName("Refresh token failed: User not found")
         @SuppressWarnings("unchecked")
         void refreshToken_Fail_UserNotFound() {
@@ -505,6 +624,8 @@ class AuthServiceTest {
             when(jwtService.getClaimsJws(REFRESH_TOKEN)).thenReturn(jwsMock);
             when(jwsMock.getBody()).thenReturn(claimsMock);
             when(claimsMock.get("token_type", String.class)).thenReturn("REFRESH");
+            when(claimsMock.getId()).thenReturn(TOKEN_ID);
+            when(refreshTokenRepository.findByTokenId(TOKEN_ID)).thenReturn(Optional.of(buildActiveRefreshToken()));
             when(claimsMock.getSubject()).thenReturn(String.valueOf(USER_ID));
             when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
@@ -527,6 +648,8 @@ class AuthServiceTest {
             when(jwtService.getClaimsJws(REFRESH_TOKEN)).thenReturn(jwsMock);
             when(jwsMock.getBody()).thenReturn(claimsMock);
             when(claimsMock.get("token_type", String.class)).thenReturn("REFRESH");
+            when(claimsMock.getId()).thenReturn(TOKEN_ID);
+            when(refreshTokenRepository.findByTokenId(TOKEN_ID)).thenReturn(Optional.of(buildActiveRefreshToken()));
             when(claimsMock.getSubject()).thenReturn(String.valueOf(USER_ID));
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
 
@@ -535,6 +658,82 @@ class AuthServiceTest {
                     .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_INACTIVE));
 
             verify(jwtService, never()).generateAccessToken(anyString(), anyString());
+        }
+    }
+
+    @Nested
+    @DisplayName("logout")
+    class LogoutTests {
+        @Test
+        @DisplayName("should revoke active refresh token and return clear cookie")
+        @SuppressWarnings("unchecked")
+        void shouldRevokeRefreshToken_whenValidCookieProvided() {
+            Jws<Claims> jwsMock = mock(Jws.class);
+            Claims claimsMock = mock(Claims.class);
+            RefreshToken storedToken = RefreshToken.builder()
+                    .userId(USER_ID)
+                    .tokenId("token-id-123")
+                    .expiresAt(LocalDateTime.now().plusDays(5))
+                    .revoked(false)
+                    .build();
+
+            when(jwtService.getClaimsJws("validRefreshToken")).thenReturn(jwsMock);
+            when(jwsMock.getBody()).thenReturn(claimsMock);
+            when(claimsMock.getId()).thenReturn("token-id-123");
+            when(refreshTokenRepository.findByTokenId("token-id-123")).thenReturn(Optional.of(storedToken));
+
+            ResponseCookie cookie = authService.logout("validRefreshToken");
+
+            assertThat(cookie.getMaxAge()).isEqualTo(Duration.ZERO);
+            assertThat(storedToken.getRevoked()).isTrue();
+            assertThat(storedToken.getRevokedReason()).isEqualTo("LOGOUT");
+            assertThat(storedToken.getRevokedAt()).isNotNull();
+        }
+
+        @Test
+        @DisplayName("should return clear cookie without repository lookup when refresh token is null")
+        void shouldReturnClearCookie_whenTokenIsNull() {
+            ResponseCookie cookie = authService.logout(null);
+
+            assertThat(cookie.getMaxAge()).isEqualTo(Duration.ZERO);
+            verifyNoInteractions(jwtService);
+            verifyNoInteractions(refreshTokenRepository);
+        }
+
+        @Test
+        @DisplayName("should return clear cookie when refresh token fails JWT validation")
+        void shouldReturnClearCookie_whenTokenInvalidJwt() {
+            when(jwtService.getClaimsJws("invalidToken")).thenThrow(new JwtException("expired"));
+
+            ResponseCookie cookie = authService.logout("invalidToken");
+
+            assertThat(cookie.getMaxAge()).isEqualTo(Duration.ZERO);
+            verifyNoInteractions(refreshTokenRepository);
+        }
+
+        @Test
+        @DisplayName("should not overwrite revokedReason when token is already revoked")
+        @SuppressWarnings("unchecked")
+        void shouldNotOverwriteRevokedToken_whenAlreadyRevoked() {
+            Jws<Claims> jwsMock = mock(Jws.class);
+            Claims claimsMock = mock(Claims.class);
+            RefreshToken storedToken = RefreshToken.builder()
+                    .userId(USER_ID)
+                    .tokenId("token-id-123")
+                    .expiresAt(LocalDateTime.now().plusDays(5))
+                    .revoked(true)
+                    .revokedReason("PASSWORD_RESET")
+                    .build();
+
+            when(jwtService.getClaimsJws("validRefreshToken")).thenReturn(jwsMock);
+            when(jwsMock.getBody()).thenReturn(claimsMock);
+            when(claimsMock.getId()).thenReturn("token-id-123");
+            when(refreshTokenRepository.findByTokenId("token-id-123")).thenReturn(Optional.of(storedToken));
+
+            ResponseCookie cookie = authService.logout("validRefreshToken");
+
+            assertThat(cookie.getMaxAge()).isEqualTo(Duration.ZERO);
+            assertThat(storedToken.getRevokedReason()).isEqualTo("PASSWORD_RESET");
         }
     }
 
@@ -617,6 +816,7 @@ class AuthServiceTest {
 
             assertThat(testUser.getPasswordHash()).isEqualTo("newHashedPassword");
             assertThat(testUser.getPasswordChangedAt()).isNotNull();
+            verify(tokenInvalidationService).invalidateAllUserTokens(USER_ID, "PASSWORD_RESET");
             verify(otpService).consumeOtp(OtpType.RESET_PASSWORD, EMAIL);
         }
 

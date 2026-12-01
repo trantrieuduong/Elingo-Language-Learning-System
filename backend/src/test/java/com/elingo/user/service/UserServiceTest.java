@@ -1,5 +1,6 @@
 package com.elingo.user.service;
 
+import com.elingo.auth.service.TokenInvalidationService;
 import com.elingo.user.dto.request.AdminUserSearchRequest;
 import com.elingo.user.dto.response.AdminUserResponse;
 import com.elingo.common.dto.PageResponse;
@@ -79,6 +80,9 @@ class UserServiceTest {
 
     @Mock
     private ApplicationEventPublisher publisher;
+
+    @Mock
+    private TokenInvalidationService tokenInvalidationService;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -1223,6 +1227,7 @@ class UserServiceTest {
                         .matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=!]).{8,}$");
                 assertThat(activeUser.getPasswordHash()).isEqualTo(NEW_PASSWORD_HASH);
                 assertThat(activeUser.getPasswordChangedAt()).isNotNull();
+                verify(tokenInvalidationService).invalidateAllUserTokens(TARGET_USER_ID, "ADMIN_PASSWORD_RESET");
                 verify(emailService).sendAdminResetPasswordEmail("john@example.com", "john_doe", generatedPassword);
             }
 
@@ -1248,6 +1253,7 @@ class UserServiceTest {
                 assertThat(result).isNotNull();
                 assertThat(googleUser.getPasswordHash()).isEqualTo(NEW_PASSWORD_HASH);
                 assertThat(googleUser.getPasswordChangedAt()).isNotNull();
+                verify(tokenInvalidationService).invalidateAllUserTokens(TARGET_USER_ID, "ADMIN_PASSWORD_RESET");
                 verify(emailService).sendAdminResetPasswordEmail(eq("google@example.com"), eq("google_user"), anyString());
             }
 
@@ -1258,7 +1264,7 @@ class UserServiceTest {
                         .isInstanceOf(AppException.class)
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.CANNOT_MODIFY_SELF));
                 verify(userRepository, never()).findById(any());
-                verifyNoInteractions(passwordEncoder, emailService);
+                verifyNoInteractions(passwordEncoder, emailService, tokenInvalidationService);
             }
 
             @Test
@@ -1269,7 +1275,7 @@ class UserServiceTest {
                 assertThatThrownBy(() -> userService.resetPasswordByAdmin(ADMIN_ID, 999L))
                         .isInstanceOf(AppException.class)
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_NOT_FOUND));
-                verifyNoInteractions(passwordEncoder, emailService);
+                verifyNoInteractions(passwordEncoder, emailService, tokenInvalidationService);
             }
 
             @Test
@@ -1286,7 +1292,7 @@ class UserServiceTest {
                 assertThatThrownBy(() -> userService.resetPasswordByAdmin(ADMIN_ID, TARGET_USER_ID))
                         .isInstanceOf(AppException.class)
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.CANNOT_MODIFY_ADMIN));
-                verifyNoInteractions(passwordEncoder, emailService);
+                verifyNoInteractions(passwordEncoder, emailService, tokenInvalidationService);
             }
 
             @Test
@@ -1303,7 +1309,7 @@ class UserServiceTest {
                 assertThatThrownBy(() -> userService.resetPasswordByAdmin(ADMIN_ID, TARGET_USER_ID))
                         .isInstanceOf(AppException.class)
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_INACTIVE));
-                verifyNoInteractions(passwordEncoder, emailService);
+                verifyNoInteractions(passwordEncoder, emailService, tokenInvalidationService);
             }
         }
     }
