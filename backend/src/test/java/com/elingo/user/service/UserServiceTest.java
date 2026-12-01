@@ -1047,6 +1047,7 @@ class UserServiceTest {
                 assertThat(user.getIsActive()).isFalse();
                 assertThat(user.getBanReason()).isEqualTo("Violation of rules");
                 verify(userRepository).findById(TARGET_USER_ID);
+                verify(tokenInvalidationService).invalidateAllUserTokens(TARGET_USER_ID, "ADMIN_USER_LOCKED");
             }
 
             @Test
@@ -1056,6 +1057,7 @@ class UserServiceTest {
                         .isInstanceOf(AppException.class)
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.CANNOT_MODIFY_SELF));
                 verify(userRepository, never()).findById(any());
+                verifyNoInteractions(tokenInvalidationService);
             }
 
             @Test
@@ -1072,6 +1074,7 @@ class UserServiceTest {
                 assertThatThrownBy(() -> userService.lockUser(ADMIN_ID, TARGET_USER_ID, "Lock reason"))
                         .isInstanceOf(AppException.class)
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.CANNOT_MODIFY_ADMIN));
+                verifyNoInteractions(tokenInvalidationService);
             }
 
             @Test
@@ -1088,6 +1091,7 @@ class UserServiceTest {
                 assertThatThrownBy(() -> userService.lockUser(ADMIN_ID, TARGET_USER_ID, "Lock reason"))
                         .isInstanceOf(AppException.class)
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_INACTIVE));
+                verifyNoInteractions(tokenInvalidationService);
             }
 
             @Test
@@ -1104,6 +1108,7 @@ class UserServiceTest {
                 assertThatThrownBy(() -> userService.lockUser(ADMIN_ID, TARGET_USER_ID, "   "))
                         .isInstanceOf(AppException.class)
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.INVALID_REQUEST));
+                verifyNoInteractions(tokenInvalidationService);
             }
 
             @Test
@@ -1114,6 +1119,7 @@ class UserServiceTest {
                 assertThatThrownBy(() -> userService.lockUser(ADMIN_ID, 999L, "Lock reason"))
                         .isInstanceOf(AppException.class)
                         .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.USER_NOT_FOUND));
+                verifyNoInteractions(tokenInvalidationService);
             }
         }
 
