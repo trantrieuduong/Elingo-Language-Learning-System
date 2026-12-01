@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
+import Toast from '../../../../components/Toast/Toast';
 import PostCard from '../../../community/components/PostCard/PostCard';
+import PostFormModal from '../../../community/components/PostFormModal/PostFormModal';
 import { getPostGroupsApi, getUserPostsApi } from '../../../community/communityApi';
 import useCommunityPostActions from '../../../community/hooks/useCommunityPostActions';
+import useCommunityPostDelete from '../../../community/hooks/useCommunityPostDelete';
+import useCommunityPostEditor from '../../../community/hooks/useCommunityPostEditor';
 import { mapPost } from '../../../community/utils/mapPost';
 import './ProfilePosts.css';
 
@@ -13,6 +17,7 @@ function ProfilePosts({ userId, onNavigate }) {
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [toast, setToast] = useState({ message: '', variant: 'success' });
 
   const loadPosts = useCallback(async () => {
     if (!userId) return;
@@ -41,6 +46,57 @@ function ProfilePosts({ userId, onNavigate }) {
     setPosts,
     onLikeError: () => setError(t('common:loadError')),
   });
+
+  const handlePostDeleted = useCallback(
+    (postId) => {
+      setPosts((previousPosts) =>
+        previousPosts.filter((post) => String(post.id) !== String(postId))
+      );
+      setToast({ message: t('community:postCard.deleteSuccess'), variant: 'success' });
+    },
+    [t]
+  );
+
+  const handlePostDeleteError = useCallback(
+    (message) => setToast({ message, variant: 'error' }),
+    []
+  );
+
+  const { handleDeletePost } = useCommunityPostDelete({
+    onDeleted: handlePostDeleted,
+    onError: handlePostDeleteError,
+  });
+
+  const handlePostUpdated = useCallback(
+    (updatedPost) => {
+      setPosts((previousPosts) =>
+        previousPosts.map((post) =>
+          String(post.id) === String(updatedPost.id) ? updatedPost : post
+        )
+      );
+      setToast({ message: t('community:postForm.updateSuccess'), variant: 'success' });
+    },
+    [t]
+  );
+
+  const handlePostEditError = useCallback(
+    (message) => setToast({ message, variant: 'error' }),
+    []
+  );
+
+  const {
+    editingPost,
+    handleClosePostForm,
+    handleOpenEditPostForm,
+    handleSubmitPostForm,
+    isModalOpen,
+  } = useCommunityPostEditor({
+    onEditError: handlePostEditError,
+    onPostUpdated: handlePostUpdated,
+    setPosts,
+  });
+
+  const groupOptions = groups.map((g) => ({ value: g.id.toString(), label: g.groupName }));
 
   return (
     <section className="profile-posts" aria-labelledby="profile-posts-title">
@@ -86,6 +142,8 @@ function ProfilePosts({ userId, onNavigate }) {
                 commentCount={post.commentCount}
                 likedByMe={post.likedByMe}
                 onLike={(nextLiked) => handleLikePost(post.id, nextLiked)}
+                onEdit={handleOpenEditPostForm}
+                onDelete={handleDeletePost}
                 onOpenPost={() => onNavigate?.(`/community/posts/${post.id}`)}
                 onNavigate={onNavigate}
               />
@@ -93,6 +151,20 @@ function ProfilePosts({ userId, onNavigate }) {
           })}
         </div>
       )}
+
+      <PostFormModal
+        isOpen={isModalOpen}
+        onClose={handleClosePostForm}
+        onSubmit={handleSubmitPostForm}
+        groups={groupOptions}
+        initialPost={editingPost}
+      />
+
+      <Toast
+        message={toast.message}
+        variant={toast.variant}
+        onDismiss={() => setToast((prev) => ({ ...prev, message: '' }))}
+      />
     </section>
   );
 }
