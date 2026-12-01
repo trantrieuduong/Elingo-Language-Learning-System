@@ -80,6 +80,11 @@ function Header({ onNavigate, currentPath }) {
         },
       ],
     },
+    {
+      key: 'leaderboard',
+      label: t('leaderboard'),
+      path: '/leaderboard',
+    },
   ];
 
   // ── Đóng dropdown khi click outside hoặc nhấn Esc ──
