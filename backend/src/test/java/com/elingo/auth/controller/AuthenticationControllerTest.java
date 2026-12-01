@@ -137,15 +137,32 @@ class AuthenticationControllerTest {
     @DisplayName("logout")
     class LogoutTests {
         @Test
-        @DisplayName("Logout successfully")
+        @DisplayName("Logout successfully without cookie")
         void logout_Success() throws Exception {
             ResponseCookie clearCookie = ResponseCookie.from("refresh_token", "").maxAge(0).build();
-            when(authService.createLogoutCookie()).thenReturn(clearCookie);
+            when(authService.logout(null)).thenReturn(clearCookie);
 
             mockMvc.perform(post("/auth/logout"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(header().string("Set-Cookie", org.hamcrest.Matchers.containsString("Max-Age=0")));
+
+            verify(authService).logout(null);
+        }
+
+        @Test
+        @DisplayName("Logout successfully with refresh_token cookie")
+        void logout_Success_WithCookie() throws Exception {
+            ResponseCookie clearCookie = ResponseCookie.from("refresh_token", "").maxAge(0).build();
+            when(authService.logout("refreshTokenValue")).thenReturn(clearCookie);
+
+            mockMvc.perform(post("/auth/logout")
+                            .cookie(new Cookie("refresh_token", "refreshTokenValue")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(header().string("Set-Cookie", org.hamcrest.Matchers.containsString("Max-Age=0")));
+
+            verify(authService).logout("refreshTokenValue");
         }
     }
 

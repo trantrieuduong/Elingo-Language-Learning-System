@@ -77,8 +77,9 @@ public class AuthenticationController {
 
     @PostMapping("/logout")
     @Operation(summary = "Log out user and clear refresh token cookie")
-    public ResponseEntity<ApiResponse<Void>> logout() {
-        ResponseCookie clearCookie = authService.createLogoutCookie();
+    public ResponseEntity<ApiResponse<Void>> logout(
+            @CookieValue(name = "refresh_token", required = false) String refreshToken) {
+        ResponseCookie clearCookie = authService.logout(refreshToken);
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
                 .body(ApiResponse.<Void>builder()

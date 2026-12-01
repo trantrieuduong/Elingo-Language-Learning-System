@@ -1,5 +1,6 @@
 package com.elingo.user.service.impl;
 
+import com.elingo.auth.service.TokenInvalidationService;
 import com.elingo.user.dto.projection.NewUserStats;
 import com.elingo.user.dto.request.AdminUserSearchRequest;
 import com.elingo.user.dto.response.AdminUserResponse;
@@ -54,6 +55,8 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final ApplicationEventPublisher publisher;
+    private final TokenInvalidationService tokenInvalidationService;
+    
     @Override
     @Transactional
     public void changePassword(Long userId, ChangePasswordRequest request) {
@@ -304,6 +307,7 @@ public class UserServiceImpl implements UserService {
         String temporaryPassword = generateTemporaryPassword();
         user.setPasswordHash(passwordEncoder.encode(temporaryPassword));
         user.setPasswordChangedAt(LocalDateTime.now());
+        tokenInvalidationService.invalidateAllUserTokens(user.getId(), "ADMIN_PASSWORD_RESET");
 
         emailService.sendAdminResetPasswordEmail(user.getEmail(), user.getUsername(), temporaryPassword);
 

@@ -1,6 +1,7 @@
 package com.elingo.config;
 
 import com.elingo.auth.service.JwtService;
+import com.elingo.auth.service.TokenInvalidationService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.jspecify.annotations.Nullable;
@@ -29,11 +30,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final String[] ALLOW_ORIGINS;
     private final JwtService jwtService;
+    private final TokenInvalidationService tokenInvalidationService;
 
     public WebSocketConfig(@Value("#{'${app.front-end-domain}'.split(',')}")String[] allowOrigins,
-                           JwtService jwtService) {
+                           JwtService jwtService,
+                           TokenInvalidationService tokenInvalidationService) {
         this.ALLOW_ORIGINS = allowOrigins;
         this.jwtService = jwtService;
+        this.tokenInvalidationService = tokenInvalidationService;
     }
 
     @Override
@@ -50,7 +54,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                     String token = auth.substring(7);
                     try {
                         Claims claims = jwtService.getClaimsJws(token).getBody();
+                        if (!"ACCESS".equals(claims.get("token_type", String.class))) {
+                            throw new MessagingException("Unauthorized");
+                        }
                         Long userId = Long.parseLong(claims.getSubject());
+                        long issuedAtMillis = JwtService.extractIssuedAtMillis(claims);
+                        if (tokenInvalidationService.isAccessTokenInvalidated(userId, issuedAtMillis)) {
+                            throw new MessagingException("Unauthorized");
+                        }
                         String role = claims.get("roles", String.class);
                         acc.setUser(UsernamePasswordAuthenticationToken.authenticated(
                                 userId, null, List.of(new SimpleGrantedAuthority("ROLE_" + role))

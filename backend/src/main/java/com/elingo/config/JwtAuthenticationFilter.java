@@ -1,6 +1,7 @@
 package com.elingo.config;
 
 import com.elingo.auth.service.JwtService;
+import com.elingo.auth.service.TokenInvalidationService;
 import com.elingo.common.dto.ApiResponse;
 import com.elingo.common.dto.ErrorDetail;
 import com.elingo.common.exception.AppError;
@@ -35,6 +36,7 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final TokenInvalidationService tokenInvalidationService;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -48,7 +50,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             try {
                 Claims claims = jwtService.getClaimsJws(token).getBody();
+                String tokenType = claims.get("token_type", String.class);
+                if (!"ACCESS".equals(tokenType)) {
+                    throw new JwtException("Invalid token type");
+                }
+
                 Long userId = Long.parseLong(claims.getSubject());
+                long issuedAtMillis = JwtService.extractIssuedAtMillis(claims);
+                if (tokenInvalidationService.isAccessTokenInvalidated(userId, issuedAtMillis)) {
+                    throw new JwtException("Token invalidated");
+                }
+
                 String role = claims.get("roles", String.class);
                 List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role));
 

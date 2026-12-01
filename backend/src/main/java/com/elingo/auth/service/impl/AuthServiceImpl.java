@@ -12,9 +12,12 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 
 import com.elingo.auth.dto.response.AuthenticationResponse;
 import com.elingo.auth.dto.response.LoginResult;
+import com.elingo.auth.entity.RefreshToken;
+import com.elingo.auth.repository.RefreshTokenRepository;
 import com.elingo.auth.service.AuthService;
 import com.elingo.auth.service.GoogleTokenVerifierService;
 import com.elingo.auth.service.JwtService;
+import com.elingo.auth.service.TokenInvalidationService;
 import com.elingo.common.service.EmailService;
 import com.elingo.common.service.OtpService;
 import com.elingo.common.exception.AppError;
@@ -52,6 +55,8 @@ public class AuthServiceImpl implements AuthService {
     private final OtpService otpService;
     private final UserMapper userMapper;
     private final GoogleTokenVerifierService googleTokenVerifierService;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final TokenInvalidationService tokenInvalidationService;
 
     @Value("${jwt.refresh-token-time:14}")
     private int refreshTokenDays;
@@ -93,7 +98,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResult login(AuthenticationRequest request) {
         User user = userRepository.findByUsernameOrEmail(request.username(), request.username())
                 .orElseThrow(() -> new AppException(AppError.INVALID_CREDENTIALS));
@@ -118,7 +123,7 @@ public class AuthServiceImpl implements AuthService {
 
         String userId = String.valueOf(user.getId());
         String accessToken = jwtService.generateAccessToken(userId, user.getRole().name());
-        String refreshToken = jwtService.generateRefreshToken(userId);
+        String refreshToken = issueRefreshToken(user.getId());
 
         ResponseCookie refreshCookie = buildRefreshTokenCookie(refreshToken, Duration.ofDays(refreshTokenDays));
 
@@ -140,7 +145,7 @@ public class AuthServiceImpl implements AuthService {
 
         String userId = String.valueOf(user.getId());
         String accessToken = jwtService.generateAccessToken(userId, user.getRole().name());
-        String refreshToken = jwtService.generateRefreshToken(userId);
+        String refreshToken = issueRefreshToken(user.getId());
         ResponseCookie refreshCookie = buildRefreshTokenCookie(refreshToken, Duration.ofDays(refreshTokenDays));
 
         log.info("Google login succeeded userId={} email={}", user.getId(), user.getEmail());
@@ -148,7 +153,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResult refreshToken(String refreshToken) {
         if (!StringUtils.hasText(refreshToken))
             throw new AppException(AppError.REFRESH_TOKEN_INVALID);
@@ -165,6 +170,18 @@ public class AuthServiceImpl implements AuthService {
             throw new AppException(AppError.REFRESH_TOKEN_INVALID);
         }
 
+        String tokenId = claims.getId();
+        if (!StringUtils.hasText(tokenId)) {
+            throw new AppException(AppError.REFRESH_TOKEN_INVALID);
+        }
+
+        RefreshToken storedToken = refreshTokenRepository.findByTokenId(tokenId)
+                .orElseThrow(() -> new AppException(AppError.REFRESH_TOKEN_INVALID));
+        if (Boolean.TRUE.equals(storedToken.getRevoked())
+                || storedToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new AppException(AppError.REFRESH_TOKEN_INVALID);
+        }
+
         Long userId = Long.parseLong(claims.getSubject());
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
@@ -172,8 +189,12 @@ public class AuthServiceImpl implements AuthService {
         if (Boolean.FALSE.equals(user.getIsActive()))
             throw new AppException(AppError.USER_INACTIVE);
 
+        storedToken.setRevoked(true);
+        storedToken.setRevokedAt(LocalDateTime.now());
+        storedToken.setRevokedReason("ROTATED");
+
         String newAccessToken = jwtService.generateAccessToken(String.valueOf(user.getId()), user.getRole().name());
-        String newRefreshToken = jwtService.generateRefreshToken(String.valueOf(user.getId()));
+        String newRefreshToken = issueRefreshToken(user.getId());
 
         ResponseCookie refreshCookie = buildRefreshTokenCookie(newRefreshToken, Duration.ofDays(refreshTokenDays));
 
@@ -184,6 +205,29 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public ResponseCookie createLogoutCookie() {
         return buildRefreshTokenCookie("", Duration.ZERO);
+    }
+
+    @Override
+    @Transactional
+    public ResponseCookie logout(String refreshToken) {
+        if (StringUtils.hasText(refreshToken)) {
+            try {
+                Claims claims = jwtService.getClaimsJws(refreshToken).getBody();
+                String tokenId = claims.getId();
+                if (StringUtils.hasText(tokenId)) {
+                    refreshTokenRepository.findByTokenId(tokenId).ifPresent(token -> {
+                        if (Boolean.FALSE.equals(token.getRevoked())) {
+                            token.setRevoked(true);
+                            token.setRevokedAt(LocalDateTime.now());
+                            token.setRevokedReason("LOGOUT");
+                        }
+                    });
+                }
+            } catch (JwtException ignored) {
+                // Bỏ qua token không hợp lệ khi logout để vẫn xóa được cookie phía client
+            }
+        }
+        return createLogoutCookie();
     }
 
     @Override
@@ -211,6 +255,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> new AppException(AppError.EMAIL_NOT_EXISTED));
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         user.setPasswordChangedAt(LocalDateTime.now());
+        tokenInvalidationService.invalidateAllUserTokens(user.getId(), "PASSWORD_RESET");
 
         otpService.consumeOtp(OtpType.RESET_PASSWORD, request.email());
         log.info("Password reset userId={} username={}", user.getId(), user.getUsername());
@@ -248,6 +293,17 @@ public class AuthServiceImpl implements AuthService {
                 OtpType.VERIFY_ACCOUNT.getTitle()
         );
         log.info("Verification OTP resent email={}", user.getEmail());
+    }
+
+    private String issueRefreshToken(Long userId) {
+        String tokenId = UUID.randomUUID().toString();
+        String refreshToken = jwtService.generateRefreshToken(String.valueOf(userId), tokenId);
+        refreshTokenRepository.save(RefreshToken.builder()
+                .userId(userId)
+                .tokenId(tokenId)
+                .expiresAt(LocalDateTime.now().plusDays(refreshTokenDays))
+                .build());
+        return refreshToken;
     }
 
     private ResponseCookie buildRefreshTokenCookie(String value, Duration maxAge) {
