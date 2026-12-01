@@ -57,6 +57,13 @@ export default function StackedBarChart({ data = [], keys = [], height = 240, em
         viewBox={`0 0 ${width} ${height}`}
         className={styles.svgChart}
         preserveAspectRatio="none"
+        role="img"
+        aria-label={
+          keys
+            .map((k) => k.label)
+            .filter(Boolean)
+            .join(', ') || t('charts.emptyActivity')
+        }
         onMouseLeave={() => setHoverIndex(null)}
       >
         {/* Y Grid lines */}
