@@ -355,14 +355,19 @@ export default function OrphanedCardsTab() {
 
       {/* Confirm Cleanup Modal */}
       {cleanupModal.isOpen && (
-        <div className={styles.modalBackdrop} onClick={handleCloseCleanupModal} // NOSONAR
-        >
+        <div className={styles.modalBackdrop}>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={handleCloseCleanupModal}
+            style={{ position: 'fixed', inset: 0, background: 'transparent', border: 'none', padding: 0, cursor: 'default' }}
+          />
           <div
             className={styles.modalCard}
+            style={{ position: 'relative', zIndex: 1 }}
             role="dialog"
             aria-modal="true"
             aria-labelledby="orphanedCleanupModalTitle"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className={styles.modalHeader}>
               <div className={styles.modalTitleGroup}>

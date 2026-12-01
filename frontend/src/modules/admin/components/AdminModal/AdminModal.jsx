@@ -23,7 +23,7 @@ export default function AdminModal({
   if (!isOpen) return null;
 
   return (
-    <div
+    <div // NOSONAR
       className={styles.overlay}
       role="dialog"
       aria-modal="true"

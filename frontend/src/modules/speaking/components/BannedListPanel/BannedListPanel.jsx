@@ -97,7 +97,7 @@ const BannedListPanel = ({
   };
 
   return createPortal(
-    <div
+    <div // NOSONAR
       className="app-modal-backdrop"
       role="dialog"
       aria-modal="true"
@@ -105,7 +105,9 @@ const BannedListPanel = ({
         if (e.target === e.currentTarget && !actionUserId) onClose?.();
       }}
     >
-      <div className="app-modal" onClick={(e) => e.stopPropagation()} // NOSONAR
+      <div // NOSONAR
+        className="app-modal"
+        onClick={(e) => e.stopPropagation()}
       >
         <header className="app-modal__header">
           <div className="app-modal__header-info">

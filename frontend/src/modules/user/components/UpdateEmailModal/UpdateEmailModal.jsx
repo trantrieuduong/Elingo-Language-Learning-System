@@ -207,7 +207,6 @@ function UpdateEmailModal({ isOpen, onClose, onSuccess, onOtpSent }) {
     <div className="app-modal-backdrop">
       <div
         className="app-modal update-email-modal-container"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
       >
         <header className="update-email-modal-header">

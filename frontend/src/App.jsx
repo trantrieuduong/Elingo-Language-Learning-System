@@ -115,11 +115,6 @@ function App() {
 
     if (user && isAdminPath && !isAdmin) {
       navigate('/dashboard');
-      return;
-    }
-
-    if (user && isAdmin && currentPath === '/flashcards') {
-      navigate('/admin');
     }
   }, [currentPath, user, loading, isPrivateUserPath]);
 

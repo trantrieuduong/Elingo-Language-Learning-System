@@ -114,7 +114,7 @@ function SetPasswordModal({ isOpen, hasPassword = false, onClose, onSuccess }) {
 
   return createPortal(
     <div className="app-modal-backdrop">
-      <div className="app-modal set-password-modal-container" role="dialog" onClick={(event) => event.stopPropagation()}>
+      <div className="app-modal set-password-modal-container" role="dialog">
         <header className="set-password-modal-header">
           <h2 className="set-password-modal-title text-headline-sm">
             {t(hasPassword ? 'user:setPasswordModal.changeTitle' : 'user:setPasswordModal.title')}

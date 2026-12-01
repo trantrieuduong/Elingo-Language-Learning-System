@@ -49,7 +49,7 @@ function Header({ onNavigate, currentPath }) {
         { key: 'lessons', label: t('lessons'), path: '/lessons', icon: 'menu_book' },
         { key: 'vocabulary', label: t('vocabulary'), path: '/decks', icon: 'style' },
         { key: 'review', label: t('review'), path: '/review', icon: 'replay' },
-        ...(user?.role === 'USER'
+        ...(user
           ? [{ key: 'myFlashcards', label: t('myFlashcards'), path: '/flashcards', icon: 'star' }]
           : []),
       ],

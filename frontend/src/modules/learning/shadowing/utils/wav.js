@@ -46,6 +46,6 @@ export function encodeWav(float32Samples, sampleRate = 16000) {
 
 function writeString(view, offset, string) {
   for (let i = 0; i < string.length; i++) {
-    view.setUint8(offset + i, string.charCodeAt(i));
+    view.setUint8(offset + i, string.codePointAt(i));
   }
 }

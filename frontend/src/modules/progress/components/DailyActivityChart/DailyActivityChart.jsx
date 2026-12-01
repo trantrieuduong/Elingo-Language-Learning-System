@@ -201,10 +201,11 @@ function DailyActivityChart({ data = [], selectedDays = 7, onDaysChange, isLoadi
                   : item.date;
 
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={item.date || idx}
                     className="progress-daily-bar-col"
-                    tabIndex={0}
+                    style={{ background: 'transparent', border: 'none', padding: 0 }}
                     aria-label={`${formattedDate}: ${value}`}
                     onMouseEnter={(e) => handleShowTooltip(e, item, formattedDate)}
                     onMouseLeave={() => setHoveredTooltip(null)}
@@ -220,7 +221,7 @@ function DailyActivityChart({ data = [], selectedDays = 7, onDaysChange, isLoadi
                       />
                     </div>
                     <span className="progress-daily-bar-label">{formattedDate}</span>
-                  </div>
+                  </button>
                 );
               })}
             </div>

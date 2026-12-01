@@ -25,11 +25,25 @@ function OptionsModal({ isOpen, title, options = [], onClose }) {
   return createPortal(
     <div
       className="app-modal-backdrop options-modal__overlay"
-      onClick={onClose} // NOSONAR
+      role="dialog"
+      aria-modal="true"
     >
-      <div // NOSONAR
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={onClose}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'transparent',
+          border: 'none',
+          padding: 0,
+          cursor: 'default',
+        }}
+      />
+      <div
         className="app-modal options-modal__container"
-        onClick={(event) => event.stopPropagation()}
+        style={{ position: 'relative', zIndex: 1 }}
       >
         <header className="app-modal__header options-modal__header">
           <h2 className="app-modal__title text-headline-sm">{title}</h2>

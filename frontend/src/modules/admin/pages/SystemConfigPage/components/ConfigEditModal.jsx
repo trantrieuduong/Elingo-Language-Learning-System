@@ -53,11 +53,16 @@ export default function ConfigEditModal({ config, onClose, onSuccess }) {
   };
 
   return (
-    <div className={styles.backdrop} onClick={onClose} // NOSONAR
-    >
+    <div className={styles.backdrop}>
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={onClose}
+        style={{ position: 'fixed', inset: 0, background: 'transparent', border: 'none', padding: 0, cursor: 'default' }}
+      />
       <div
         className={styles.modal}
-        onClick={(e) => e.stopPropagation()}
+        style={{ position: 'relative', zIndex: 1 }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"

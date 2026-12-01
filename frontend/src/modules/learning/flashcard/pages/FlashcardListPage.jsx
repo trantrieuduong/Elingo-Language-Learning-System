@@ -43,7 +43,6 @@ function FlashcardListPage({ onNavigate }) {
   }, [t]);
 
   const { user } = useAuth();
-  const isAllowedUser = Boolean(user && user.role !== 'ADMIN');
 
   // States danh sách flashcard
   const [cards, setCards] = useState([]);
@@ -75,13 +74,6 @@ function FlashcardListPage({ onNavigate }) {
     setToastMessage(message);
   };
 
-  // Chuyển hướng ADMIN về trang quản trị
-  useEffect(() => {
-    if (user?.role === 'ADMIN' && onNavigate) {
-      onNavigate('/admin');
-    }
-  }, [user, onNavigate]);
-
   // Debounce từ khóa tìm kiếm để tránh gọi API liên tục khi đang gõ
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -99,9 +91,7 @@ function FlashcardListPage({ onNavigate }) {
 
   // Fetch danh sách flashcard theo tab, từ khóa và trang hiện tại
   useEffect(() => {
-    if (!isAllowedUser) {
-      return undefined;
-    }
+    if (!user) return undefined;
 
     let isActive = true;
 
@@ -162,7 +152,7 @@ function FlashcardListPage({ onNavigate }) {
     return () => {
       isActive = false;
     };
-  }, [activeTab, page, debouncedQuery, refreshTrigger, isAllowedUser]);
+  }, [activeTab, page, debouncedQuery, refreshTrigger]);
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
@@ -217,7 +207,7 @@ function FlashcardListPage({ onNavigate }) {
     executeCardAction(card.id, () => toggleHideApi(card.id, false), 'flashcardList.unhideSuccess');
   };
 
-  if (!isAllowedUser) {
+  if (!user) {
     return null;
   }
 

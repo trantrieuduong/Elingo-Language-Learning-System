@@ -139,7 +139,9 @@ export default function PostModerationDetailModal({
                     {detail.medias.map((media, idx) => (
                       <div key={`${media.mediaUrl}-${idx}`} className={styles.mediaCard}>
                         {media.mediaType === 'VIDEO' ? (
-                          <video className={styles.mediaVideo} controls src={media.mediaUrl} />
+                          <video className={styles.mediaVideo} controls src={media.mediaUrl}>
+                            <track kind="captions" />
+                          </video>
                         ) : (
                           <a href={media.mediaUrl} target="_blank" rel="noopener noreferrer">
                             <img

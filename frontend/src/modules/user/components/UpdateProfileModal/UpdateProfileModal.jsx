@@ -220,7 +220,6 @@ function UpdateProfileModal({ isOpen, profile, onClose, onSuccess }) {
     <div className="app-modal-backdrop">
       <div
         className="app-modal update-profile-modal-container"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
       >
         <header className="update-profile-modal-header">
