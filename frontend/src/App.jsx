@@ -54,7 +54,6 @@ const PRIVATE_USER_PATHS = [
   '/community/my-posts',
   '/progress',
   '/gamification',
-  '/leaderboard',
   '/premium/my-subscription',
   '/profile',
   '/reports',
