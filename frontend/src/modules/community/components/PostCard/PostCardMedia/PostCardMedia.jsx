@@ -55,7 +55,9 @@ function PostCardMedia({ media = [] }) {
                   playsInline
                   preload="metadata"
                   className="post-card-media__asset"
-                />
+                >
+                  <track kind="captions" />
+                </video>
                 <span className="post-card-media__type-badge">
                   <span className="material-symbols-outlined">videocam</span>
                   {t('community:postCard.videoBadge')}

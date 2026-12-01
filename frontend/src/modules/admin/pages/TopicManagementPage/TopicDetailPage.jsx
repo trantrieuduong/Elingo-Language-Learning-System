@@ -28,13 +28,13 @@ import styles from './TopicDetailPage.module.css';
 
 const isUkLocale = (loc) => {
   if (!loc) return false;
-  const s = String(loc).toLowerCase().replace(/_/g, '-');
+  const s = String(loc).toLowerCase().replaceAll('_', '-');
   return s === 'en-uk' || s === 'uk' || s.endsWith('-uk');
 };
 
 const isUsLocale = (loc) => {
   if (!loc) return false;
-  const s = String(loc).toLowerCase().replace(/_/g, '-');
+  const s = String(loc).toLowerCase().replaceAll('_', '-');
   return s === 'en-us' || s === 'us' || s.endsWith('-us');
 };
 

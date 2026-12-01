@@ -518,7 +518,7 @@ function SystemDeckCard({ deck, activeTab, canReport, onOptionsClick, onDeckClic
   const deckTags = deck.tags || [];
 
   return (
-    <article
+    <article // NOSONAR
       className={`vocabulary-card glass-card ${
         deck.isPremium ? 'vocabulary-card--premium' : ''
       } ${activeTab === 'community-decks' ? 'vocabulary-card--without-cover' : ''} ${

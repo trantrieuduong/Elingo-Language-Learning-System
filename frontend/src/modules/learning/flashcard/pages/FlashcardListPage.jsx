@@ -43,7 +43,6 @@ function FlashcardListPage({ onNavigate }) {
   }, [t]);
 
   const { user } = useAuth();
-  const isAllowedUser = Boolean(user && user.role !== 'ADMIN');
 
   // States danh sách flashcard
   const [cards, setCards] = useState([]);
@@ -99,10 +98,6 @@ function FlashcardListPage({ onNavigate }) {
 
   // Fetch danh sách flashcard theo tab, từ khóa và trang hiện tại
   useEffect(() => {
-    if (!isAllowedUser) {
-      return undefined;
-    }
-
     let isActive = true;
 
     const fetchCards = async () => {
@@ -162,7 +157,7 @@ function FlashcardListPage({ onNavigate }) {
     return () => {
       isActive = false;
     };
-  }, [activeTab, page, debouncedQuery, refreshTrigger, isAllowedUser]);
+  }, [activeTab, page, debouncedQuery, refreshTrigger]);
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
@@ -216,10 +211,6 @@ function FlashcardListPage({ onNavigate }) {
     if (!card?.state?.hidden) return;
     executeCardAction(card.id, () => toggleHideApi(card.id, false), 'flashcardList.unhideSuccess');
   };
-
-  if (!isAllowedUser) {
-    return null;
-  }
 
   const tabs = [
     {

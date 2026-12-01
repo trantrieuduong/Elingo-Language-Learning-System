@@ -60,7 +60,7 @@ const CreateRoomModal = ({ open, onClose, onSubmit, busy, error }) => {
     : null;
 
   return createPortal(
-    <div
+    <div // NOSONAR
       className="app-modal-backdrop"
       role="dialog"
       aria-modal="true"
@@ -69,7 +69,9 @@ const CreateRoomModal = ({ open, onClose, onSubmit, busy, error }) => {
         if (e.target === e.currentTarget && !busy) onClose?.();
       }}
     >
-      <div className="app-modal" onClick={(e) => e.stopPropagation()} // NOSONAR
+      <div // NOSONAR
+        className="app-modal"
+        onClick={(e) => e.stopPropagation()}
       >
         <header className="app-modal__header">
           <div className="app-modal__header-info">

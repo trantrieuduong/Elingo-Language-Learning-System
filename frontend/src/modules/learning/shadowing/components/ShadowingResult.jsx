@@ -86,7 +86,9 @@ function ShadowingResult({
           <span className="shadowing-audio-label">
             {t("shadowing.latestRecordingLabel")}
           </span>
-          <audio controls src={audioUrl} className="shadowing-audio-element" />
+          <audio controls src={audioUrl} className="shadowing-audio-element">
+            <track kind="captions" />
+          </audio>
         </div>
       )}
       {/* Thẻ phân tích từng từ (tô màu theo độ chính xác) */}

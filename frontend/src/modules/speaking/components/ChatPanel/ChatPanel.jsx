@@ -130,7 +130,6 @@ const ChatPanel = ({
   return (
     <aside
       className="speaking-chat-panel"
-      role="complementary"
       aria-label={t('chat.title')}
     >
       <header className="speaking-chat-header">

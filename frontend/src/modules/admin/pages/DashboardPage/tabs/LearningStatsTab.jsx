@@ -103,14 +103,13 @@ export default function LearningStatsTab({ filter, reloadKey, onNavigate }) {
         render: (val, record) => (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {record.coverImageUrl ? (
-              <img
-                src={record.coverImageUrl}
-                alt={val}
+              <button
+                type="button"
                 style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 'var(--adm-radius-sm)',
-                  objectFit: 'cover',
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 0,
+                  display: 'inline-flex',
                   cursor: onNavigate ? 'pointer' : 'default',
                 }}
                 onClick={() => {
@@ -118,7 +117,18 @@ export default function LearningStatsTab({ filter, reloadKey, onNavigate }) {
                     onNavigate(`/admin/decks/${record.deckId}`);
                   }
                 }}
-              />
+              >
+                <img
+                  src={record.coverImageUrl}
+                  alt={val}
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 'var(--adm-radius-sm)',
+                    objectFit: 'cover',
+                  }}
+                />
+              </button>
             ) : (
               <div // NOSONAR
                 style={{

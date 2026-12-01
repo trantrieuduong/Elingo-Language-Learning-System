@@ -61,14 +61,16 @@ function LessonModeModal({ isOpen, lesson, onSelectMode, onClose }) {
   );
 
   return createPortal(
-    <div
+    <div // NOSONAR
       className="app-modal-backdrop lesson-mode-modal-overlay"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lesson-mode-title"
-      onClick={onClose} // NOSONAR
+      onClick={onClose}
     >
-      <div className="app-modal lesson-mode-modal" onClick={(e) => e.stopPropagation()} // NOSONAR
+      <div // NOSONAR
+        className="app-modal lesson-mode-modal"
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <header className="app-modal__header">

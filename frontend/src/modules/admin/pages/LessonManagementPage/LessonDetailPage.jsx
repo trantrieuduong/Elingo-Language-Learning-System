@@ -495,16 +495,19 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
 
       {/* Delete Single Segment Modal */}
       {deleteModal.isOpen && (
-        <div // NOSONAR
-          className={styles.modalBackdrop}
-          onClick={() =>
-            !deleteModal.submitting &&
-            setDeleteModal({ isOpen: false, segment: null, submitting: false, error: null })
-          }
-        >
+        <div className={styles.modalBackdrop}>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() =>
+              !deleteModal.submitting &&
+              setDeleteModal({ isOpen: false, segment: null, submitting: false, error: null })
+            }
+            style={{ position: 'fixed', inset: 0, background: 'transparent', border: 'none', padding: 0, cursor: 'default' }}
+          />
           <div
             className={styles.modalCard}
-            onClick={(e) => e.stopPropagation()}
+            style={{ position: 'relative', zIndex: 1 }}
             role="dialog"
             aria-modal="true"
           >
@@ -552,16 +555,19 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
 
       {/* Bulk Delete Segments Modal */}
       {bulkDeleteModal.isOpen && (
-        <div // NOSONAR
-          className={styles.modalBackdrop}
-          onClick={() =>
-            !bulkDeleteModal.submitting &&
-            setBulkDeleteModal({ isOpen: false, submitting: false, error: null })
-          }
-        >
+        <div className={styles.modalBackdrop}>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() =>
+              !bulkDeleteModal.submitting &&
+              setBulkDeleteModal({ isOpen: false, submitting: false, error: null })
+            }
+            style={{ position: 'fixed', inset: 0, background: 'transparent', border: 'none', padding: 0, cursor: 'default' }}
+          />
           <div
             className={styles.modalCard}
-            onClick={(e) => e.stopPropagation()}
+            style={{ position: 'relative', zIndex: 1 }}
             role="dialog"
             aria-modal="true"
           >
@@ -613,13 +619,16 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
 
       {/* Discard Unsaved Changes Modal */}
       {discardModal.isOpen && (
-        <div // NOSONAR
-          className={styles.modalBackdrop}
-          onClick={() => setDiscardModal({ isOpen: false, action: null })}
-        >
+        <div className={styles.modalBackdrop}>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => setDiscardModal({ isOpen: false, action: null })}
+            style={{ position: 'fixed', inset: 0, background: 'transparent', border: 'none', padding: 0, cursor: 'default' }}
+          />
           <div
             className={styles.modalCard}
-            onClick={(e) => e.stopPropagation()}
+            style={{ position: 'relative', zIndex: 1 }}
             role="dialog"
             aria-modal="true"
           >

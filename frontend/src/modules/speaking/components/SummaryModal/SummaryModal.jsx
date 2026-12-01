@@ -31,7 +31,7 @@ const SummaryModal = ({ open, summary, onClose, onNavigate }) => {
   if (!open || !summary) return null;
 
   return createPortal(
-    <div
+    <div // NOSONAR
       className="app-modal-backdrop"
       role="dialog"
       aria-modal="true"

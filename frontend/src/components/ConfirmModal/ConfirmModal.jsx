@@ -35,11 +35,24 @@ function ConfirmModal({
     <div
       className="app-modal-backdrop"
       role="dialog"
-      onClick={() => !isLoading && onCancel?.()} // NOSONAR
+      aria-modal="true"
     >
-      <div // NOSONAR
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={() => !isLoading && onCancel?.()}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'transparent',
+          border: 'none',
+          padding: 0,
+          cursor: 'default',
+        }}
+      />
+      <div
         className="app-modal confirm-modal-container"
-        onClick={(event) => event.stopPropagation()}
+        style={{ position: 'relative', zIndex: 1 }}
       >
         <h2 id="confirm-modal-title" className="confirm-modal-title text-headline-sm">
           {title}
