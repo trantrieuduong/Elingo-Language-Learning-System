@@ -1,5 +1,5 @@
 .speaking-chat-panel {
-  position: static;
+  position: relative;
   width: 100%;
   max-width: none;
   height: 100%;
