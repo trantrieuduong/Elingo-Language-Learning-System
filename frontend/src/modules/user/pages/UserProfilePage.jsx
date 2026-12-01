@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EmptyState from '../../../components/EmptyState/EmptyState';
 import PageLoading from '../../../components/PageLoading/PageLoading';
 import OptionsMenu from '../../../components/OptionsMenu/OptionsMenu';
 import OptionsModal from '../../../components/OptionsModal/OptionsModal';
+import Toast from '../../../components/Toast/Toast';
 import ReportModal from '../../report/components/ReportModal/ReportModal';
 import { useReportModal } from '../../report/hooks/useReportModal';
 import ProfilePosts from '../components/ProfilePosts/ProfilePosts';
@@ -12,12 +13,14 @@ import { getUserByIdApi } from '../profileApi';
 import './UserProfilePage.css';
 
 function UserProfilePage({ userId, onNavigate }) {
-  const { t } = useTranslation(['user', 'common']);
+  const { t } = useTranslation(['user', 'common', 'report']);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isNotFound, setIsNotFound] = useState(false);
   const [isOptionOpen, setIsOptionOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const handleToastDismiss = useCallback(() => setToastMessage(''), []);
   const { isReportOpen, targetType, targetId, targetLabel, openReport, closeReport } =
     useReportModal();
 
@@ -134,7 +137,10 @@ function UserProfilePage({ userId, onNavigate }) {
         targetId={targetId}
         targetLabel={targetLabel}
         onClose={closeReport}
+        onSuccess={() => setToastMessage(t('report:successMessage'))}
       />
+
+      <Toast message={toastMessage} variant="success" onDismiss={handleToastDismiss} />
     </main>
   );
 }

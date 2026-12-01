@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { formatDuration } from '../../utils/formatDuration';
+import '../../../../components/ModalBase/ModalBase.css';
 import '../CreateRoomModal/CreateRoomModal.css';
 import './SummaryModal.css';
 
@@ -30,8 +31,8 @@ const SummaryModal = ({ open, summary, onClose, onNavigate }) => {
   if (!open || !summary) return null;
 
   return createPortal(
-    <div
-      className="speaking-modal-backdrop"
+    <div // NOSONAR
+      className="app-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="speaking-summary-title"
@@ -40,22 +41,22 @@ const SummaryModal = ({ open, summary, onClose, onNavigate }) => {
       }}
     >
       <section // NOSONAR
-        className="speaking-modal glass-capsule"
+        className="app-modal"
         onClick={(event) => event.stopPropagation()}
       >
-        <header className="speaking-modal__header">
-          <div className="speaking-modal__header-info">
-            <span className="material-symbols-outlined speaking-modal__header-icon">
+        <header className="app-modal__header">
+          <div className="app-modal__header-info">
+            <span className="material-symbols-outlined app-modal__header-icon">
               celebration
             </span>
-            <h2 id="speaking-summary-title" className="text-headline-sm">
+            <h2 id="speaking-summary-title" className="app-modal__title text-headline-sm">
               {t('room.summary.title')}
             </h2>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
-            className="btn-icon speaking-modal__close"
+            className="btn-icon app-modal__close"
             onClick={onClose}
             aria-label={t('room.summary.toLobby')}
           >
@@ -81,7 +82,7 @@ const SummaryModal = ({ open, summary, onClose, onNavigate }) => {
             </span>
           </div>
         </div>
-        <footer className="speaking-modal__actions">
+        <footer className="app-modal__actions summary-modal__actions">
           <button
             type="button"
             className="btn-secondary speaking-modal__cancel-btn"

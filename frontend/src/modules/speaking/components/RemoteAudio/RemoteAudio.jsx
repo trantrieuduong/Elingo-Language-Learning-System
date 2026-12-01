@@ -13,7 +13,11 @@ const RemoteAudio = ({ stream, onAutoplayBlocked }) => {
     };
   }, [stream, onAutoplayBlocked]);
 
-  return <audio ref={ref} autoPlay playsInline />;
+  return (
+    <audio ref={ref} autoPlay playsInline> {/* NOSONAR */}
+      <track kind="captions" />
+    </audio>
+  );
 };
 
 export default RemoteAudio;

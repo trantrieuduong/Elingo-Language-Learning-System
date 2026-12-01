@@ -44,7 +44,9 @@ function MediaLightbox({ media, initialIndex, onClose }) {
           autoPlay
           playsInline
           preload="auto"
-        />
+        >
+          <track kind="captions" />
+        </video>
       ) : (
         <img
           key={currentIndex}

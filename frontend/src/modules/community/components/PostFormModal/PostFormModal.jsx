@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Input from '../../../../components/Input/Input';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
 import { uploadFileForVerification } from '../../../../services/uploadFile';
+import '../../../../components/ModalBase/ModalBase.css';
 import './PostFormModal.css';
 
 const TITLE_MAX_LENGTH = 255;
@@ -253,11 +254,11 @@ function PostFormModal({
   };
 
   return createPortal(
-    <div className="post-form-modal__overlay" role="dialog">
-      <div className="post-form-modal__container" onClick={(e) => e.stopPropagation()} // NOSONAR
+    <div className="app-modal-backdrop post-form-modal__overlay" role="dialog">
+      <div className="app-modal post-form-modal__container" onClick={(e) => e.stopPropagation()} // NOSONAR
       >
         {/* Header Modal */}
-        <header className="post-form-modal__header">
+        <header className="app-modal__header">
           <div className="post-form-modal__header-info">
             <div className="post-form-modal__icon-badge glass-thumb">
               <span className="material-symbols-outlined">post_add</span>
@@ -282,7 +283,7 @@ function PostFormModal({
             type="button"
             disabled={isFormBusy}
             onClick={handleClose}
-            className="btn-icon post-form-modal__close-btn"
+            className="btn-icon app-modal__close"
           >
             <span className="material-symbols-outlined">close</span>
           </button>

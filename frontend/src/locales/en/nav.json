@@ -1,5 +1,4 @@
 {
-  "home": "Home",
   "features": "Features",
   "learning": "Learning",
   "community": "Community",
@@ -13,6 +12,7 @@
   "lessons": "Lessons",
   "vocabulary": "Vocabulary",
   "review": "Review",
+  "myFlashcards": "My flashcards",
   "feed": "Feed",
   "postGroups": "Post groups",
   "myPosts": "My Posts",

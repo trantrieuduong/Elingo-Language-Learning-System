@@ -17,6 +17,7 @@ export default function UserDetailModal({
   onClose,
   onOpenLock,
   onOpenUnlock,
+  onOpenResetPassword,
   canModify = true,
 }) {
   const { t } = useTranslation('admin');
@@ -29,11 +30,16 @@ export default function UserDetailModal({
   };
 
   return (
-    <div className={styles.backdrop} onClick={onClose} // NOSONAR
-    >
+    <div className={styles.backdrop}>
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={onClose}
+        style={{ position: 'fixed', inset: 0, background: 'transparent', border: 'none', padding: 0, cursor: 'default' }}
+      />
       <div
         className={styles.modal}
-        onClick={(e) => e.stopPropagation()}
+        style={{ position: 'relative', zIndex: 1 }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="user-detail-modal-title"
@@ -217,6 +223,19 @@ export default function UserDetailModal({
         {/* Footer */}
         <div className={styles.footer}>
           <div className={styles.footerLeft}>
+            {canModify && user.isActive && onOpenResetPassword && (
+              <button
+                type="button"
+                className={styles.resetPasswordActionBtn}
+                onClick={() => {
+                  onClose();
+                  onOpenResetPassword(user);
+                }}
+              >
+                <KeyIcon size={14} />
+                <span>{t('users.detailModal.resetPasswordAction')}</span>
+              </button>
+            )}
             {canModify && user.isActive && (
               <button
                 type="button"
@@ -274,5 +293,6 @@ UserDetailModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   onOpenLock: PropTypes.func.isRequired,
   onOpenUnlock: PropTypes.func.isRequired,
+  onOpenResetPassword: PropTypes.func,
   canModify: PropTypes.bool,
 };

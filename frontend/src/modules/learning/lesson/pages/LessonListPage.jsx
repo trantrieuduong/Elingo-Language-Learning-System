@@ -15,6 +15,9 @@ import ReportModal from '../../../report/components/ReportModal/ReportModal';
 import { useReportModal } from '../../../report/hooks/useReportModal';
 import './LessonListPage.css';
 
+const MAX_CEFR_FILTER_COUNT = 6;
+const MAX_TAG_FILTER_COUNT = 10;
+
 // ── Helper Functions ──
 function normalizeApiResponse(response, key = 'data') {
   const data = response?.[key] || response;
@@ -254,6 +257,14 @@ function LessonListPage({ onNavigate }) {
     ];
   }, [targetLessonForOptions, user, t, openReport]);
 
+  const handleFilterLimitExceeded = useCallback(
+    (type, max) => {
+      const key = type === 'cefr' ? 'common:filter.maxCefr' : 'common:filter.maxTags';
+      showToast(t(key, { max }), 'error');
+    },
+    [showToast, t]
+  );
+
   const hasLessons = lessons.length > 0;
 
   return (
@@ -273,6 +284,9 @@ function LessonListPage({ onNavigate }) {
         onTagChange={setSelectedTagIds}
         hasActiveFilters={isFiltering}
         onClearFilters={handleClearFilters}
+        maxCefrCount={MAX_CEFR_FILTER_COUNT}
+        maxTagCount={MAX_TAG_FILTER_COUNT}
+        onFilterLimitExceeded={handleFilterLimitExceeded}
       />
 
       {/* Nội dung danh sách bài học */}

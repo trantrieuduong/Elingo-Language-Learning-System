@@ -2,10 +2,10 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { AdminErrorState, AdminSkeletonCard } from '../../components/Feedback/AdminFeedback';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import {
   ArrowLeftIcon,
   BookOpenIcon,
-  CheckCircleIcon,
   CloseIcon,
   CrownIcon,
   EditIcon,
@@ -104,12 +104,6 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
       })
       .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (!toastMessage) return undefined;
-    const timer = setTimeout(() => setToastMessage(null), 4000);
-    return () => clearTimeout(timer);
-  }, [toastMessage]);
 
   // Đồng bộ phát -> chọn đoạn (300ms)
   useEffect(() => {
@@ -320,20 +314,7 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
 
   return (
     <div className={styles.pageContainer}>
-      {toastMessage && (
-        <div className={styles.toast} role="status">
-          <CheckCircleIcon size={16} className={styles.toastIcon} />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className={styles.toastCloseBtn}
-            onClick={() => setToastMessage(null)}
-            aria-label={t('common.close')}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <AdminToast message={toastMessage} onClose={() => setToastMessage(null)} />
 
       {/* Header */}
       <div className={styles.pageHeader}>
@@ -514,16 +495,19 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
 
       {/* Delete Single Segment Modal */}
       {deleteModal.isOpen && (
-        <div // NOSONAR
-          className={styles.modalBackdrop}
-          onClick={() =>
-            !deleteModal.submitting &&
-            setDeleteModal({ isOpen: false, segment: null, submitting: false, error: null })
-          }
-        >
+        <div className={styles.modalBackdrop}>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() =>
+              !deleteModal.submitting &&
+              setDeleteModal({ isOpen: false, segment: null, submitting: false, error: null })
+            }
+            style={{ position: 'fixed', inset: 0, background: 'transparent', border: 'none', padding: 0, cursor: 'default' }}
+          />
           <div
             className={styles.modalCard}
-            onClick={(e) => e.stopPropagation()}
+            style={{ position: 'relative', zIndex: 1 }}
             role="dialog"
             aria-modal="true"
           >
@@ -571,16 +555,19 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
 
       {/* Bulk Delete Segments Modal */}
       {bulkDeleteModal.isOpen && (
-        <div // NOSONAR
-          className={styles.modalBackdrop}
-          onClick={() =>
-            !bulkDeleteModal.submitting &&
-            setBulkDeleteModal({ isOpen: false, submitting: false, error: null })
-          }
-        >
+        <div className={styles.modalBackdrop}>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() =>
+              !bulkDeleteModal.submitting &&
+              setBulkDeleteModal({ isOpen: false, submitting: false, error: null })
+            }
+            style={{ position: 'fixed', inset: 0, background: 'transparent', border: 'none', padding: 0, cursor: 'default' }}
+          />
           <div
             className={styles.modalCard}
-            onClick={(e) => e.stopPropagation()}
+            style={{ position: 'relative', zIndex: 1 }}
             role="dialog"
             aria-modal="true"
           >
@@ -632,13 +619,16 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
 
       {/* Discard Unsaved Changes Modal */}
       {discardModal.isOpen && (
-        <div // NOSONAR
-          className={styles.modalBackdrop}
-          onClick={() => setDiscardModal({ isOpen: false, action: null })}
-        >
+        <div className={styles.modalBackdrop}>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => setDiscardModal({ isOpen: false, action: null })}
+            style={{ position: 'fixed', inset: 0, background: 'transparent', border: 'none', padding: 0, cursor: 'default' }}
+          />
           <div
             className={styles.modalCard}
-            onClick={(e) => e.stopPropagation()}
+            style={{ position: 'relative', zIndex: 1 }}
             role="dialog"
             aria-modal="true"
           >

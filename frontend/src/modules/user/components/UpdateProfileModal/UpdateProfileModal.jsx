@@ -12,6 +12,7 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_FILE_SIZE,
 } from '../../../../constants/fileTypes';
+import '../../../../components/ModalBase/ModalBase.css';
 import './UpdateProfileModal.css';
 
 const USERNAME_REGEX = /^[a-zA-Z0-9]{3,15}$/;
@@ -216,10 +217,9 @@ function UpdateProfileModal({ isOpen, profile, onClose, onSuccess }) {
   const currentAvatarSrc = avatarPreviewUrl || getFallbackAvatarUrl(profile.fullName);
 
   return createPortal(
-    <div className="update-profile-modal-overlay">
+    <div className="app-modal-backdrop">
       <div
-        className="update-profile-modal-container glass-modal"
-        onClick={(e) => e.stopPropagation()}
+        className="app-modal update-profile-modal-container"
         role="dialog"
       >
         <header className="update-profile-modal-header">

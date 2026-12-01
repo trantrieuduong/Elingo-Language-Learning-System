@@ -1,0 +1,35 @@
+# WebSocket Log - Phần D (2 Tab qa0001, Logout/Login qapremium, B.2 Premium, Auto-Reconnect)
+# (Đã che JWT và token Vite)
+[open_attempt] ws://localhost:8080/api/v1/ws
+[open] ws://localhost:8080/api/v1/ws
+[out] CONNECT\nAuthorization:Bearer ***JWT***\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\u0000
+[in] CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:92\n\n\u0000
+[out] SUBSCRIBE id:sub-0 /user/queue/xp-event
+[out] SUBSCRIBE id:sub-1 /user/queue/errors
+[out] SUBSCRIBE id:sub-2 /user/queue/notifications
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861774414}
+# --- Logout qa0001 ---
+[out] UNSUBSCRIBE id:sub-2
+[out] DISCONNECT receipt:close-3
+[in] RECEIPT receipt-id:close-3
+[close] code=1000 reason=
+# --- Login qapremium (user-name:93) ---
+[open_attempt] ws://localhost:8080/api/v1/ws
+[open] ws://localhost:8080/api/v1/ws
+[out] CONNECT\nAuthorization:Bearer ***JWT***\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\u0000
+[in] CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:93\n\n\u0000
+[out] SUBSCRIBE id:sub-0 /user/queue/xp-event
+[out] SUBSCRIBE id:sub-1 /user/queue/errors
+[out] SUBSCRIBE id:sub-2 /user/queue/notifications
+# --- qapremium học thẻ đầu tiên trên bộ Cao cấp Vietnamese Lunar New Year Vocabulary ---
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":5},"timestamp":1795861862277}
+[in] MESSAGE /user/queue/xp-event (sub-0) {"event":"xp:gained","data":{"xpGained":2},"timestamp":1795861862313}
+# --- Ngắt kết nối & Auto-Reconnect (~3018ms) ---
+[close] code=1000 reason=
+[open_attempt] ws://localhost:8080/api/v1/ws
+[open] ws://localhost:8080/api/v1/ws
+[out] CONNECT\nAuthorization:Bearer ***JWT***\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\u0000
+[in] CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:93\n\n\u0000
+[out] SUBSCRIBE id:sub-0 /user/queue/xp-event
+[out] SUBSCRIBE id:sub-1 /user/queue/errors
+[out] SUBSCRIBE id:sub-2 /user/queue/notifications

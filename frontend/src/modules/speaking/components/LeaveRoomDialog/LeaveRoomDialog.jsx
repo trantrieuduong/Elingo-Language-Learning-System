@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
 import SpeakingAvatar from '../SpeakingAvatar/SpeakingAvatar';
+import '../../../../components/ModalBase/ModalBase.css';
 import './LeaveRoomDialog.css';
 
 const LeaveRoomDialog = ({
@@ -63,8 +64,8 @@ const LeaveRoomDialog = ({
     : null;
 
   return createPortal(
-    <div
-      className="speaking-modal-backdrop"
+    <div // NOSONAR
+      className="app-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="leave-room-title"
@@ -72,25 +73,27 @@ const LeaveRoomDialog = ({
         if (e.target === e.currentTarget && !busy) onClose?.();
       }}
     >
-      <div className="speaking-modal glass-capsule" onClick={(e) => e.stopPropagation()} // NOSONAR
+      <div // NOSONAR
+        className="app-modal"
+        onClick={(e) => e.stopPropagation()}
       >
-        <header className="speaking-modal__header">
-          <div className="speaking-modal__header-info">
-            <span className="material-symbols-outlined speaking-modal__header-icon speaking-leave-modal__icon">
+        <header className="app-modal__header">
+          <div className="app-modal__header-info">
+            <span className="material-symbols-outlined app-modal__header-icon speaking-leave-modal__icon">
               logout
             </span>
             <div>
-              <h2 id="leave-room-title" className="text-headline-sm">
+              <h2 id="leave-room-title" className="app-modal__title text-headline-sm">
                 {t('room.leaveDialog.title')}
               </h2>
-              <p className="speaking-modal__header-subtitle text-body-sm">
+              <p className="app-modal__subtitle text-body-sm">
                 {t('room.leaveDialog.transferTitle')}
               </p>
             </div>
           </div>
           <button
             type="button"
-            className="btn-icon speaking-modal__close"
+            className="btn-icon app-modal__close"
             onClick={onClose}
             disabled={busy}
             aria-label={t('room.leaveDialog.cancel')}
@@ -181,7 +184,7 @@ const LeaveRoomDialog = ({
           </section>
         </div>
 
-        <footer className="speaking-modal__actions">
+        <footer className="app-modal__actions">
           <button
             type="button"
             className="btn-secondary"

@@ -6,6 +6,7 @@
 
 .gamification-levels__banner {
   padding: var(--spacing-xl);
+  border-radius: var(--radius-card);
   display: flex;
   align-items: center;
   justify-content: space-between;

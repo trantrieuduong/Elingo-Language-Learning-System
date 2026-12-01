@@ -10,6 +10,7 @@ public enum AdminAuditAction {
     USER_LOCK,
     USER_UNLOCK,
     USER_ROLE_CHANGE,
+    USER_PASSWORD_RESET,
 
     // Nội dung học tập
     SYSTEM_DECK_PUBLISH,
@@ -67,5 +68,6 @@ public enum AdminAuditAction {
     LEVEL_DELETE,
     BADGE_CREATE,
     BADGE_UPDATE,
-    BADGE_DELETE
+    BADGE_DELETE,
+    USER_XP_ADJUST
 }

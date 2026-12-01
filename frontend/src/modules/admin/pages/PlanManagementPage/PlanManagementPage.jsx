@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import {
   CrownIcon,
   RefreshIcon,
@@ -63,12 +64,6 @@ export default function PlanManagementPage({ onNavigate: _onNavigate }) {
   const showToast = useCallback((msg) => {
     setToastMessage(msg);
   }, []);
-
-  useEffect(() => {
-    if (!toastMessage) return undefined;
-    const timer = setTimeout(() => setToastMessage(null), 3500);
-    return () => clearTimeout(timer);
-  }, [toastMessage]);
 
   const loadPlans = useCallback(async (isManualRefresh = false) => {
     try {
@@ -246,20 +241,11 @@ export default function PlanManagementPage({ onNavigate: _onNavigate }) {
 
   return (
     <div className={styles.pageContainer}>
-      {toastMessage && (
-        <div className={styles.toast} role="status" aria-live="polite">
-          <CheckCircleIcon size={16} className={styles.toastIcon} />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className={styles.toastCloseBtn}
-            onClick={() => setToastMessage(null)}
-            aria-label={t('common.close')}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <AdminToast
+        message={toastMessage}
+        duration={3500}
+        onClose={() => setToastMessage(null)}
+      />
 
       {/* Header */}
       <div className={styles.pageHeader}>

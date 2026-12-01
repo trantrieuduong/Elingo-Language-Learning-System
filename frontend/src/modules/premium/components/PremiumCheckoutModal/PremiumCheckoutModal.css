@@ -1,27 +1,8 @@
-/* PremiumCheckoutModal.css — Frosted Glass Minimalist Style */
-
-.premium-checkout-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-md);
-  background-color: var(--color-modal-overlay);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: fadeIn 0.2s ease-out;
-}
-
-.premium-checkout-modal-container {
-  width: 100%;
-  max-width: 780px;
+.app-modal.premium-checkout-modal-container {
+  width: min(100%, 780px);
   max-height: 90vh;
-  overflow-y: auto;
-  border-radius: var(--radius-card-lg);
-  padding: var(--spacing-xl) var(--spacing-xl);
   position: relative;
+  gap: 0;
 }
 
 .premium-checkout-modal__header {

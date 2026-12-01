@@ -94,10 +94,10 @@ function FlashcardReviewPage({ onNavigate }) {
    * Xử lý lỗi chung khi tương tác với flashcard (Review, Star, Hide).
    */
   const handleCardActionError = (err) => {
-    const errorCode = err.response?.data?.code;
+    const errorCode = err?.response?.data?.code;
     const mappedMessage = errorCode && t(`api:error.${errorCode}`, { defaultValue: '' });
     const errorMessage =
-      mappedMessage || err.response?.data?.message || t('api:common.UNKNOWN_ERROR');
+      mappedMessage || err?.response?.data?.message || t('api:common.UNKNOWN_ERROR');
 
     if (errorCode === 'PREMIUM_REQUIRED') {
       setError({
@@ -133,6 +133,7 @@ function FlashcardReviewPage({ onNavigate }) {
         setReviewCards((prev) => prev.slice(1));
       } else {
         console.error('Đánh giá thẻ không thành công:', res);
+        setToastMessage(res?.message || t('api:common.UNKNOWN_ERROR'));
       }
     } catch (err) {
       console.error(`Lỗi khi gửi đánh giá SRS thẻ ID ${cardId} (${gradeLabel}):`, err);
@@ -173,6 +174,7 @@ function FlashcardReviewPage({ onNavigate }) {
         });
       } else {
         console.error('Đổi trạng thái gắn sao không thành công:', res);
+        setToastMessage(res?.message || t('api:common.UNKNOWN_ERROR'));
       }
     } catch (err) {
       console.error(`Lỗi khi đổi trạng thái gắn sao thẻ ID ${cardId}:`, err);
@@ -199,6 +201,7 @@ function FlashcardReviewPage({ onNavigate }) {
         setReviewCards((prev) => prev.slice(1));
       } else {
         console.error('Ẩn thẻ không thành công:', res);
+        setToastMessage(res?.message || t('api:common.UNKNOWN_ERROR'));
       }
     } catch (err) {
       console.error(`Lỗi khi ẩn thẻ ID ${cardId}:`, err);

@@ -1,5 +1,6 @@
 package com.elingo.user.service.impl;
 
+import com.elingo.auth.service.TokenInvalidationService;
 import com.elingo.user.dto.projection.NewUserStats;
 import com.elingo.user.dto.request.AdminUserSearchRequest;
 import com.elingo.user.dto.response.AdminUserResponse;
@@ -37,6 +38,7 @@ import com.elingo.file.util.FileKey;
 import org.springframework.util.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.List;
@@ -45,12 +47,16 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j(topic = "USER-SERVICE")
 public class UserServiceImpl implements UserService {
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
     private final OtpService otpService;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final ApplicationEventPublisher publisher;
+    private final TokenInvalidationService tokenInvalidationService;
+    
     @Override
     @Transactional
     public void changePassword(Long userId, ChangePasswordRequest request) {
@@ -278,6 +284,64 @@ public class UserServiceImpl implements UserService {
         log.info("User unlocked targetUserId={}", userId);
 
         return userMapper.toAdminUserResponse(user);
+    }
+
+    @Override
+    @Transactional
+    public AdminUserResponse resetPasswordByAdmin(Long adminId, Long userId) {
+        if (adminId != null && adminId.equals(userId)) {
+            throw new AppException(AppError.CANNOT_MODIFY_SELF);
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
+
+        if (Role.ADMIN.equals(user.getRole())) {
+            throw new AppException(AppError.CANNOT_MODIFY_ADMIN);
+        }
+
+        if (Boolean.FALSE.equals(user.getIsActive())) {
+            throw new AppException(AppError.USER_INACTIVE);
+        }
+
+        String temporaryPassword = generateTemporaryPassword();
+        user.setPasswordHash(passwordEncoder.encode(temporaryPassword));
+        user.setPasswordChangedAt(LocalDateTime.now());
+        tokenInvalidationService.invalidateAllUserTokens(user.getId(), "ADMIN_PASSWORD_RESET");
+
+        emailService.sendAdminResetPasswordEmail(user.getEmail(), user.getUsername(), temporaryPassword);
+
+        log.info("Password reset by admin targetUserId={}", userId);
+
+        return userMapper.toAdminUserResponse(user);
+    }
+
+    private String generateTemporaryPassword() {
+        final String upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        final String lower = "abcdefghijklmnopqrstuvwxyz";
+        final String digits = "0123456789";
+        final String specials = "@#$%^&+=!";
+        final String all = upper + lower + digits + specials;
+        final int length = 12;
+
+        char[] password = new char[length];
+        password[0] = upper.charAt(SECURE_RANDOM.nextInt(upper.length()));
+        password[1] = lower.charAt(SECURE_RANDOM.nextInt(lower.length()));
+        password[2] = digits.charAt(SECURE_RANDOM.nextInt(digits.length()));
+        password[3] = specials.charAt(SECURE_RANDOM.nextInt(specials.length()));
+
+        for (int i = 4; i < length; i++) {
+            password[i] = all.charAt(SECURE_RANDOM.nextInt(all.length()));
+        }
+
+        for (int i = length - 1; i > 0; i--) {
+            int j = SECURE_RANDOM.nextInt(i + 1);
+            char tmp = password[i];
+            password[i] = password[j];
+            password[j] = tmp;
+        }
+
+        return new String(password);
     }
 
     private boolean validateUsernameChange(User user, String newUsername, Long userId) {

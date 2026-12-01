@@ -27,24 +27,32 @@ public class JwtServiceImpl implements JwtService {
 
     @Override
     public String generateAccessToken(String userId, String authorities) {
+        long nowMillis = System.currentTimeMillis();
         Map<String, Object> claims = new HashMap<>();
 
         claims.put("roles", authorities);
         claims.put("token_type", "ACCESS");
+        claims.put("iat_ms", nowMillis);
 
         long liveTime = accessTokenTime * 60 * 1000L;
 
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(userId)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + liveTime))
+                .setIssuedAt(new Date(nowMillis))
+                .setExpiration(new Date(nowMillis + liveTime))
                 .signWith(SignatureAlgorithm.HS256, getSignerKey())
                 .compact();
     }
 
     @Override
     public String generateRefreshToken(String userId) {
+        return generateRefreshToken(userId, UUID.randomUUID().toString());
+    }
+
+    @Override
+    public String generateRefreshToken(String userId, String tokenId) {
+        long nowMillis = System.currentTimeMillis();
         Map<String, Object> claims = new HashMap<>();
 
         claims.put("token_type", "REFRESH");
@@ -54,9 +62,9 @@ public class JwtServiceImpl implements JwtService {
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(userId)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + liveTime))
-                .id(UUID.randomUUID().toString())
+                .setIssuedAt(new Date(nowMillis))
+                .setExpiration(new Date(nowMillis + liveTime))
+                .id(tokenId)
                 .signWith(SignatureAlgorithm.HS256, getSignerKey())
                 .compact();
     }

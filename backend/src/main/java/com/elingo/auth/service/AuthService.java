@@ -23,6 +23,8 @@ public interface AuthService {
 
     ResponseCookie createLogoutCookie();
 
+    ResponseCookie logout(String refreshToken);
+
     void sendResetPasswordOtp(SendResetPasswordOtpRequest request);
 
     void resetPassword(ResetPasswordRequest request);

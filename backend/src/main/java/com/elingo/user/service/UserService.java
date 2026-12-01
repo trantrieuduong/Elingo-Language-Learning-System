@@ -11,7 +11,6 @@ import com.elingo.user.dto.request.SetPasswordRequest;
 import com.elingo.user.dto.request.UpdateEmailRequest;
 import com.elingo.user.dto.request.UpdateProfileRequest;
 import com.elingo.user.dto.response.UserMeResponse;
-import com.elingo.user.repository.UserRepository;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
@@ -38,4 +37,5 @@ public interface UserService {
     AdminUserResponse getById(Long userId);
     AdminUserResponse lockUser(Long adminId, Long userId, String reason);
     AdminUserResponse unlockUser(Long adminId, Long userId);
+    AdminUserResponse resetPasswordByAdmin(Long adminId, Long userId);
 }

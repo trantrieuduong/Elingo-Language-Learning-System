@@ -47,6 +47,9 @@ springdoc:
     operations-sorter: alpha
 
 app:
+  auth:
+    refresh-cookie:
+      secure: true
   mail:
     from: "Elingo <no-reply@elingo.pro>"
   thread-pool:
@@ -123,3 +126,6 @@ app:
     cleanup-interval-ms: 60000
     stun-urls:
       - stun:stun.l.google.com:19302
+  progress:
+    default-daily-progress-days: 7
+    max-daily-progress-days: 90

@@ -1,0 +1,96 @@
+/* ModalBase.css: nền tảng giao diện modal dùng chung (class app-modal-*). */
+.app-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 400);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md);
+  background-color: var(--color-modal-overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: app-modal-fade-in 0.2s ease;
+}
+
+.app-modal {
+  width: min(100%, 560px);
+  max-height: calc(100dvh - 2 * var(--spacing-md));
+  padding: var(--spacing-xl);
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-glass-border-strong);
+  border-radius: var(--radius-card-lg);
+  background: var(--glass-modal-bg);
+  backdrop-filter: var(--blur-2xl) saturate(190%);
+  -webkit-backdrop-filter: var(--blur-2xl) saturate(190%);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  animation: app-modal-scale-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: none;
+}
+
+.app-modal:hover {
+  background: var(--glass-modal-bg);
+  transform: none;
+  box-shadow: var(--shadow-modal);
+}
+
+.app-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.app-modal__header-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+.app-modal__header-icon {
+  flex-shrink: 0;
+  padding: var(--spacing-sm);
+  color: var(--color-primary);
+  background: var(--color-secondary-container);
+  border-radius: var(--radius-pill);
+  font-size: 2rem;
+}
+
+.app-modal__title,
+.app-modal__subtitle { margin: 0; }
+
+.app-modal__subtitle { color: var(--color-text-body); }
+.app-modal__close { flex-shrink: 0; }
+
+.app-modal__alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.app-modal__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xs);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-outline-variant);
+}
+
+@media (max-width: 480px) {
+  .app-modal { padding: var(--spacing-lg) var(--spacing-md); }
+  .app-modal__actions { flex-direction: column-reverse; }
+  .app-modal__actions button { width: 100%; justify-content: center; }
+}
+
+@keyframes app-modal-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes app-modal-scale-up {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}

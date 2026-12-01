@@ -36,6 +36,7 @@
     "completeTitle": "Tuyệt vời!",
     "actions": {
       "markLearned": "Đánh dấu đã thuộc",
+      "unhide": "Bỏ đánh dấu đã thuộc",
       "star": "Đánh dấu sao",
       "unstar": "Bỏ đánh dấu sao"
     },
@@ -65,6 +66,26 @@
     "studyCompleted": "Bạn đã học xong toàn bộ thẻ trong chủ đề này.",
     "upgradePremium": "Nâng cấp Premium"
   },
+  "flashcardList": {
+    "title": "Flashcard của tôi",
+    "subtitle": "Xem lại các flashcard của bạn",
+    "tabs": {
+      "starred": "Đã đánh dấu sao",
+      "hidden": "Đã thuộc"
+    },
+    "emptyStarredTitle": "Chưa có flashcard đánh dấu sao",
+    "emptyHiddenTitle": "Chưa có flashcard đã thuộc",
+    "emptyStarredDescription": "Các thẻ đã đánh dấu sao sẽ xuất hiện tại đây",
+    "emptyHiddenDescription": "Các thẻ đã thuộc sẽ xuất hiện tại đây",
+    "loadError": "Không thể tải danh sách flashcard",
+    "unstarSuccess": "Đã bỏ đánh dấu sao",
+    "unhideSuccess": "Đã bỏ đánh dấu đã thuộc",
+    "totalCards_one": "Tổng cộng: {{count}} flashcard",
+    "totalCards_other": "Tổng cộng: {{count}} flashcard",
+    "searchPlaceholder": "Tìm kiếm theo từ vựng hoặc nghĩa...",
+    "noSearchResultsTitle": "Không tìm thấy flashcard phù hợp",
+    "noSearchResults": "Không có thẻ nào khớp với \"{{query}}\"."
+  },
   "lessonList": {
     "dictation": "Dictation",
     "emptyDefault": "Chưa có bài học nào được đăng tải.",
@@ -77,6 +98,7 @@
     "shadowing": "Shadowing"
   },
   "lessonMode": {
+    "close": "Đóng",
     "completedPct": "100% hoàn thành",
     "continue": "Tiếp tục",
     "dictationDesc": "Nghe và gõ lại từng câu trong đoạn video để rèn luyện khả năng nghe chi tiết.",

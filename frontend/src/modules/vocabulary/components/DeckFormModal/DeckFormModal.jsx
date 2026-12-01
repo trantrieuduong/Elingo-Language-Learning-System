@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import Input from '../../../../components/Input/Input';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
+import '../../../../components/ModalBase/ModalBase.css';
 import './DeckFormModal.css';
 
 function DeckFormModal({
@@ -95,10 +96,10 @@ function DeckFormModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="deck-form-overlay">
-      <div className="deck-form-modal glass-capsule" onClick={(event) => event.stopPropagation()} // NOSONAR
+    <div className="app-modal-backdrop">
+      <div className="app-modal deck-form-modal" onClick={(event) => event.stopPropagation()} // NOSONAR
       >
-        <header className="deck-form-header">
+        <header className="app-modal__header deck-form-header">
           <div className="deck-form-header__info">
             <span className="material-symbols-outlined deck-form-header__icon">
               {isEdit ? 'edit_document' : 'library_add'}
@@ -114,7 +115,7 @@ function DeckFormModal({
           </div>
           <button
             type="button"
-            className="btn-icon deck-form-header__btn-close"
+            className="btn-icon app-modal__close"
             onClick={onClose}
             disabled={isLoading}
           >

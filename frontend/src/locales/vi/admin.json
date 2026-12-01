@@ -6,6 +6,8 @@
     "lessons": "Quản lý Bài học",
     "topics": "Quản lý Chủ đề",
     "tags": "Quản lý chủ đề (Tag)",
+    "levels": "Quản lý Cấp độ (Level)",
+    "badges": "Quản lý Huy hiệu (Badge)",
     "plans": "Quản lý Gói thuê bao Premium",
     "transactions": "Lịch sử Giao dịch thanh toán",
     "webhookLogs": "Nhật ký Webhook thanh toán",
@@ -25,6 +27,10 @@
     "decks": "Bộ từ",
     "lessons": "Bài học",
     "tags": "Quản lý chủ đề (Tag)",
+    "gamification": "Gamification",
+    "levels": "Cấp độ (Level)",
+    "badges": "Huy hiệu (Badge)",
+    "userXp": "Quản lý XP người dùng",
     "premiumAndBilling": "Premium và thanh toán",
     "subscriptionPlans": "Gói thuê bao",
     "transactions": "Lịch sử giao dịch",
@@ -654,8 +660,10 @@
       "viewDetail": "Xem chi tiết",
       "lock": "Khóa tài khoản",
       "unlock": "Mở khóa tài khoản",
-      "cannotModifySelfTooltip": "Không thể khóa hoặc mở khóa tài khoản của chính mình",
-      "cannotModifyAdminTooltip": "Không thể khóa hoặc mở khóa tài khoản của quản trị viên khác"
+      "resetPassword": "Đặt lại mật khẩu",
+      "cannotModifySelfTooltip": "Không thể thực hiện thao tác quản trị trên tài khoản của chính mình",
+      "cannotModifyAdminTooltip": "Không thể thực hiện thao tác quản trị trên tài khoản của quản trị viên khác",
+      "cannotResetInactiveTooltip": "Không thể đặt lại mật khẩu cho tài khoản đang bị khóa"
     },
     "detailModal": {
       "title": "Chi tiết người dùng",
@@ -678,6 +686,7 @@
       "never": "Chưa từng cập nhật",
       "lockAction": "Khóa tài khoản này",
       "unlockAction": "Mở khóa tài khoản này",
+      "resetPasswordAction": "Đặt lại mật khẩu",
       "close": "Đóng"
     },
     "lockModal": {
@@ -704,6 +713,21 @@
       "cancelling": "Hủy bỏ",
       "success": "Đã mở khóa tài khoản thành công",
       "error": "Không thể mở khóa tài khoản. Vui lòng thử lại."
+    },
+    "resetPasswordModal": {
+      "title": "Đặt lại mật khẩu người dùng",
+      "subtitle": "Hệ thống sẽ tạo mật khẩu tạm thời mới và gửi qua email của người dùng",
+      "targetLabel": "Tài khoản được đặt lại mật khẩu",
+      "infoText": "Lưu ý: Mật khẩu hiện tại của người dùng sẽ bị thay thế bằng mật khẩu tạm thời ngẫu nhiên và được gửi đến địa chỉ email đã đăng ký.",
+      "reasonLabel": "Lý do đặt lại mật khẩu",
+      "reasonPlaceholder": "Nhập lý do đặt lại mật khẩu (bắt buộc, tối đa 500 ký tự)...",
+      "reasonRequired": "Vui lòng nhập lý do đặt lại mật khẩu",
+      "reasonMaxLength": "Lý do đặt lại mật khẩu không được vượt quá 500 ký tự",
+      "charCount": "ký tự",
+      "confirmBtn": "Xác nhận đặt lại",
+      "cancelling": "Hủy bỏ",
+      "success": "Đã đặt lại mật khẩu và gửi email thông báo thành công",
+      "error": "Không thể đặt lại mật khẩu. Vui lòng thử lại."
     },
     "errors": {
       "cannotModifySelf": "Bạn không thể thực hiện thao tác này trên tài khoản của chính mình",
@@ -1205,6 +1229,263 @@
       "created": "Đã tạo nhóm học tập mới thành công",
       "updated": "Đã cập nhật nhóm học tập thành công",
       "deleted": "Đã xóa nhóm học tập thành công"
+    }
+  },
+  "levels": {
+    "title": "Quản lý Cấp độ (Level)",
+    "subtitle": "Thiết lập các mốc điểm kinh nghiệm (XP) và danh hiệu theo từng cấp độ người học",
+    "refresh": "Làm mới",
+    "createBtn": "Thêm cấp độ",
+    "searchLabel": "Tìm kiếm",
+    "searchPlaceholder": "Tìm theo cấp độ hoặc danh hiệu...",
+    "resetFilter": "Xóa bộ lọc",
+    "emptyTitle": "Chưa có cấp độ nào",
+    "emptyFiltered": "Không tìm thấy cấp độ phù hợp với từ khóa tìm kiếm",
+    "defaultBadge": "Mặc định",
+    "levelLabel": "Cấp {{levelNo}}",
+    "xpUnit": "XP",
+    "noTitle": "Chưa đặt danh hiệu",
+    "summary": {
+      "total": "Tổng số cấp độ",
+      "maxXp": "Mốc XP cao nhất",
+      "highestLevel": "Cấp độ cao nhất"
+    },
+    "columns": {
+      "levelNo": "Cấp độ",
+      "requiredXp": "XP yêu cầu",
+      "title": "Danh hiệu",
+      "updatedAt": "Cập nhật lần cuối",
+      "actions": "Thao tác"
+    },
+    "actions": {
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa",
+      "cannotDeleteDefault": "Không thể xóa cấp độ mặc định (Cấp 1)",
+      "cannotDeleteNotHighest": "Chỉ có thể xóa cấp độ cao nhất hiện tại"
+    },
+    "form": {
+      "createTitle": "Thêm cấp độ mới",
+      "createSubtitle": "Số thứ tự cấp độ sẽ được hệ thống tự động cấp tiếp theo",
+      "editTitle": "Cập nhật cấp độ {{levelNo}}",
+      "editSubtitle": "Điều chỉnh mốc XP yêu cầu và danh hiệu cho cấp độ này",
+      "close": "Đóng hộp thoại",
+      "requiredXpLabel": "XP yêu cầu",
+      "requiredXpPlaceholder": "Ví dụ: 150",
+      "requiredXpDefaultHint": "Không thể thay đổi XP yêu cầu của cấp độ mặc định (Cấp 1).",
+      "requiredXpRangeHint": "Gợi ý thứ tự tăng dần: {{hint}}",
+      "titleLabel": "Danh hiệu (tùy chọn)",
+      "titlePlaceholder": "Ví dụ: Người khám phá",
+      "validation": {
+        "xpRequired": "Vui lòng nhập số XP yêu cầu hợp lệ (>= 0)",
+        "xpInteger": "Số XP yêu cầu phải là số nguyên không âm",
+        "titleMaxLength": "Danh hiệu không được vượt quá 100 ký tự"
+      },
+      "submitError": "Không thể lưu cấp độ. Vui lòng kiểm tra lại thứ tự XP tăng dần.",
+      "submitting": "Đang lưu...",
+      "create": "Tạo cấp độ",
+      "save": "Lưu thay đổi",
+      "cancel": "Hủy"
+    },
+    "delete": {
+      "title": "Xóa cấp độ",
+      "subtitle": "Thao tác này sẽ xóa vĩnh viễn mốc cấp độ khỏi hệ thống",
+      "confirmMessage": "Bạn có chắc chắn muốn xóa Cấp {{levelNo}} ({{xp}} XP)? Hành động này không thể hoàn tác.",
+      "submitError": "Không thể xóa cấp độ. Vui lòng thử lại.",
+      "submitting": "Đang xóa...",
+      "confirm": "Xác nhận xóa",
+      "cancel": "Hủy"
+    },
+    "toast": {
+      "created": "Đã tạo cấp độ {{levelNo}} thành công",
+      "updated": "Đã cập nhật cấp độ {{levelNo}} thành công",
+      "deleted": "Đã xóa cấp độ {{levelNo}} thành công"
+    }
+  },
+  "badges": {
+    "title": "Quản lý Huy hiệu (Badge)",
+    "subtitle": "Quản lý danh mục huy hiệu thành tích và điều kiện mở khóa cho người học",
+    "refresh": "Làm mới",
+    "createBtn": "Thêm huy hiệu",
+    "searchLabel": "Tìm kiếm",
+    "searchPlaceholder": "Tìm theo mã hoặc tên huy hiệu...",
+    "conditionFilterLabel": "Loại điều kiện",
+    "allConditions": "Tất cả điều kiện",
+    "resetFilter": "Xóa bộ lọc",
+    "emptyTitle": "Chưa có huy hiệu nào",
+    "emptyFiltered": "Không tìm thấy huy hiệu phù hợp với bộ lọc hiện tại",
+    "noDescription": "Chưa có mô tả",
+    "columns": {
+      "badge": "Huy hiệu",
+      "description": "Mô tả",
+      "condition": "Điều kiện mở khóa",
+      "createdAt": "Ngày tạo",
+      "actions": "Thao tác"
+    },
+    "conditionTypes": {
+      "STREAK_DAYS": "Chuỗi ngày học",
+      "TOTAL_XP": "Tổng XP tích lũy",
+      "BATTLE_WINS": "Số trận thắng",
+      "SEGMENT_COMPLETED": "Đoạn bài học hoàn thành",
+      "WORDS_LEARNED": "Số từ đã học"
+    },
+    "actions": {
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa"
+    },
+    "form": {
+      "createTitle": "Thêm huy hiệu mới",
+      "createSubtitle": "Thiết lập mã định danh, biểu tượng và ngưỡng điều kiện mở khóa",
+      "editTitle": "Cập nhật huy hiệu",
+      "editSubtitle": "Chỉnh sửa thông tin và điều kiện đạt được huy hiệu",
+      "close": "Đóng hộp thoại",
+      "codeLabel": "Mã huy hiệu (Code)",
+      "codePlaceholder": "Ví dụ: streak-7-days",
+      "codeHint": "Tự động chuyển sang chữ thường, tối đa 100 ký tự",
+      "nameLabel": "Tên huy hiệu",
+      "namePlaceholder": "Ví dụ: Chuỗi 7 ngày liên tiếp",
+      "descriptionLabel": "Mô tả",
+      "descriptionPlaceholder": "Mô tả cách người học đạt được huy hiệu này...",
+      "conditionTypeLabel": "Loại điều kiện",
+      "conditionValueLabel": "Ngưỡng giá trị",
+      "conditionValuePlaceholder": "Ví dụ: 7",
+      "iconLabel": "Biểu tượng huy hiệu (Hình ảnh)",
+      "uploadBtn": "Chọn ảnh tải lên",
+      "uploading": "Đang tải ảnh...",
+      "removeIcon": "Xóa ảnh",
+      "iconHint": "Hỗ trợ định dạng ảnh PNG, JPG, WebP, SVG",
+      "validation": {
+        "codeRequired": "Vui lòng nhập mã huy hiệu",
+        "codeMaxLength": "Mã huy hiệu không được vượt quá 100 ký tự",
+        "nameRequired": "Vui lòng nhập tên huy hiệu",
+        "nameMaxLength": "Tên huy hiệu không được vượt quá 150 ký tự",
+        "descriptionMaxLength": "Mô tả không được vượt quá 500 ký tự",
+        "conditionTypeRequired": "Vui lòng chọn loại điều kiện",
+        "conditionValuePositive": "Ngưỡng giá trị phải là số nguyên lớn hơn 0",
+        "iconUploadFailed": "Tải ảnh biểu tượng lên thất bại. Vui lòng thử lại."
+      },
+      "submitError": "Không thể lưu huy hiệu. Vui lòng kiểm tra lại thông tin.",
+      "submitting": "Đang lưu...",
+      "create": "Tạo huy hiệu",
+      "save": "Lưu thay đổi",
+      "cancel": "Hủy"
+    },
+    "delete": {
+      "title": "Xóa huy hiệu",
+      "subtitle": "Chỉ có thể xóa huy hiệu chưa có người dùng nào đạt được",
+      "confirmMessage": "Bạn có chắc chắn muốn xóa huy hiệu \"{{name}}\" ({{code}})? Hành động này không thể hoàn tác.",
+      "submitError": "Không thể xóa huy hiệu. Có thể huy hiệu này đã được người dùng đạt được.",
+      "submitting": "Đang xóa...",
+      "confirm": "Xác nhận xóa",
+      "cancel": "Hủy"
+    },
+    "toast": {
+      "created": "Đã tạo huy hiệu \"{{name}}\" thành công",
+      "updated": "Đã cập nhật huy hiệu \"{{name}}\" thành công",
+      "deleted": "Đã xóa huy hiệu \"{{name}}\" thành công"
+    }
+  },
+  "userXp": {
+    "title": "Quản lý XP người dùng",
+    "subtitle": "Tra cứu hồ sơ gamification, lịch sử biến động XP và điều chỉnh XP thủ công",
+    "backToUserList": "Chọn người dùng khác",
+    "refresh": "Làm mới",
+    "adjustXpBtn": "Điều chỉnh XP",
+    "userSelect": {
+      "title": "Chọn người dùng để xem và điều chỉnh XP",
+      "searchLabel": "Tìm người dùng",
+      "searchPlaceholder": "Tìm theo tên đăng nhập, email hoặc họ tên...",
+      "resetFilter": "Xóa bộ lọc",
+      "emptyTitle": "Không tìm thấy người dùng",
+      "emptyDesc": "Thử thay đổi từ khóa tìm kiếm để tìm người học",
+      "usersCountSuffix": "người dùng",
+      "columns": {
+        "id": "ID",
+        "username": "Tên đăng nhập",
+        "email": "Email",
+        "role": "Vai trò",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "statusActive": "Hoạt động",
+      "statusLocked": "Bị khóa",
+      "viewXpBtn": "Xem XP"
+    },
+    "metrics": {
+      "totalXp": "Tổng XP hiện tại",
+      "level": "Cấp độ hiện tại",
+      "streak": "Chuỗi ngày học",
+      "badges": "Huy hiệu đã đạt",
+      "lastXpAt": "Lần nhận XP cuối: {{time}}",
+      "noXpYet": "Chưa có hoạt động XP",
+      "longestStreak": "Kỷ lục: {{days}} ngày",
+      "daysUnit": "{{count}} ngày"
+    },
+    "earnedBadges": {
+      "title": "Huy hiệu đã đạt ({{count}})",
+      "emptyTitle": "Người dùng chưa đạt huy hiệu nào",
+      "emptyDesc": "Huy hiệu sẽ hiển thị tại đây khi người học hoàn thành điều kiện mở khóa"
+    },
+    "history": {
+      "title": "Lịch sử biến động XP",
+      "sourceLabel": "Nguồn XP",
+      "allSources": "Tất cả nguồn",
+      "fromLabel": "Từ ngày",
+      "toLabel": "Đến ngày",
+      "sortLabel": "Sắp xếp",
+      "sortNewest": "Mới nhất trước",
+      "sortOldest": "Cũ nhất trước",
+      "resetFilter": "Xóa bộ lọc",
+      "invalidDateRange": "Ngày bắt đầu không được lớn hơn ngày kết thúc",
+      "dateRangeTooLong": "Khoảng thời gian lọc không được vượt quá 366 ngày",
+      "emptyMessage": "Chưa có lịch sử biến động XP nào phù hợp",
+      "eventsCountSuffix": "sự kiện XP",
+      "columns": {
+        "id": "ID",
+        "source": "Nguồn",
+        "amount": "Biến động XP",
+        "refId": "Mã tham chiếu",
+        "createdAt": "Thời gian"
+      }
+    },
+    "sources": {
+      "FLASHCARD_REVIEW": "Ôn tập Flashcard",
+      "SEGMENT_DICTATION": "Nghe chép chính tả",
+      "SEGMENT_SHADOWING": "Luyện nói Shadowing",
+      "BATTLE_WIN": "Thắng đấu từ vựng",
+      "BATTLE_LOSE": "Thua đấu từ vựng",
+      "DAILY_CHECKIN": "Điểm danh hằng ngày",
+      "ADMIN_ADJUST": "Admin điều chỉnh"
+    },
+    "adjustModal": {
+      "title": "Điều chỉnh XP thủ công",
+      "subtitle": "Thay đổi XP của người dùng {{target}} (ghi nhận nguồn ADMIN_ADJUST, không tính vào BXH)",
+      "close": "Đóng hộp thoại",
+      "currentXpLabel": "XP hiện tại",
+      "previewXpLabel": "XP dự kiến sau điều chỉnh",
+      "amountLabel": "Số XP điều chỉnh (cộng hoặc trừ)",
+      "amountPlaceholder": "Ví dụ: 50 hoặc -30",
+      "amountHint": "Nhập số dương để cộng XP, số âm để trừ XP (khác 0, từ -100000 đến 100000)",
+      "reasonLabel": "Lý do điều chỉnh",
+      "reasonPlaceholder": "Nhập lý do cụ thể (ví dụ: Bù XP do lỗi hệ thống hoặc thu hồi XP gian lận)...",
+      "cancel": "Hủy",
+      "submit": "Xác nhận điều chỉnh",
+      "submitting": "Đang xử lý...",
+      "validation": {
+        "amountInvalid": "Số XP điều chỉnh phải là số nguyên khác 0 trong khoảng -100000 đến 100000",
+        "insufficientXp": "Không thể trừ vượt quá tổng XP hiện có của người dùng ({{currentXp}} XP)",
+        "reasonRequired": "Vui lòng nhập lý do điều chỉnh XP",
+        "reasonMaxLength": "Lý do không được vượt quá 500 ký tự"
+      },
+      "errors": {
+        "INSUFFICIENT_XP": "Người dùng không đủ XP để trừ theo mức yêu cầu",
+        "INVALID_XP_AMOUNT": "Số XP điều chỉnh không hợp lệ hoặc bằng 0",
+        "INVALID_XP_ADJUST_REASON": "Lý do điều chỉnh không hợp lệ hoặc vượt quá 500 ký tự",
+        "USER_NOT_FOUND": "Không tìm thấy người dùng",
+        "fallback": "Không thể điều chỉnh XP. Vui lòng thử lại."
+      }
+    },
+    "toast": {
+      "adjusted": "Đã điều chỉnh {{amount}} XP (Tổng mới: {{totalXp}} XP, Cấp {{level}})"
     }
   }
 }

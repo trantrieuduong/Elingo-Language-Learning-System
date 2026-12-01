@@ -19,6 +19,9 @@ import WebhookLogPage from './pages/WebhookLogPage/WebhookLogPage';
 import PostModerationPage from './pages/PostModerationPage/PostModerationPage';
 import ReportManagementPage from './pages/ReportManagementPage/ReportManagementPage';
 import PostGroupManagementPage from './pages/PostGroupManagementPage/PostGroupManagementPage';
+import LevelManagementPage from './pages/LevelManagementPage/LevelManagementPage';
+import BadgeManagementPage from './pages/BadgeManagementPage/BadgeManagementPage';
+import UserXpManagementPage from './pages/UserXpManagementPage/UserXpManagementPage';
 
 export default function AdminRoutes({ currentPath, onNavigate }) {
   const { t } = useTranslation('admin');
@@ -63,6 +66,12 @@ export default function AdminRoutes({ currentPath, onNavigate }) {
       return <LessonDetailPage lessonId={lessonDetailMatch[1]} onNavigate={onNavigate} />;
     }
 
+    // 5. User XP detail: /admin/user-xp/{user_id}
+    const userXpDetailMatch = pathname.match(/^\/admin\/user-xp\/(\d+)$/);
+    if (userXpDetailMatch) {
+      return <UserXpManagementPage userId={userXpDetailMatch[1]} onNavigate={onNavigate} />;
+    }
+
     switch (pathname) {
       case '/admin':
       case '/admin/dashboard':
@@ -75,6 +84,14 @@ export default function AdminRoutes({ currentPath, onNavigate }) {
         return <LessonListPage onNavigate={onNavigate} />;
       case '/admin/tags':
         return <TagListPage onNavigate={onNavigate} />;
+
+      // Module: Gamification
+      case '/admin/levels':
+        return <LevelManagementPage onNavigate={onNavigate} />;
+      case '/admin/badges':
+        return <BadgeManagementPage onNavigate={onNavigate} />;
+      case '/admin/user-xp':
+        return <UserXpManagementPage onNavigate={onNavigate} />;
 
       // Module: Premium và thanh toán
       case '/admin/plans':

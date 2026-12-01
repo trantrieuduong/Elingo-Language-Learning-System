@@ -41,3 +41,24 @@ export const getCardsForReviewApi = async (limit = 100) => {
   const response = await apiClient.get('/flashcards/due', { params: { limit } });
   return response.data;
 };
+
+const cleanQueryParams = (params = {}) =>
+  Object.fromEntries(
+    Object.entries(params).filter(([, value]) => value !== '' && value !== null && value !== undefined)
+  );
+
+/**
+ * @param {Object} params - { page, size, keyword }
+ */
+export const getStarredCardsApi = async (params = {}) => {
+  const response = await apiClient.get('/flashcards/stars', { params: cleanQueryParams(params) });
+  return response.data;
+};
+
+/**
+ * @param {Object} params - { page, size, keyword }
+ */
+export const getHiddenCardsApi = async (params = {}) => {
+  const response = await apiClient.get('/flashcards/hidden', { params: cleanQueryParams(params) });
+  return response.data;
+};

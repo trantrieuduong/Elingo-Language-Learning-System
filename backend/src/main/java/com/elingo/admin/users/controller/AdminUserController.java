@@ -3,6 +3,7 @@ package com.elingo.admin.users.controller;
 import com.elingo.admin.common.constant.AdminApiPaths;
 import com.elingo.user.dto.request.AdminUserSearchRequest;
 import com.elingo.admin.users.dto.request.LockUserRequest;
+import com.elingo.admin.users.dto.request.ResetUserPasswordRequest;
 import com.elingo.user.dto.response.AdminUserResponse;
 import com.elingo.admin.users.service.AdminUserService;
 import com.elingo.common.annotation.CurrentUserId;
@@ -15,6 +16,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -464,6 +466,105 @@ public class AdminUserController {
         return ApiResponse.<AdminUserResponse>builder()
                 .success(true)
                 .data(adminUserService.unlockUser(adminId, userId))
+                .build();
+    }
+
+    @PutMapping("/{userId}/password")
+    @Operation(
+            summary = "Reset user password",
+            description = "Generates a new random temporary password for an active non-admin user, updates their password, records an audit log (USER_PASSWORD_RESET), and sends the temporary password via email. Administrators cannot reset their own password or another administrator's password, nor reset passwords for inactive accounts."
+    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Password reset reason payload",
+            required = true,
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ResetUserPasswordRequest.class),
+                    examples = @ExampleObject(
+                            name = "ResetUserPasswordRequestExample",
+                            summary = "Sample reset user password request payload",
+                            value = """
+                                    {
+                                      "reason": "User requested account recovery after losing access to their device"
+                                    }
+                                    """
+                    )
+            )
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "User password reset successfully and temporary password email queued",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ApiResponse.class),
+                    examples = @ExampleObject(
+                            name = "ResetUserPasswordSuccessResponse",
+                            summary = "Sample reset password user response",
+                            value = """
+                                    {
+                                      "success": true,
+                                      "data": {
+                                        "id": 10,
+                                        "username": "john_doe",
+                                        "email": "john.doe@example.com",
+                                        "fullName": "John Doe",
+                                        "avatarUrl": "https://cdn.elingo.com/avatars/user-10.png",
+                                        "role": "USER",
+                                        "isVerified": true,
+                                        "isActive": true,
+                                        "passwordChangedAt": "2026-11-30T21:58:00",
+                                        "usernameChangedAt": "2026-01-10T14:20:00",
+                                        "hasPassword": true,
+                                        "linkedGoogle": false,
+                                        "createdAt": "2026-01-01T10:00:00",
+                                        "updatedAt": "2026-11-30T21:58:00"
+                                      }
+                                    }
+                                    """
+                    )
+            )
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "400",
+            description = "Bad Request - Invalid request (INVALID_REQUEST), cannot modify self (CANNOT_MODIFY_SELF), or cannot modify another administrator (CANNOT_MODIFY_ADMIN)",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ApiResponse.class)
+            )
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized - Authentication token is missing or expired",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ApiResponse.class)
+            )
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "403",
+            description = "Forbidden - Admin privileges required or target user account is inactive (USER_INACTIVE)",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ApiResponse.class)
+            )
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "404",
+            description = "Not Found - User does not exist (USER_NOT_FOUND)",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ApiResponse.class)
+            )
+    )
+    public ApiResponse<AdminUserResponse> resetUserPassword(
+            @CurrentUserId Long adminId,
+            @Parameter(description = "Identifier of the user whose password will be reset", example = "10", required = true)
+            @Positive(message = "INVALID_REQUEST")
+            @PathVariable Long userId,
+            @Valid @RequestBody ResetUserPasswordRequest request) {
+        return ApiResponse.<AdminUserResponse>builder()
+                .success(true)
+                .data(adminUserService.resetPassword(adminId, userId, request))
                 .build();
     }
 }

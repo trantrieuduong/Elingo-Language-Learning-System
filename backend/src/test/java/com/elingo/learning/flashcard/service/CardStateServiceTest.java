@@ -1,5 +1,6 @@
 package com.elingo.learning.flashcard.service;
 
+import com.elingo.common.dto.PageResponse;
 import com.elingo.common.event.XpGainedEvent;
 import com.elingo.common.exception.AppError;
 import com.elingo.common.exception.AppException;
@@ -33,6 +34,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
@@ -291,6 +294,28 @@ class CardStateServiceTest {
         }
 
         @Test
+        @DisplayName("Set starred: unstar preserves hidden, SRS and XP when state exists")
+        void setStarred_Success_UnstarPreservesHiddenSrsAndXp() {
+            LocalDateTime nextReview = LocalDateTime.now().plusDays(3);
+            testState.setFlagsStarred(true);
+            testState.setFlagsHidden(true);
+            testState.setSrsInterval(3);
+            testState.setSrsLastGrade((short) 2);
+            testState.setSrsNextReviewAt(nextReview);
+            when(stateRepository.findForUpdate(USER_ID, CARD_ID)).thenReturn(Optional.of(testState));
+
+            cardStateService.setStarred(USER_ID, CARD_ID, false);
+
+            assertThat(testState.getFlagsStarred()).isFalse();
+            assertThat(testState.getFlagsHidden()).isTrue();
+            assertThat(testState.getSrsInterval()).isEqualTo(3);
+            assertThat(testState.getSrsLastGrade()).isEqualTo((short) 2);
+            assertThat(testState.getSrsNextReviewAt()).isEqualTo(nextReview);
+            verifyNoInteractions(eventPublisher);
+            verify(stateRepository, never()).save(any(UserCardState.class));
+        }
+
+        @Test
         @DisplayName("Set starred successfully: state does not exist yet")
         void setStarred_Success_StateNotExists() {
             when(stateRepository.findForUpdate(USER_ID, CARD_ID)).thenReturn(Optional.empty());
@@ -468,6 +493,118 @@ class CardStateServiceTest {
             assertThat(cardStateService.getStates(null, List.of(CARD_ID))).isEmpty();
             assertThat(cardStateService.getStates(USER_ID, List.of())).isEmpty();
             verifyNoInteractions(stateRepository);
+        }
+    }
+
+    @Nested
+    @DisplayName("getAllStarredCards")
+    class GetAllStarredCardsTests {
+        @Test
+        @DisplayName("Get all starred cards successfully with batch-fetched phonetics")
+        void getAllStarredCards_Success() {
+            Pageable pageable = PageRequest.of(0, 20);
+            testState.setFlagsStarred(true);
+            testState.setSrsLastGrade((short) 2);
+            Page<UserCardState> statePage = new PageImpl<>(List.of(testState), pageable, 1);
+
+            Card cardWithPhonetics = Card.builder().id(CARD_ID).deck(testDeck).topic(testTopic).build();
+            CardResponse mockResponse = mock(CardResponse.class);
+
+            when(stateRepository.findAllStarred(USER_ID, null, pageable)).thenReturn(statePage);
+            when(cardRepository.findAllByIdWithPhonetics(List.of(CARD_ID))).thenReturn(List.of(cardWithPhonetics));
+            when(cardMapper.toCardResponse(eq(cardWithPhonetics), any(CardLearningState.class))).thenReturn(mockResponse);
+
+            PageResponse<CardResponse> result = cardStateService.getAllStarredCards(USER_ID, null, pageable);
+
+            assertThat(result.content()).containsExactly(mockResponse);
+            assertThat(result.page()).isEqualTo(1);
+            assertThat(result.size()).isEqualTo(20);
+            assertThat(result.totalElements()).isEqualTo(1);
+            assertThat(result.totalPages()).isEqualTo(1);
+            assertThat(result.isLast()).isTrue();
+            verify(cardRepository).findAllByIdWithPhonetics(List.of(CARD_ID));
+        }
+
+        @Test
+        @DisplayName("Get all starred cards successfully: normalizes keyword to lowercase wildcard pattern")
+        void getAllStarredCards_Success_NormalizesKeyword() {
+            Pageable pageable = PageRequest.of(0, 20);
+            when(stateRepository.findAllStarred(USER_ID, "%hello%", pageable)).thenReturn(Page.empty(pageable));
+
+            PageResponse<CardResponse> result = cardStateService.getAllStarredCards(USER_ID, "  HeLLo  ", pageable);
+
+            assertThat(result.content()).isEmpty();
+            verify(stateRepository).findAllStarred(USER_ID, "%hello%", pageable);
+        }
+
+        @Test
+        @DisplayName("Get all starred cards successfully: empty page skips phonetics query")
+        void getAllStarredCards_Success_Empty() {
+            Pageable pageable = PageRequest.of(0, 20);
+            when(stateRepository.findAllStarred(USER_ID, null, pageable)).thenReturn(Page.empty(pageable));
+
+            PageResponse<CardResponse> result = cardStateService.getAllStarredCards(USER_ID, "   ", pageable);
+
+            assertThat(result.content()).isEmpty();
+            assertThat(result.totalElements()).isZero();
+            verifyNoInteractions(cardRepository, cardMapper);
+        }
+
+        @Test
+        @DisplayName("Get all starred cards successfully: falls back to state card when phonetics query returns empty")
+        void getAllStarredCards_Success_PhoneticsFallback() {
+            Pageable pageable = PageRequest.of(0, 20);
+            testState.setFlagsStarred(true);
+            Page<UserCardState> statePage = new PageImpl<>(List.of(testState), pageable, 1);
+            CardResponse mockResponse = mock(CardResponse.class);
+
+            when(stateRepository.findAllStarred(USER_ID, null, pageable)).thenReturn(statePage);
+            when(cardRepository.findAllByIdWithPhonetics(List.of(CARD_ID))).thenReturn(List.of());
+            when(cardMapper.toCardResponse(eq(testCard), any(CardLearningState.class))).thenReturn(mockResponse);
+
+            PageResponse<CardResponse> result = cardStateService.getAllStarredCards(USER_ID, null, pageable);
+
+            assertThat(result.content()).containsExactly(mockResponse);
+        }
+    }
+
+    @Nested
+    @DisplayName("getAllHiddenCards")
+    class GetAllHiddenCardsTests {
+        @Test
+        @DisplayName("Get all hidden cards successfully with batch-fetched phonetics")
+        void getAllHiddenCards_Success() {
+            Pageable pageable = PageRequest.of(0, 20);
+            testState.setFlagsHidden(true);
+            Page<UserCardState> statePage = new PageImpl<>(List.of(testState), pageable, 1);
+
+            Card cardWithPhonetics = Card.builder().id(CARD_ID).deck(testDeck).topic(testTopic).build();
+            CardResponse mockResponse = mock(CardResponse.class);
+
+            when(stateRepository.findAllHidden(USER_ID, null, pageable)).thenReturn(statePage);
+            when(cardRepository.findAllByIdWithPhonetics(List.of(CARD_ID))).thenReturn(List.of(cardWithPhonetics));
+            when(cardMapper.toCardResponse(eq(cardWithPhonetics), any(CardLearningState.class))).thenReturn(mockResponse);
+
+            PageResponse<CardResponse> result = cardStateService.getAllHiddenCards(USER_ID, null, pageable);
+
+            assertThat(result.content()).containsExactly(mockResponse);
+            assertThat(result.page()).isEqualTo(1);
+            assertThat(result.totalElements()).isEqualTo(1);
+            verify(cardRepository).findAllByIdWithPhonetics(List.of(CARD_ID));
+        }
+
+        @Test
+        @DisplayName("Get all hidden cards successfully: empty page skips phonetics query")
+        void getAllHiddenCards_Success_Empty() {
+            Pageable pageable = PageRequest.of(0, 20);
+            when(stateRepository.findAllHidden(USER_ID, "%apple%", pageable)).thenReturn(Page.empty(pageable));
+
+            PageResponse<CardResponse> result = cardStateService.getAllHiddenCards(USER_ID, "Apple", pageable);
+
+            assertThat(result.content()).isEmpty();
+            assertThat(result.totalElements()).isZero();
+            verify(stateRepository).findAllHidden(USER_ID, "%apple%", pageable);
+            verifyNoInteractions(cardRepository, cardMapper);
         }
     }
 }

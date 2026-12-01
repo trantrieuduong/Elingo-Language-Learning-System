@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
+import '../../../../components/ModalBase/ModalBase.css';
 import './CreateRoomModal.css';
 
 const CAPACITIES = [2, 3, 4];
@@ -59,8 +60,8 @@ const CreateRoomModal = ({ open, onClose, onSubmit, busy, error }) => {
     : null;
 
   return createPortal(
-    <div
-      className="speaking-modal-backdrop"
+    <div // NOSONAR
+      className="app-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-room-title"
@@ -68,25 +69,27 @@ const CreateRoomModal = ({ open, onClose, onSubmit, busy, error }) => {
         if (e.target === e.currentTarget && !busy) onClose?.();
       }}
     >
-      <div className="speaking-modal glass-capsule" onClick={(e) => e.stopPropagation()} // NOSONAR
+      <div // NOSONAR
+        className="app-modal"
+        onClick={(e) => e.stopPropagation()}
       >
-        <header className="speaking-modal__header">
-          <div className="speaking-modal__header-info">
-            <span className="material-symbols-outlined speaking-modal__header-icon">
+        <header className="app-modal__header">
+          <div className="app-modal__header-info">
+            <span className="material-symbols-outlined app-modal__header-icon">
               add_circle
             </span>
             <div>
-              <h2 id="create-room-title" className="text-headline-sm">
+              <h2 id="create-room-title" className="app-modal__title text-headline-sm">
                 {t('create.title')}
               </h2>
-              <p className="speaking-modal__header-subtitle text-body-sm">
+              <p className="app-modal__subtitle text-body-sm">
                 {t('create.subtitle')}
               </p>
             </div>
           </div>
           <button
             type="button"
-            className="btn-icon speaking-modal__close"
+            className="btn-icon app-modal__close"
             onClick={onClose}
             disabled={busy}
             aria-label={t('create.cancel')}
@@ -96,7 +99,7 @@ const CreateRoomModal = ({ open, onClose, onSubmit, busy, error }) => {
         </header>
 
         {errorMessage && (
-          <div className="speaking-modal__alert">
+          <div className="app-modal__alert">
             <FormAlert message={errorMessage} />
           </div>
         )}
@@ -162,7 +165,7 @@ const CreateRoomModal = ({ open, onClose, onSubmit, busy, error }) => {
             </div>
           </div>
 
-          <footer className="speaking-modal__actions">
+          <footer className="app-modal__actions create-room-modal__actions">
             <button
               type="button"
               className="btn-secondary speaking-modal__cancel-btn"

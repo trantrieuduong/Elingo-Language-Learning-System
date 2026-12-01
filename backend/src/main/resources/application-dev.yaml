@@ -1,4 +1,7 @@
 app:
+  auth:
+    refresh-cookie:
+      secure: false
   config-encryption-key: ${DEV_CONFIG_ENCRYPTION_KEY:0d3ad204de788e7ee2c5cf22d69ec946003aba98ffd642d07cbef987c7de7b93} # dev, test only
   front-end-domain: "http://localhost:5173"
   google:

@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import AdminFilterBar, {
   AdminFilterSearch,
   AdminFilterSelect,
 } from '../../components/AdminFilterBar/AdminFilterBar';
 import {
-  CheckCircleIcon,
   EditIcon,
   LayersIcon,
   PlusIcon,
@@ -62,12 +62,6 @@ export default function PostGroupManagementPage() {
 
   const [formModal, setFormModal] = useState({ isOpen: false, mode: 'create', group: null });
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, group: null });
-
-  useEffect(() => {
-    if (!toastMessage) return undefined;
-    const timer = setTimeout(() => setToastMessage(null), 3500);
-    return () => clearTimeout(timer);
-  }, [toastMessage]);
 
   const fetchGroups = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -198,20 +192,12 @@ export default function PostGroupManagementPage() {
 
   return (
     <div className={styles.pageContainer}>
-      {toastMessage && (
-        <div className={styles.toast} role="status">
-          <CheckCircleIcon size={16} className={styles.toastIcon} />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className={styles.toastCloseBtn}
-            onClick={() => setToastMessage(null)}
-            aria-label={t('postGroups.form.cancel')}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <AdminToast
+        message={toastMessage}
+        duration={3500}
+        onClose={() => setToastMessage(null)}
+        closeLabel={t('postGroups.form.cancel')}
+      />
 
       <div className={styles.pageHeader}>
         <div className={styles.headerInfo}>

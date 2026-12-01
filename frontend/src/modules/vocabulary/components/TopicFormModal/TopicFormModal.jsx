@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import Input from '../../../../components/Input/Input';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
+import '../../../../components/ModalBase/ModalBase.css';
 import './TopicFormModal.css';
 
 /**
@@ -105,8 +106,8 @@ function TopicFormModal({
   const isCreate = mode === 'create';
 
   return createPortal(
-    <div className="topic-form-overlay">
-      <div className="topic-form-modal glass-capsule">
+    <div className="app-modal-backdrop">
+      <div className="app-modal topic-form-modal">
         {/* Header */}
         <div className="topic-form-header">
           <div className="topic-form-header__icon glass-thumb">
@@ -120,7 +121,7 @@ function TopicFormModal({
               {isCreate ? t('topic.createSubtitle') : t('topic.editSubtitle')}
             </p>
           </div>
-          <button type="button" className="btn-icon topic-form-close" onClick={onClose}>
+          <button type="button" className="btn-icon app-modal__close topic-form-close" onClick={onClose}>
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>

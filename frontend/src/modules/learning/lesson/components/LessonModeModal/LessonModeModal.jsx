@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import './LessonModeModal.css';
+import '../../../../../components/ModalBase/ModalBase.css';
 
 function LessonModeModal({ isOpen, lesson, onSelectMode, onClose }) {
   const { t } = useTranslation(['learning', 'common']);
@@ -15,7 +16,11 @@ function LessonModeModal({ isOpen, lesson, onSelectMode, onClose }) {
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen || !lesson) return null;
@@ -56,22 +61,39 @@ function LessonModeModal({ isOpen, lesson, onSelectMode, onClose }) {
   );
 
   return createPortal(
-    <div className="lesson-mode-modal-overlay" onClick={onClose} // NOSONAR
+    <div // NOSONAR
+      className="app-modal-backdrop lesson-mode-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lesson-mode-title"
+      onClick={onClose}
     >
-      <div className="lesson-mode-modal glass-capsule" onClick={(e) => e.stopPropagation()} // NOSONAR
+      <div // NOSONAR
+        className="app-modal lesson-mode-modal"
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="lesson-mode-modal__header">
-          <div className="lesson-mode-modal__title-group">
-            <h2 id="lesson-mode-title" className="lesson-mode-modal__title">
-              {t('lessonMode.title')}
-            </h2>
-            <p className="lesson-mode-modal__subtitle">{title}</p>
+        <header className="app-modal__header">
+          <div className="app-modal__header-info">
+            <span className="material-symbols-outlined app-modal__header-icon">school</span>
+            <div>
+              <h2 id="lesson-mode-title" className="app-modal__title text-headline-sm">
+                {t('lessonMode.title')}
+              </h2>
+              <p className="app-modal__subtitle lesson-mode-modal__subtitle text-body-sm">
+                {title}
+              </p>
+            </div>
           </div>
-          <button type="button" className="btn-icon" onClick={onClose}>
+          <button
+            type="button"
+            className="btn-icon app-modal__close"
+            onClick={onClose}
+            aria-label={t('lessonMode.close')}
+          >
             <span className="material-symbols-outlined">close</span>
           </button>
-        </div>
+        </header>
 
         {/* Body: Hai thẻ chọn chế độ */}
         <div className="lesson-mode-modal__body">

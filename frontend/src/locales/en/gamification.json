@@ -1,5 +1,6 @@
 {
   "xpToast": "+{{xp}} XP",
+  "levelUpToast": "Congratulations! You reached Level {{level}} - {{title}}",
   "title": "Gamification & Achievements",
   "subtitle": "Track your learning progress, badges, and rankings on the leaderboard.",
   "tabs": {

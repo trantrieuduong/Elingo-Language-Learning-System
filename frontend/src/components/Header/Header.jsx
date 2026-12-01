@@ -30,11 +30,6 @@ function Header({ onNavigate, currentPath }) {
 
   const USER_NAV_ITEMS = [
     {
-      key: 'home',
-      label: t('home'),
-      path: user ? '/dashboard' : '/',
-    },
-    {
       key: 'features',
       label: t('features'),
       children: [
@@ -54,6 +49,9 @@ function Header({ onNavigate, currentPath }) {
         { key: 'lessons', label: t('lessons'), path: '/lessons', icon: 'menu_book' },
         { key: 'vocabulary', label: t('vocabulary'), path: '/decks', icon: 'style' },
         { key: 'review', label: t('review'), path: '/review', icon: 'replay' },
+        ...(user
+          ? [{ key: 'myFlashcards', label: t('myFlashcards'), path: '/flashcards', icon: 'star' }]
+          : []),
       ],
     },
     {
@@ -211,7 +209,7 @@ function Header({ onNavigate, currentPath }) {
 
   return (
     <header
-      className={`header ${currentPath !== '/' ? 'header--auth' : ''} ${isMobileMenuOpen ? 'header--open' : ''} glass-capsule glass-sheen`}
+      className={`header ${currentPath !== '/' ? 'header--auth' : ''} ${isMobileMenuOpen ? 'header--open' : ''} glass-modal glass-sheen`}
     >
       <div className="header__inner container">
         {/* Brand */}
@@ -313,8 +311,14 @@ function Header({ onNavigate, currentPath }) {
           </button>
 
           {/* Theme toggle */}
-          <button type="button" className="btn-icon" onClick={toggleTheme}>
-            <span className="material-symbols-outlined">{isDark ? 'light_mode' : 'dark_mode'}</span>
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={toggleTheme}
+          >
+            <span className="material-symbols-outlined">
+              {isDark ? 'light_mode' : 'dark_mode'}
+            </span>
           </button>
 
           {user ? (
@@ -391,8 +395,20 @@ function Header({ onNavigate, currentPath }) {
                         handleNav('/gamification');
                       }}
                     >
-                      <span className="material-symbols-outlined">insights</span>
+                      <span className="material-symbols-outlined">trophy</span>
                       {t('gamification')}
+                    </a>
+                    <a
+                      href="/progress"
+                      className={`header__dropdown-item${currentPath === '/progress' ? ' header__dropdown-item--active' : ''}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsUserDropdownOpen(false);
+                        handleNav('/progress');
+                      }}
+                    >
+                      <span className="material-symbols-outlined">trending_up</span>
+                      {t('progress')}
                     </a>
                     <a
                       href="/premium"
@@ -496,7 +512,7 @@ function Header({ onNavigate, currentPath }) {
 
       {/* Mobile Navigation */}
       {isMobileMenuOpen && (
-        <nav className="header__mobile-nav glass-capsule">
+        <nav className="header__mobile-nav glass-modal">
           {USER_NAV_ITEMS.map((item) => {
             const itemIsActive = isItemActive(item);
             if (item.children) {

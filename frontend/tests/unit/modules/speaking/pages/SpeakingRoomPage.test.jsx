@@ -431,13 +431,13 @@ describe('SpeakingRoomPage page component', () => {
     ])('announces when %s', (_label, notice, expected) => {
       renderRoom({ notice });
 
-      expect(screen.getByRole('alert')).toHaveTextContent(expected());
+      expect(screen.getByRole('status')).toHaveTextContent(expected());
     });
 
     it('shows nothing for an unknown notice type', () => {
       renderRoom({ notice: { type: 'whatever', userId: 2 } });
 
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
     it('dismisses the notice after 4 seconds', async () => {

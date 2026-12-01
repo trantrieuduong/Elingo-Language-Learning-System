@@ -36,6 +36,7 @@
     "completeTitle": "Great job!",
     "actions": {
       "markLearned": "Mark as learned",
+      "unhide": "Unmark as learned",
       "star": "Star",
       "unstar": "Unstar"
     },
@@ -65,6 +66,26 @@
     "studyCompleted": "You have completed all flashcards in this topic.",
     "upgradePremium": "Upgrade to Premium"
   },
+  "flashcardList": {
+    "title": "My flashcards",
+    "subtitle": "Revisit your flashcards",
+    "tabs": {
+      "starred": "Starred",
+      "hidden": "Mastered"
+    },
+    "emptyStarredTitle": "No starred flashcards",
+    "emptyHiddenTitle": "No mastered flashcards",
+    "emptyStarredDescription": "Your starred flashcards will appear here",
+    "emptyHiddenDescription": "Your mastered flashcards will appear here",
+    "loadError": "Failed to load flashcards",
+    "unstarSuccess": "Flashcard unstarred",
+    "unhideSuccess": "Flashcard unmarked as learned",
+    "totalCards_one": "Total: {{count}} flashcard",
+    "totalCards_other": "Total: {{count}} flashcards",
+    "searchPlaceholder": "Search by word or meaning...",
+    "noSearchResultsTitle": "No matching flashcards found",
+    "noSearchResults": "No flashcards matched \"{{query}}\"."
+  },
   "lessonList": {
     "dictation": "Dictation",
     "emptyDefault": "No lessons have been published yet.",
@@ -77,6 +98,7 @@
     "shadowing": "Shadowing"
   },
   "lessonMode": {
+    "close": "Close",
     "completedPct": "100% completed",
     "continue": "Continue",
     "dictationDesc": "Listen and transcribe each sentence from the video to sharpen listening comprehension.",

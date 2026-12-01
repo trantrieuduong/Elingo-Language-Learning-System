@@ -1,62 +1,15 @@
-/* PostFormModal.css — Styling chuẩn Liquid Glass cho Community Post Modal */
-
-.post-form-modal__overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-md);
-  animation: postModalFadeIn 0.2s ease-out;
-}
-
-@keyframes postModalFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.post-form-modal__container {
-  width: 100%;
-  max-width: 760px;
+/* PostFormModal.css — Layout riêng cho Community Post Modal; shell/overlay dùng từ ModalBase.css */
+.app-modal.post-form-modal__container {
+  width: min(100%, 760px);
   max-height: calc(100svh - 2rem);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  border-radius: var(--radius-apple-lg);
-  border: 1.5px solid var(--color-glass-border-strong);
-  background: var(--glass-modal-bg);
-  backdrop-filter: var(--blur-2xl) saturate(190%);
-  -webkit-backdrop-filter: var(--blur-2xl) saturate(190%);
-  box-shadow: var(--shadow-modal);
   padding: var(--spacing-lg);
 }
 
-[data-theme='dark'] .post-form-modal__container {
-  background: var(--glass-modal-bg);
-  border-color: var(--color-glass-border-strong);
-  box-shadow: var(--shadow-modal);
-}
-
-.post-form-modal__container:hover {
-  background: var(--glass-modal-bg);
-  transform: none;
-}
-
-/* ── Header ── */
-.post-form-modal__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-  flex-shrink: 0;
+@media (max-width: 480px) {
+  .app-modal.post-form-modal__container {
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
 }
 
 .post-form-modal__header-info {
@@ -94,11 +47,6 @@
   font-family: var(--font-body);
   font-size: var(--font-size-body-sm);
   color: var(--color-on-surface-variant);
-}
-
-.post-form-modal__close-btn {
-  color: var(--color-on-surface-variant);
-  flex-shrink: 0;
 }
 
 /* ── Form and Scroll Area ── */

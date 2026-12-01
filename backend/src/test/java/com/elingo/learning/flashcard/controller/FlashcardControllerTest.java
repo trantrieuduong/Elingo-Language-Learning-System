@@ -2,6 +2,7 @@ package com.elingo.learning.flashcard.controller;
 
 import com.elingo.common.annotation.CurrentUserId;
 import com.elingo.common.dto.ApiResponse;
+import com.elingo.common.dto.PageResponse;
 import com.elingo.learning.flashcard.dto.request.SrsReviewRequest;
 import com.elingo.vocabulary.dto.response.CardResponse;
 import com.elingo.learning.flashcard.service.CardStateService;
@@ -20,6 +21,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.MethodParameter;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -54,19 +59,25 @@ class FlashcardControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(flashcardController)
-                .setCustomArgumentResolvers(new HandlerMethodArgumentResolver() {
-                    @Override
-                    public boolean supportsParameter(@NonNull MethodParameter parameter) {
-                        return parameter.hasParameterAnnotation(CurrentUserId.class);
-                    }
+        PageableHandlerMethodArgumentResolver pageableResolver = new PageableHandlerMethodArgumentResolver();
+        pageableResolver.setOneIndexedParameters(true);
 
-                    @Override
-                    public Object resolveArgument(@NonNull MethodParameter parameter, ModelAndViewContainer mavContainer,
-                                                  @NonNull NativeWebRequest webRequest, WebDataBinderFactory binderFactory) {
-                        return USER_ID;
-                    }
-                })
+        mockMvc = MockMvcBuilders.standaloneSetup(flashcardController)
+                .setCustomArgumentResolvers(
+                        pageableResolver,
+                        new HandlerMethodArgumentResolver() {
+                            @Override
+                            public boolean supportsParameter(@NonNull MethodParameter parameter) {
+                                return parameter.hasParameterAnnotation(CurrentUserId.class);
+                            }
+
+                            @Override
+                            public Object resolveArgument(@NonNull MethodParameter parameter, ModelAndViewContainer mavContainer,
+                                                          @NonNull NativeWebRequest webRequest, WebDataBinderFactory binderFactory) {
+                                return USER_ID;
+                            }
+                        }
+                )
                 .build();
     }
 
@@ -202,6 +213,133 @@ class FlashcardControllerTest {
                     .andExpect(jsonPath("$.data.length()").value(0));
 
             verify(cardStateService).getDueCards(USER_ID, 50);
+        }
+    }
+
+    @Nested
+    @DisplayName("getStarredCards")
+    class GetStarredCardsTests {
+
+        @Test
+        @DisplayName("Get starred cards successfully with default pageable")
+        void getStarredCards_Success() throws Exception {
+            CardResponse cardResponse = new CardResponse(
+                    CARD_ID, 1, "hello", "verb", "chào",
+                    "chào hỏi người khác", "greeting in English",
+                    "chào mọi người", "hello everyone",
+                    null, List.of(), null
+            );
+            PageResponse<CardResponse> pageResponse = new PageResponse<>(List.of(cardResponse), 1, 20, 1, 1, true);
+            Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
+            when(cardStateService.getAllStarredCards(USER_ID, null, expectedPageable)).thenReturn(pageResponse);
+
+            mockMvc.perform(get("/flashcards/stars"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.content.length()").value(1))
+                    .andExpect(jsonPath("$.data.content[0].id").value(CARD_ID))
+                    .andExpect(jsonPath("$.data.content[0].term").value("hello"))
+                    .andExpect(jsonPath("$.data.page").value(1))
+                    .andExpect(jsonPath("$.data.size").value(20))
+                    .andExpect(jsonPath("$.data.totalElements").value(1))
+                    .andExpect(jsonPath("$.data.totalPages").value(1))
+                    .andExpect(jsonPath("$.data.isLast").value(true));
+
+            verify(cardStateService).getAllStarredCards(USER_ID, null, expectedPageable);
+        }
+
+        @Test
+        @DisplayName("Get starred cards successfully with keyword")
+        void getStarredCards_Success_WithKeyword() throws Exception {
+            PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 20, 0, 0, true);
+            Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
+            when(cardStateService.getAllStarredCards(USER_ID, "hello", expectedPageable)).thenReturn(emptyPage);
+
+            mockMvc.perform(get("/flashcards/stars").param("keyword", "hello"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            verify(cardStateService).getAllStarredCards(USER_ID, "hello", expectedPageable);
+        }
+
+        @Test
+        @DisplayName("Get starred cards successfully: empty page")
+        void getStarredCards_Success_Empty() throws Exception {
+            PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 10, 0, 0, true);
+            Pageable expectedPageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
+            when(cardStateService.getAllStarredCards(USER_ID, null, expectedPageable)).thenReturn(emptyPage);
+
+            mockMvc.perform(get("/flashcards/stars")
+                            .param("page", "1")
+                            .param("size", "10"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.content.length()").value(0))
+                    .andExpect(jsonPath("$.data.totalElements").value(0));
+
+            verify(cardStateService).getAllStarredCards(USER_ID, null, expectedPageable);
+        }
+    }
+
+    @Nested
+    @DisplayName("getHiddenCards")
+    class GetHiddenCardsTests {
+
+        @Test
+        @DisplayName("Get hidden cards successfully with default pageable")
+        void getHiddenCards_Success() throws Exception {
+            CardResponse cardResponse = new CardResponse(
+                    CARD_ID, 1, "hello", "verb", "chào",
+                    "chào hỏi người khác", "greeting in English",
+                    "chào mọi người", "hello everyone",
+                    null, List.of(), null
+            );
+            PageResponse<CardResponse> pageResponse = new PageResponse<>(List.of(cardResponse), 1, 20, 1, 1, true);
+            Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
+            when(cardStateService.getAllHiddenCards(USER_ID, null, expectedPageable)).thenReturn(pageResponse);
+
+            mockMvc.perform(get("/flashcards/hidden"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.content.length()").value(1))
+                    .andExpect(jsonPath("$.data.content[0].id").value(CARD_ID))
+                    .andExpect(jsonPath("$.data.page").value(1))
+                    .andExpect(jsonPath("$.data.totalElements").value(1))
+                    .andExpect(jsonPath("$.data.isLast").value(true));
+
+            verify(cardStateService).getAllHiddenCards(USER_ID, null, expectedPageable);
+        }
+
+        @Test
+        @DisplayName("Get hidden cards successfully with keyword")
+        void getHiddenCards_Success_WithKeyword() throws Exception {
+            PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 20, 0, 0, true);
+            Pageable expectedPageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
+            when(cardStateService.getAllHiddenCards(USER_ID, "world", expectedPageable)).thenReturn(emptyPage);
+
+            mockMvc.perform(get("/flashcards/hidden").param("keyword", "world"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            verify(cardStateService).getAllHiddenCards(USER_ID, "world", expectedPageable);
+        }
+
+        @Test
+        @DisplayName("Get hidden cards successfully: empty page")
+        void getHiddenCards_Success_Empty() throws Exception {
+            PageResponse<CardResponse> emptyPage = new PageResponse<>(List.of(), 1, 10, 0, 0, true);
+            Pageable expectedPageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
+            when(cardStateService.getAllHiddenCards(USER_ID, null, expectedPageable)).thenReturn(emptyPage);
+
+            mockMvc.perform(get("/flashcards/hidden")
+                            .param("page", "1")
+                            .param("size", "10"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.content.length()").value(0))
+                    .andExpect(jsonPath("$.data.totalElements").value(0));
+
+            verify(cardStateService).getAllHiddenCards(USER_ID, null, expectedPageable);
         }
     }
 }

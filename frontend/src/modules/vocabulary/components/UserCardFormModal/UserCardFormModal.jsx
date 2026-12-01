@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import Input from '../../../../components/Input/Input';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
+import '../../../../components/ModalBase/ModalBase.css';
 import './UserCardFormModal.css';
 
 const POS_OPTIONS = [
@@ -168,12 +169,14 @@ function UserCardFormModal({
   };
 
   return createPortal(
-    <div className="user-card-form-overlay">
+    <div
+      className="app-modal-backdrop user-card-form-overlay"
+    >
       <div // NOSONAR
-        className="user-card-form-modal glass-capsule glass-sheen"
+        className="app-modal user-card-form-modal"
         onClick={(event) => event.stopPropagation()}
       >
-        <header className="user-card-form-modal__header">
+        <header className="app-modal__header user-card-form-modal__header">
           <div className="user-card-form-modal__heading">
             <span className="user-card-form-modal__icon glass-thumb">
               <span className="material-symbols-outlined">{isEdit ? 'edit_note' : 'note_add'}</span>
@@ -185,7 +188,7 @@ function UserCardFormModal({
               <p className="text-body-sm">{t('userCards.formSubtitle')}</p>
             </div>
           </div>
-          <button type="button" className="btn-icon" onClick={onClose} disabled={isSubmitting}>
+          <button type="button" className="btn-icon app-modal__close" onClick={onClose} disabled={isSubmitting}>
             <span className="material-symbols-outlined">close</span>
           </button>
         </header>

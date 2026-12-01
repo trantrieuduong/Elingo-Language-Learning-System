@@ -82,6 +82,8 @@ ol {
   --color-primary-container: #9bb7e8;
   --color-on-primary: #ffffff;
   --color-on-primary-container: #2b4872;
+  --color-speaking-chat-accent: #2563eb;
+  --color-speaking-chat-accent-hover: #1d4ed8;
 
   --color-secondary: #53606e;
   --color-secondary-container: #d7e4f5;
@@ -340,6 +342,8 @@ ol {
   --color-primary-container: #355d91;
   --color-on-primary: #ffffff;
   --color-on-primary-container: #d7e5ff;
+  --color-speaking-chat-accent: #2563eb;
+  --color-speaking-chat-accent-hover: #1d4ed8;
   --color-secondary: #b9c7d9;
   --color-secondary-container: #263b57;
   --color-on-secondary: #172535;

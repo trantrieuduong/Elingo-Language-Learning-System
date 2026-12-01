@@ -171,6 +171,26 @@ describe('FlashcardStudyPage', () => {
     errorSpy.mockRestore()
   })
 
+  it('shows UNKNOWN_ERROR toast when SRS review fails due to network error or unsuccessful response', async () => {
+    const user = userEvent.setup()
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    submitSrsReviewApi
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({ success: false })
+
+    render(<FlashcardStudyPage deckSlug="ielts-core" onNavigate={mockNavigate} />)
+    expect(await screen.findByText('abandon')).toBeInTheDocument()
+
+    await user.click(screen.getByText(tr('learning:flashcard.ratings.good')).closest('button'))
+    expect(await screen.findByRole('alert')).toHaveTextContent(tr('api:common.UNKNOWN_ERROR'))
+    expect(screen.getByText('abandon')).toBeInTheDocument()
+
+    await user.click(screen.getByText(tr('learning:flashcard.ratings.good')).closest('button'))
+    expect(await screen.findByRole('alert')).toHaveTextContent(tr('api:common.UNKNOWN_ERROR'))
+    expect(screen.getByText('abandon')).toBeInTheDocument()
+    errorSpy.mockRestore()
+  })
+
   it('navigates back when BackButton is clicked', async () => {
     const user = userEvent.setup()
     render(<FlashcardStudyPage deckSlug="ielts-core" returnTo="/decks/my" onNavigate={mockNavigate} />)
