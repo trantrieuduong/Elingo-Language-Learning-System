@@ -177,7 +177,7 @@ describe('AdminHeader component', () => {
       expect(learnerAppBtn).toBeInTheDocument();
 
       await user.click(learnerAppBtn);
-      expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+      expect(mockNavigate).toHaveBeenCalledWith('/');
       expect(screen.queryByText('admin@elingo.com')).not.toBeInTheDocument();
     });
 
