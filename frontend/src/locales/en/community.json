@@ -113,10 +113,6 @@
     }
   },
   "postGroups": {
-    "title": "Post groups",
-    "postsCount": "{{count}} posts",
-    "viewPosts": "View posts",
-    "emptyTitle": "No discussion groups yet",
-    "emptyDescription": "There are currently no groups created."
+    "title": "Post groups"
   }
 }

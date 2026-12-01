@@ -113,10 +113,6 @@
     }
   },
   "postGroups": {
-    "title": "Nhóm",
-    "postsCount": "{{count}} bài viết",
-    "viewPosts": "Xem bài viết",
-    "emptyTitle": "Chưa có nhóm thảo luận",
-    "emptyDescription": "Hiện tại chưa có nhóm nào được tạo."
+    "title": "Nhóm"
   }
 }

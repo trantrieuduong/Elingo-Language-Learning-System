@@ -13,12 +13,12 @@ import useInfiniteScroll from '../../hooks/useInfiniteScroll';
 import { mapPost } from '../../utils/mapPost';
 import './CommunityFeedPage.css';
 
-function CommunityFeedPage({ onNavigate, initialSelectedGroupId = 'ALL' }) {
+function CommunityFeedPage({ onNavigate }) {
   const { t } = useTranslation();
 
   const [posts, setPosts] = useState([]);
   const [groups, setGroups] = useState([]);
-  const [selectedGroupId, setSelectedGroupId] = useState(initialSelectedGroupId);
+  const [selectedGroupId, setSelectedGroupId] = useState('ALL');
   const [cursor, setCursor] = useState(null);
   const [hasMore, setHasMore] = useState(false);
   const [isLoadingFirstPage, setIsLoadingFirstPage] = useState(false);

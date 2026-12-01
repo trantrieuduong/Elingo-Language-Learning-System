@@ -44,13 +44,10 @@ vi.mock('@/modules/report/hooks/useReportModal', () => ({
 }));
 
 vi.mock('@/modules/community/components/PostCard/PostCardHeader/PostCardHeader', () => ({
-  default: ({ onAuthorClick, onGroupClick, onOptionsClick }) => (
+  default: ({ onAuthorClick, onOptionsClick }) => (
     <div>
       <button type="button" onClick={onAuthorClick}>
         author
-      </button>
-      <button type="button" onClick={onGroupClick}>
-        group
       </button>
       <button type="button" onClick={onOptionsClick}>
         options
@@ -206,18 +203,17 @@ describe('PostCard', () => {
     expect(mockComments.handleCreateComment).toHaveBeenCalledWith('A comment', null);
   });
 
-  it('navigates from the author, group and post content controls', async () => {
+  it('navigates from the author and post content controls', async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     const onOpenPost = vi.fn();
     render(<PostCard {...post} onNavigate={onNavigate} onOpenPost={onOpenPost} />);
 
     await user.click(screen.getByRole('button', { name: 'author' }));
-    await user.click(screen.getByRole('button', { name: 'group' }));
     await user.click(screen.getByRole('button', { name: 'open post' }));
 
-    expect(onNavigate).toHaveBeenNthCalledWith(1, '/profile/7');
-    expect(onNavigate).toHaveBeenNthCalledWith(2, '/community/groups');
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    expect(onNavigate).toHaveBeenCalledWith('/profile/7');
     expect(onOpenPost).toHaveBeenCalledTimes(1);
   });
 
