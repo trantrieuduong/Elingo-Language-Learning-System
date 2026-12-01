@@ -35,7 +35,8 @@ import SpeakingHistoryPage from './modules/speaking/pages/SpeakingHistoryPage';
 import ReportPage from './modules/report/pages/ReportPage';
 import MyProfilePage from './modules/user/pages/MyProfilePage';
 import UserProfilePage from './modules/user/pages/UserProfilePage';
-import GamificationPage from './modules/gamification/pages/GamificationPage';
+import GamificationPage from './modules/gamification/pages/GamificationPage/GamificationPage';
+import LeaderboardPage from './modules/gamification/pages/LeaderboardPage/LeaderboardPage';
 import ProgressPage from './modules/progress/pages/ProgressPage';
 import './App.css';
 
@@ -55,6 +56,7 @@ const PRIVATE_USER_PATHS = [
   '/community/my-posts',
   '/progress',
   '/gamification',
+  '/leaderboard',
   '/premium/my-subscription',
   '/profile',
   '/reports',
@@ -295,6 +297,8 @@ function App() {
         return <ProgressPage onNavigate={navigate} />;
       case '/gamification':
         return <GamificationPage onNavigate={navigate} userId={user.id} />;
+      case '/leaderboard':
+        return <LeaderboardPage onNavigate={navigate} />;
       case '/premium':
         return <PremiumListPage onNavigate={navigate} />;
       case '/premium/my-subscription':
