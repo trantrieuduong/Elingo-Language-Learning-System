@@ -204,11 +204,6 @@ function PostCard({
               onNavigate(`/profile/${authorId}`);
             }
           }}
-          onGroupClick={() => {
-            if (onNavigate) {
-              onNavigate('/community/groups');
-            }
-          }}
           onOptionsClick={() => setIsOptionsModalOpen(true)}
         />
 
