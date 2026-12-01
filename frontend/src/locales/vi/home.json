@@ -150,6 +150,7 @@
     "badge": "Bảng giá minh bạch",
     "title": "Lựa chọn gói học phù hợp với mục tiêu của bạn",
     "description": "Bắt đầu miễn phí hoặc nâng cấp để tiếp cận toàn bộ tính năng cao cấp không giới hạn.",
+    "viewAllBtn": "Xem danh sách gói",
     "popularFree": "Miễn phí",
     "basic": {
       "name": "Gói Cơ Bản",
@@ -157,9 +158,7 @@
       "btn": "Sử dụng miễn phí",
       "features": [
         "Kho từ vựng cơ bản",
-        "Kho bài nghe chép Dictation cơ bản",
-        "3 trận đấu Arena 1vs1 mỗi ngày",
-        "Tham gia thảo luận cộng đồng"
+        "Kho bài học video cơ bản"
       ]
     },
     "pro": {
@@ -167,8 +166,7 @@
       "btn": "Nâng cấp Premium",
       "features": [
         "Không giới hạn bộ từ vựng",
-        "Toàn bộ kho bài tập Dictation chuyên sâu",
-        "Đấu trường Arena 1vs1 không giới hạn lượt chơi"
+        "Toàn bộ bài học video chuyên sâu"
       ]
     }
   },

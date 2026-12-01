@@ -153,6 +153,7 @@
     "badge": "Transparent pricing",
     "title": "Choose the plan that fits your goal",
     "description": "Start free or upgrade to access all premium features without limits.",
+    "viewAllBtn": "View all plans",
     "popularFree": "Free",
     "basic": {
       "name": "Basic Plan",
@@ -160,9 +161,7 @@
       "btn": "Use for free",
       "features": [
         "Basic vocabulary vault",
-        "Basic Dictation exercises",
-        "3 Arena 1vs1 battles per day",
-        "Community discussion access"
+        "Basic video lessons"
       ]
     },
     "pro": {
@@ -170,8 +169,7 @@
       "btn": "Upgrade to Premium",
       "features": [
         "Unlimited vocabulary sets",
-        "Full advanced Dictation library",
-        "Unlimited Arena 1vs1 battles"
+        "Full advanced video lessons"
       ]
     }
   },

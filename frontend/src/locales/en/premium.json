@@ -9,7 +9,9 @@
       "year_one": "{{count}} year",
       "year_other": "{{count}} years"
     },
-    "upgrade": "Upgrade to Premium"
+    "upgrade": "Upgrade to Premium",
+    "perMonth": "~{{price}} / month",
+    "savePercent": "Save {{percent}}%"
   },
   "checkout": {
     "title": "Upgrade to Premium",

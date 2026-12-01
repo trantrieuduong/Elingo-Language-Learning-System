@@ -37,6 +37,11 @@
   gap: var(--spacing-lg);
 }
 
+.premium-page__grid .premium-plan-card--compact {
+  align-self: stretch;
+  justify-content: space-between;
+}
+
 @media (max-width: 1024px) {
   .premium-page {
     padding-inline: var(--margin-mobile);
