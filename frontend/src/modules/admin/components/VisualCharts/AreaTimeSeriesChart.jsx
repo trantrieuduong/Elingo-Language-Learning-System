@@ -81,6 +81,13 @@ export default function AreaTimeSeriesChart({
         viewBox={`0 0 ${width} ${height}`}
         className={styles.svgChart}
         preserveAspectRatio="none"
+        role="img"
+        aria-label={
+          resolvedSeries
+            .map((s) => s.label)
+            .filter(Boolean)
+            .join(', ') || t('charts.defaultValue')
+        }
         onMouseLeave={() => setHoverIndex(null)}
       >
         {/* Y Grid lines and labels */}
