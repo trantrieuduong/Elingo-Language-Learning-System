@@ -46,6 +46,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j(topic = "USER-SERVICE")
 public class UserServiceImpl implements UserService {
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
     private final OtpService otpService;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
@@ -318,19 +320,18 @@ public class UserServiceImpl implements UserService {
         final String all = upper + lower + digits + specials;
         final int length = 12;
 
-        SecureRandom random = new SecureRandom();
         char[] password = new char[length];
-        password[0] = upper.charAt(random.nextInt(upper.length()));
-        password[1] = lower.charAt(random.nextInt(lower.length()));
-        password[2] = digits.charAt(random.nextInt(digits.length()));
-        password[3] = specials.charAt(random.nextInt(specials.length()));
+        password[0] = upper.charAt(SECURE_RANDOM.nextInt(upper.length()));
+        password[1] = lower.charAt(SECURE_RANDOM.nextInt(lower.length()));
+        password[2] = digits.charAt(SECURE_RANDOM.nextInt(digits.length()));
+        password[3] = specials.charAt(SECURE_RANDOM.nextInt(specials.length()));
 
         for (int i = 4; i < length; i++) {
-            password[i] = all.charAt(random.nextInt(all.length()));
+            password[i] = all.charAt(SECURE_RANDOM.nextInt(all.length()));
         }
 
         for (int i = length - 1; i > 0; i--) {
-            int j = random.nextInt(i + 1);
+            int j = SECURE_RANDOM.nextInt(i + 1);
             char tmp = password[i];
             password[i] = password[j];
             password[j] = tmp;
