@@ -39,6 +39,7 @@ public class SecurityEndpoints {
             Map.entry("/actuator/health",               GET_AND_HEAD),
             Map.entry("/actuator/health/**",            GET_AND_HEAD),
             Map.entry("/premium/plans",                 GET_ONLY),
+            Map.entry("/public/stats",                  GET_ONLY),
             Map.entry("/swagger-ui/**",                 ALL_METHODS),
             Map.entry("/swagger-ui.html",               ALL_METHODS),
             Map.entry("/v3/api-docs/**",                ALL_METHODS),

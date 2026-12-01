@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EmptyState from '../../../components/EmptyState/EmptyState';
+import { getPublicStatsApi } from '../homeApi';
 import PremiumPlanCard from '../../../components/PremiumPlanCard/PremiumPlanCard';
 import { getPremiumPlansApi } from '../../premium/premiumApi';
 import { getBestValuePlan } from '../../premium/utils/format';
@@ -23,6 +24,25 @@ function LandingPage({ onNavigate }) {
   const [isPlansLoading, setIsPlansLoading] = useState(true);
   const [plansError, setPlansError] = useState(null);
   const [plansRetryCount, setPlansRetryCount] = useState(0);
+  const [publicStats, setPublicStats] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    getPublicStatsApi()
+      .then((res) => {
+        if (!isMounted) return;
+        const data = res?.data?.data || res;
+        if (data && typeof data === 'object') {
+          setPublicStats(data);
+        }
+      })
+      .catch(() => {
+        // Giữ fallback nếu không lấy được thống kê công khai
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleNavigate = (path) => {
     if (onNavigate) onNavigate(path);
@@ -109,6 +129,14 @@ function LandingPage({ onNavigate }) {
     community: 'forum',
     premium: 'workspace_premium',
   };
+  const FEATURE_ROUTES = {
+    vocabulary: '/decks',
+    dictation: '/lessons',
+    shadowing: '/lessons',
+    arena: '/battle',
+    community: '/community',
+    premium: '/premium',
+  };
 
   return (
     <main className="landing-page">
@@ -135,12 +163,35 @@ function LandingPage({ onNavigate }) {
           </div>
           <div className="landing-hero__stats">
             {[
-              ['45K+', t('hero.stats.learners')],
-              ['4.9 / 5', t('hero.stats.rating')],
-              ['92%', t('hero.stats.reflex')],
-            ].map(([value, label]) => (
+              [
+                'group',
+                publicStats?.learnersCount != null
+                  ? publicStats.learnersCount.toLocaleString()
+                  : '—',
+                t('hero.stats.learners'),
+              ],
+              [
+                'menu_book',
+                publicStats?.lessonsCount != null
+                  ? publicStats.lessonsCount.toLocaleString()
+                  : '—',
+                t('hero.stats.lessons'),
+              ],
+              [
+                'style',
+                publicStats?.decksCount != null
+                  ? publicStats.decksCount.toLocaleString()
+                  : '—',
+                t('hero.stats.decks'),
+              ],
+            ].map(([icon, value, label]) => (
               <div className="landing-hero__stat glass-card" key={label}>
-                <strong>{value}</strong>
+                <div className="landing-hero__stat-value">
+                  <span className="material-symbols-outlined landing-hero__stat-icon" aria-hidden="true">
+                    {icon}
+                  </span>
+                  <strong>{value}</strong>
+                </div>
                 <span>{label}</span>
               </div>
             ))}
@@ -249,8 +300,9 @@ function LandingPage({ onNavigate }) {
                 <p>{t(`features.items.${key}.description`)}</p>
               </div>
               <button
+                type="button"
                 className="landing-feature-card__action"
-                onClick={() => handleNavigate('/signup')}
+                onClick={() => handleNavigate(FEATURE_ROUTES[key])}
               >
                 {t(`features.items.${key}.action`)}
                 <span className="material-symbols-outlined">arrow_forward</span>

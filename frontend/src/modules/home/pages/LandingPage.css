@@ -3,6 +3,10 @@
   padding: 116px 0 0;
 }
 
+.landing-page .container {
+  max-width: 1360px;
+}
+
 .landing-page [id] {
   scroll-margin-top: 96px;
 }
@@ -116,14 +120,25 @@
 .landing-hero__stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-height: 90px;
+  justify-content: center;
+  gap: 6px;
   padding: 16px;
   border-radius: var(--radius-card);
+}
+.landing-hero__stat-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.landing-hero__stat .landing-hero__stat-icon {
+  font-size: var(--font-size-headline-sm);
+  line-height: 1;
+  color: var(--color-primary);
 }
 .landing-hero__stat strong {
   font-family: var(--font-display);
   font-size: var(--font-size-headline-sm);
+  line-height: 1;
   color: var(--color-text-high);
 }
 .landing-hero__stat span {
