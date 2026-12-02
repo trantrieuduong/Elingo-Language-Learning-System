@@ -93,6 +93,7 @@ public class SecurityConfig {
         corsConfiguration.setAllowedOrigins(ALLOW_ORIGINS);
         corsConfiguration.setAllowedMethods(List.of("*"));
         corsConfiguration.setAllowedHeaders(List.of("*"));
+        corsConfiguration.setMaxAge(3600L); // 1 hour
         corsConfiguration.setAllowCredentials(true);
         corsConfiguration.setExposedHeaders(List.of("X-Request-Id"));
 
