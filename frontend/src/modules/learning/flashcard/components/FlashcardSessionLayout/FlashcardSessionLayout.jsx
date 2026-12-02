@@ -21,7 +21,7 @@ function FlashcardSessionLayout({
 
         <aside className={sidebarClassName}>{sidebar}</aside>
 
-        <main className="flashcard-main-content glass-well">{children}</main>
+        <main className="flashcard-main-content">{children}</main>
       </div>
     </div>
   );
