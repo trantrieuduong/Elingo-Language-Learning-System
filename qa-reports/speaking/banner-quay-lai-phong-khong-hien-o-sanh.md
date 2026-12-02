@@ -1,5 +1,5 @@
 ### Mô tả (Description)
-Khi đang ở trong phòng luyện nói và rời màn hình phòng bằng liên kết điều hướng SPA trong ứng dụng sang `/speaking`, banner `"Quay lại phòng"` không hiển thị tại sảnh và nút `Tạo phòng` không bị khóa, dù máy chủ vẫn đang giữ chỗ của người dùng trong phòng (chờ 20 giây).
+Khi đang ở trong phòng luyện nói và rời màn hình phòng bằng liên kết điều hướng SPA trong ứng dụng sang `/speaking` hoặc sang trang khác rồi quay lại `/speaking`, banner `"Quay lại phòng"` không hiển thị tại sảnh và nút `Tạo phòng` không bị khóa, dù máy chủ vẫn đang giữ chỗ của người dùng trong phòng (chờ 20 giây).
 
 ### Các bước tái hiện lỗi (Steps to Reproduce)
 1. Tài khoản B (Host) và tài khoản C (Guest) đang cùng ở trong phòng `UDHLTK`

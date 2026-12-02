@@ -11,8 +11,8 @@ Tài khoản sử dụng: A (`phien0689@...`, `userId: 5`), B (`vanh6730@...`, `
 
 | Mã | Khu vực | Mô tả | Mức độ | Trạng thái | Chi tiết |
 |---|---|---|---|---|---|
-| SPK-01 | Phòng nói / `RoomClock` | `RoomClock` nhảy về `0:00` khi thành viên `F5` tải lại trang (`1:06` ở B vs `0:09` ở C) | Trung bình | Mở | [room-clock-reset-khi-f5.md](file:///d:/TLCN/bug%20report%20-%20fix/Elingo-Language-Learning-System/qa-reports/speaking/room-clock-reset-khi-f5.md) |
-| SPK-02 | Sảnh / Banner trận dở | Rời phòng bằng liên kết SPA sang `/speaking` trong thời gian chờ 20s không hiện banner `"Quay lại phòng"` và không khóa nút `Tạo phòng` | Trung bình | Mở | [banner-quay-lai-phong-khong-hien-o-sanh.md](file:///d:/TLCN/bug%20report%20-%20fix/Elingo-Language-Learning-System/qa-reports/speaking/banner-quay-lai-phong-khong-hien-o-sanh.md) |
+| SPK-01 | Phòng nói / `RoomClock` | `RoomClock` nhảy về `0:00` khi thành viên `F5` tải lại trang (`1:06` ở B vs `0:09` ở C) | Trung bình | Mở | [room-clock-reset-khi-f5.md](./room-clock-reset-khi-f5.md) |
+| SPK-02 | Sảnh / Banner trận dở | Rời phòng bằng liên kết SPA sang `/speaking` trong thời gian chờ 20s không hiện banner `"Quay lại phòng"` và không khóa nút `Tạo phòng` | Trung bình | Mở | [banner-quay-lai-phong-khong-hien-o-sanh.md](./banner-quay-lai-phong-khong-hien-o-sanh.md) |
 
 ---
 
@@ -41,10 +41,10 @@ Tài khoản sử dụng: A (`phien0689@...`, `userId: 5`), B (`vanh6730@...`, `
 ---
 
 ## 3. WebSocket Logs & Screenshots đã lưu
-- WS Log (`V4XHW3` & `UDHLTK`, gồm `room:active`, `signal`, `peer:disconnected`, `peer:left`): [speaking-rooms-V4XHW3-UDHLTK.log](file:///d:/TLCN/bug%20report%20-%20fix/Elingo-Language-Learning-System/qa-reports/speaking/ws-logs/speaking-rooms-V4XHW3-UDHLTK.log)
+- WS Log (`V4XHW3` & `UDHLTK`, gồm `room:active`, `signal`, `peer:disconnected`, `peer:left`): [speaking-rooms-V4XHW3-UDHLTK.log](./ws-logs/speaking-rooms-V4XHW3-UDHLTK.log)
 - Screenshots:
-  - [sanh-vi-light-1440x900.png](file:///d:/TLCN/bug%20report%20-%20fix/Elingo-Language-Learning-System/qa-reports/speaking/screenshots/sanh-vi-light-1440x900.png)
-  - [sanh-mobile-vi-dark-375x812.png](file:///d:/TLCN/bug%20report%20-%20fix/Elingo-Language-Learning-System/qa-reports/speaking/screenshots/sanh-mobile-vi-dark-375x812.png)
+  - [sanh-vi-light-1440x900.png](./screenshots/sanh-vi-light-1440x900.png)
+  - [sanh-mobile-vi-dark-375x812.png](./screenshots/sanh-mobile-vi-dark-375x812.png)
 
 ---
 
