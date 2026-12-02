@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import BackButton from '../../../../components/BackButton/BackButton';
-import EmptyState from '../../../../components/EmptyState/EmptyState';
-import Toast from '../../../../components/Toast/Toast';
-import PostCard from '../../components/PostCard/PostCard';
-import PostFormModal from '../../components/PostFormModal/PostFormModal';
-import { getPostByIdApi, likePostApi, unlikePostApi } from '../../communityApi';
-import useCommunityPostDelete from '../../hooks/useCommunityPostDelete';
-import useCommunityPostEditor from '../../hooks/useCommunityPostEditor';
-import { mapPost } from '../../utils/mapPost';
+import BackButton from '../../../components/BackButton/BackButton';
+import EmptyState from '../../../components/EmptyState/EmptyState';
+import Toast from '../../../components/Toast/Toast';
+import PostCard from '../components/PostCard/PostCard';
+import PostFormModal from '../components/PostFormModal/PostFormModal';
+import { getPostByIdApi, likePostApi, unlikePostApi } from '../communityApi';
+import useCommunityPostDelete from '../hooks/useCommunityPostDelete';
+import useCommunityPostEditor from '../hooks/useCommunityPostEditor';
+import { mapPost } from '../utils/mapPost';
 import './PostDetailPage.css';
 
 function PostDetailPage({ postId, canGoBack, onNavigate }) {
@@ -18,17 +18,22 @@ function PostDetailPage({ postId, canGoBack, onNavigate }) {
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
   const [toast, setToast] = useState({ message: '', variant: 'error' });
+  const tRef = useRef(t);
+
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   const fetchPost = useCallback(async () => {
     try {
       const response = await getPostByIdApi(postId);
       if (response?.success === false) {
-        return { post: null, error: response.message || t('common:loadError') };
+        return { post: null, error: response.message || tRef.current('common:loadError') };
       }
 
       const postData = response?.data ?? response;
       if (!postData?.id) {
-        return { post: null, error: t('postDetail.notFound') };
+        return { post: null, error: tRef.current('postDetail.notFound') };
       }
 
       return { post: postData, error: null };
@@ -36,10 +41,12 @@ function PostDetailPage({ postId, canGoBack, onNavigate }) {
       return {
         post: null,
         error:
-          requestError?.response?.status === 404 ? t('postDetail.notFound') : t('common:loadError'),
+          requestError?.response?.status === 404
+            ? tRef.current('postDetail.notFound')
+            : tRef.current('common:loadError'),
       };
     }
-  }, [postId, t]);
+  }, [postId]);
 
   useEffect(() => {
     let isSubscribed = true;

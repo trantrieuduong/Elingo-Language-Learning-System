@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getFallbackAvatarUrl } from '../../../../../utils/utils';
+import { getFallbackAvatarUrl } from '../../../../utils/utils';
 import {
   ALLOWED_IMAGE_ACCEPT,
   ALLOWED_IMAGE_TYPES,
-} from '../../../../../constants/fileTypes';
+} from '../../../../constants/fileTypes';
 import './PostCardCommentInput.css';
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;

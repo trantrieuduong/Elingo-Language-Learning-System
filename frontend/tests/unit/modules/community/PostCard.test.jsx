@@ -43,7 +43,7 @@ vi.mock('@/modules/report/hooks/useReportModal', () => ({
   }),
 }));
 
-vi.mock('@/modules/community/components/PostCard/PostCardHeader/PostCardHeader', () => ({
+vi.mock('@/modules/community/components/PostCardHeader/PostCardHeader', () => ({
   default: ({ onAuthorClick, onOptionsClick }) => (
     <div>
       <button type="button" onClick={onAuthorClick}>
@@ -56,7 +56,7 @@ vi.mock('@/modules/community/components/PostCard/PostCardHeader/PostCardHeader',
   ),
 }));
 
-vi.mock('@/modules/community/components/PostCard/PostCardContent/PostCardContent', () => ({
+vi.mock('@/modules/community/components/PostCardContent/PostCardContent', () => ({
   default: ({ onOpenPost }) => (
     <button type="button" onClick={onOpenPost}>
       open post
@@ -64,11 +64,11 @@ vi.mock('@/modules/community/components/PostCard/PostCardContent/PostCardContent
   ),
 }));
 
-vi.mock('@/modules/community/components/PostCard/PostCardMedia/PostCardMedia', () => ({
+vi.mock('@/modules/community/components/PostCardMedia/PostCardMedia', () => ({
   default: () => <div data-testid="media" />,
 }));
 
-vi.mock('@/modules/community/components/PostCard/PostCardStats/PostCardStats', () => ({
+vi.mock('@/modules/community/components/PostCardStats/PostCardStats', () => ({
   default: ({ likeCount, onCommentClick }) => (
     <button type="button" onClick={onCommentClick}>
       stats:{likeCount}
@@ -76,7 +76,7 @@ vi.mock('@/modules/community/components/PostCard/PostCardStats/PostCardStats', (
   ),
 }));
 
-vi.mock('@/modules/community/components/PostCard/PostCardActions/PostCardActions', () => ({
+vi.mock('@/modules/community/components/PostCardActions/PostCardActions', () => ({
   default: ({ isLiked, isPostUnpublished, onLike, onCommentToggle }) => (
     <div>
       <span data-testid="liked-state">{String(isLiked)}</span>
@@ -91,12 +91,12 @@ vi.mock('@/modules/community/components/PostCard/PostCardActions/PostCardActions
   ),
 }));
 
-vi.mock('@/modules/community/components/PostCard/PostComments/PostComments', () => ({
+vi.mock('@/modules/community/components/PostComments/PostComments', () => ({
   default: () => <div data-testid="comments" />,
 }));
 
 vi.mock(
-  '@/modules/community/components/PostCard/PostCardCommentInput/PostCardCommentInput',
+  '@/modules/community/components/PostCardCommentInput/PostCardCommentInput',
   () => ({
     default: ({ onSubmit }) => (
       <button type="button" onClick={() => onSubmit('A comment', null)}>

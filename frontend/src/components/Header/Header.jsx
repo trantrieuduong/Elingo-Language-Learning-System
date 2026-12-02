@@ -57,10 +57,7 @@ function Header({ onNavigate, currentPath }) {
     {
       key: 'community',
       label: t('community'),
-      children: [
-        { key: 'feed', label: t('feed'), path: '/community', icon: 'forum' },
-        { key: 'myPosts', label: t('myPosts'), path: '/community/my-posts', icon: 'article' },
-      ],
+      path: '/community',
     },
     {
       key: 'pricing',
@@ -145,7 +142,7 @@ function Header({ onNavigate, currentPath }) {
 
   const isSubItemActive = (subPath, allSiblingPaths = []) => {
     if (currentPath === subPath) return true;
-    // Nếu có sibling path dài hơn khớp với currentPath (ví dụ /community/my-posts), thì /community không active
+    // Nếu có sibling path dài hơn khớp với currentPath (ví dụ /premium/my-subscription), thì /premium không active
     const hasLongerSiblingMatch = allSiblingPaths.some(
       (otherPath) =>
         otherPath !== subPath &&

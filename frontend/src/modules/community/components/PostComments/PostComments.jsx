@@ -1,6 +1,7 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import EmptyState from '../../../../../components/EmptyState/EmptyState';
-import useScrollEnd from '../../../hooks/useScrollEnd';
+import EmptyState from '../../../../components/EmptyState/EmptyState';
+import useScrollEnd from '../../hooks/useScrollEnd';
 import PostCardCommentItem from '../PostCardCommentItem/PostCardCommentItem';
 import './PostComments.css';
 
@@ -20,9 +21,11 @@ function PostComments({
   onLoadReplies,
   onCreateReply,
   onReportComment,
+  onAuthorClick,
   repliesByCommentId = {},
   avatarUrl,
   userName,
+  scrollToTopTrigger = 0,
 }) {
   const { t } = useTranslation();
   const {
@@ -30,6 +33,12 @@ function PostComments({
     isAtEnd: isAtCommentsEnd,
     handleScroll: handleCommentsScroll,
   } = useScrollEnd();
+
+  useEffect(() => {
+    if (scrollToTopTrigger > 0) {
+      commentsListRef.current?.scrollTo({ top: 0 });
+    }
+  }, [commentsListRef, scrollToTopTrigger]);
 
   return (
     <section className="post-comments glass-well">
@@ -66,6 +75,7 @@ function PostComments({
                   onDeleteComment={onDeleteComment}
                   onLikeComment={onLikeComment}
                   onReportComment={onReportComment}
+                  onAuthorClick={onAuthorClick}
                   replyState={repliesByCommentId[comment.id]}
                   onLoadReplies={onLoadReplies}
                   onCreateReply={onCreateReply}
@@ -86,7 +96,7 @@ function PostComments({
           {hasMore && !error && isAtCommentsEnd && (
             <button
               type="button"
-              className="btn-secondary post-comments__load-more"
+              className="post-comments__load-more"
               onClick={onLoadMore}
               disabled={isLoadingMore}
             >

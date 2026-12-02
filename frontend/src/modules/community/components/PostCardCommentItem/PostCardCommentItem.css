@@ -5,7 +5,22 @@
   min-width: 0;
 }
 
+.post-card-comment-item__avatar-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  align-self: start;
+  border-radius: var(--radius-pill);
+}
+
+.post-card-comment-item__avatar-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .post-card-comment-item__avatar {
+  display: block;
   width: 36px;
   height: 36px;
   border: 1px solid var(--color-glass-border-standard);
@@ -25,10 +40,26 @@
 }
 
 .post-card-comment-item__author {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   color: var(--color-text-high);
   font-family: var(--font-display);
   font-size: var(--font-size-label-md);
   font-weight: 600;
+  text-align: left;
+  transition: color 0.15s ease;
+}
+
+.post-card-comment-item__author:hover {
+  color: var(--color-primary);
+}
+
+.post-card-comment-item__author:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
 }
 
 .post-card-comment-item__time {

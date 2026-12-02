@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import OptionsModal from '../../../../../components/OptionsModal/OptionsModal';
-import OptionsMenu from '../../../../../components/OptionsMenu/OptionsMenu';
-import ConfirmModal from '../../../../../components/ConfirmModal/ConfirmModal';
-import { formatRelativeTime, getFallbackAvatarUrl } from '../../../../../utils/utils';
+import OptionsModal from '../../../../components/OptionsModal/OptionsModal';
+import OptionsMenu from '../../../../components/OptionsMenu/OptionsMenu';
+import ConfirmModal from '../../../../components/ConfirmModal/ConfirmModal';
+import { formatRelativeTime, getFallbackAvatarUrl } from '../../../../utils/utils';
 import PostCardCommentInput from '../PostCardCommentInput/PostCardCommentInput';
 import PostCardLikeButton from '../PostCardActions/PostCardLikeButton';
-import useScrollEnd from '../../../hooks/useScrollEnd';
+import useScrollEnd from '../../hooks/useScrollEnd';
 import './PostCardCommentItem.css';
 
 function PostCardCommentItem({
@@ -17,6 +17,7 @@ function PostCardCommentItem({
   onDeleteComment,
   onLikeComment,
   onReportComment,
+  onAuthorClick,
   replyState,
   onLoadReplies,
   onCreateReply,
@@ -151,19 +152,35 @@ function PostCardCommentItem({
     }
   };
 
+  const handleAuthorClick = () => {
+    onAuthorClick?.(comment.author?.id);
+  };
+
   return (
     <article className={`post-card-comment-item${isReply ? ' post-card-comment-item--reply' : ''}`}>
-      <img
-        src={
-          comment.author?.avatarUrl ||
-          getFallbackAvatarUrl(authorName)
-        }
-        alt=""
-        className="post-card-comment-item__avatar"
-      />
+      <button
+        type="button"
+        onClick={handleAuthorClick}
+        className="post-card-comment-item__avatar-btn"
+      >
+        <img
+          src={
+            comment.author?.avatarUrl ||
+            getFallbackAvatarUrl(authorName)
+          }
+          alt=""
+          className="post-card-comment-item__avatar"
+        />
+      </button>
       <div className="post-card-comment-item__body">
         <header className="post-card-comment-item__header">
-          <span className="post-card-comment-item__author">{authorName}</span>
+          <button
+            type="button"
+            onClick={handleAuthorClick}
+            className="post-card-comment-item__author"
+          >
+            {authorName}
+          </button>
           <time className="post-card-comment-item__time" dateTime={comment.createdAt}>
             {formatRelativeTime(comment.createdAt, locale)}
           </time>
@@ -297,6 +314,7 @@ function PostCardCommentItem({
                       onDeleteComment={onDeleteComment}
                       onLikeComment={onLikeComment}
                       onReportComment={onReportComment}
+                      onAuthorClick={onAuthorClick}
                       isReply
                     />
                   ))}

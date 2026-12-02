@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import PostCard from '../../components/PostCard/PostCard';
-import PostFormModal from '../../components/PostFormModal/PostFormModal';
-import FilterSidebar from '../../components/FilterSidebar/FilterSidebar';
-import EmptyState from '../../../../components/EmptyState/EmptyState';
-import Toast from '../../../../components/Toast/Toast';
-import { getPostGroupsApi, getPublishedPostsApi } from '../../communityApi';
-import useCommunityPostActions from '../../hooks/useCommunityPostActions';
-import useCommunityPostDelete from '../../hooks/useCommunityPostDelete';
-import useCommunityPostEditor from '../../hooks/useCommunityPostEditor';
-import useInfiniteScroll from '../../hooks/useInfiniteScroll';
-import { mapPost } from '../../utils/mapPost';
+import PostCard from '../components/PostCard/PostCard';
+import PostFormModal from '../components/PostFormModal/PostFormModal';
+import FilterSidebar from '../../../components/FilterSidebar/FilterSidebar';
+import EmptyState from '../../../components/EmptyState/EmptyState';
+import Toast from '../../../components/Toast/Toast';
+import { getPostGroupsApi, getPublishedPostsApi } from '../communityApi';
+import useCommunityPostActions from '../hooks/useCommunityPostActions';
+import useCommunityPostDelete from '../hooks/useCommunityPostDelete';
+import useCommunityPostEditor from '../hooks/useCommunityPostEditor';
+import useInfiniteScroll from '../hooks/useInfiniteScroll';
+import { mapPost } from '../utils/mapPost';
 import './CommunityFeedPage.css';
 
 function CommunityFeedPage({ onNavigate }) {

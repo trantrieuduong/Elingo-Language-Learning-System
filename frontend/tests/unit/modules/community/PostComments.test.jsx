@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PostComments from '@/modules/community/components/PostCard/PostComments/PostComments';
+import PostComments from '@/modules/community/components/PostComments/PostComments';
 import { tr } from '../../../utils/i18n';
 
 let isAtEnd = false;
 vi.mock('@/modules/community/hooks/useScrollEnd', () => ({
   default: () => ({ scrollContainerRef: { current: null }, isAtEnd, handleScroll: vi.fn() }),
 }));
-vi.mock('@/modules/community/components/PostCard/PostCardCommentItem/PostCardCommentItem', () => ({
+vi.mock('@/modules/community/components/PostCardCommentItem/PostCardCommentItem', () => ({
   default: ({ comment }) => <article>comment:{comment.id}</article>,
 }));
 

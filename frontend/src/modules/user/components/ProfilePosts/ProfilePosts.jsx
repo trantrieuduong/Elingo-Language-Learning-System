@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
+import FilterSidebar from '../../../../components/FilterSidebar/FilterSidebar';
 import Toast from '../../../../components/Toast/Toast';
 import PostCard from '../../../community/components/PostCard/PostCard';
 import PostFormModal from '../../../community/components/PostFormModal/PostFormModal';
@@ -11,13 +12,20 @@ import useCommunityPostEditor from '../../../community/hooks/useCommunityPostEdi
 import { mapPost } from '../../../community/utils/mapPost';
 import './ProfilePosts.css';
 
-function ProfilePosts({ userId, onNavigate }) {
+function ProfilePosts({ userId, onNavigate, isOwnProfile = false }) {
   const { t } = useTranslation(['community', 'common', 'user']);
   const [posts, setPosts] = useState([]);
   const [groups, setGroups] = useState([]);
+  const [selectedFilter, setSelectedFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState({ message: '', variant: 'success' });
+  const sectionRef = useRef(null);
+  const tRef = useRef(t);
+
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   const loadPosts = useCallback(async () => {
     if (!userId) return;
@@ -32,11 +40,11 @@ function ProfilePosts({ userId, onNavigate }) {
       setPosts(postsResponse.data?.items || []);
       setGroups(groupsResponse?.data || []);
     } catch (requestError) {
-      setError(requestError?.message || t('common:loadError'));
+      setError(requestError?.message || tRef.current('common:loadError'));
     } finally {
       setLoading(false);
     }
-  }, [t, userId]);
+  }, [userId]);
 
   useEffect(() => {
     void loadPosts();
@@ -49,9 +57,7 @@ function ProfilePosts({ userId, onNavigate }) {
 
   const handlePostDeleted = useCallback(
     (postId) => {
-      setPosts((previousPosts) =>
-        previousPosts.filter((post) => String(post.id) !== String(postId))
-      );
+      setPosts((previousPosts) => previousPosts.filter((post) => post.id !== postId));
       setToast({ message: t('community:postCard.deleteSuccess'), variant: 'success' });
     },
     [t]
@@ -67,12 +73,17 @@ function ProfilePosts({ userId, onNavigate }) {
     onError: handlePostDeleteError,
   });
 
+  const handlePostCreated = useCallback(() => {
+    setToast({
+      message: t('community:postForm.successAlert'),
+      variant: 'success',
+    });
+  }, [t]);
+
   const handlePostUpdated = useCallback(
     (updatedPost) => {
       setPosts((previousPosts) =>
-        previousPosts.map((post) =>
-          String(post.id) === String(updatedPost.id) ? updatedPost : post
-        )
+        previousPosts.map((post) => (post.id === updatedPost.id ? updatedPost : post))
       );
       setToast({ message: t('community:postForm.updateSuccess'), variant: 'success' });
     },
@@ -84,22 +95,142 @@ function ProfilePosts({ userId, onNavigate }) {
     []
   );
 
+  const handleCommentCreated = useCallback(
+    (postId) => {
+      setPosts((previousPosts) =>
+        previousPosts.map((post) =>
+          post.id === postId ? { ...post, commentCount: (post.commentCount || 0) + 1 } : post
+        )
+      );
+      setToast({ message: t('community:commentSuccess'), variant: 'success' });
+    },
+    [t]
+  );
+
+  const handleCommentDeleted = useCallback(
+    (postId, commentId, parentCommentId, removedCommentCount = 1) => {
+      setPosts((previousPosts) =>
+        previousPosts.map((post) =>
+          post.id === postId
+            ? {
+                ...post,
+                commentCount: Math.max(0, (post.commentCount || 0) - removedCommentCount),
+              }
+            : post
+        )
+      );
+    },
+    []
+  );
+
+  const handleCommentDeleteSuccess = useCallback(() => {
+    setToast({ message: t('community:comments.deleteSuccess'), variant: 'success' });
+  }, [t]);
+
+  const handleCommentError = useCallback(
+    (message) => setToast({ message: message || t('api:common.UNKNOWN_ERROR'), variant: 'error' }),
+    [t]
+  );
+
   const {
     editingPost,
     handleClosePostForm,
+    handleOpenCreatePostForm,
     handleOpenEditPostForm,
     handleSubmitPostForm,
     isModalOpen,
   } = useCommunityPostEditor({
     onEditError: handlePostEditError,
+    onPostCreated: handlePostCreated,
     onPostUpdated: handlePostUpdated,
     setPosts,
   });
 
+  const filteredPosts = useMemo(() => {
+    if (selectedFilter === 'ALL') return posts;
+    if (isOwnProfile) {
+      return posts.filter((post) => post.status === selectedFilter);
+    }
+    return posts.filter((post) => post.groupId === selectedFilter);
+  }, [isOwnProfile, posts, selectedFilter]);
+
+  const handleFilterChange = (value) => {
+    if (value === selectedFilter) return;
+    setSelectedFilter(value);
+    const sectionEl = sectionRef.current;
+    if (sectionEl) {
+      const scrollMarginTop = Number.parseFloat(getComputedStyle(sectionEl).scrollMarginTop);
+      if (sectionEl.getBoundingClientRect().top < scrollMarginTop) {
+        sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
+
   const groupOptions = groups.map((g) => ({ value: g.id.toString(), label: g.groupName }));
 
+  const postsContent = loading ? (
+    <div className="glass-card profile-posts__loading">
+      <div className="app-loading-spinner" />
+    </div>
+  ) : error ? (
+    <EmptyState
+      icon="error"
+      isError
+      description={error}
+      actionLabel={t('common:retry')}
+      onAction={loadPosts}
+    />
+  ) : filteredPosts.length === 0 ? (
+    isOwnProfile ? (
+      <EmptyState
+        icon="inbox"
+        title={t('community:feed.emptyTitle')}
+        description={t('community:feed.emptyMyFeed')}
+        onAction={handleOpenCreatePostForm}
+        actionVariant="primary"
+      />
+    ) : (
+      <EmptyState
+        icon="inbox"
+        title={t('community:feed.emptyTitle')}
+        description={t('community:feed.emptyGroup')}
+      />
+    )
+  ) : (
+    <div className="profile-posts__list">
+      {filteredPosts.map((post) => {
+        const mapped = mapPost(post, groups);
+        return (
+          <PostCard
+            key={post.id}
+            postId={post.id}
+            author={mapped.author}
+            group={mapped.groupName}
+            createdAt={post.createdAt}
+            status={post.status}
+            title={post.title}
+            content={post.content}
+            media={mapped.medias}
+            likeCount={post.likeCount}
+            commentCount={post.commentCount}
+            likedByMe={post.likedByMe}
+            onLike={(nextLiked) => handleLikePost(post.id, nextLiked)}
+            onCommentCreated={handleCommentCreated}
+            onCommentError={handleCommentError}
+            onCommentDeleted={handleCommentDeleted}
+            onCommentDeleteSuccess={handleCommentDeleteSuccess}
+            onEdit={handleOpenEditPostForm}
+            onDelete={handleDeletePost}
+            onOpenPost={() => onNavigate?.(`/community/posts/${post.id}`)}
+            onNavigate={onNavigate}
+          />
+        );
+      })}
+    </div>
+  );
+
   return (
-    <section className="profile-posts" aria-labelledby="profile-posts-title">
+    <section ref={sectionRef} className="profile-posts" aria-labelledby="profile-posts-title">
       <div className="profile-posts__heading">
         <div className="profile-posts__heading-icon glass-thumb">
           <span className="material-symbols-outlined">article</span>
@@ -109,48 +240,27 @@ function ProfilePosts({ userId, onNavigate }) {
         </h2>
       </div>
 
-      {loading ? (
-        <div className="glass-card profile-posts__loading">
-          <div className="app-loading-spinner" />
-        </div>
-      ) : error ? (
-        <EmptyState
-          icon="error"
-          isError
-          description={error}
-          actionLabel={t('common:retry')}
-          onAction={loadPosts}
-        />
-      ) : posts.length === 0 ? (
-        <EmptyState variant="compact" icon="inbox" title={t('community:feed.emptyTitle')} />
-      ) : (
-        <div className="profile-posts__list">
-          {posts.map((post) => {
-            const mapped = mapPost(post, groups);
-            return (
-              <PostCard
-                key={post.id}
-                postId={post.id}
-                author={mapped.author}
-                group={mapped.groupName}
-                createdAt={post.createdAt}
-                status={post.status}
-                title={post.title}
-                content={post.content}
-                media={mapped.medias}
-                likeCount={post.likeCount}
-                commentCount={post.commentCount}
-                likedByMe={post.likedByMe}
-                onLike={(nextLiked) => handleLikePost(post.id, nextLiked)}
-                onEdit={handleOpenEditPostForm}
-                onDelete={handleDeletePost}
-                onOpenPost={() => onNavigate?.(`/community/posts/${post.id}`)}
-                onNavigate={onNavigate}
-              />
-            );
-          })}
-        </div>
-      )}
+      <div className="profile-posts__content-layout">
+        <aside className="profile-posts__sidebar-col">
+          {isOwnProfile && (
+            <button
+              type="button"
+              className="btn-primary profile-posts__create-post-btn"
+              onClick={handleOpenCreatePostForm}
+            >
+              <span className="material-symbols-outlined">add</span>
+              <span>{t('community:createPost')}</span>
+            </button>
+          )}
+          <FilterSidebar
+            filterType={isOwnProfile ? 'status' : 'group'}
+            selectedValue={selectedFilter}
+            onSelect={handleFilterChange}
+            groups={groups}
+          />
+        </aside>
+        <div className="profile-posts__main">{postsContent}</div>
+      </div>
 
       <PostFormModal
         isOpen={isModalOpen}

@@ -1,13 +1,13 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../../context/AuthContext';
-import PostCardHeader from './PostCardHeader/PostCardHeader';
-import PostCardContent from './PostCardContent/PostCardContent';
-import PostCardMedia from './PostCardMedia/PostCardMedia';
-import PostCardStats from './PostCardStats/PostCardStats';
-import PostCardActions from './PostCardActions/PostCardActions';
-import PostCardCommentInput from './PostCardCommentInput/PostCardCommentInput';
-import PostComments from './PostComments/PostComments';
+import PostCardHeader from '../PostCardHeader/PostCardHeader';
+import PostCardContent from '../PostCardContent/PostCardContent';
+import PostCardMedia from '../PostCardMedia/PostCardMedia';
+import PostCardStats from '../PostCardStats/PostCardStats';
+import PostCardActions from '../PostCardActions/PostCardActions';
+import PostCardCommentInput from '../PostCardCommentInput/PostCardCommentInput';
+import PostComments from '../PostComments/PostComments';
 import useCommunityComments from '../../hooks/useCommunityComments';
 import OptionsModal from '../../../../components/OptionsModal/OptionsModal';
 import ConfirmModal from '../../../../components/ConfirmModal/ConfirmModal';
@@ -47,6 +47,7 @@ function PostCard({
   const [isLiked, setIsLiked] = useState(likedByMe);
   const [isCommentOpen, setIsCommentOpen] = useState(false);
   const [isLikePending, setIsLikePending] = useState(false);
+  const [commentScrollToTopTrigger, setCommentScrollToTopTrigger] = useState(0);
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
   const { isReportOpen, targetType, targetId, targetLabel, openReport, closeReport } =
     useReportModal();
@@ -122,7 +123,11 @@ function PostCard({
   };
 
   const handleCommentSubmit = async (newComment, imageFile) => {
-    return handleCreateComment(newComment, imageFile);
+    const created = await handleCreateComment(newComment, imageFile);
+    if (created) {
+      setCommentScrollToTopTrigger((prev) => prev + 1);
+    }
+    return created;
   };
 
   const handleConfirmDelete = async () => {
@@ -246,9 +251,15 @@ function PostCard({
               onLoadReplies={handleLoadReplies}
               onCreateReply={handleCreateReply}
               onReportComment={openReport}
+              onAuthorClick={(targetUserId) => {
+                if (targetUserId && onNavigate) {
+                  onNavigate(`/profile/${targetUserId}`);
+                }
+              }}
               repliesByCommentId={repliesByCommentId}
               avatarUrl={user?.avatarUrl}
               userName={user?.fullName}
+              scrollToTopTrigger={commentScrollToTopTrigger}
             />
             <PostCardCommentInput
               avatarUrl={user?.avatarUrl}

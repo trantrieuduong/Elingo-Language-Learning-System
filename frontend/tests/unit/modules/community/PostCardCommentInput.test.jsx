@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PostCardCommentInput from '@/modules/community/components/PostCard/PostCardCommentInput/PostCardCommentInput';
+import PostCardCommentInput from '@/modules/community/components/PostCardCommentInput/PostCardCommentInput';
 import { tr, trRx } from '../../../utils/i18n';
 
 describe('PostCardCommentInput', () => {

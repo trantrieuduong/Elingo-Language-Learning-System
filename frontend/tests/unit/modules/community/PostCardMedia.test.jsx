@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PostCardMedia from '@/modules/community/components/PostCard/PostCardMedia/PostCardMedia';
+import PostCardMedia from '@/modules/community/components/PostCardMedia/PostCardMedia';
 
 vi.mock('@/modules/community/components/MediaLightbox/MediaLightbox', () => ({
   default: ({ initialIndex, onClose }) => (

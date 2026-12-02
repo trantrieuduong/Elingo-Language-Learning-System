@@ -47,8 +47,7 @@
 | `/speaking/history` | `SpeakingHistoryPage` | `speaking/pages/` | Lịch sử phòng luyện nói đã rời: tổng kết, lọc, phân trang và vào lại phòng còn mở |
 | `/speaking/room/:code` | `SpeakingRoomPage` | `speaking/pages/` | Phòng luyện nói (WebSocket; WebRTC audio ở FE2) |
 | `/community` | `CommunityFeedPage` | `community/pages/` | Feed cộng đồng (Bảng tin) |
-| `/community/my-posts` | `CommunityMyPostsPage` | `community/pages/` | Bài viết của tôi |
-| `/community/posts/:postId` | `PostDetailPage` | `community/pages/` | Chi tiết bài viết từ Community Feed và My Feed |
+| `/community/posts/:postId` | `PostDetailPage` | `community/pages/` | Chi tiết bài viết từ Community Feed |
 | `/gamification` | `GamificationPage` | `gamification/pages/GamificationPage/` | Tổng quan thành tích, streak, huy hiệu & lộ trình cấp độ |
 | `/leaderboard` | `LeaderboardPage` | `gamification/pages/LeaderboardPage/` | Bảng xếp hạng & lịch sử |
 | `/progress` | `ProgressPage` | `progress/pages/` | Tiến độ học tập cá nhân |

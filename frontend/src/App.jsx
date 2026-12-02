@@ -16,9 +16,8 @@ import FlashcardListPage from './modules/learning/flashcard/pages/FlashcardListP
 import LessonListPage from './modules/learning/lesson/pages/LessonListPage';
 import DictationPage from './modules/learning/dictation/pages/DictationPage';
 import ShadowingPage from './modules/learning/shadowing/pages/ShadowingPage';
-import CommunityFeedPage from './modules/community/pages/CommunityFeedPage/CommunityFeedPage';
-import MyFeedPage from './modules/community/pages/MyFeedPage/MyFeedPage';
-import PostDetailPage from './modules/community/pages/PostDetailPage/PostDetailPage';
+import CommunityFeedPage from './modules/community/pages/CommunityFeedPage';
+import PostDetailPage from './modules/community/pages/PostDetailPage';
 import { BattleSocketProvider } from './modules/battle/context/BattleSocketContext';
 import BattleLobbyPage from './modules/battle/pages/BattleLobbyPage';
 import BattlePlayPage from './modules/battle/pages/BattlePlayPage';
@@ -51,7 +50,6 @@ const PRIVATE_USER_PATHS = [
   '/speaking',
   '/speaking/history',
   '/community',
-  '/community/my-posts',
   '/progress',
   '/gamification',
   '/premium/my-subscription',
@@ -190,9 +188,7 @@ function App() {
         <PostDetailPage
           key={currentPath}
           postId={postDetailMatch[1]}
-          canGoBack={['/community', '/community/my-posts'].includes(
-            window.history.state?.previousPath
-          )}
+          canGoBack={window.history.state?.previousPath === '/community'}
           onNavigate={navigate}
         />
       );
@@ -275,8 +271,6 @@ function App() {
         return renderSpeaking(<SpeakingHistoryPage onNavigate={navigate} />);
       case '/community':
         return <CommunityFeedPage onNavigate={navigate} />;
-      case '/community/my-posts':
-        return <MyFeedPage onNavigate={navigate} />;
 
       case '/progress':
         return <ProgressPage onNavigate={navigate} />;
