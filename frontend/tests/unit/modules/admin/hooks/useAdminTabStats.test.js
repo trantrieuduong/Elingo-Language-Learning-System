@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import useAdminTabStats from '@/modules/admin/hooks/useAdminTabStats';
 
 describe('useAdminTabStats', () => {
@@ -63,5 +63,31 @@ describe('useAdminTabStats', () => {
 
     await Promise.resolve();
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-runs fetcher and recovers when retry() is called', async () => {
+    const fetcher = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Temporary error'))
+      .mockResolvedValueOnce({ count: 99 });
+
+    const { result } = renderHook(() => useAdminTabStats(fetcher, ['k4'], 'Fallback error'));
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+    expect(result.current.error).toBe('Temporary error');
+
+    act(() => {
+      result.current.retry();
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+      expect(result.current.data).toEqual({ count: 99 });
+    });
+
+    expect(result.current.error).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });

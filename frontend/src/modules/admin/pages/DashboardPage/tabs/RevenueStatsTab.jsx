@@ -23,7 +23,7 @@ export default function RevenueStatsTab({ filter, reloadKey }) {
   const { t, i18n } = useTranslation('admin');
   const isEn = i18n.language && i18n.language.startsWith('en');
 
-  const { loading, error, data } = useAdminTabStats(
+  const { loading, error, data, retry } = useAdminTabStats(
     async () => {
       const [timeSeries, breakdown, subs] = await Promise.all([
         fetchRevenueTimeSeries(filter),
@@ -37,7 +37,7 @@ export default function RevenueStatsTab({ filter, reloadKey }) {
   );
 
   if (loading || error) {
-    return <AdminStatsTabShell loading={loading} error={error} />;
+    return <AdminStatsTabShell loading={loading} error={error} onRetry={retry} />;
   }
 
   const { timeSeries: timeSeriesData, breakdown: breakdownData, subs: subStats } = data;

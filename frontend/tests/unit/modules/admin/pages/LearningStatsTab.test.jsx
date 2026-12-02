@@ -127,16 +127,27 @@ describe('LearningStatsTab component', () => {
       expect(container.querySelectorAll('[class*="skeletonCard"]').length).toBeGreaterThan(0);
     });
 
-    it('renders error state when any API call rejects', async () => {
-      fetchLearningActivity.mockRejectedValueOnce(new Error('Network error'));
-      fetchDeckStats.mockResolvedValueOnce(mockDeckStats);
-      fetchLessonStats.mockResolvedValueOnce(mockLessonStats);
+    it('renders error state when any API call rejects and retries on click', async () => {
+      const user = userEvent.setup();
+      fetchLearningActivity
+        .mockRejectedValueOnce(new Error('Network error'))
+        .mockResolvedValueOnce(mockActivityData);
+      fetchDeckStats.mockResolvedValue(mockDeckStats);
+      fetchLessonStats.mockResolvedValue(mockLessonStats);
 
       render(<LearningStatsTab filter={sampleFilter} reloadKey={0} />);
 
       await waitFor(() => {
         expect(screen.getByText('Network error')).toBeInTheDocument();
       });
+
+      const retryLabel = lng === 'vi' ? 'Thử lại' : 'Retry';
+      await user.click(screen.getByRole('button', { name: retryLabel }));
+
+      await waitFor(() => {
+        expect(screen.getByText('System Deck Alpha')).toBeInTheDocument();
+      });
+      expect(fetchLearningActivity).toHaveBeenCalledTimes(2);
     });
 
     it('renders KPI ribbon metrics, breakdown cards and tables correctly', async () => {

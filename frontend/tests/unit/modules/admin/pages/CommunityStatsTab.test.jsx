@@ -96,16 +96,29 @@ describe('CommunityStatsTab component', () => {
       expect(container.querySelectorAll('._skeletonCard_097561, [class*="skeletonCard"]').length).toBeGreaterThan(0);
     });
 
-    it('renders error state when any API call rejects', async () => {
-      fetchSocialStats.mockRejectedValueOnce(new Error('Connection failure'));
-      fetchModerationStats.mockResolvedValueOnce(mockModerationData);
-      fetchReportStats.mockResolvedValueOnce(mockReportData);
+    it('renders error state when any API call rejects and retries on click', async () => {
+      const user = userEvent.setup();
+      fetchSocialStats
+        .mockRejectedValueOnce(new Error('Connection failure'))
+        .mockResolvedValueOnce(mockSocialData);
+      fetchModerationStats.mockResolvedValue(mockModerationData);
+      fetchReportStats.mockResolvedValue(mockReportData);
 
       render(<CommunityStatsTab filter={sampleFilter} reloadKey={0} onNavigate={mockNavigate} />);
 
       await waitFor(() => {
         expect(screen.getByText('Connection failure')).toBeInTheDocument();
       });
+
+      const retryLabel = lng === 'vi' ? 'Thử lại' : 'Retry';
+      await user.click(screen.getByRole('button', { name: retryLabel }));
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(lng === 'vi' ? 'Tổng bài viết thảo luận' : 'Total Discussion Posts')
+        ).toBeInTheDocument();
+      });
+      expect(fetchSocialStats).toHaveBeenCalledTimes(2);
     });
 
     it('renders 5 KPI cards with correct data and badges', async () => {
