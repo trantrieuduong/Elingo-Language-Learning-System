@@ -39,6 +39,7 @@
   padding: var(--spacing-xl);
   overflow: hidden;
   border-radius: var(--radius-apple, 26px);
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -59,11 +60,14 @@
 }
 
 .vocabulary-flashcard:not(.vocabulary-flashcard--compact) .flashcard-face-content {
+  flex: 1 1 auto;
   height: 100%;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 .flashcard-front-content {

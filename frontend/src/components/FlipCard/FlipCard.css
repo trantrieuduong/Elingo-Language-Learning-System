@@ -1,6 +1,7 @@
 .flip-card {
   width: 100%;
   perspective: 1200px;
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -12,6 +13,7 @@
   height: 100%;
   transform-style: preserve-3d;
   transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  touch-action: pan-y;
   cursor: pointer;
   text-align: center;
 }
@@ -37,8 +39,21 @@
   backface-visibility: hidden;
 }
 
+.flip-card__face:first-child {
+  pointer-events: auto;
+}
+
 .flip-card__face:last-child {
   transform: rotateY(180deg);
+  pointer-events: none;
+}
+
+.flip-card__inner--flipped .flip-card__face:first-child {
+  pointer-events: none;
+}
+
+.flip-card__inner--flipped .flip-card__face:last-child {
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
