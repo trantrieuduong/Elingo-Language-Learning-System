@@ -151,6 +151,7 @@ function MyProfilePage({ onNavigate }) {
     <main className="my-profile-page container">
       <ProfileGamificationOverview
         profile={profile}
+        isOwnProfile
         actionMenu={
           <OptionsMenu
             onClick={() => setIsOptionOpen(true)}
