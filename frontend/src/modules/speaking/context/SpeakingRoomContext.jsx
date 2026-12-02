@@ -192,7 +192,11 @@ export const SpeakingRoomProvider = ({ children }) => {
     const manager = managerRef.current;
     switch (event) {
       case 'room:state': {
-        if (joinedAtMsRef.current == null) {
+        if (data.startedAtMs != null) {
+          const serverNow = data.serverNowMs ?? Date.now();
+          const elapsedMs = Math.max(0, serverNow - data.startedAtMs);
+          joinedAtMsRef.current = Date.now() - elapsedMs;
+        } else if (joinedAtMsRef.current == null) {
           joinedAtMsRef.current = Date.now();
         }
         gotStateRef.current = true;
