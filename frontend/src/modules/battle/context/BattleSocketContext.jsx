@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { subscribeBattle, onStatus, send } from '../battleSocket';
 import { getSocketStatus } from '../../../services/stompClient';
 
@@ -389,6 +389,19 @@ export const BattleSocketProvider = ({ children }) => {
     setError(null);
   };
 
+  const checkActiveMatch = useCallback(() => {
+    if (matchRef.current) {
+      if (!finishedRef.current && statusRef.current !== 'cancelled') {
+        window.location.replace('/battle');
+        return;
+      }
+      exitBattle();
+    }
+    if (getSocketStatus() === 'connected') {
+      send('/app/battle/active-match');
+    }
+  }, []);
+
   const value = {
     connection,
     status,
@@ -416,6 +429,7 @@ export const BattleSocketProvider = ({ children }) => {
     rejoinMatch,
     sendAnswer,
     exitBattle,
+    checkActiveMatch,
     clearError,
   };
 
