@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getSocketStatus } from '../../../services/stompClient';
 import {
   subscribeSpeaking,
@@ -26,6 +26,8 @@ export const SpeakingSocketProvider = ({ children }) => {
   const [createdRoomCode, setCreatedRoomCode] = useState(null);
   const [activeRoomCode, setActiveRoomCode] = useState(null);
   const [activeRoomChecked, setActiveRoomChecked] = useState(false);
+  const subscribedRef = useRef(false);
+  const pendingActiveCheckRef = useRef(false);
 
   useEffect(() => onStatus(setConnection), []);
 
@@ -37,7 +39,7 @@ export const SpeakingSocketProvider = ({ children }) => {
   }, [connection]);
 
   useEffect(() => {
-    return subscribeSpeaking((envelope) => {
+    const unsub = subscribeSpeaking((envelope) => {
       if (!envelope?.event) return;
       const { event, data } = envelope;
       switch (event) {
@@ -83,6 +85,15 @@ export const SpeakingSocketProvider = ({ children }) => {
           break;
       }
     });
+    subscribedRef.current = true;
+    if (pendingActiveCheckRef.current) {
+      pendingActiveCheckRef.current = false;
+      sendActiveRoom();
+    }
+    return () => {
+      subscribedRef.current = false;
+      unsub?.();
+    };
   }, []);
 
   const createRoom = useCallback((payload) => {
@@ -115,6 +126,10 @@ export const SpeakingSocketProvider = ({ children }) => {
   }, []);
 
   const checkActiveRoom = useCallback(() => {
+    if (!subscribedRef.current) {
+      pendingActiveCheckRef.current = true;
+      return;
+    }
     sendActiveRoom();
   }, []);
 
