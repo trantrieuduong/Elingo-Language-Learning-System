@@ -1,10 +1,10 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import BadgeManagementPage from '@/modules/admin/pages/BadgeManagementPage/BadgeManagementPage';
 import * as gamificationApi from '@/modules/admin/services/adminGamificationApi';
-import { useLang, LANGS } from '../../../../utils/i18n';
+import { useLang, LANGS, tr } from '../../../../utils/i18n';
 
 vi.mock('@/modules/admin/services/adminGamificationApi', () => ({
   getAllBadges: vi.fn(),
@@ -147,6 +147,35 @@ describe('BadgeManagementPage', () => {
         expect(gamificationApi.deleteBadge).toHaveBeenCalledWith(1);
       });
       expect(screen.queryByText('7-Day Streak Master')).not.toBeInTheDocument();
+    });
+
+    it('restores condition and search filters from URL and handles popstate', async () => {
+      window.history.replaceState(null, '', '/admin/badges?condition=STREAK_DAYS&q=Streak');
+
+      render(<BadgeManagementPage />);
+      await waitFor(() => {
+        expect(screen.getByText('7-Day Streak Master')).toBeInTheDocument();
+      });
+
+      act(() => {
+        window.history.replaceState(null, '', '/admin/badges?q=NonExistent');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByText('7-Day Streak Master')).not.toBeInTheDocument();
+      });
+    });
+
+    it('renders error state and retries when loading badges fails', async () => {
+      gamificationApi.getAllBadges.mockRejectedValueOnce(new Error('Load badges failed'));
+      const user = userEvent.setup();
+
+      render(<BadgeManagementPage />);
+      const retryBtn = await screen.findByRole('button', { name: tr('admin:feedback.retry') });
+      await user.click(retryBtn);
+
+      expect(await screen.findByText('7-Day Streak Master')).toBeInTheDocument();
     });
   });
 });

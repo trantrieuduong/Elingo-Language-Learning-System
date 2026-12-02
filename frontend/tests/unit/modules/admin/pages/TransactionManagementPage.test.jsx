@@ -1,10 +1,10 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TransactionManagementPage from '@/modules/admin/pages/TransactionManagementPage/TransactionManagementPage';
 import * as adminPremiumApi from '@/modules/admin/services/adminPremiumApi';
-import { LANGS, useLang } from '../../../../utils/i18n';
+import { LANGS, tr, useLang } from '../../../../utils/i18n';
 
 vi.mock('@/modules/admin/services/adminPremiumApi');
 
@@ -111,6 +111,84 @@ describe('TransactionManagementPage', () => {
           'Verified bank transfer #FT01'
         );
       });
+    });
+
+    it('restores filters from URL, resets filters, and handles popstate', async () => {
+      window.history.replaceState(null, '', '/admin/transactions?status=SUCCESS&page=2');
+      adminPremiumApi.searchTransactions.mockResolvedValue({
+        ...mockTransactionsPage,
+        page: 2,
+        totalPages: 3,
+        totalElements: 45,
+        isLast: false,
+      });
+
+      const user = userEvent.setup();
+      render(<TransactionManagementPage onNavigate={vi.fn()} />);
+
+      await waitFor(() => {
+        expect(adminPremiumApi.searchTransactions).toHaveBeenCalledWith(
+          expect.objectContaining({ status: 'SUCCESS', page: 2 })
+        );
+      });
+
+      const resetBtn = screen.getByRole('button', {
+        name: lng === 'vi' ? 'Xóa bộ lọc' : 'Clear filters',
+      });
+      await waitFor(() => expect(resetBtn).toBeEnabled());
+      await user.click(resetBtn);
+
+      await waitFor(() => {
+        expect(window.location.search).toBe('');
+      });
+
+      act(() => {
+        window.history.replaceState(null, '', '/admin/transactions?planId=1&page=3');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+
+      await waitFor(() => {
+        expect(adminPremiumApi.searchTransactions).toHaveBeenCalledWith(
+          expect.objectContaining({ planId: '1', page: 3 })
+        );
+      });
+    });
+
+    it('opens transaction detail modal and navigates to webhook logs', async () => {
+      const user = userEvent.setup();
+      const onNavigate = vi.fn();
+      adminPremiumApi.getTransactionById.mockResolvedValueOnce({
+        ...mockTransactionsPage.content[0],
+        webhookLogsCount: 1,
+      });
+
+      render(<TransactionManagementPage onNavigate={onNavigate} />);
+      await screen.findByText('ELGO8A9B1C2D3E');
+
+      await user.click(
+        screen.getByRole('button', { name: tr('admin:premiumTransactions.actions.viewDetail') })
+      );
+
+      await waitFor(() => {
+        expect(adminPremiumApi.getTransactionById).toHaveBeenCalledWith(100);
+      });
+
+      const webhookBtn = await screen.findByRole('button', {
+        name: /webhook/i,
+      });
+      await user.click(webhookBtn);
+      expect(onNavigate).toHaveBeenCalledWith('/admin/webhook-logs?transactionId=100');
+    });
+
+    it('renders error state and retries when search fails', async () => {
+      adminPremiumApi.searchTransactions.mockRejectedValueOnce(new Error('Tx load failed'));
+      const user = userEvent.setup();
+
+      render(<TransactionManagementPage onNavigate={vi.fn()} />);
+      const retryBtn = await screen.findByRole('button', { name: tr('admin:feedback.retry') });
+
+      await user.click(retryBtn);
+      expect(await screen.findByText('ELGO8A9B1C2D3E')).toBeInTheDocument();
     });
   });
 });

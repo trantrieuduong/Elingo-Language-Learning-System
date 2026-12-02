@@ -1,10 +1,10 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ReportManagementPage from '@/modules/admin/pages/ReportManagementPage/ReportManagementPage';
 import * as adminCommunityApi from '@/modules/admin/services/adminCommunityApi';
-import { useLang, LANGS } from '../../../../utils/i18n';
+import { useLang, LANGS, tr } from '../../../../utils/i18n';
 
 vi.mock('@/services/apiClient', () => ({
   default: { get: vi.fn(), put: vi.fn() },
@@ -134,6 +134,64 @@ describe('ReportManagementPage component', () => {
 
       await waitFor(() => {
         expect(adminCommunityApi.resolveReport).toHaveBeenCalledWith(42, '');
+      });
+    });
+
+    it('restores filters from URL, resets filters, and handles popstate', async () => {
+      window.history.replaceState(null, '', '/admin/reports?status=RESOLVED&targetType=POST&page=2');
+      adminCommunityApi.searchReports.mockResolvedValue({
+        ...sampleReports,
+        page: 2,
+        totalPages: 3,
+        totalElements: 45,
+        isLast: false,
+      });
+
+      const user = userEvent.setup();
+      render(<ReportManagementPage />);
+
+      await waitFor(() => {
+        expect(adminCommunityApi.searchReports).toHaveBeenCalledWith(
+          expect.objectContaining({ status: 'RESOLVED', targetType: 'POST', page: 2 })
+        );
+      });
+
+      const resetBtn = screen.getByRole('button', {
+        name: lng === 'vi' ? 'Xóa bộ lọc' : 'Clear filters',
+      });
+      await waitFor(() => expect(resetBtn).toBeEnabled());
+      await user.click(resetBtn);
+
+      await waitFor(() => {
+        expect(window.location.search).toBe('');
+      });
+
+      act(() => {
+        window.history.replaceState(null, '', '/admin/reports?status=REJECTED&page=3');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+
+      await waitFor(() => {
+        expect(adminCommunityApi.searchReports).toHaveBeenCalledWith(
+          expect.objectContaining({ status: 'REJECTED', page: 3 })
+        );
+      });
+    });
+
+    it('opens report detail modal and handles fetch error retry', async () => {
+      const user = userEvent.setup();
+      adminCommunityApi.searchReports.mockRejectedValueOnce(new Error('Report load failed'));
+
+      render(<ReportManagementPage />);
+      const retryBtn = await screen.findByRole('button', { name: tr('admin:feedback.retry') });
+
+      await user.click(retryBtn);
+      await screen.findByText('Spam links in post content');
+
+      await user.click(screen.getByRole('button', { name: tr('admin:reports.actions.view') }));
+
+      await waitFor(() => {
+        expect(adminCommunityApi.getReportById).toHaveBeenCalledWith(42);
       });
     });
   });

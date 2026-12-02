@@ -1,10 +1,10 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PostModerationPage from '@/modules/admin/pages/PostModerationPage/PostModerationPage';
 import * as adminCommunityApi from '@/modules/admin/services/adminCommunityApi';
-import { useLang, LANGS } from '../../../../utils/i18n';
+import { useLang, LANGS, tr } from '../../../../utils/i18n';
 
 vi.mock('@/services/apiClient', () => ({
   default: { get: vi.fn(), put: vi.fn() },
@@ -144,6 +144,86 @@ describe('PostModerationPage component', () => {
 
       await waitFor(() => {
         expect(adminCommunityApi.approveModerationPost).toHaveBeenCalledWith(105, '');
+      });
+    });
+
+    it('restores tab and filters from URL, resets filters, and handles popstate', async () => {
+      window.history.replaceState(null, '', '/admin/posts?tab=logs&logActorType=AI&logPage=2');
+      adminCommunityApi.searchModerationLogs.mockResolvedValue({
+        ...sampleLogs,
+        page: 2,
+        totalPages: 3,
+        totalElements: 45,
+        isLast: false,
+      });
+
+      const user = userEvent.setup();
+      render(<PostModerationPage />);
+
+      await waitFor(() => {
+        expect(adminCommunityApi.searchModerationLogs).toHaveBeenCalledWith(
+          expect.objectContaining({ actorType: 'AI', page: 2 })
+        );
+      });
+
+      const resetBtn = screen.getByRole('button', {
+        name: lng === 'vi' ? 'Xóa bộ lọc' : 'Clear filters',
+      });
+      await waitFor(() => expect(resetBtn).toBeEnabled());
+      await user.click(resetBtn);
+
+      await waitFor(() => {
+        expect(window.location.search).toBe('?tab=logs');
+      });
+
+      act(() => {
+        window.history.replaceState(null, '', '/admin/posts?status=PUBLISHED&postPage=3');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+
+      await waitFor(() => {
+        expect(adminCommunityApi.searchModerationPosts).toHaveBeenCalledWith(
+          expect.objectContaining({ status: 'PUBLISHED', page: 3 })
+        );
+      });
+    });
+
+    it('opens post detail modal, rejects a post, and handles error retry', async () => {
+      const user = userEvent.setup();
+      adminCommunityApi.rejectModerationPost.mockResolvedValueOnce({
+        ...samplePosts.content[0],
+        status: 'REJECTED',
+      });
+      adminCommunityApi.searchModerationPosts.mockRejectedValueOnce(new Error('Posts load failed'));
+
+      render(<PostModerationPage />);
+      const retryBtn = await screen.findByRole('button', { name: tr('admin:feedback.retry') });
+
+      await user.click(retryBtn);
+      await screen.findByText('Tips for IELTS Speaking');
+
+      await user.click(screen.getByRole('button', { name: tr('admin:postModeration.actions.view') }));
+      await waitFor(() => {
+        expect(adminCommunityApi.getModerationPostDetail).toHaveBeenCalledWith(105);
+      });
+
+      await user.click(
+        screen.getAllByRole('button', { name: tr('admin:common.close') }).at(-1)
+      );
+
+      await user.click(screen.getByRole('button', { name: tr('admin:postModeration.actions.reject') }));
+      const textarea = screen.getAllByRole('textbox').at(-1);
+      await user.type(textarea, 'Violates community guidelines');
+      const rejectSubmitBtn = screen.getAllByRole('button', {
+        name: tr('admin:postModeration.actions.reject'),
+      }).at(-1);
+      await user.click(rejectSubmitBtn);
+
+      await waitFor(() => {
+        expect(adminCommunityApi.rejectModerationPost).toHaveBeenCalledWith(
+          105,
+          'Violates community guidelines'
+        );
       });
     });
   });
