@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import MediaLightbox from '../../MediaLightbox/MediaLightbox';
+import MediaLightbox from '../MediaLightbox/MediaLightbox';
 import './PostCardMedia.css';
 
 const MAX_VISIBLE_ITEMS_DESKTOP = 3;

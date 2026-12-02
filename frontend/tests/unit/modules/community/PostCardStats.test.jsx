@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PostCardStats from '@/modules/community/components/PostCard/PostCardStats/PostCardStats';
+import PostCardStats from '@/modules/community/components/PostCardStats/PostCardStats';
 import { trRx } from '../../../utils/i18n';
 
 describe('PostCardStats', () => {

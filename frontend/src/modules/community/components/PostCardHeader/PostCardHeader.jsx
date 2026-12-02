@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import OptionsMenu from '../../../../../components/OptionsMenu/OptionsMenu';
+import OptionsMenu from '../../../../components/OptionsMenu/OptionsMenu';
 import {
   formatRelativeTime,
   getFallbackAvatarUrl,
-} from '../../../../../utils/utils';
+} from '../../../../utils/utils';
 import './PostCardHeader.css';
 
 /**

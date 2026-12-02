@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PostCardCommentItem from '@/modules/community/components/PostCard/PostCardCommentItem/PostCardCommentItem';
+import PostCardCommentItem from '@/modules/community/components/PostCardCommentItem/PostCardCommentItem';
 
 vi.mock('@/modules/community/hooks/useScrollEnd', () => ({
   default: () => ({ scrollContainerRef: { current: null }, isAtEnd: false, handleScroll: vi.fn() }),
@@ -31,7 +31,7 @@ vi.mock('@/components/ConfirmModal/ConfirmModal', () => ({
     ),
 }));
 vi.mock(
-  '@/modules/community/components/PostCard/PostCardCommentInput/PostCardCommentInput',
+  '@/modules/community/components/PostCardCommentInput/PostCardCommentInput',
   () => ({
     default: ({ mode, onCancel, onSubmit }) => (
       <div>
@@ -46,7 +46,7 @@ vi.mock(
     ),
   })
 );
-vi.mock('@/modules/community/components/PostCard/PostCardActions/PostCardLikeButton', () => ({
+vi.mock('@/modules/community/components/PostCardActions/PostCardLikeButton', () => ({
   default: ({ isLiked, likeCount, onLike, isPending }) => (
     <button type="button" disabled={isPending} onClick={onLike}>
       like:{String(isLiked)}:{likeCount}

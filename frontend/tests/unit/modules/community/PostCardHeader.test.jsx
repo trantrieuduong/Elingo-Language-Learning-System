@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PostCardHeader from '@/modules/community/components/PostCard/PostCardHeader/PostCardHeader';
+import PostCardHeader from '@/modules/community/components/PostCardHeader/PostCardHeader';
 import { tr } from '../../../utils/i18n';
 
 describe('PostCardHeader', () => {

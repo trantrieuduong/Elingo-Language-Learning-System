@@ -158,7 +158,7 @@ function MyProfilePage({ onNavigate }) {
           />
         }
       />
-      <ProfilePosts userId={profile.id} onNavigate={onNavigate} />
+      <ProfilePosts userId={profile.id} onNavigate={onNavigate} isOwnProfile />
 
       <OptionsModal
         isOpen={isOptionOpen}

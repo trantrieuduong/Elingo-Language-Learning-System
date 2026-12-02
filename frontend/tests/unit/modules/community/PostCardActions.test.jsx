@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PostCardActions from '@/modules/community/components/PostCard/PostCardActions/PostCardActions';
+import PostCardActions from '@/modules/community/components/PostCardActions/PostCardActions';
 import { LANGS, tr, trRx, useLang } from '../../../utils/i18n';
 
 describe('PostCardActions', () => {

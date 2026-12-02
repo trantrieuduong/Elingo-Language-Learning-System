@@ -53,15 +53,33 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-sm);
-  width: 100%;
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-sm) var(--spacing-md);
+  gap: var(--spacing-xs);
+  width: fit-content;
+  min-height: 32px;
+  margin: var(--spacing-sm) auto 0;
+  padding: 0 var(--spacing-sm);
+  color: var(--color-on-surface-variant);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-family: var(--font-display);
   font-size: var(--font-size-label-md);
+  font-weight: 600;
+}
+
+.post-comments__load-more:hover:not(:disabled) {
+  color: var(--color-primary);
+  background: var(--color-surface-container-low);
+}
+
+[data-theme='dark'] .post-comments__load-more:hover:not(:disabled) {
+  background: var(--color-surface-container-high);
 }
 
 .post-comments__load-more:disabled {
   cursor: wait;
+  opacity: 0.7;
 }
 
 .post-comments__load-more .app-loading-spinner,
