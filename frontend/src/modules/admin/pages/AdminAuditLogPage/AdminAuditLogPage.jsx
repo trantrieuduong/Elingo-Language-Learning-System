@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import {
   RefreshIcon,
   EyeIcon,
@@ -17,23 +18,33 @@ import {
 import AuditLogDetailModal from './components/AuditLogDetailModal';
 import styles from './AdminAuditLogPage.module.css';
 
+const AUDIT_LOG_QUERY_SCHEMA = {
+  action: { defaultValue: '' },
+  targetType: { defaultValue: '' },
+  adminId: { defaultValue: '' },
+  targetId: { defaultValue: '' },
+  fromDate: { defaultValue: '' },
+  toDate: { defaultValue: '' },
+  page: { type: 'page', defaultValue: 1 },
+};
+
 export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
   const { t } = useTranslation('admin');
+  const [initialQuery] = useState(() => readAdminQueryParams(AUDIT_LOG_QUERY_SCHEMA));
 
   // Filter state
-  const [action, setAction] = useState('');
-  const [targetType, setTargetType] = useState('');
-  const [adminId, setAdminId] = useState('');
+  const [action, setAction] = useState(initialQuery.action);
+  const [targetType, setTargetType] = useState(initialQuery.targetType);
+  const [adminId, setAdminId] = useState(initialQuery.adminId);
   const debouncedAdminId = useDebouncedValue(adminId, 400);
-  const [targetId, setTargetId] = useState('');
+  const [targetId, setTargetId] = useState(initialQuery.targetId);
   const debouncedTargetId = useDebouncedValue(targetId, 400);
-  const [fromDate, setFromDate] = useState('');
-  const [toDate, setToDate] = useState('');
+  const [fromDate, setFromDate] = useState(initialQuery.fromDate);
+  const [toDate, setToDate] = useState(initialQuery.toDate);
   const isInvalidDateRange = Boolean(fromDate && toDate && fromDate > toDate);
-  const isFirstFilterMount = useRef(true);
 
   // Pagination state 
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialQuery.page);
   const pageSize = 20;
 
   // Metadata catalogs
@@ -122,13 +133,29 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
     [action, targetType, debouncedAdminId, debouncedTargetId, fromDate, toDate, page, pageSize, t]
   );
 
-  useEffect(() => {
-    if (isFirstFilterMount.current) {
-      isFirstFilterMount.current = false;
-      return;
-    }
-    setPage(1);
-  }, [action, targetType, debouncedAdminId, debouncedTargetId, fromDate, toDate]);
+  useAdminQuerySync({
+    schema: AUDIT_LOG_QUERY_SCHEMA,
+    values: {
+      action,
+      targetType,
+      adminId: debouncedAdminId,
+      targetId: debouncedTargetId,
+      fromDate,
+      toDate,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [action, targetType, debouncedAdminId, debouncedTargetId, fromDate, toDate],
+    onPopState: (next) => {
+      setAction(next.action);
+      setTargetType(next.targetType);
+      setAdminId(next.adminId);
+      setTargetId(next.targetId);
+      setFromDate(next.fromDate);
+      setToDate(next.toDate);
+      setPage(next.page);
+    },
+  });
 
   useEffect(() => {
     void loadLogs(false);

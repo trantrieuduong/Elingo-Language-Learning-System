@@ -1,11 +1,11 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import UserXpManagementPage from '@/modules/admin/pages/UserXpManagementPage/UserXpManagementPage';
 import * as gamificationApi from '@/modules/admin/services/adminGamificationApi';
 import * as userApi from '@/modules/admin/services/adminUserApi';
-import { useLang, LANGS } from '../../../../utils/i18n';
+import { useLang, LANGS, tr } from '../../../../utils/i18n';
 
 vi.mock('@/modules/admin/services/adminGamificationApi', () => ({
   getUserGamificationProfile: vi.fn(),
@@ -193,6 +193,76 @@ describe('UserXpManagementPage', () => {
           reason: 'Penalty',
         });
       });
+    });
+
+    it('restores list and detail filters from URL and handles popstate', async () => {
+      window.history.replaceState(null, '', '/admin/user-xp?keyword=learner42&page=2');
+      userApi.searchUsers.mockResolvedValue({
+        ...MOCK_USER_PAGE,
+        page: 2,
+        totalPages: 3,
+        totalElements: 45,
+        isLast: false,
+      });
+
+      const { unmount } = render(<UserXpManagementPage onNavigate={vi.fn()} />);
+
+      await waitFor(() => {
+        expect(userApi.searchUsers).toHaveBeenCalledWith(
+          expect.objectContaining({ keyword: 'learner42', page: 2 })
+        );
+      });
+
+      act(() => {
+        window.history.replaceState(null, '', '/admin/user-xp?keyword=john&page=3');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+
+      await waitFor(() => {
+        expect(userApi.searchUsers).toHaveBeenCalledWith(
+          expect.objectContaining({ keyword: 'john', page: 3 })
+        );
+      });
+
+      unmount();
+
+      window.history.replaceState(null, '', '/admin/user-xp/42?source=LESSON&page=2');
+      render(<UserXpManagementPage userId="42" onNavigate={vi.fn()} />);
+
+      await waitFor(() => {
+        expect(gamificationApi.getUserXpEvents).toHaveBeenCalledWith(
+          '42',
+          expect.objectContaining({ source: 'LESSON', page: 2 })
+        );
+      });
+
+      act(() => {
+        window.history.replaceState(null, '', '/admin/user-xp/42?source=STREAK&page=1');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+
+      await waitFor(() => {
+        expect(gamificationApi.getUserXpEvents).toHaveBeenCalledWith(
+          '42',
+          expect.objectContaining({ source: 'STREAK', page: 1 })
+        );
+      });
+    });
+
+    it('navigates back to user directory when clicking back button', async () => {
+      const user = userEvent.setup();
+      const onNavigate = vi.fn();
+
+      render(<UserXpManagementPage userId="42" onNavigate={onNavigate} />);
+      await waitFor(() => {
+        expect(screen.getByText('250')).toBeInTheDocument();
+      });
+
+      const backBtn = screen.getByRole('button', {
+        name: lng === 'vi' ? 'Chọn người dùng khác' : 'Choose another user',
+      });
+      await user.click(backBtn);
+      expect(onNavigate).toHaveBeenCalledWith('/admin/user-xp');
     });
   });
 });

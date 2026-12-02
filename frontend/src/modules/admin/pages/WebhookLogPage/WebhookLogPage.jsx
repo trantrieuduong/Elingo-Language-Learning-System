@@ -5,6 +5,7 @@ import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import {
   ActivityIcon,
   RefreshIcon,
@@ -42,29 +43,47 @@ const isValidDateRange = (fromStr, toStr) => {
   return diffDays <= 366;
 };
 
+const WEBHOOK_QUERY_SCHEMA = {
+  providerId: { defaultValue: '' },
+  transactionId: { defaultValue: '' },
+  status: { defaultValue: '' },
+  signatureValid: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
+  receivedFrom: { defaultValue: '' },
+  receivedTo: { defaultValue: '' },
+  sort: { defaultValue: 'receivedAt,desc' },
+  page: { type: 'page', defaultValue: 1 },
+};
+
 export default function WebhookLogPage({ initialTransactionId = '', onNavigate: _onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const [initialQuery] = useState(() => readAdminQueryParams(WEBHOOK_QUERY_SCHEMA));
 
-  const [providerId, setProviderId] = useState('');
+  const [providerId, setProviderId] = useState(initialQuery.providerId);
   const debouncedProviderId = useDebouncedValue(providerId, 400);
-  const [transactionId, setTransactionId] = useState(initialTransactionId);
+  const [transactionId, setTransactionId] = useState(
+    initialQuery.transactionId || initialTransactionId
+  );
   const debouncedTransactionId = useDebouncedValue(transactionId, 400);
-  const [status, setStatus] = useState('');
-  const [signatureValid, setSignatureValid] = useState('');
-  const [receivedFrom, setReceivedFrom] = useState('');
-  const [receivedTo, setReceivedTo] = useState('');
-  const [sort, setSort] = useState('receivedAt,desc');
+  const [status, setStatus] = useState(initialQuery.status);
+  const [signatureValid, setSignatureValid] = useState(initialQuery.signatureValid);
+  const [receivedFrom, setReceivedFrom] = useState(initialQuery.receivedFrom);
+  const [receivedTo, setReceivedTo] = useState(initialQuery.receivedTo);
+  const [sort, setSort] = useState(initialQuery.sort);
   const [filterError, setFilterError] = useState('');
-  const isFirstFilterMount = useRef(true);
+  const isFirstInitialTxMount = useRef(true);
+
+  const [page, setPage] = useState(initialQuery.page);
 
   // Đồng bộ khi chuyển từ chi tiết giao dịch sang với query ?transactionId=...
   useEffect(() => {
+    if (isFirstInitialTxMount.current) {
+      isFirstInitialTxMount.current = false;
+      return;
+    }
     setTransactionId(initialTransactionId);
     setPage(1);
   }, [initialTransactionId]);
-
-  const [page, setPage] = useState(1);
   const pageSize = 20;
 
   const [logData, setLogData] = useState({
@@ -129,21 +148,39 @@ export default function WebhookLogPage({ initialTransactionId = '', onNavigate: 
     ]
   );
 
-  useEffect(() => {
-    if (isFirstFilterMount.current) {
-      isFirstFilterMount.current = false;
-      return;
-    }
-    setPage(1);
-  }, [
-    debouncedProviderId,
-    debouncedTransactionId,
-    status,
-    signatureValid,
-    receivedFrom,
-    receivedTo,
-    sort,
-  ]);
+  useAdminQuerySync({
+    schema: WEBHOOK_QUERY_SCHEMA,
+    values: {
+      providerId: debouncedProviderId,
+      transactionId: debouncedTransactionId,
+      status,
+      signatureValid,
+      receivedFrom,
+      receivedTo,
+      sort,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [
+      debouncedProviderId,
+      debouncedTransactionId,
+      status,
+      signatureValid,
+      receivedFrom,
+      receivedTo,
+      sort,
+    ],
+    onPopState: (next) => {
+      setProviderId(next.providerId);
+      setTransactionId(next.transactionId);
+      setStatus(next.status);
+      setSignatureValid(next.signatureValid);
+      setReceivedFrom(next.receivedFrom);
+      setReceivedTo(next.receivedTo);
+      setSort(next.sort);
+      setPage(next.page);
+    },
+  });
 
   useEffect(() => {
     void loadLogs(false);

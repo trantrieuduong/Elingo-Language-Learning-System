@@ -28,6 +28,7 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   sessionStorage.clear()
+  window.history.replaceState(null, '', '/')
   vi.clearAllMocks()
   document.getElementById('google-gsi-script')?.remove()
   setupGoogleMock()

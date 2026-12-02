@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../../context/AuthContext';
 import DataTable from '../../components/DataTable/DataTable';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import {
   UsersIcon,
   RefreshIcon,
@@ -25,22 +26,32 @@ import UnlockUserModal from './components/UnlockUserModal';
 import ResetUserPasswordModal from './components/ResetUserPasswordModal';
 import styles from './UserManagementPage.module.css';
 
+const USER_QUERY_SCHEMA = {
+  keyword: { defaultValue: '' },
+  role: { defaultValue: '' },
+  isVerified: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
+  isActive: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
+  createdFrom: { defaultValue: '' },
+  createdTo: { defaultValue: '' },
+  page: { type: 'page', defaultValue: 1 },
+};
+
 export default function UserManagementPage({ onNavigate: _onNavigate }) {
   const { t } = useTranslation('admin');
   const { user: currentAdmin } = useAuth();
+  const [initialQuery] = useState(() => readAdminQueryParams(USER_QUERY_SCHEMA));
 
   // Filter state
-  const [keyword, setKeyword] = useState('');
+  const [keyword, setKeyword] = useState(initialQuery.keyword);
   const debouncedKeyword = useDebouncedValue(keyword, 400);
-  const [role, setRole] = useState('');
-  const [isVerified, setIsVerified] = useState('');
-  const [isActive, setIsActive] = useState('');
-  const [createdFrom, setCreatedFrom] = useState('');
-  const [createdTo, setCreatedTo] = useState('');
-  const isFirstFilterMount = useRef(true);
+  const [role, setRole] = useState(initialQuery.role);
+  const [isVerified, setIsVerified] = useState(initialQuery.isVerified);
+  const [isActive, setIsActive] = useState(initialQuery.isActive);
+  const [createdFrom, setCreatedFrom] = useState(initialQuery.createdFrom);
+  const [createdTo, setCreatedTo] = useState(initialQuery.createdTo);
 
   // Pagination state (1-indexed)
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialQuery.page);
   const pageSize = 20;
 
   // Data & loading state
@@ -114,13 +125,29 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
     [page, pageSize, debouncedKeyword, role, isVerified, isActive, createdFrom, createdTo, t]
   );
 
-  useEffect(() => {
-    if (isFirstFilterMount.current) {
-      isFirstFilterMount.current = false;
-      return;
-    }
-    setPage(1);
-  }, [debouncedKeyword, role, isVerified, isActive, createdFrom, createdTo]);
+  useAdminQuerySync({
+    schema: USER_QUERY_SCHEMA,
+    values: {
+      keyword: debouncedKeyword,
+      role,
+      isVerified,
+      isActive,
+      createdFrom,
+      createdTo,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [debouncedKeyword, role, isVerified, isActive, createdFrom, createdTo],
+    onPopState: (next) => {
+      setKeyword(next.keyword);
+      setRole(next.role);
+      setIsVerified(next.isVerified);
+      setIsActive(next.isActive);
+      setCreatedFrom(next.createdFrom);
+      setCreatedTo(next.createdTo);
+      setPage(next.page);
+    },
+  });
 
   useEffect(() => {
     void loadUsers();

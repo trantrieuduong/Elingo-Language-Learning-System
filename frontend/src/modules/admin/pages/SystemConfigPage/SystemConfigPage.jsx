@@ -17,16 +17,35 @@ import {
   fetchConfigModules,
 } from '../../services/adminSystemConfigApi';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import ConfigEditModal from './components/ConfigEditModal';
 import styles from './SystemConfigPage.module.css';
 
+const SYSTEM_CONFIG_QUERY_SCHEMA = {
+  module: { defaultValue: '' },
+  q: { defaultValue: '' },
+};
+
 export default function SystemConfigPage({ onNavigate: _onNavigate }) {
   const { t } = useTranslation('admin');
+  const [initialQuery] = useState(() => readAdminQueryParams(SYSTEM_CONFIG_QUERY_SCHEMA));
 
   // Filter state
-  const [selectedModule, setSelectedModule] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedModule, setSelectedModule] = useState(initialQuery.module);
+  const [searchQuery, setSearchQuery] = useState(initialQuery.q);
   const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
+
+  useAdminQuerySync({
+    schema: SYSTEM_CONFIG_QUERY_SCHEMA,
+    values: {
+      module: selectedModule,
+      q: debouncedSearchQuery,
+    },
+    onPopState: (next) => {
+      setSelectedModule(next.module);
+      setSearchQuery(next.q);
+    },
+  });
 
   // Data & loading state
   const [configs, setConfigs] = useState([]);

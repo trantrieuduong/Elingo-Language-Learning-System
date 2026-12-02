@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import {
   BookOpenIcon,
   LayersIcon,
@@ -28,23 +29,34 @@ import DeckFormModal from './components/DeckFormModal';
 import OrphanedCardsTab from './components/OrphanedCardsTab';
 import styles from './DeckListPage.module.css';
 
+const DECK_QUERY_SCHEMA = {
+  tab: { defaultValue: 'decks', allowedValues: ['decks', 'orphanedCards'] },
+  ownerType: { defaultValue: 'SYSTEM', allowedValues: ['SYSTEM', 'USER'] },
+  keyword: { defaultValue: '' },
+  status: { defaultValue: '' },
+  isPremium: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
+  tagId: { defaultValue: '' },
+  cefrId: { defaultValue: '' },
+  page: { type: 'page', defaultValue: 1 },
+};
+
 export default function DeckListPage({ onNavigate }) {
   const { t } = useTranslation('admin');
+  const [initialQuery] = useState(() => readAdminQueryParams(DECK_QUERY_SCHEMA));
 
   // Page-level tab: 'decks' | 'orphanedCards'
-  const [activeTab, setActiveTab] = useState('decks');
+  const [activeTab, setActiveTab] = useState(initialQuery.tab);
 
   // Filter state (ownerType default to SYSTEM)
-  const [ownerType, setOwnerType] = useState('SYSTEM');
-  const [keyword, setKeyword] = useState('');
+  const [ownerType, setOwnerType] = useState(initialQuery.ownerType);
+  const [keyword, setKeyword] = useState(initialQuery.keyword);
   const debouncedKeyword = useDebouncedValue(keyword, 400);
-  const [status, setStatus] = useState('');
-  const [isPremium, setIsPremium] = useState('');
-  const [selectedTagId, setSelectedTagId] = useState('');
-  const [selectedCefrId, setSelectedCefrId] = useState('');
-  const [page, setPage] = useState(1); // 1-indexed for Spring Pageable
+  const [status, setStatus] = useState(initialQuery.status);
+  const [isPremium, setIsPremium] = useState(initialQuery.isPremium);
+  const [selectedTagId, setSelectedTagId] = useState(initialQuery.tagId);
+  const [selectedCefrId, setSelectedCefrId] = useState(initialQuery.cefrId);
+  const [page, setPage] = useState(initialQuery.page); // 1-indexed for Spring Pageable
   const pageSize = 20;
-  const isFirstKeywordMount = useRef(true);
 
   // Metadata catalogs
   const [tags, setTags] = useState([]);
@@ -133,13 +145,31 @@ export default function DeckListPage({ onNavigate }) {
     }
   }, [debouncedKeyword, ownerType, status, isPremium, selectedTagId, selectedCefrId, page, t]);
 
-  useEffect(() => {
-    if (isFirstKeywordMount.current) {
-      isFirstKeywordMount.current = false;
-      return;
-    }
-    setPage(1);
-  }, [debouncedKeyword]);
+  useAdminQuerySync({
+    schema: DECK_QUERY_SCHEMA,
+    values: {
+      tab: activeTab,
+      ownerType,
+      keyword: debouncedKeyword,
+      status,
+      isPremium,
+      tagId: selectedTagId,
+      cefrId: selectedCefrId,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [debouncedKeyword],
+    onPopState: (next) => {
+      setActiveTab(next.tab);
+      setOwnerType(next.ownerType);
+      setKeyword(next.keyword);
+      setStatus(next.status);
+      setIsPremium(next.isPremium);
+      setSelectedTagId(next.tagId);
+      setSelectedCefrId(next.cefrId);
+      setPage(next.page);
+    },
+  });
 
   useEffect(() => {
     void loadDecks();
