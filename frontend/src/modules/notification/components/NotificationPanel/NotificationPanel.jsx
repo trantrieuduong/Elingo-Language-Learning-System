@@ -40,7 +40,7 @@ function NotificationPanel({ onClose, onNavigate }) {
     } else if (item.refType === 'SUBSCRIPTION') {
       onNavigate('/premium/my-subscription');
     } else if (item.refType === 'BADGE') {
-      onNavigate('/progress');
+      onNavigate('/gamification');
     } else if (item.refType === 'REPORT') {
       onNavigate('/reports');
     }
