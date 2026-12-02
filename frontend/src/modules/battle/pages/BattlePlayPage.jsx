@@ -41,6 +41,7 @@ const BattlePlayPage = ({ matchId, onNavigate }) => {
     roundResult,
     scores,
     finished,
+    finishedAt,
     cancelReason,
     rejoinMatch,
     sendAnswer,
@@ -50,18 +51,6 @@ const BattlePlayPage = ({ matchId, onNavigate }) => {
 
   const isMatchValid = match && String(match.matchId) === String(matchId);
   const rejoiningAttemptedRef = useRef(false);
-  const finishedAtRef = useRef(null);
-
-  // Ghi nhận thời điểm kết thúc trận để đối chiếu với lastXp
-  useEffect(() => {
-    if (status === 'finished') {
-      if (!finishedAtRef.current) {
-        finishedAtRef.current = Date.now();
-      }
-    } else {
-      finishedAtRef.current = null;
-    }
-  }, [status]);
 
   // 1. Khôi phục trận khi không có match khớp URL
   useEffect(() => {
@@ -159,8 +148,7 @@ const BattlePlayPage = ({ matchId, onNavigate }) => {
     status === 'finished' &&
     match?.matchType === 'RANDOM' &&
     lastXp &&
-    finishedAtRef.current &&
-    lastXp.at >= finishedAtRef.current
+    lastXp.at >= (finishedAt ? finishedAt - 2000 : (match?.foundAt ?? 0))
       ? lastXp.amount
       : null;
 
