@@ -38,8 +38,13 @@ const BattleLobbyPage = ({ onNavigate }) => {
     createRoom,
     joinRoom,
     leaveRoom,
+    checkActiveMatch,
     clearError,
   } = useBattleSocket();
+
+  useEffect(() => {
+    checkActiveMatch?.();
+  }, [checkActiveMatch]);
 
   const [selectedMode, setSelectedMode] = useState(() => {
     try {
