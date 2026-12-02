@@ -49,7 +49,6 @@ const PRIVATE_USER_PATHS = [
   '/battle',
   '/speaking',
   '/speaking/history',
-  '/community',
   '/progress',
   '/gamification',
   '/premium/my-subscription',
@@ -83,15 +82,16 @@ function App() {
   const postDetailMatch = currentPath.match(/^\/community\/posts\/(\d+)$/);
   const userProfileMatch = currentPath.match(/^\/profile\/([^/]+)$/);
   const isPrivateUserPath =
-    PRIVATE_USER_PATHS.some((path) => {
-      return currentPath === path || currentPath.startsWith(`${path}/`);
-    }) ||
+    (!userProfileMatch &&
+      PRIVATE_USER_PATHS.some((path) => {
+        return currentPath === path || currentPath.startsWith(`${path}/`);
+      })) ||
     !!flashcardStudyMatch ||
     !!deckTopicsMatch ||
     !!dictationMatch ||
     !!shadowingMatch ||
     !!speakingRoomMatch ||
-    !!userProfileMatch;
+    !!postDetailMatch;
 
   useEffect(() => {
     if (loading) return;

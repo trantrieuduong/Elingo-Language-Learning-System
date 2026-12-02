@@ -72,7 +72,8 @@
     "attachImage": "Đính kèm ảnh",
     "imageTypeError": "Vui lòng chọn tệp hình ảnh.",
     "imageSizeError": "Ảnh không được vượt quá 5 MB.",
-    "cannotInteractUnpublished": "Bài viết chưa được công khai, không thể thích hoặc bình luận"
+    "cannotInteractUnpublished": "Bài viết chưa được công khai, không thể thích hoặc bình luận",
+    "loginToInteract": "Đăng nhập để thích hoặc bình luận"
   },
   "postDetail": {
     "notFound": "Không tìm thấy bài viết này."

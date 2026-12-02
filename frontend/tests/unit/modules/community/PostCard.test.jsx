@@ -49,9 +49,11 @@ vi.mock('@/modules/community/components/PostCardHeader/PostCardHeader', () => ({
       <button type="button" onClick={onAuthorClick}>
         author
       </button>
-      <button type="button" onClick={onOptionsClick}>
-        options
-      </button>
+      {onOptionsClick && (
+        <button type="button" onClick={onOptionsClick}>
+          options
+        </button>
+      )}
     </div>
   ),
 }));
@@ -77,10 +79,11 @@ vi.mock('@/modules/community/components/PostCardStats/PostCardStats', () => ({
 }));
 
 vi.mock('@/modules/community/components/PostCardActions/PostCardActions', () => ({
-  default: ({ isLiked, isPostUnpublished, onLike, onCommentToggle }) => (
+  default: ({ isLiked, isPostUnpublished, isAuthRequired, onLike, onCommentToggle }) => (
     <div>
       <span data-testid="liked-state">{String(isLiked)}</span>
       <span data-testid="unpublished-state">{String(isPostUnpublished)}</span>
+      <span data-testid="auth-required-state">{String(isAuthRequired)}</span>
       <button type="button" onClick={onLike}>
         like
       </button>
@@ -247,5 +250,21 @@ describe('PostCard', () => {
       targetId: 42,
       targetLabel: 'A post title',
     });
+  });
+
+  it('marks actions as auth-required and ignores like/comment when user is not logged in', async () => {
+    const user = userEvent.setup();
+    const onLike = vi.fn();
+    mockUser = null;
+    render(<PostCard {...post} onLike={onLike} />);
+
+    expect(screen.getByTestId('auth-required-state')).toHaveTextContent('true');
+    expect(screen.queryByRole('button', { name: 'options' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'like' }));
+    await user.click(screen.getByRole('button', { name: 'comment' }));
+
+    expect(onLike).not.toHaveBeenCalled();
+    expect(mockComments.handleLoadComments).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('comments')).not.toBeInTheDocument();
   });
 });

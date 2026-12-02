@@ -89,12 +89,13 @@ function PostCard({
   });
 
   const isPublished = status === 'PUBLISHED';
+  const isAuthenticated = Boolean(user?.id);
   const isOwnPost = Boolean(user?.id && author?.id) && String(user.id) === String(author.id);
 
   const displayedLikeCount = likeCount + (isLiked ? 1 : 0) - (likedByMe ? 1 : 0);
 
   const handleLike = async () => {
-    if (!isPublished || isLikePending || !onLike) return;
+    if (!isAuthenticated || !isPublished || isLikePending || !onLike) return;
 
     const previousLiked = isLiked;
     const nextLiked = !previousLiked;
@@ -112,7 +113,7 @@ function PostCard({
   };
 
   const handleCommentToggle = () => {
-    if (!isPublished) return;
+    if (!isAuthenticated || !isPublished) return;
     if (isCommentOpen) {
       setIsCommentOpen(false);
       return;
@@ -209,7 +210,7 @@ function PostCard({
               onNavigate(`/profile/${authorId}`);
             }
           }}
-          onOptionsClick={() => setIsOptionsModalOpen(true)}
+          onOptionsClick={isAuthenticated ? () => setIsOptionsModalOpen(true) : undefined}
         />
 
         <PostCardContent title={title} content={content} onOpenPost={onOpenPost} />
@@ -230,6 +231,7 @@ function PostCard({
           isCommentOpen={isCommentOpen}
           onCommentToggle={handleCommentToggle}
           isPostUnpublished={!isPublished}
+          isAuthRequired={!isAuthenticated}
           isLikePending={isLikePending}
         />
 
@@ -270,7 +272,7 @@ function PostCard({
           </div>
         )}
       </div>
-      {isOptionsModalOpen && (
+      {isAuthenticated && isOptionsModalOpen && (
         <OptionsModal
           isOpen={isOptionsModalOpen}
           title={t('community:postCard.postOptionsTitle')}

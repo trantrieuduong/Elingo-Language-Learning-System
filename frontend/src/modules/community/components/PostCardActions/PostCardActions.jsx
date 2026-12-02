@@ -7,30 +7,34 @@ function PostCardActions({
   isCommentOpen,
   onCommentToggle,
   isPostUnpublished = false,
+  isAuthRequired = false,
   isLikePending = false,
   isLiked,
 }) {
   const { t } = useTranslation();
+  const isDisabled = isPostUnpublished || isAuthRequired;
   const disabledTitle = isPostUnpublished
     ? t('community:postCard.cannotInteractUnpublished')
-    : undefined;
+    : isAuthRequired
+      ? t('community:postCard.loginToInteract')
+      : undefined;
 
   return (
     <div className="post-card-actions">
       <PostCardLikeButton
         isLiked={isLiked}
         onLike={onLike}
-        isPending={isPostUnpublished || isLikePending}
+        isPending={isDisabled || isLikePending}
         title={disabledTitle}
       />
 
       <button
         type="button"
-        disabled={isPostUnpublished}
+        disabled={isDisabled}
         onClick={onCommentToggle}
         title={disabledTitle}
         className={`post-card-actions__btn ${
-          isPostUnpublished ? 'post-card-actions__btn--disabled' : ''
+          isDisabled ? 'post-card-actions__btn--disabled' : ''
         }`}
       >
         <span className="material-symbols-outlined post-card-actions__icon">chat_bubble</span>

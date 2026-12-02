@@ -2,9 +2,22 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import UserProfilePage from '../../../../src/modules/user/pages/UserProfilePage';
 import * as profileApi from '../../../../src/modules/user/profileApi';
+import { useAuth } from '../../../../src/context/AuthContext';
 import { tr } from '../../../utils/i18n';
 
 vi.mock('../../../../src/modules/user/profileApi');
+vi.mock('../../../../src/modules/gamification/gamificationApi', () => ({
+  getUserBadgesApi: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  getUserLevelProgressApi: vi.fn().mockResolvedValue({ success: true, data: null }),
+  getUserStreakApi: vi.fn().mockResolvedValue({ success: true, data: null }),
+}));
+vi.mock('../../../../src/modules/community/communityApi', () => ({
+  getUserPostsApi: vi.fn().mockResolvedValue({ success: true, data: { items: [] } }),
+  getPostGroupsApi: vi.fn().mockResolvedValue({ success: true, data: [] }),
+}));
+vi.mock('../../../../src/context/AuthContext', () => ({
+  useAuth: vi.fn(),
+}));
 vi.mock('../../../../src/modules/report/components/ReportModal/ReportModal', () => ({
   default: ({ isOpen, targetType, targetId, targetLabel, onClose }) => {
     if (!isOpen) return null;
@@ -30,6 +43,7 @@ describe('UserProfilePage', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    useAuth.mockReturnValue({ user: { id: 1 } });
   });
 
   it('renders loading state initially', () => {
@@ -99,6 +113,22 @@ describe('UserProfilePage', () => {
 
     fireEvent.click(screen.getByText('Close Report'));
     expect(screen.queryByTestId('mock-report-modal')).not.toBeInTheDocument();
+  });
+
+  it('hides OptionsMenu when user is not logged in', async () => {
+    useAuth.mockReturnValue({ user: null });
+    profileApi.getUserByIdApi.mockResolvedValueOnce({
+      success: true,
+      data: mockOtherUser,
+    });
+
+    render(<UserProfilePage userId="2" onNavigate={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Le Thi Thanh Nhi')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByRole('button', { name: tr('user:options') })).not.toBeInTheDocument();
   });
 
   it('renders error state and retries on action click', async () => {
