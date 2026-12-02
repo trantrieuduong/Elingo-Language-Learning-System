@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import DeckListPage from '@/modules/vocabulary/pages/DeckListPage/DeckListPage';
+import DeckListPage from '@/modules/vocabulary/pages/DeckListPage';
 import { useAuth } from '@/context/AuthContext';
 import {
   getDecksApi,

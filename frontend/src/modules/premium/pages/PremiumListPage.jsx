@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../../../context/AuthContext';
-import EmptyState from '../../../../components/EmptyState/EmptyState';
-import PageLoading from '../../../../components/PageLoading/PageLoading';
-import { formatPremiumPrice } from '../../../../utils/utils';
-import { getPremiumPlansApi } from '../../premiumApi';
-import { getBestValuePlan, getPlanPriceMetrics } from '../../utils/format';
-import PremiumPlanCard from '../../../../components/PremiumPlanCard/PremiumPlanCard';
-import PremiumCheckoutModal from '../../components/PremiumCheckoutModal/PremiumCheckoutModal';
+import { useAuth } from '../../../context/AuthContext';
+import EmptyState from '../../../components/EmptyState/EmptyState';
+import PageLoading from '../../../components/PageLoading/PageLoading';
+import { formatPremiumPrice } from '../../../utils/utils';
+import { getPremiumPlansApi } from '../premiumApi';
+import { getBestValuePlan, getPlanPriceMetrics } from '../utils/format';
+import PremiumPlanCard from '../../../components/PremiumPlanCard/PremiumPlanCard';
+import PremiumCheckoutModal from '../components/PremiumCheckoutModal/PremiumCheckoutModal';
 import './PremiumListPage.css';
 
 function PremiumListPage({ onNavigate }) {

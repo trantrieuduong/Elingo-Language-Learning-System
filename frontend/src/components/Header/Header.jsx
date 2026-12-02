@@ -457,15 +457,6 @@ function Header({ onNavigate, currentPath }) {
                   </div>
                 )}
               </div>
-
-              <button
-                type="button"
-                className="header__logout-button btn-icon"
-                onClick={handleLogout}
-                title={t('logout')}
-              >
-                <span className="material-symbols-outlined">logout</span>
-              </button>
             </>
           ) : (
             /* Chưa đăng nhập */
