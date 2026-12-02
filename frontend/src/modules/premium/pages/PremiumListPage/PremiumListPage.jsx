@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../../context/AuthContext';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
 import PageLoading from '../../../../components/PageLoading/PageLoading';
+import { formatPremiumPrice } from '../../../../utils/utils';
 import { getPremiumPlansApi } from '../../premiumApi';
-import { getBestValuePlan } from '../../utils/format';
+import { getBestValuePlan, getPlanPriceMetrics } from '../../utils/format';
 import PremiumPlanCard from '../../../../components/PremiumPlanCard/PremiumPlanCard';
 import PremiumCheckoutModal from '../../components/PremiumCheckoutModal/PremiumCheckoutModal';
 import './PremiumListPage.css';
 
 function PremiumListPage({ onNavigate }) {
-  const { t } = useTranslation(['premium', 'common']);
+  const { t, i18n } = useTranslation(['premium', 'common']);
   const { user } = useAuth();
 
   // Trạng thái danh sách gói Premium
@@ -66,6 +67,7 @@ function PremiumListPage({ onNavigate }) {
   };
 
   const bestValuePlan = getBestValuePlan(plans);
+  const priceMetrics = getPlanPriceMetrics(plans);
 
   return (
     <main className="premium-page">
@@ -99,6 +101,20 @@ function PremiumListPage({ onNavigate }) {
           <div className="premium-page__grid">
             {plans.map((plan) => {
               const isFeatured = plan.id === bestValuePlan?.id;
+              const metric = priceMetrics[plan.id];
+              const monthlyPriceLabel =
+                metric && metric.months > 1
+                  ? t('plan.perMonth', {
+                      price: formatPremiumPrice(
+                        Math.round(metric.pricePerMonth),
+                        plan.currency,
+                        i18n.resolvedLanguage
+                      ),
+                    })
+                  : undefined;
+              const savingsLabel = metric?.savingsPercent
+                ? t('plan.savePercent', { percent: metric.savingsPercent })
+                : undefined;
 
               return (
                 <PremiumPlanCard
@@ -107,6 +123,8 @@ function PremiumListPage({ onNavigate }) {
                   isFeatured={isFeatured}
                   popularLabel={isFeatured ? t('plans.bestValue') : undefined}
                   buttonLabel={user ? t('plan.upgrade') : undefined}
+                  monthlyPriceLabel={monthlyPriceLabel}
+                  savingsLabel={savingsLabel}
                   onSelect={user ? () => handleSelectPlan(plan) : undefined}
                 />
               );

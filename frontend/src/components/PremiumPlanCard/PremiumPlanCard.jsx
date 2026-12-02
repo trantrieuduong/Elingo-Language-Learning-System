@@ -9,6 +9,8 @@ function PremiumPlanCard({
   popularLabel,
   buttonLabel,
   features,
+  monthlyPriceLabel,
+  savingsLabel,
 }) {
   const { t, i18n } = useTranslation(['premium']);
 
@@ -40,6 +42,16 @@ function PremiumPlanCard({
           <strong className="premium-plan-card__price-value--paid">{planPrice}</strong>
           <span>{planPeriod}</span>
         </div>
+        {(monthlyPriceLabel || savingsLabel) && (
+          <div className="premium-plan-card__price-meta">
+            {monthlyPriceLabel && (
+              <span className="premium-plan-card__monthly-price">{monthlyPriceLabel}</span>
+            )}
+            {savingsLabel && (
+              <span className="premium-plan-card__savings badge--mint">{savingsLabel}</span>
+            )}
+          </div>
+        )}
         {plan.description && <p className="premium-plan-card__description">{plan.description}</p>}
         {Array.isArray(features) && features.length > 0 && (
           <ul className="premium-plan-card__features">

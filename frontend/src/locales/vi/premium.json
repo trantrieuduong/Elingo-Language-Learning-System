@@ -9,7 +9,9 @@
       "year_one": "{{count}} năm",
       "year_other": "{{count}} năm"
     },
-    "upgrade": "Đăng ký gói"
+    "upgrade": "Đăng ký gói",
+    "perMonth": "~{{price}} / tháng",
+    "savePercent": "Tiết kiệm {{percent}}%"
   },
   "checkout": {
     "title": "Thanh toán gói Premium",

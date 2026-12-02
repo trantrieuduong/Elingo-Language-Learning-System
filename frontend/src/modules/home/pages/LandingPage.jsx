@@ -416,6 +416,15 @@ function LandingPage({ onNavigate }) {
             ))}
           </div>
         )}
+        <div className="landing-pricing__actions">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => handleNavigate('/premium')}
+          >
+            {t('pricing.viewAllBtn')}
+          </button>
+        </div>
       </section>
 
       {/* ── FINAL CTA ── */}
