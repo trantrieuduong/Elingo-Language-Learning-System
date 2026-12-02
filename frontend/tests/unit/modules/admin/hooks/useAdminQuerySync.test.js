@@ -1,0 +1,151 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import {
+  readAdminQueryParams,
+  buildAdminQueryString,
+  useAdminQuerySync,
+} from '@/modules/admin/hooks/useAdminQuerySync';
+
+const TEST_SCHEMA = {
+  keyword: { defaultValue: '' },
+  status: { defaultValue: '', allowedValues: ['', 'PUBLISHED', 'DRAFT'] },
+  tab: { defaultValue: 'all', allowedValues: ['all', 'archived'] },
+  page: { type: 'page', defaultValue: 1 },
+};
+
+describe('useAdminQuerySync', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/admin/lessons');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('readAdminQueryParams parses valid values and falls back for invalid ones', () => {
+    const parsed = readAdminQueryParams(
+      TEST_SCHEMA,
+      '?keyword=hello&status=INVALID&tab=archived&page=3',
+    );
+
+    expect(parsed).toEqual({
+      keyword: 'hello',
+      status: '',
+      tab: 'archived',
+      page: 3,
+    });
+
+    const invalidPage = readAdminQueryParams(TEST_SCHEMA, '?page=0');
+    expect(invalidPage.page).toBe(1);
+
+    const nonNumericPage = readAdminQueryParams(TEST_SCHEMA, '?page=abc');
+    expect(nonNumericPage.page).toBe(1);
+  });
+
+  it('buildAdminQueryString omits default and empty values', () => {
+    expect(
+      buildAdminQueryString(TEST_SCHEMA, {
+        keyword: '',
+        status: '',
+        tab: 'all',
+        page: 1,
+      }),
+    ).toBe('');
+
+    expect(
+      buildAdminQueryString(TEST_SCHEMA, {
+        keyword: 'ielts',
+        status: 'PUBLISHED',
+        tab: 'all',
+        page: 2,
+      }),
+    ).toBe('keyword=ielts&status=PUBLISHED&page=2');
+  });
+
+  it('syncs values to URL via replaceState while preserving history.state', () => {
+    window.history.replaceState({ previousPath: '/admin' }, '', '/admin/lessons');
+    const replaceSpy = vi.spyOn(window.history, 'replaceState');
+
+    const { rerender } = renderHook(
+      ({ values }) =>
+        useAdminQuerySync({
+          schema: TEST_SCHEMA,
+          values,
+        }),
+      {
+        initialProps: {
+          values: { keyword: '', status: '', tab: 'all', page: 1 },
+        },
+      },
+    );
+
+    expect(replaceSpy).not.toHaveBeenCalled();
+
+    rerender({
+      values: { keyword: 'grammar', status: 'PUBLISHED', tab: 'all', page: 2 },
+    });
+
+    expect(replaceSpy).toHaveBeenCalledWith(
+      { previousPath: '/admin' },
+      '',
+      '/admin/lessons?keyword=grammar&status=PUBLISHED&page=2',
+    );
+    expect(window.location.search).toBe('?keyword=grammar&status=PUBLISHED&page=2');
+
+    rerender({
+      values: { keyword: '', status: '', tab: 'all', page: 1 },
+    });
+    expect(window.location.search).toBe('');
+  });
+
+  it('skips resetPage on initial mount and calls resetPage(1) on subsequent filter changes', () => {
+    const resetPage = vi.fn();
+
+    const { rerender } = renderHook(
+      ({ keyword, page }) =>
+        useAdminQuerySync({
+          schema: TEST_SCHEMA,
+          values: { keyword, status: '', tab: 'all', page },
+          resetPage,
+          resetDeps: [keyword],
+        }),
+      {
+        initialProps: { keyword: 'init', page: 3 },
+      },
+    );
+
+    expect(resetPage).not.toHaveBeenCalled();
+
+    rerender({ keyword: 'next', page: 3 });
+    expect(resetPage).toHaveBeenCalledTimes(1);
+    expect(resetPage).toHaveBeenCalledWith(1);
+  });
+
+  it('invokes onPopState with parsed params on browser popstate event', () => {
+    const onPopState = vi.fn();
+    const resetPage = vi.fn();
+
+    renderHook(() =>
+      useAdminQuerySync({
+        schema: TEST_SCHEMA,
+        values: { keyword: '', status: '', tab: 'all', page: 1 },
+        onPopState,
+        resetPage,
+        resetDeps: [''],
+      }),
+    );
+
+    act(() => {
+      window.history.replaceState(null, '', '/admin/lessons?status=DRAFT&page=4');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(onPopState).toHaveBeenCalledWith({
+      keyword: '',
+      status: 'DRAFT',
+      tab: 'all',
+      page: 4,
+    });
+    expect(resetPage).not.toHaveBeenCalled();
+  });
+});

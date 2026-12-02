@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
@@ -6,6 +6,7 @@ import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import AdminToast from '../../components/AdminToast/AdminToast';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import {
   CreditCardIcon,
   RefreshIcon,
@@ -56,25 +57,36 @@ const isValidDateRange = (fromStr, toStr) => {
   return diffDays <= 366;
 };
 
+const TRANSACTION_QUERY_SCHEMA = {
+  keyword: { defaultValue: '' },
+  status: { defaultValue: '' },
+  planId: { defaultValue: '' },
+  userId: { defaultValue: '' },
+  createdFrom: { defaultValue: '' },
+  createdTo: { defaultValue: '' },
+  sort: { defaultValue: 'createdAt,desc' },
+  page: { type: 'page', defaultValue: 1 },
+};
+
 export default function TransactionManagementPage({ onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const [initialQuery] = useState(() => readAdminQueryParams(TRANSACTION_QUERY_SCHEMA));
 
   // Filter state
-  const [keyword, setKeyword] = useState('');
+  const [keyword, setKeyword] = useState(initialQuery.keyword);
   const debouncedKeyword = useDebouncedValue(keyword, 400);
-  const [status, setStatus] = useState('');
-  const [planId, setPlanId] = useState('');
-  const [userId, setUserId] = useState('');
+  const [status, setStatus] = useState(initialQuery.status);
+  const [planId, setPlanId] = useState(initialQuery.planId);
+  const [userId, setUserId] = useState(initialQuery.userId);
   const debouncedUserId = useDebouncedValue(userId, 400);
-  const [createdFrom, setCreatedFrom] = useState('');
-  const [createdTo, setCreatedTo] = useState('');
-  const [sort, setSort] = useState('createdAt,desc');
+  const [createdFrom, setCreatedFrom] = useState(initialQuery.createdFrom);
+  const [createdTo, setCreatedTo] = useState(initialQuery.createdTo);
+  const [sort, setSort] = useState(initialQuery.sort);
   const [filterError, setFilterError] = useState('');
-  const isFirstFilterMount = useRef(true);
 
   // 1-indexed pagination
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialQuery.page);
   const pageSize = 20;
 
   // Data state
@@ -145,13 +157,31 @@ export default function TransactionManagementPage({ onNavigate }) {
     [debouncedKeyword, status, planId, debouncedUserId, createdFrom, createdTo, sort, page, t]
   );
 
-  useEffect(() => {
-    if (isFirstFilterMount.current) {
-      isFirstFilterMount.current = false;
-      return;
-    }
-    setPage(1);
-  }, [debouncedKeyword, status, planId, debouncedUserId, createdFrom, createdTo, sort]);
+  useAdminQuerySync({
+    schema: TRANSACTION_QUERY_SCHEMA,
+    values: {
+      keyword: debouncedKeyword,
+      status,
+      planId,
+      userId: debouncedUserId,
+      createdFrom,
+      createdTo,
+      sort,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [debouncedKeyword, status, planId, debouncedUserId, createdFrom, createdTo, sort],
+    onPopState: (next) => {
+      setKeyword(next.keyword);
+      setStatus(next.status);
+      setPlanId(next.planId);
+      setUserId(next.userId);
+      setCreatedFrom(next.createdFrom);
+      setCreatedTo(next.createdTo);
+      setSort(next.sort);
+      setPage(next.page);
+    },
+  });
 
   useEffect(() => {
     void loadTransactions(false);

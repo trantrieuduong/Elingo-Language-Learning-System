@@ -19,6 +19,8 @@ import {
   getAllBadges,
   getBadgeConditionTypes,
 } from '../../services/adminGamificationApi';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import BadgeFormModal from './components/BadgeFormModal';
 import BadgeDeleteModal from './components/BadgeDeleteModal';
 import styles from './BadgeManagementPage.module.css';
@@ -36,9 +38,15 @@ const formatDateTime = (isoString, locale = 'vi-VN') => {
   });
 };
 
+const BADGE_QUERY_SCHEMA = {
+  condition: { defaultValue: '' },
+  q: { defaultValue: '' },
+};
+
 export default function BadgeManagementPage({ onNavigate: _onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const [initialQuery] = useState(() => readAdminQueryParams(BADGE_QUERY_SCHEMA));
 
   const [badges, setBadges] = useState([]);
   const [conditionTypes, setConditionTypes] = useState([]);
@@ -46,8 +54,21 @@ export default function BadgeManagementPage({ onNavigate: _onNavigate }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
 
-  const [conditionFilter, setConditionFilter] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [conditionFilter, setConditionFilter] = useState(initialQuery.condition);
+  const [searchTerm, setSearchTerm] = useState(initialQuery.q);
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 400);
+
+  useAdminQuerySync({
+    schema: BADGE_QUERY_SCHEMA,
+    values: {
+      condition: conditionFilter,
+      q: debouncedSearchTerm,
+    },
+    onPopState: (next) => {
+      setConditionFilter(next.condition);
+      setSearchTerm(next.q);
+    },
+  });
 
   const [toastMessage, setToastMessage] = useState(null);
   const [formModal, setFormModal] = useState({ isOpen: false, badge: null });

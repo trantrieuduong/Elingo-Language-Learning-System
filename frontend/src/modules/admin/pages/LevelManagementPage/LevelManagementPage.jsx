@@ -16,6 +16,8 @@ import {
   AwardIcon,
 } from '../../components/icons/AdminIcons';
 import { getAllLevels } from '../../services/adminGamificationApi';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import LevelFormModal from './components/LevelFormModal';
 import LevelDeleteModal from './components/LevelDeleteModal';
 import styles from './LevelManagementPage.module.css';
@@ -33,15 +35,29 @@ const formatDateTime = (isoString, locale = 'vi-VN') => {
   });
 };
 
+const LEVEL_QUERY_SCHEMA = {
+  q: { defaultValue: '' },
+};
+
 export default function LevelManagementPage({ onNavigate: _onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const [initialQuery] = useState(() => readAdminQueryParams(LEVEL_QUERY_SCHEMA));
 
   const [levels, setLevels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialQuery.q);
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 400);
+
+  useAdminQuerySync({
+    schema: LEVEL_QUERY_SCHEMA,
+    values: { q: debouncedSearchTerm },
+    onPopState: (next) => {
+      setSearchTerm(next.q);
+    },
+  });
 
   const [toastMessage, setToastMessage] = useState(null);
   const [formModal, setFormModal] = useState({ isOpen: false, level: null });

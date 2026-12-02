@@ -17,15 +17,31 @@ import {
   updateAdminTag,
   deleteAdminTag,
 } from '../../services/adminContentApi';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import styles from './TagListPage.module.css';
+
+const TAG_QUERY_SCHEMA = {
+  q: { defaultValue: '' },
+};
 
 export default function TagListPage({ onNavigate }) {
   const { t } = useTranslation('admin');
+  const [initialQuery] = useState(() => readAdminQueryParams(TAG_QUERY_SCHEMA));
 
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialQuery.q);
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 400);
+
+  useAdminQuerySync({
+    schema: TAG_QUERY_SCHEMA,
+    values: { q: debouncedSearchTerm },
+    onPopState: (next) => {
+      setSearchTerm(next.q);
+    },
+  });
 
   // Modal create/edit state
   const [modalState, setModalState] = useState({

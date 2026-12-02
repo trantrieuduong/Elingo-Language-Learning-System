@@ -1,0 +1,145 @@
+import { useEffect, useRef } from 'react';
+
+/**
+ * Đọc và chuẩn hóa các tham số truy vấn từ URL theo schema khai báo.
+ *
+ * @param {Record<string, { param?: string, type?: 'string' | 'page', defaultValue: any, allowedValues?: any[] }>} schema
+ * @param {string} [search]
+ * @returns {Record<string, any>}
+ */
+export function readAdminQueryParams(schema, search) {
+  const rawSearch =
+    search !== undefined
+      ? search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+  const searchParams = new URLSearchParams(rawSearch);
+  const result = {};
+
+  for (const [key, config] of Object.entries(schema)) {
+    const paramName = config.param || key;
+    const rawValue = searchParams.get(paramName);
+
+    if (rawValue === null) {
+      result[key] = config.defaultValue;
+      continue;
+    }
+
+    if (config.type === 'page') {
+      const trimmed = rawValue.trim();
+      const parsed = /^\d+$/.test(trimmed) ? Number.parseInt(trimmed, 10) : Number.NaN;
+      result[key] = Number.isFinite(parsed) && parsed >= 1 ? parsed : config.defaultValue;
+      continue;
+    }
+
+    if (Array.isArray(config.allowedValues)) {
+      result[key] = config.allowedValues.includes(rawValue) ? rawValue : config.defaultValue;
+      continue;
+    }
+
+    result[key] = rawValue;
+  }
+
+  return result;
+}
+
+/**
+ * Tạo chuỗi query string sạch từ schema và các giá trị hiệu lực hiện tại.
+ * Bỏ qua các tham số có giá trị rỗng hoặc trùng với giá trị mặc định.
+ */
+export function buildAdminQueryString(schema, values) {
+  const searchParams = new URLSearchParams();
+
+  for (const [key, config] of Object.entries(schema)) {
+    const paramName = config.param || key;
+    const value = values?.[key];
+
+    if (value === undefined || value === null) {
+      continue;
+    }
+
+    if (value === config.defaultValue) {
+      continue;
+    }
+
+    searchParams.set(paramName, String(value));
+  }
+
+  return searchParams.toString();
+}
+
+/**
+ * Hook đồng bộ trạng thái bộ lọc, tìm kiếm, tab và phân trang của Admin lên URL query string.
+ * Sử dụng window.history.replaceState để giữ nguyên lịch sử điều hướng và hỗ trợ F5 / nút Back.
+ */
+export function useAdminQuerySync({
+  schema,
+  values,
+  onPopState,
+  resetPage,
+  resetDeps = [],
+}) {
+  const isFirstResetMountRef = useRef(true);
+  const skipNextResetRef = useRef(false);
+  const skipNextSyncRef = useRef(false);
+  const onPopStateRef = useRef(onPopState);
+  const resetPageRef = useRef(resetPage);
+
+  onPopStateRef.current = onPopState;
+  resetPageRef.current = resetPage;
+
+  const serializedQuery = buildAdminQueryString(schema, values);
+
+  // Tự động đưa trang về 1 khi bộ lọc/từ khóa thay đổi (bỏ qua lần mount đầu tiên và popstate)
+  useEffect(() => {
+    if (isFirstResetMountRef.current) {
+      isFirstResetMountRef.current = false;
+      return;
+    }
+
+    if (skipNextResetRef.current) {
+      skipNextResetRef.current = false;
+      return;
+    }
+
+    if (typeof resetPageRef.current === 'function') {
+      resetPageRef.current(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, resetDeps);
+
+  // Đồng bộ giá trị hiệu lực ra URL bằng replaceState
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    if (skipNextSyncRef.current) {
+      skipNextSyncRef.current = false;
+      return;
+    }
+
+    const currentSearch = window.location.search.replace(/^\?/, '');
+    if (serializedQuery === currentSearch) return;
+
+    const nextUrl = `${window.location.pathname}${serializedQuery ? `?${serializedQuery}` : ''}${window.location.hash}`;
+    window.history.replaceState(window.history.state, '', nextUrl);
+  }, [serializedQuery]);
+
+  // Lắng nghe sự kiện popstate (Back/Forward trình duyệt)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const handlePopState = () => {
+      if (typeof onPopStateRef.current !== 'function') return;
+      skipNextSyncRef.current = true;
+      skipNextResetRef.current = true;
+      const parsed = readAdminQueryParams(schema, window.location.search);
+      onPopStateRef.current(parsed);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [schema]);
+}
+
+export default useAdminQuerySync;

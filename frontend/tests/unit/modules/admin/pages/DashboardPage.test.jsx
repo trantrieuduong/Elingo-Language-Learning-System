@@ -128,5 +128,21 @@ describe('DashboardPage component', () => {
       const updatedPanel = screen.getByTestId('user-tab');
       expect(updatedPanel).toHaveAttribute('data-reload', '1');
     });
+
+    it('restores active tab from URL and syncs tab switch to URL', async () => {
+      window.history.replaceState(null, '', '/admin/dashboard?tab=learning');
+      const user = userEvent.setup();
+
+      render(<DashboardPage onNavigate={mockNavigate} />);
+
+      expect(screen.getByTestId('learning-tab')).toBeInTheDocument();
+
+      const revenueTabBtn = screen.getByRole('tab', {
+        name: lng === 'vi' ? 'Doanh thu' : 'Revenue',
+      });
+      await user.click(revenueTabBtn);
+
+      expect(window.location.search).toBe('?tab=revenue');
+    });
   });
 });

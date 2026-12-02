@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
@@ -6,6 +6,7 @@ import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import AdminToast from '../../components/AdminToast/AdminToast';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import {
   AlertTriangleIcon,
   CheckCircleIcon,
@@ -65,24 +66,35 @@ const getTargetUrl = (targetType, targetId) => {
   }
 };
 
+const REPORT_QUERY_SCHEMA = {
+  status: { defaultValue: DEFAULT_REPORT_STATUS },
+  targetType: { defaultValue: '' },
+  reporterId: { defaultValue: '' },
+  targetId: { defaultValue: '' },
+  createdFrom: { defaultValue: '' },
+  createdTo: { defaultValue: '' },
+  sort: { defaultValue: 'createdAt,desc' },
+  page: { type: 'page', defaultValue: 1 },
+};
+
 export default function ReportManagementPage() {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const [initialQuery] = useState(() => readAdminQueryParams(REPORT_QUERY_SCHEMA));
 
   // Filter state (mặc định PENDING)
-  const [status, setStatus] = useState(DEFAULT_REPORT_STATUS);
-  const [targetType, setTargetType] = useState('');
-  const [reporterId, setReporterId] = useState('');
+  const [status, setStatus] = useState(initialQuery.status);
+  const [targetType, setTargetType] = useState(initialQuery.targetType);
+  const [reporterId, setReporterId] = useState(initialQuery.reporterId);
   const debouncedReporterId = useDebouncedValue(reporterId, 400);
-  const [targetId, setTargetId] = useState('');
+  const [targetId, setTargetId] = useState(initialQuery.targetId);
   const debouncedTargetId = useDebouncedValue(targetId, 400);
-  const [createdFrom, setCreatedFrom] = useState('');
-  const [createdTo, setCreatedTo] = useState('');
-  const [sort, setSort] = useState('createdAt,desc');
+  const [createdFrom, setCreatedFrom] = useState(initialQuery.createdFrom);
+  const [createdTo, setCreatedTo] = useState(initialQuery.createdTo);
+  const [sort, setSort] = useState(initialQuery.sort);
   const [filterError, setFilterError] = useState('');
-  const isFirstFilterMount = useRef(true);
 
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialQuery.page);
   const pageSize = 20;
 
   const [reportData, setReportData] = useState({
@@ -142,13 +154,31 @@ export default function ReportManagementPage() {
     t,
   ]);
 
-  useEffect(() => {
-    if (isFirstFilterMount.current) {
-      isFirstFilterMount.current = false;
-      return;
-    }
-    setPage(1);
-  }, [status, targetType, debouncedReporterId, debouncedTargetId, createdFrom, createdTo, sort]);
+  useAdminQuerySync({
+    schema: REPORT_QUERY_SCHEMA,
+    values: {
+      status,
+      targetType,
+      reporterId: debouncedReporterId,
+      targetId: debouncedTargetId,
+      createdFrom,
+      createdTo,
+      sort,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [status, targetType, debouncedReporterId, debouncedTargetId, createdFrom, createdTo, sort],
+    onPopState: (next) => {
+      setStatus(next.status);
+      setTargetType(next.targetType);
+      setReporterId(next.reporterId);
+      setTargetId(next.targetId);
+      setCreatedFrom(next.createdFrom);
+      setCreatedTo(next.createdTo);
+      setSort(next.sort);
+      setPage(next.page);
+    },
+  });
 
   useEffect(() => {
     void fetchReports();

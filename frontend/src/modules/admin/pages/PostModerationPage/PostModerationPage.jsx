@@ -6,6 +6,7 @@ import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import AdminToast from '../../components/AdminToast/AdminToast';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import {
   ActivityIcon,
   CheckCircleIcon,
@@ -64,27 +65,48 @@ const isValidDateRange = (fromStr, toStr) => {
   return (to - from) / (1000 * 60 * 60 * 24) <= 366;
 };
 
+const POST_MODERATION_QUERY_SCHEMA = {
+  tab: { defaultValue: 'posts', allowedValues: ['posts', 'logs'] },
+  postId: { defaultValue: '' },
+  keyword: { defaultValue: '' },
+  status: { defaultValue: DEFAULT_POST_STATUS },
+  groupId: { defaultValue: '' },
+  userId: { defaultValue: '' },
+  createdFrom: { defaultValue: '' },
+  createdTo: { defaultValue: '' },
+  sort: { defaultValue: 'createdAt,desc' },
+  postPage: { type: 'page', defaultValue: 1 },
+  logPostId: { defaultValue: '' },
+  logActorType: { defaultValue: '' },
+  logAction: { defaultValue: '' },
+  logAiLabel: { defaultValue: '' },
+  logCreatedFrom: { defaultValue: '' },
+  logCreatedTo: { defaultValue: '' },
+  logSort: { defaultValue: 'createdAt,desc' },
+  logPage: { type: 'page', defaultValue: 1 },
+};
+
 export default function PostModerationPage({ initialPostId = '' }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const [initialQuery] = useState(() => readAdminQueryParams(POST_MODERATION_QUERY_SCHEMA));
 
-  const [activeTab, setActiveTab] = useState('posts');
+  const [activeTab, setActiveTab] = useState(initialQuery.tab);
   const [groups, setGroups] = useState([]);
   const [toastMessage, setToastMessage] = useState(null);
 
   // Tab 1: Posts filter state (mặc định NEEDS_REVIEW)
-  const [keyword, setKeyword] = useState('');
+  const [keyword, setKeyword] = useState(initialQuery.keyword);
   const debouncedKeyword = useDebouncedValue(keyword, 400);
-  const [status, setStatus] = useState(DEFAULT_POST_STATUS);
-  const [groupId, setGroupId] = useState('');
-  const [userId, setUserId] = useState('');
+  const [status, setStatus] = useState(initialQuery.status);
+  const [groupId, setGroupId] = useState(initialQuery.groupId);
+  const [userId, setUserId] = useState(initialQuery.userId);
   const debouncedUserId = useDebouncedValue(userId, 400);
-  const [createdFrom, setCreatedFrom] = useState('');
-  const [createdTo, setCreatedTo] = useState('');
-  const [sort, setSort] = useState('createdAt,desc');
+  const [createdFrom, setCreatedFrom] = useState(initialQuery.createdFrom);
+  const [createdTo, setCreatedTo] = useState(initialQuery.createdTo);
+  const [sort, setSort] = useState(initialQuery.sort);
   const [postFilterError, setPostFilterError] = useState('');
-  const isFirstPostFilterMount = useRef(true);
-  const [postPage, setPostPage] = useState(1);
+  const [postPage, setPostPage] = useState(initialQuery.postPage);
   const [postData, setPostData] = useState({
     content: [],
     page: 1,
@@ -97,18 +119,19 @@ export default function PostModerationPage({ initialPostId = '' }) {
   const [postError, setPostError] = useState(null);
 
   // Tab 2: Logs filter state
-  const [logPostId, setLogPostId] = useState('');
+  const [logPostId, setLogPostId] = useState(initialQuery.logPostId);
   const debouncedLogPostId = useDebouncedValue(logPostId, 400);
-  const [logActorType, setLogActorType] = useState('');
-  const [logAction, setLogAction] = useState('');
-  const [logAiLabel, setLogAiLabel] = useState('');
+  const [logActorType, setLogActorType] = useState(initialQuery.logActorType);
+  const [logAction, setLogAction] = useState(initialQuery.logAction);
+  const [logAiLabel, setLogAiLabel] = useState(initialQuery.logAiLabel);
   const debouncedLogAiLabel = useDebouncedValue(logAiLabel, 400);
-  const [logCreatedFrom, setLogCreatedFrom] = useState('');
-  const [logCreatedTo, setLogCreatedTo] = useState('');
-  const [logSort, setLogSort] = useState('createdAt,desc');
+  const [logCreatedFrom, setLogCreatedFrom] = useState(initialQuery.logCreatedFrom);
+  const [logCreatedTo, setLogCreatedTo] = useState(initialQuery.logCreatedTo);
+  const [logSort, setLogSort] = useState(initialQuery.logSort);
   const [logFilterError, setLogFilterError] = useState('');
   const isFirstLogFilterMount = useRef(true);
-  const [logPage, setLogPage] = useState(1);
+  const skipNextLogResetRef = useRef(false);
+  const [logPage, setLogPage] = useState(initialQuery.logPage);
   const [logData, setLogData] = useState({
     content: [],
     page: 1,
@@ -213,17 +236,63 @@ export default function PostModerationPage({ initialPostId = '' }) {
     t,
   ]);
 
-  useEffect(() => {
-    if (isFirstPostFilterMount.current) {
-      isFirstPostFilterMount.current = false;
-      return;
-    }
-    setPostPage(1);
-  }, [debouncedKeyword, status, groupId, debouncedUserId, createdFrom, createdTo, sort]);
+  useAdminQuerySync({
+    schema: POST_MODERATION_QUERY_SCHEMA,
+    values: {
+      tab: activeTab,
+      postId: detailModal.isOpen && detailModal.postId ? String(detailModal.postId) : '',
+      keyword: debouncedKeyword,
+      status,
+      groupId,
+      userId: debouncedUserId,
+      createdFrom,
+      createdTo,
+      sort,
+      postPage,
+      logPostId: debouncedLogPostId,
+      logActorType,
+      logAction,
+      logAiLabel: debouncedLogAiLabel,
+      logCreatedFrom,
+      logCreatedTo,
+      logSort,
+      logPage,
+    },
+    resetPage: setPostPage,
+    resetDeps: [debouncedKeyword, status, groupId, debouncedUserId, createdFrom, createdTo, sort],
+    onPopState: (next) => {
+      skipNextLogResetRef.current = true;
+      setActiveTab(next.tab);
+      setKeyword(next.keyword);
+      setStatus(next.status);
+      setGroupId(next.groupId);
+      setUserId(next.userId);
+      setCreatedFrom(next.createdFrom);
+      setCreatedTo(next.createdTo);
+      setSort(next.sort);
+      setPostPage(next.postPage);
+      setLogPostId(next.logPostId);
+      setLogActorType(next.logActorType);
+      setLogAction(next.logAction);
+      setLogAiLabel(next.logAiLabel);
+      setLogCreatedFrom(next.logCreatedFrom);
+      setLogCreatedTo(next.logCreatedTo);
+      setLogSort(next.logSort);
+      setLogPage(next.logPage);
+      setDetailModal({
+        isOpen: Boolean(next.postId),
+        postId: next.postId || null,
+      });
+    },
+  });
 
   useEffect(() => {
     if (isFirstLogFilterMount.current) {
       isFirstLogFilterMount.current = false;
+      return;
+    }
+    if (skipNextLogResetRef.current) {
+      skipNextLogResetRef.current = false;
       return;
     }
     setLogPage(1);
