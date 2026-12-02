@@ -23,7 +23,7 @@ export default function CommunityStatsTab({ filter, reloadKey, onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language && i18n.language.startsWith('en') ? 'en-US' : 'vi-VN';
 
-  const { loading, error, data } = useAdminTabStats(
+  const { loading, error, data, retry } = useAdminTabStats(
     async () => {
       const [social, moderation, reports] = await Promise.all([
         fetchSocialStats(filter),
@@ -37,7 +37,7 @@ export default function CommunityStatsTab({ filter, reloadKey, onNavigate }) {
   );
 
   if (loading || error) {
-    return <AdminStatsTabShell loading={loading} error={error} />;
+    return <AdminStatsTabShell loading={loading} error={error} onRetry={retry} />;
   }
 
   const { social: socialData, moderation: moderationData, reports: reportData } = data;

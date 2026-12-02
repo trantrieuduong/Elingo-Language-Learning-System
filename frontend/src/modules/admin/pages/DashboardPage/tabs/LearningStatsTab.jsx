@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import {
@@ -6,11 +6,12 @@ import {
   fetchDeckStats,
   fetchLessonStats,
 } from '../../../services/adminStatsApi';
+import useAdminTabStats from '../../../hooks/useAdminTabStats';
+import AdminStatsTabShell from '../components/AdminStatsTabShell';
 import MetricCard from '../../../components/MetricCard/MetricCard';
 import StackedBarChart from '../../../components/VisualCharts/StackedBarChart';
 import CategoryBreakdown from '../../../components/VisualCharts/CategoryBreakdown';
 import DataTable from '../../../components/DataTable/DataTable';
-import { AdminSkeletonCard, AdminErrorState } from '../../../components/Feedback/AdminFeedback';
 import { BookOpenIcon, ActivityIcon, LayersIcon } from '../../../components/icons/AdminIcons';
 import styles from '../DashboardPage.module.css';
 
@@ -18,45 +19,22 @@ export default function LearningStatsTab({ filter, reloadKey, onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language && i18n.language.startsWith('en') ? 'en-US' : 'vi-VN';
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const [activityData, setActivityData] = useState(null);
-  const [deckStats, setDeckStats] = useState(null);
-  const [lessonStats, setLessonStats] = useState(null);
-
   // States chuyển tab nội bộ
   const [deckTab, setDeckTab] = useState('SYSTEM'); // 'SYSTEM' | 'USER'
   const [breakdownTab, setBreakdownTab] = useState('DECKS'); // 'DECKS' | 'LESSONS'
 
-  useEffect(() => {
-    let isMounted = true;
-    const loadData = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const [activity, decks, lessons] = await Promise.all([
-          fetchLearningActivity(filter),
-          fetchDeckStats(10),
-          fetchLessonStats(10),
-        ]);
-        if (!isMounted) return;
-        setActivityData(activity);
-        setDeckStats(decks);
-        setLessonStats(lessons);
-      } catch (err) {
-        if (!isMounted) return;
-        setError(err.message || t('dashboard.common.errorLoading'));
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-
-    void loadData();
-    return () => {
-      isMounted = false;
-    };
-  }, [filter, reloadKey, t]);
+  const { loading, error, data, retry } = useAdminTabStats(
+    async () => {
+      const [activity, decks, lessons] = await Promise.all([
+        fetchLearningActivity(filter),
+        fetchDeckStats(10),
+        fetchLessonStats(10),
+      ]);
+      return { activity, decks, lessons };
+    },
+    [filter, reloadKey],
+    t('dashboard.common.errorLoading'),
+  );
 
   // Helper render status badge
   const renderStatusBadge = (val) => {
@@ -298,20 +276,11 @@ export default function LearningStatsTab({ filter, reloadKey, onNavigate }) {
     [t, locale]
   );
 
-  if (loading) {
-    return (
-      <div className={styles.loadingGrid}>
-        <AdminSkeletonCard />
-        <AdminSkeletonCard />
-        <AdminSkeletonCard />
-        <AdminSkeletonCard />
-      </div>
-    );
+  if (loading || error) {
+    return <AdminStatsTabShell loading={loading} error={error} onRetry={retry} />;
   }
 
-  if (error) {
-    return <AdminErrorState message={error} onRetry={() => {}} />;
-  }
+  const { activity: activityData, decks: deckStats, lessons: lessonStats } = data;
 
   const totals = activityData?.totals || {};
 
