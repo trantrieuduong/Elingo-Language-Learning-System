@@ -19,6 +19,47 @@ import {
 } from '../../../components/icons/AdminIcons';
 import styles from '../DashboardPage.module.css';
 
+const AI_LABEL_COLORS = {
+  clean: 'var(--adm-success)',
+  offensive: 'var(--adm-warning)',
+  spam: 'var(--adm-warning)',
+  hate: 'var(--adm-danger)',
+  violence: 'var(--adm-chart-quinary)',
+  harassment: 'var(--adm-chart-quaternary)',
+  sexual: 'var(--adm-chart-primary)',
+  'self-harm': 'var(--adm-text-subtle)',
+};
+
+const REPORT_TARGET_PALETTE = [
+  'var(--adm-chart-primary)',
+  'var(--adm-chart-secondary)',
+  'var(--adm-chart-tertiary)',
+  'var(--adm-chart-quaternary)',
+  'var(--adm-chart-quinary)',
+];
+
+const REPORT_TARGET_COLORS = {
+  POST: 'var(--adm-chart-primary)',
+  DECK: 'var(--adm-chart-secondary)',
+  COMMENT: 'var(--adm-chart-tertiary)',
+  USER: 'var(--adm-chart-quaternary)',
+  LESSON: 'var(--adm-chart-quinary)',
+};
+
+function getAiLabelColor(category) {
+  const normalized = String(category || '').trim().toLowerCase();
+  const baseCategory = normalized.split('/')[0];
+  return AI_LABEL_COLORS[normalized] || AI_LABEL_COLORS[baseCategory] || 'var(--adm-danger)';
+}
+
+function getReportTargetColor(category, index) {
+  const normalized = String(category || '').trim().toUpperCase();
+  return (
+    REPORT_TARGET_COLORS[normalized] ||
+    REPORT_TARGET_PALETTE[index % REPORT_TARGET_PALETTE.length]
+  );
+}
+
 export default function CommunityStatsTab({ filter, reloadKey, onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language && i18n.language.startsWith('en') ? 'en-US' : 'vi-VN';
@@ -55,20 +96,15 @@ export default function CommunityStatsTab({ filter, reloadKey, onNavigate }) {
     label: ai.category,
     count: ai.count,
     percentage: ai.percentage,
-    color:
-      ai.category === 'CLEAN'
-        ? 'var(--adm-success)'
-        : ai.category === 'SPAM'
-          ? 'var(--adm-warning)'
-          : 'var(--adm-danger)',
+    color: getAiLabelColor(ai.category),
   }));
 
   // Chuẩn hóa vi phạm theo đối tượng
-  const targetItems = (reportData?.byTargetType || []).map((item) => ({
+  const targetItems = (reportData?.byTargetType || []).map((item, idx) => ({
     label: item.category,
     count: item.count,
     percentage: item.percentage,
-    color: 'var(--adm-chart-primary)',
+    color: getReportTargetColor(item.category, idx),
   }));
 
   const backlog = moderationData?.backlog || {};

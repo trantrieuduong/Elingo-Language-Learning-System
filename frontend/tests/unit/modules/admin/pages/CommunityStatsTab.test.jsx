@@ -211,5 +211,60 @@ describe('CommunityStatsTab component', () => {
         expect(fetchSocialStats).toHaveBeenCalledTimes(2);
       });
     });
+
+    it('assigns distinct semantic and chart token colors for AI labels and report targets', async () => {
+      fetchSocialStats.mockResolvedValueOnce(mockSocialData);
+      fetchModerationStats.mockResolvedValueOnce({
+        ...mockModerationData,
+        aiLabelDistribution: [
+          { category: 'clean', count: 100, percentage: 50 },
+          { category: 'OFFENSIVE', count: 20, percentage: 10 },
+          { category: 'HATE', count: 20, percentage: 10 },
+          { category: 'violence/graphic', count: 20, percentage: 10 },
+          { category: 'harassment/threatening', count: 15, percentage: 7.5 },
+          { category: 'sexual/minors', count: 15, percentage: 7.5 },
+          { category: 'self-harm/intent', count: 10, percentage: 5 },
+        ],
+      });
+      fetchReportStats.mockResolvedValueOnce({
+        ...mockReportData,
+        byTargetType: [
+          { category: 'POST', count: 20, percentage: 40 },
+          { category: 'DECK', count: 15, percentage: 30 },
+          { category: 'COMMENT', count: 8, percentage: 16 },
+          { category: 'USER', count: 5, percentage: 10 },
+          { category: 'LESSON', count: 2, percentage: 4 },
+        ],
+      });
+
+      const { container } = render(
+        <CommunityStatsTab filter={sampleFilter} reloadKey={0} onNavigate={mockNavigate} />
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('clean')).toBeInTheDocument();
+      });
+
+      const getDotColor = (labelText) => {
+        const labelEl = screen.getByText(labelText);
+        const dotEl = labelEl.previousElementSibling;
+        return dotEl.style.background;
+      };
+
+      expect(getDotColor('clean')).toBe('var(--adm-success)');
+      expect(getDotColor('OFFENSIVE')).toBe('var(--adm-warning)');
+      expect(getDotColor('HATE')).toBe('var(--adm-danger)');
+      expect(getDotColor('violence/graphic')).toBe('var(--adm-chart-quinary)');
+      expect(getDotColor('harassment/threatening')).toBe('var(--adm-chart-quaternary)');
+      expect(getDotColor('sexual/minors')).toBe('var(--adm-chart-primary)');
+      expect(getDotColor('self-harm/intent')).toBe('var(--adm-text-subtle)');
+
+      expect(getDotColor('POST')).toBe('var(--adm-chart-primary)');
+      expect(getDotColor('DECK')).toBe('var(--adm-chart-secondary)');
+      expect(getDotColor('COMMENT')).toBe('var(--adm-chart-tertiary)');
+      expect(getDotColor('USER')).toBe('var(--adm-chart-quaternary)');
+      expect(getDotColor('LESSON')).toBe('var(--adm-chart-quinary)');
+      expect(container.querySelectorAll('[class*="segmentItem"]').length).toBe(12);
+    });
   });
 });
