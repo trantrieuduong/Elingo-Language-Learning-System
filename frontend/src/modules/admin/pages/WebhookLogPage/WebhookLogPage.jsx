@@ -46,11 +46,14 @@ const isValidDateRange = (fromStr, toStr) => {
 const WEBHOOK_QUERY_SCHEMA = {
   providerId: { defaultValue: '' },
   transactionId: { defaultValue: '' },
-  status: { defaultValue: '' },
+  status: { defaultValue: '', allowedValues: ['', 'RECEIVED', 'PROCESSED', 'IGNORED', 'FAILED'] },
   signatureValid: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
-  receivedFrom: { defaultValue: '' },
-  receivedTo: { defaultValue: '' },
-  sort: { defaultValue: 'receivedAt,desc' },
+  receivedFrom: { type: 'date', defaultValue: '' },
+  receivedTo: { type: 'date', defaultValue: '', dateRangeFrom: 'receivedFrom' },
+  sort: {
+    defaultValue: 'receivedAt,desc',
+    allowedValues: ['receivedAt,desc', 'receivedAt,asc', 'processedAt,desc'],
+  },
   page: { type: 'page', defaultValue: 1 },
 };
 

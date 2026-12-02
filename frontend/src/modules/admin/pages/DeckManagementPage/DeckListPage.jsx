@@ -33,7 +33,7 @@ const DECK_QUERY_SCHEMA = {
   tab: { defaultValue: 'decks', allowedValues: ['decks', 'orphanedCards'] },
   ownerType: { defaultValue: 'SYSTEM', allowedValues: ['SYSTEM', 'USER'] },
   keyword: { defaultValue: '' },
-  status: { defaultValue: '' },
+  status: { defaultValue: '', allowedValues: ['', 'DRAFT', 'PUBLISHED', 'ARCHIVED'] },
   isPremium: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
   tagId: { defaultValue: '' },
   cefrId: { defaultValue: '' },

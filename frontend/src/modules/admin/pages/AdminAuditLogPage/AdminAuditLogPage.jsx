@@ -23,8 +23,8 @@ const AUDIT_LOG_QUERY_SCHEMA = {
   targetType: { defaultValue: '' },
   adminId: { defaultValue: '' },
   targetId: { defaultValue: '' },
-  fromDate: { defaultValue: '' },
-  toDate: { defaultValue: '' },
+  fromDate: { type: 'date', defaultValue: '' },
+  toDate: { type: 'date', defaultValue: '', dateRangeFrom: 'fromDate' },
   page: { type: 'page', defaultValue: 1 },
 };
 
@@ -50,6 +50,9 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
   // Metadata catalogs
   const [actionsList, setActionsList] = useState([]);
   const [targetTypesList, setTargetTypesList] = useState([]);
+  const [catalogsReady, setCatalogsReady] = useState(
+    () => !initialQuery.action && !initialQuery.targetType
+  );
 
   // Data & loading state
   const [logData, setLogData] = useState({
@@ -78,14 +81,33 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
           fetchAuditActions(),
           fetchAuditTargetTypes(),
         ]);
-        setActionsList(actRes || []);
-        setTargetTypesList(tgtRes || []);
+        const validActions = actRes || [];
+        const validTargetTypes = tgtRes || [];
+        setActionsList(validActions);
+        setTargetTypesList(validTargetTypes);
+
+        if (
+          initialQuery.action &&
+          validActions.length > 0 &&
+          !validActions.includes(initialQuery.action)
+        ) {
+          setAction('');
+        }
+        if (
+          initialQuery.targetType &&
+          validTargetTypes.length > 0 &&
+          !validTargetTypes.includes(initialQuery.targetType)
+        ) {
+          setTargetType('');
+        }
       } catch {
         // Silently tolerate catalog failure
+      } finally {
+        setCatalogsReady(true);
       }
     };
     void loadCatalogs();
-  }, []);
+  }, [initialQuery.action, initialQuery.targetType]);
 
   // Load audit logs
   const loadLogs = useCallback(
@@ -147,8 +169,16 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
     resetPage: setPage,
     resetDeps: [action, targetType, debouncedAdminId, debouncedTargetId, fromDate, toDate],
     onPopState: (next) => {
-      setAction(next.action);
-      setTargetType(next.targetType);
+      setAction(
+        next.action && actionsList.length > 0 && !actionsList.includes(next.action)
+          ? ''
+          : next.action
+      );
+      setTargetType(
+        next.targetType && targetTypesList.length > 0 && !targetTypesList.includes(next.targetType)
+          ? ''
+          : next.targetType
+      );
       setAdminId(next.adminId);
       setTargetId(next.targetId);
       setFromDate(next.fromDate);
@@ -158,8 +188,9 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
   });
 
   useEffect(() => {
+    if (!catalogsReady) return;
     void loadLogs(false);
-  }, [loadLogs]);
+  }, [catalogsReady, loadLogs]);
 
   const handleResetFilter = () => {
     setAction('');
