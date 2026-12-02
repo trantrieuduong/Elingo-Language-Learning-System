@@ -66,10 +66,10 @@ const USER_XP_LIST_SCHEMA = {
 };
 
 const USER_XP_DETAIL_SCHEMA = {
-  source: { defaultValue: '' },
-  fromDate: { defaultValue: '' },
-  toDate: { defaultValue: '' },
-  sort: { defaultValue: 'createdAt,desc' },
+  source: { defaultValue: '', allowedValues: ['', ...XP_SOURCES] },
+  fromDate: { type: 'date', defaultValue: '' },
+  toDate: { type: 'date', defaultValue: '', dateRangeFrom: 'fromDate' },
+  sort: { defaultValue: 'createdAt,desc', allowedValues: ['createdAt,desc', 'createdAt,asc'] },
   eventPage: { param: 'page', type: 'page', defaultValue: 1 },
 };
 

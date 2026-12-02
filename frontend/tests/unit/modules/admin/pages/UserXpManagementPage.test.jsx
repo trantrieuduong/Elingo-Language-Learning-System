@@ -226,25 +226,25 @@ describe('UserXpManagementPage', () => {
 
       unmount();
 
-      window.history.replaceState(null, '', '/admin/user-xp/42?source=LESSON&page=2');
+      window.history.replaceState(null, '', '/admin/user-xp/42?source=FLASHCARD_REVIEW&page=2');
       render(<UserXpManagementPage userId="42" onNavigate={vi.fn()} />);
 
       await waitFor(() => {
         expect(gamificationApi.getUserXpEvents).toHaveBeenCalledWith(
           '42',
-          expect.objectContaining({ source: 'LESSON', page: 2 })
+          expect.objectContaining({ source: 'FLASHCARD_REVIEW', page: 2 })
         );
       });
 
       act(() => {
-        window.history.replaceState(null, '', '/admin/user-xp/42?source=STREAK&page=1');
+        window.history.replaceState(null, '', '/admin/user-xp/42?source=DAILY_CHECKIN&page=1');
         window.dispatchEvent(new PopStateEvent('popstate'));
       });
 
       await waitFor(() => {
         expect(gamificationApi.getUserXpEvents).toHaveBeenCalledWith(
           '42',
-          expect.objectContaining({ source: 'STREAK', page: 1 })
+          expect.objectContaining({ source: 'DAILY_CHECKIN', page: 1 })
         );
       });
     });

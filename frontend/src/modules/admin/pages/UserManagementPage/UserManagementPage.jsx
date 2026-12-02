@@ -28,11 +28,11 @@ import styles from './UserManagementPage.module.css';
 
 const USER_QUERY_SCHEMA = {
   keyword: { defaultValue: '' },
-  role: { defaultValue: '' },
+  role: { defaultValue: '', allowedValues: ['', 'USER', 'ADMIN'] },
   isVerified: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
   isActive: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
-  createdFrom: { defaultValue: '' },
-  createdTo: { defaultValue: '' },
+  createdFrom: { type: 'date', defaultValue: '' },
+  createdTo: { type: 'date', defaultValue: '', dateRangeFrom: 'createdFrom' },
   page: { type: 'page', defaultValue: 1 },
 };
 

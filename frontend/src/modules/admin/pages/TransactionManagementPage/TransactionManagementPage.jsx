@@ -59,12 +59,15 @@ const isValidDateRange = (fromStr, toStr) => {
 
 const TRANSACTION_QUERY_SCHEMA = {
   keyword: { defaultValue: '' },
-  status: { defaultValue: '' },
+  status: { defaultValue: '', allowedValues: ['', 'PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'] },
   planId: { defaultValue: '' },
   userId: { defaultValue: '' },
-  createdFrom: { defaultValue: '' },
-  createdTo: { defaultValue: '' },
-  sort: { defaultValue: 'createdAt,desc' },
+  createdFrom: { type: 'date', defaultValue: '' },
+  createdTo: { type: 'date', defaultValue: '', dateRangeFrom: 'createdFrom' },
+  sort: {
+    defaultValue: 'createdAt,desc',
+    allowedValues: ['createdAt,desc', 'createdAt,asc', 'paidAt,desc', 'amount,desc', 'amount,asc'],
+  },
   page: { type: 'page', defaultValue: 1 },
 };
 

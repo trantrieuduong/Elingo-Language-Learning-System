@@ -29,7 +29,7 @@ const PAGE_SIZE = 8;
 
 const LESSON_QUERY_SCHEMA = {
   keyword: { defaultValue: '' },
-  status: { defaultValue: '' },
+  status: { defaultValue: '', allowedValues: ['', 'DRAFT', 'PUBLISHED', 'ARCHIVED'] },
   isPremium: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
   tagId: { defaultValue: '' },
   cefrId: { defaultValue: '' },

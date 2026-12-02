@@ -42,8 +42,8 @@ export default function DashboardPage({ onNavigate }) {
   const dashboardSchema = useMemo(
     () => ({
       tab: { defaultValue: 'users', allowedValues: ['users', 'revenue', 'learning', 'community'] },
-      from: { defaultValue: defaultRange.from },
-      to: { defaultValue: defaultRange.to },
+      from: { type: 'date', defaultValue: defaultRange.from },
+      to: { type: 'date', defaultValue: defaultRange.to, dateRangeFrom: 'from' },
       granularity: { defaultValue: 'DAY', allowedValues: ['DAY', 'WEEK', 'MONTH'] },
     }),
     [defaultRange.from, defaultRange.to]
