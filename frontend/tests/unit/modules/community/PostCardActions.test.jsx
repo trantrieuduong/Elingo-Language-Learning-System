@@ -55,6 +55,28 @@ describe('PostCardActions', () => {
       expect(likeButton).toHaveAttribute('title', disabledTitle);
       expect(commentButton).toHaveAttribute('title', disabledTitle);
     });
+
+    it('disables both actions and exposes login-required tooltip when isAuthRequired is true', () => {
+      render(
+        <PostCardActions
+          isLiked={false}
+          isAuthRequired={true}
+          onLike={onLike}
+          onCommentToggle={onCommentToggle}
+        />
+      );
+
+      const likeButton = screen.getByRole('button', { name: trRx('community:postCard.like') });
+      const commentButton = screen.getByRole('button', {
+        name: trRx('community:postCard.comment'),
+      });
+      const loginTitle = tr('community:postCard.loginToInteract');
+
+      expect(likeButton).toBeDisabled();
+      expect(commentButton).toBeDisabled();
+      expect(likeButton).toHaveAttribute('title', loginTitle);
+      expect(commentButton).toHaveAttribute('title', loginTitle);
+    });
   });
 
   it('calls the callbacks when the enabled actions are clicked', async () => {

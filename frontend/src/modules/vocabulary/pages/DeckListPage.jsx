@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../../../context/AuthContext';
+import { useAuth } from '../../../context/AuthContext';
 import {
   getDecksApi,
   getUserDecksApi,
@@ -10,22 +10,22 @@ import {
   deleteUserDeckApi,
   getTagsApi,
   getCefrLevelsApi,
-} from '../../vocabularyApi';
-import Pagination from '../../../../components/Pagination/Pagination';
-import FilterSection from '../../../../components/FilterSection/FilterSection';
-import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
-import Tabs from '../../../../components/Tabs/Tabs';
-import EmptyState from '../../../../components/EmptyState/EmptyState';
-import PageLoading from '../../../../components/PageLoading/PageLoading';
-import Toast from '../../../../components/Toast/Toast';
-import ConfirmModal from '../../../../components/ConfirmModal/ConfirmModal';
-import OptionsMenu from '../../../../components/OptionsMenu/OptionsMenu';
-import OptionsModal from '../../../../components/OptionsModal/OptionsModal';
-import UserDeckCard from '../../components/UserDeckCard/UserDeckCard';
-import DeckStatsPill from '../../components/DeckStatsPill/DeckStatsPill';
-import DeckFormModal from '../../components/DeckFormModal/DeckFormModal';
-import ReportModal from '../../../report/components/ReportModal/ReportModal';
-import { useReportModal } from '../../../report/hooks/useReportModal';
+} from '../vocabularyApi';
+import Pagination from '../../../components/Pagination/Pagination';
+import FilterSection from '../../../components/FilterSection/FilterSection';
+import ProgressBar from '../../../components/ProgressBar/ProgressBar';
+import Tabs from '../../../components/Tabs/Tabs';
+import EmptyState from '../../../components/EmptyState/EmptyState';
+import PageLoading from '../../../components/PageLoading/PageLoading';
+import Toast from '../../../components/Toast/Toast';
+import ConfirmModal from '../../../components/ConfirmModal/ConfirmModal';
+import OptionsMenu from '../../../components/OptionsMenu/OptionsMenu';
+import OptionsModal from '../../../components/OptionsModal/OptionsModal';
+import UserDeckCard from '../components/UserDeckCard/UserDeckCard';
+import DeckStatsPill from '../components/DeckStatsPill/DeckStatsPill';
+import DeckFormModal from '../components/DeckFormModal/DeckFormModal';
+import ReportModal from '../../report/components/ReportModal/ReportModal';
+import { useReportModal } from '../../report/hooks/useReportModal';
 import './DeckListPage.css';
 
 const DECK_TABS = new Set(['system-decks', 'community-decks', 'my-decks']);

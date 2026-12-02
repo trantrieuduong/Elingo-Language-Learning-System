@@ -11,18 +11,18 @@ import {
   createUserCardApi,
   updateUserCardApi,
   deleteUserCardApi,
-} from '../../vocabularyApi';
-import { toggleStarApi } from '../../../learning/flashcard/flashcardApi';
-import ConfirmModal from '../../../../components/ConfirmModal/ConfirmModal';
-import BackButton from '../../../../components/BackButton/BackButton';
-import EmptyState from '../../../../components/EmptyState/EmptyState';
-import PageLoading from '../../../../components/PageLoading/PageLoading';
-import Toast from '../../../../components/Toast/Toast';
-import TopicCard from '../../components/TopicCard/TopicCard';
-import TopicFormModal from '../../components/TopicFormModal/TopicFormModal';
-import DeckFormModal from '../../components/DeckFormModal/DeckFormModal';
-import UserCardFormModal from '../../components/UserCardFormModal/UserCardFormModal';
-import UserCardItem from '../../components/UserCardItem/UserCardItem';
+} from '../vocabularyApi';
+import { toggleStarApi } from '../../learning/flashcard/flashcardApi';
+import ConfirmModal from '../../../components/ConfirmModal/ConfirmModal';
+import BackButton from '../../../components/BackButton/BackButton';
+import EmptyState from '../../../components/EmptyState/EmptyState';
+import PageLoading from '../../../components/PageLoading/PageLoading';
+import Toast from '../../../components/Toast/Toast';
+import TopicCard from '../components/TopicCard/TopicCard';
+import TopicFormModal from '../components/TopicFormModal/TopicFormModal';
+import DeckFormModal from '../components/DeckFormModal/DeckFormModal';
+import UserCardFormModal from '../components/UserCardFormModal/UserCardFormModal';
+import UserCardItem from '../components/UserCardItem/UserCardItem';
 import './TopicListPage.css';
 
 const DECK_LIST_MY_DECKS_URL = '/decks?tab=my-decks';

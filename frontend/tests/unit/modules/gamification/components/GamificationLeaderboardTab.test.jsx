@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { tr, trRx } from '../../../../utils/i18n';
-import LeaderboardPage from '@/modules/gamification/pages/LeaderboardPage/LeaderboardPage';
+import LeaderboardPage from '@/modules/gamification/pages/LeaderboardPage';
 import * as gamificationApi from '@/modules/gamification/gamificationApi';
 
 vi.mock('@/modules/gamification/gamificationApi');

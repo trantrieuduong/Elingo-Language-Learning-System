@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../../context/AuthContext';
 import EmptyState from '../../../components/EmptyState/EmptyState';
 import PageLoading from '../../../components/PageLoading/PageLoading';
 import OptionsMenu from '../../../components/OptionsMenu/OptionsMenu';
@@ -14,6 +15,7 @@ import './UserProfilePage.css';
 
 function UserProfilePage({ userId, onNavigate }) {
   const { t } = useTranslation(['user', 'common', 'report']);
+  const { user } = useAuth();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -116,29 +118,35 @@ function UserProfilePage({ userId, onNavigate }) {
       <ProfileGamificationOverview
         profile={profile}
         actionMenu={
-          <OptionsMenu
-            onClick={() => setIsOptionOpen(true)}
-            ariaLabel={t('user:options')}
-          />
+          user ? (
+            <OptionsMenu
+              onClick={() => setIsOptionOpen(true)}
+              ariaLabel={t('user:options')}
+            />
+          ) : null
         }
       />
       <ProfilePosts userId={userId} onNavigate={onNavigate} />
 
-      <OptionsModal
-        isOpen={isOptionOpen}
-        title={t('user:options')}
-        options={options}
-        onClose={() => setIsOptionOpen(false)}
-      />
+      {user && (
+        <>
+          <OptionsModal
+            isOpen={isOptionOpen}
+            title={t('user:options')}
+            options={options}
+            onClose={() => setIsOptionOpen(false)}
+          />
 
-      <ReportModal
-        isOpen={isReportOpen}
-        targetType={targetType}
-        targetId={targetId}
-        targetLabel={targetLabel}
-        onClose={closeReport}
-        onSuccess={() => setToastMessage(t('report:successMessage'))}
-      />
+          <ReportModal
+            isOpen={isReportOpen}
+            targetType={targetType}
+            targetId={targetId}
+            targetLabel={targetLabel}
+            onClose={closeReport}
+            onSuccess={() => setToastMessage(t('report:successMessage'))}
+          />
+        </>
+      )}
 
       <Toast message={toastMessage} variant="success" onDismiss={handleToastDismiss} />
     </main>

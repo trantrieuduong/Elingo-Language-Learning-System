@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Tabs from '../../../../components/Tabs/Tabs';
-import GamificationOverviewTab from '../../components/GamificationOverviewTab/GamificationOverviewTab';
-import GamificationLevelsTab from '../../components/GamificationLevelsTab/GamificationLevelsTab';
+import Tabs from '../../../components/Tabs/Tabs';
+import GamificationOverviewTab from '../components/GamificationOverviewTab/GamificationOverviewTab';
+import GamificationLevelsTab from '../components/GamificationLevelsTab/GamificationLevelsTab';
 import './GamificationPage.css';
 
 /**

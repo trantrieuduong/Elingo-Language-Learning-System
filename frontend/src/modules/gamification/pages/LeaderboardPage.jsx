@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
-import { getRealtimeLeaderboardApi, getHistoricalLeaderboardApi } from '../../gamificationApi';
-import Table from '../../../../components/Table/Table';
-import Pagination from '../../../../components/Pagination/Pagination';
-import EmptyState from '../../../../components/EmptyState/EmptyState';
-import PageLoading from '../../../../components/PageLoading/PageLoading';
-import Tabs from '../../../../components/Tabs/Tabs';
+import { getRealtimeLeaderboardApi, getHistoricalLeaderboardApi } from '../gamificationApi';
+import Table from '../../../components/Table/Table';
+import Pagination from '../../../components/Pagination/Pagination';
+import EmptyState from '../../../components/EmptyState/EmptyState';
+import PageLoading from '../../../components/PageLoading/PageLoading';
+import Tabs from '../../../components/Tabs/Tabs';
 import './LeaderboardPage.css';
 
 dayjs.extend(isoWeek);

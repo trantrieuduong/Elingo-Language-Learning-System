@@ -334,23 +334,13 @@ describe('Header', () => {
       })
     })
 
-    it('logout via header icon button: calls logout and navigates to /login', async () => {
-      const user = userEvent.setup()
-      render(<Header onNavigate={mockNavigate} currentPath="/learning" />)
-
-      await user.click(getHeaderButton('.header__logout-button'))
-
-      await waitFor(() => {
-        expect(mockLogout).toHaveBeenCalledTimes(1)
-        expect(mockNavigate).toHaveBeenCalledWith('/login')
-      })
-    })
-
     it('runs logout normally when onNavigate is omitted', async () => {
       const user = userEvent.setup()
       render(<Header currentPath="/learning" />)
 
-      await user.click(getHeaderButton('.header__logout-button'))
+      expect(getHeaderButton('.header__logout-button')).toBeNull()
+      await user.click(getHeaderButton('.header__avatar'))
+      await user.click(screen.getByText(tr('nav:logout')))
 
       await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(1))
       await user.click(screen.getByText('notifications').closest('button')) // handleNav khi không có onNavigate

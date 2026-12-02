@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { trRx } from '../../../utils/i18n';
-import GamificationPage from '../../../../src/modules/gamification/pages/GamificationPage/GamificationPage';
+import GamificationPage from '../../../../src/modules/gamification/pages/GamificationPage';
 import * as gamificationApi from '../../../../src/modules/gamification/gamificationApi';
 
 // Mock các API functions

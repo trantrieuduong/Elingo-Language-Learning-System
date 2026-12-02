@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../../context/AuthContext';
 import PostCard from '../components/PostCard/PostCard';
 import PostFormModal from '../components/PostFormModal/PostFormModal';
 import FilterSidebar from '../../../components/FilterSidebar/FilterSidebar';
@@ -15,6 +16,8 @@ import './CommunityFeedPage.css';
 
 function CommunityFeedPage({ onNavigate }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const isAuthenticated = Boolean(user?.id);
 
   const [posts, setPosts] = useState([]);
   const [groups, setGroups] = useState([]);
@@ -204,14 +207,16 @@ function CommunityFeedPage({ onNavigate }) {
     <div className="community-feed-page">
       <div className="community-feed-page__content-layout">
         <aside className="community-feed-page__sidebar-col">
-          <button
-            type="button"
-            className="btn-primary community-feed-page__create-post-btn"
-            onClick={handleOpenCreatePostForm}
-          >
-            <span className="material-symbols-outlined">add</span>
-            <span>{t('community:createPost')}</span>
-          </button>
+          {isAuthenticated && (
+            <button
+              type="button"
+              className="btn-primary community-feed-page__create-post-btn"
+              onClick={handleOpenCreatePostForm}
+            >
+              <span className="material-symbols-outlined">add</span>
+              <span>{t('community:createPost')}</span>
+            </button>
+          )}
           <FilterSidebar
             filterType="group"
             selectedValue={selectedGroupId}
@@ -284,13 +289,15 @@ function CommunityFeedPage({ onNavigate }) {
         </main>
       </div>
 
-      <PostFormModal
-        isOpen={isModalOpen}
-        onClose={handleClosePostForm}
-        onSubmit={handleSubmitPostForm}
-        groups={groupOptions}
-        initialPost={editingPost}
-      />
+      {isAuthenticated && (
+        <PostFormModal
+          isOpen={isModalOpen}
+          onClose={handleClosePostForm}
+          onSubmit={handleSubmitPostForm}
+          groups={groupOptions}
+          initialPost={editingPost}
+        />
+      )}
 
       <Toast
         message={toast.message}

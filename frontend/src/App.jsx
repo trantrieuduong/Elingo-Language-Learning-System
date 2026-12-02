@@ -8,8 +8,8 @@ import LandingPage from './modules/home/pages/LandingPage';
 import LoginPage from './modules/auth/pages/LoginPage';
 import ResetPasswordPage from './modules/auth/pages/ResetPasswordPage';
 import SignupPage from './modules/auth/pages/SignupPage';
-import DeckListPage from './modules/vocabulary/pages/DeckListPage/DeckListPage';
-import TopicListPage from './modules/vocabulary/pages/TopicListPage/TopicListPage';
+import DeckListPage from './modules/vocabulary/pages/DeckListPage';
+import TopicListPage from './modules/vocabulary/pages/TopicListPage';
 import FlashcardStudyPage from './modules/learning/flashcard/pages/FlashcardStudyPage';
 import FlashcardReviewPage from './modules/learning/flashcard/pages/FlashcardReviewPage';
 import FlashcardListPage from './modules/learning/flashcard/pages/FlashcardListPage';
@@ -21,8 +21,8 @@ import PostDetailPage from './modules/community/pages/PostDetailPage';
 import { BattleSocketProvider } from './modules/battle/context/BattleSocketContext';
 import BattleLobbyPage from './modules/battle/pages/BattleLobbyPage';
 import BattlePlayPage from './modules/battle/pages/BattlePlayPage';
-import PremiumListPage from './modules/premium/pages/PremiumListPage/PremiumListPage';
-import MySubscriptionPage from './modules/premium/pages/MySubscriptionPage/MySubscriptionPage';
+import PremiumListPage from './modules/premium/pages/PremiumListPage';
+import MySubscriptionPage from './modules/premium/pages/MySubscriptionPage';
 import BattleHistoryPage from './modules/battle/pages/BattleHistoryPage';
 import BattleMatchDetailPage from './modules/battle/pages/BattleMatchDetailPage';
 import { SpeakingSocketProvider } from './modules/speaking/context/SpeakingSocketContext';
@@ -33,8 +33,8 @@ import SpeakingHistoryPage from './modules/speaking/pages/SpeakingHistoryPage';
 import ReportPage from './modules/report/pages/ReportPage';
 import MyProfilePage from './modules/user/pages/MyProfilePage';
 import UserProfilePage from './modules/user/pages/UserProfilePage';
-import GamificationPage from './modules/gamification/pages/GamificationPage/GamificationPage';
-import LeaderboardPage from './modules/gamification/pages/LeaderboardPage/LeaderboardPage';
+import GamificationPage from './modules/gamification/pages/GamificationPage';
+import LeaderboardPage from './modules/gamification/pages/LeaderboardPage';
 import ProgressPage from './modules/progress/pages/ProgressPage';
 import './App.css';
 
@@ -49,7 +49,6 @@ const PRIVATE_USER_PATHS = [
   '/battle',
   '/speaking',
   '/speaking/history',
-  '/community',
   '/progress',
   '/gamification',
   '/premium/my-subscription',
@@ -83,15 +82,16 @@ function App() {
   const postDetailMatch = currentPath.match(/^\/community\/posts\/(\d+)$/);
   const userProfileMatch = currentPath.match(/^\/profile\/([^/]+)$/);
   const isPrivateUserPath =
-    PRIVATE_USER_PATHS.some((path) => {
-      return currentPath === path || currentPath.startsWith(`${path}/`);
-    }) ||
+    (!userProfileMatch &&
+      PRIVATE_USER_PATHS.some((path) => {
+        return currentPath === path || currentPath.startsWith(`${path}/`);
+      })) ||
     !!flashcardStudyMatch ||
     !!deckTopicsMatch ||
     !!dictationMatch ||
     !!shadowingMatch ||
     !!speakingRoomMatch ||
-    !!userProfileMatch;
+    !!postDetailMatch;
 
   useEffect(() => {
     if (loading) return;

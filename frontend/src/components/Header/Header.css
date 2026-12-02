@@ -236,19 +236,6 @@
   padding: 0.625rem 1.5rem;
 }
 
-.header__logout-button {
-  color: var(--color-error);
-}
-
-.header__logout-button .material-symbols-outlined {
-  font-size: 18px;
-}
-
-.header__logout-button:hover:not(:disabled) {
-  color: var(--color-error);
-  background: var(--color-error-container);
-}
-
 /* ── Notification Bell & Panel ── */
 .header__notification-wrapper {
   position: relative;

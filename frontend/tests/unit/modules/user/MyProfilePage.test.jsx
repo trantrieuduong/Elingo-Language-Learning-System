@@ -5,6 +5,15 @@ import * as profileApi from '../../../../src/modules/user/profileApi';
 import { tr } from '../../../utils/i18n';
 
 vi.mock('../../../../src/modules/user/profileApi');
+vi.mock('../../../../src/modules/gamification/gamificationApi', () => ({
+  getUserBadgesApi: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  getUserLevelProgressApi: vi.fn().mockResolvedValue({ success: true, data: null }),
+  getUserStreakApi: vi.fn().mockResolvedValue({ success: true, data: null }),
+}));
+vi.mock('../../../../src/modules/community/communityApi', () => ({
+  getUserPostsApi: vi.fn().mockResolvedValue({ success: true, data: { items: [] } }),
+  getPostGroupsApi: vi.fn().mockResolvedValue({ success: true, data: [] }),
+}));
 vi.mock('@/context/AuthContext', () => ({
   useAuth: vi.fn(() => ({
     updateUser: vi.fn(),

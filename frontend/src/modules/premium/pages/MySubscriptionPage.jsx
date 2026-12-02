@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import EmptyState from '../../../../components/EmptyState/EmptyState';
-import PageLoading from '../../../../components/PageLoading/PageLoading';
-import Pagination from '../../../../components/Pagination/Pagination';
-import Table from '../../../../components/Table/Table';
-import { formatPremiumPrice } from '../../../../utils/utils';
-import { getMySubscriptionApi, getMyTransactionsApi } from '../../premiumApi';
-import { formatDateTime } from '../../utils/format';
+import EmptyState from '../../../components/EmptyState/EmptyState';
+import PageLoading from '../../../components/PageLoading/PageLoading';
+import Pagination from '../../../components/Pagination/Pagination';
+import Table from '../../../components/Table/Table';
+import { formatPremiumPrice } from '../../../utils/utils';
+import { getMySubscriptionApi, getMyTransactionsApi } from '../premiumApi';
+import { formatDateTime } from '../utils/format';
 import './MySubscriptionPage.css';
 
 function MySubscriptionPage({ onNavigate }) {
