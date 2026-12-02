@@ -68,7 +68,7 @@
     "emptyLevels": "No level milestones configured"
   },
   "leaderboard": {
-    "title": "Hall of Fame",
+    "title": "Leaderboard",
     "desc": "Compete with friends and the Elingo community to reach the top rankings.",
     "realtimeTab": "Live",
     "historyTab": "History",

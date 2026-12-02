@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
@@ -18,6 +18,7 @@ import {
 } from '../../components/icons/AdminIcons';
 import { searchPostGroups } from '../../services/adminCommunityApi';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import PostGroupFormModal from './components/PostGroupFormModal';
 import PostGroupDeleteModal from './components/PostGroupDeleteModal';
 import styles from './PostGroupManagementPage.module.css';
@@ -35,16 +36,22 @@ const formatDateTime = (isoString, locale) => {
   });
 };
 
+const POST_GROUP_QUERY_SCHEMA = {
+  keyword: { defaultValue: '' },
+  sort: { defaultValue: 'createdAt,desc' },
+  page: { type: 'page', defaultValue: 1 },
+};
+
 export default function PostGroupManagementPage() {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const [initialQuery] = useState(() => readAdminQueryParams(POST_GROUP_QUERY_SCHEMA));
 
-  const [keyword, setKeyword] = useState('');
+  const [keyword, setKeyword] = useState(initialQuery.keyword);
   const debouncedKeyword = useDebouncedValue(keyword, 400);
-  const [sort, setSort] = useState('createdAt,desc');
-  const isFirstFilterMount = useRef(true);
+  const [sort, setSort] = useState(initialQuery.sort);
 
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialQuery.page);
   const pageSize = 20;
 
   const [groupData, setGroupData] = useState({
@@ -83,13 +90,21 @@ export default function PostGroupManagementPage() {
     }
   }, [debouncedKeyword, sort, page]);
 
-  useEffect(() => {
-    if (isFirstFilterMount.current) {
-      isFirstFilterMount.current = false;
-      return;
-    }
-    setPage(1);
-  }, [debouncedKeyword, sort]);
+  useAdminQuerySync({
+    schema: POST_GROUP_QUERY_SCHEMA,
+    values: {
+      keyword: debouncedKeyword,
+      sort,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [debouncedKeyword, sort],
+    onPopState: (next) => {
+      setKeyword(next.keyword);
+      setSort(next.sort);
+      setPage(next.page);
+    },
+  });
 
   useEffect(() => {
     void fetchGroups();

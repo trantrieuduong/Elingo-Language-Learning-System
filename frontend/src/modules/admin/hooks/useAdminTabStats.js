@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 /**
  * Hook tải dữ liệu thống kê cho các tab Dashboard Admin, tự động xử lý hủy khi unmount.
@@ -7,11 +7,16 @@ import { useEffect, useState } from 'react';
  * @param {string} errorFallback - Thông báo lỗi mặc định
  */
 export default function useAdminTabStats(fetcher, deps, errorFallback) {
+  const [retryTick, setRetryTick] = useState(0);
   const [state, setState] = useState({
     loading: true,
     error: null,
     data: null,
   });
+
+  const retry = useCallback(() => {
+    setRetryTick((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -38,7 +43,7 @@ export default function useAdminTabStats(fetcher, deps, errorFallback) {
       isMounted = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [...deps, retryTick]);
 
-  return state;
+  return { ...state, retry };
 }

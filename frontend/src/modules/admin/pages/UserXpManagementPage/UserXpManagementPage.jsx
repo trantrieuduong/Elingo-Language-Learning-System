@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
@@ -15,6 +15,7 @@ import {
   AdminSkeletonCard,
 } from '../../components/Feedback/AdminFeedback';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import {
   ActivityIcon,
   ArrowLeftIcon,
@@ -59,19 +60,39 @@ const getDayDiff = (fromStr, toStr) => {
   return Math.round((toDate.getTime() - fromDate.getTime()) / (1000 * 60 * 60 * 24));
 };
 
+const USER_XP_LIST_SCHEMA = {
+  userKeyword: { param: 'keyword', defaultValue: '' },
+  userPage: { param: 'page', type: 'page', defaultValue: 1 },
+};
+
+const USER_XP_DETAIL_SCHEMA = {
+  source: { defaultValue: '' },
+  fromDate: { defaultValue: '' },
+  toDate: { defaultValue: '' },
+  sort: { defaultValue: 'createdAt,desc' },
+  eventPage: { param: 'page', type: 'page', defaultValue: 1 },
+};
+
 export default function UserXpManagementPage({ userId, onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const currentLang = i18n.language || 'vi';
   const hasSelectedUser = Boolean(userId);
+  const [initialListQuery] = useState(() =>
+    hasSelectedUser ? { userKeyword: '', userPage: 1 } : readAdminQueryParams(USER_XP_LIST_SCHEMA)
+  );
+  const [initialDetailQuery] = useState(() =>
+    hasSelectedUser
+      ? readAdminQueryParams(USER_XP_DETAIL_SCHEMA)
+      : { source: '', fromDate: '', toDate: '', sort: 'createdAt,desc', eventPage: 1 }
+  );
 
   // ---- User Selection State (when no userId is selected) ----
-  const [userKeyword, setUserKeyword] = useState('');
+  const [userKeyword, setUserKeyword] = useState(initialListQuery.userKeyword);
   const debouncedUserKeyword = useDebouncedValue(userKeyword, 400);
-  const [userPage, setUserPage] = useState(1);
+  const [userPage, setUserPage] = useState(initialListQuery.userPage);
   const [userListData, setUserListData] = useState(EMPTY_PAGE_RESPONSE);
   const [userListLoading, setUserListLoading] = useState(false);
   const [userListError, setUserListError] = useState(null);
-  const isFirstUserSearchMount = useRef(true);
 
   // ---- Selected User Profile & XP Events State ----
   const [selectedUserInfo, setSelectedUserInfo] = useState(null);
@@ -79,11 +100,11 @@ export default function UserXpManagementPage({ userId, onNavigate }) {
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState(null);
 
-  const [sourceFilter, setSourceFilter] = useState('');
-  const [fromDate, setFromDate] = useState('');
-  const [toDate, setToDate] = useState('');
-  const [sortOrder, setSortOrder] = useState('createdAt,desc');
-  const [eventPage, setEventPage] = useState(1);
+  const [sourceFilter, setSourceFilter] = useState(initialDetailQuery.source);
+  const [fromDate, setFromDate] = useState(initialDetailQuery.fromDate);
+  const [toDate, setToDate] = useState(initialDetailQuery.toDate);
+  const [sortOrder, setSortOrder] = useState(initialDetailQuery.sort);
+  const [eventPage, setEventPage] = useState(initialDetailQuery.eventPage);
   const [eventsData, setEventsData] = useState(EMPTY_PAGE_RESPONSE);
   const [eventsLoading, setEventsLoading] = useState(false);
   const [eventsError, setEventsError] = useState(null);
@@ -114,13 +135,37 @@ export default function UserXpManagementPage({ userId, onNavigate }) {
     }
   }, [hasSelectedUser, debouncedUserKeyword, userPage, t]);
 
-  useEffect(() => {
-    if (isFirstUserSearchMount.current) {
-      isFirstUserSearchMount.current = false;
-      return;
-    }
-    setUserPage(1);
-  }, [debouncedUserKeyword]);
+  useAdminQuerySync({
+    schema: hasSelectedUser ? USER_XP_DETAIL_SCHEMA : USER_XP_LIST_SCHEMA,
+    values: hasSelectedUser
+      ? {
+          source: sourceFilter,
+          fromDate,
+          toDate,
+          sort: sortOrder,
+          eventPage,
+        }
+      : {
+          userKeyword: debouncedUserKeyword,
+          userPage,
+        },
+    resetPage: hasSelectedUser ? setEventPage : setUserPage,
+    resetDeps: hasSelectedUser
+      ? [sourceFilter, fromDate, toDate, sortOrder]
+      : [debouncedUserKeyword],
+    onPopState: (next) => {
+      if (hasSelectedUser) {
+        setSourceFilter(next.source);
+        setFromDate(next.fromDate);
+        setToDate(next.toDate);
+        setSortOrder(next.sort);
+        setEventPage(next.eventPage);
+      } else {
+        setUserKeyword(next.userKeyword);
+        setUserPage(next.userPage);
+      }
+    },
+  });
 
   useEffect(() => {
     void loadUsers();

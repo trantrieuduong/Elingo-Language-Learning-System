@@ -659,6 +659,14 @@
   width: min(100%, 720px);
   margin-inline: auto;
 }
+.landing-pricing__actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--spacing-xl);
+}
+.landing-pricing__actions .material-symbols-outlined {
+  font-size: 18px;
+}
 .landing-final-cta {
   margin-top: 32px;
   margin-bottom: 48px;

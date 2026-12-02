@@ -23,7 +23,7 @@ export default function UserStatsTab({ filter, reloadKey }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language && i18n.language.startsWith('en') ? 'en-US' : 'vi-VN';
 
-  const { loading, error, data } = useAdminTabStats(
+  const { loading, error, data, retry } = useAdminTabStats(
     async () => {
       const [growth, activity, breakdown] = await Promise.all([
         fetchUserGrowth(filter),
@@ -37,7 +37,7 @@ export default function UserStatsTab({ filter, reloadKey }) {
   );
 
   if (loading || error) {
-    return <AdminStatsTabShell loading={loading} error={error} />;
+    return <AdminStatsTabShell loading={loading} error={error} onRetry={retry} />;
   }
 
   const { growth: growthData, activity: activityData, breakdown: breakdownData } = data;

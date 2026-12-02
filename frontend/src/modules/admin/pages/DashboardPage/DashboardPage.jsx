@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DateRangeFilter from '../../components/DateRangeFilter/DateRangeFilter';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import UserStatsTab from './tabs/UserStatsTab';
 import RevenueStatsTab from './tabs/RevenueStatsTab';
 import LearningStatsTab from './tabs/LearningStatsTab';
@@ -24,23 +25,58 @@ const formatDate = (date) => {
   return `${y}-${m}-${d}`;
 };
 
+const getDefaultDateRange = () => {
+  const end = new Date();
+  const start = new Date();
+  start.setDate(end.getDate() - 29);
+  return {
+    from: formatDate(start),
+    to: formatDate(end),
+    granularity: 'DAY',
+  };
+};
+
 export default function DashboardPage({ onNavigate }) {
   const { t } = useTranslation('admin');
+  const [defaultRange] = useState(() => getDefaultDateRange());
+  const dashboardSchema = useMemo(
+    () => ({
+      tab: { defaultValue: 'users', allowedValues: ['users', 'revenue', 'learning', 'community'] },
+      from: { defaultValue: defaultRange.from },
+      to: { defaultValue: defaultRange.to },
+      granularity: { defaultValue: 'DAY', allowedValues: ['DAY', 'WEEK', 'MONTH'] },
+    }),
+    [defaultRange.from, defaultRange.to]
+  );
+  const [initialQuery] = useState(() => readAdminQueryParams(dashboardSchema));
 
   // Mặc định 30 ngày gần nhất
-  const [filter, setFilter] = useState(() => {
-    const end = new Date();
-    const start = new Date();
-    start.setDate(end.getDate() - 29);
-    return {
-      from: formatDate(start),
-      to: formatDate(end),
-      granularity: 'DAY',
-    };
+  const [filter, setFilter] = useState({
+    from: initialQuery.from,
+    to: initialQuery.to,
+    granularity: initialQuery.granularity,
   });
 
-  const [activeTab, setActiveTab] = useState('users');
+  const [activeTab, setActiveTab] = useState(initialQuery.tab);
   const [reloadKey, setReloadKey] = useState(0);
+
+  useAdminQuerySync({
+    schema: dashboardSchema,
+    values: {
+      tab: activeTab,
+      from: filter.from,
+      to: filter.to,
+      granularity: filter.granularity,
+    },
+    onPopState: (next) => {
+      setActiveTab(next.tab);
+      setFilter({
+        from: next.from,
+        to: next.to,
+        granularity: next.granularity,
+      });
+    },
+  });
 
   const handleRefresh = () => {
     setReloadKey((prev) => prev + 1);

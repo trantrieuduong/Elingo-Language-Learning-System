@@ -535,5 +535,61 @@ describe('LessonListPage component', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       });
     });
+
+    it('restores filters and page from URL query string on mount', async () => {
+      window.history.replaceState(
+        null,
+        '',
+        '/admin/lessons?keyword=grammar&status=PUBLISHED&isPremium=true&tagId=1&cefrId=2&page=2'
+      );
+      adminContentApi.fetchAdminLessons.mockResolvedValue(
+        pageOf([sampleLesson], { page: 2, totalPages: 3, totalElements: 20, isLast: false })
+      );
+
+      renderPage();
+      await waitForSampleLesson();
+
+      expect(lastParams()).toEqual(
+        expect.objectContaining({
+          keyword: 'grammar',
+          status: 'PUBLISHED',
+          isPremium: true,
+          tagIds: [1],
+          cefrLevelIds: [2],
+          page: 2,
+        })
+      );
+      expect(screen.getByPlaceholderText(L('searchPlaceholder'))).toHaveValue('grammar');
+    });
+
+    it('syncs filter changes and pagination to URL and clears on reset', async () => {
+      const user = userEvent.setup();
+      adminContentApi.fetchAdminLessons.mockResolvedValue(
+        pageOf([sampleLesson], { totalPages: 3, totalElements: 20, isLast: false })
+      );
+
+      renderPage();
+      await waitForSampleLesson();
+
+      const statusSelect = screen.getByLabelText(L('statusFilter'));
+      await user.selectOptions(statusSelect, 'PUBLISHED');
+
+      await waitFor(() => {
+        expect(window.location.search).toBe('?status=PUBLISHED');
+      });
+
+      const nextButton = screen.getByRole('button', { name: A('common.nextPage') });
+      await user.click(nextButton);
+
+      await waitFor(() => {
+        expect(window.location.search).toBe('?status=PUBLISHED&page=2');
+      });
+
+      await user.click(screen.getByRole('button', { name: L('clearFilters') }));
+
+      await waitFor(() => {
+        expect(window.location.search).toBe('');
+      });
+    });
   });
 });

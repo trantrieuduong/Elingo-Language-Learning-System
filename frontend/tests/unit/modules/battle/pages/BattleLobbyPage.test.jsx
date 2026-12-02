@@ -25,6 +25,7 @@ describe('BattleLobbyPage page component', () => {
     createRoom: vi.fn(),
     joinRoom: vi.fn(),
     leaveRoom: vi.fn(),
+    checkActiveMatch: vi.fn(),
     clearError: vi.fn(),
     ...overrides,
   });

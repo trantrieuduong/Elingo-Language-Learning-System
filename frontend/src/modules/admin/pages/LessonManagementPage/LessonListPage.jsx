@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
@@ -6,6 +6,7 @@ import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import AdminPagination from '../../components/AdminPagination/AdminPagination';
 import AdminToast from '../../components/AdminToast/AdminToast';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import {
   BookOpenIcon,
   RefreshIcon,
@@ -26,6 +27,15 @@ import styles from './LessonListPage.module.css';
 
 const PAGE_SIZE = 8;
 
+const LESSON_QUERY_SCHEMA = {
+  keyword: { defaultValue: '' },
+  status: { defaultValue: '' },
+  isPremium: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
+  tagId: { defaultValue: '' },
+  cefrId: { defaultValue: '' },
+  page: { type: 'page', defaultValue: 1 },
+};
+
 const emptyPageData = {
   content: [],
   page: 1,
@@ -37,16 +47,16 @@ const emptyPageData = {
 
 export default function LessonListPage({ onNavigate }) {
   const { t } = useTranslation('admin');
+  const [initialQuery] = useState(() => readAdminQueryParams(LESSON_QUERY_SCHEMA));
 
   // Filter state
-  const [keyword, setKeyword] = useState('');
+  const [keyword, setKeyword] = useState(initialQuery.keyword);
   const debouncedKeyword = useDebouncedValue(keyword, 400);
-  const [status, setStatus] = useState('');
-  const [isPremium, setIsPremium] = useState('');
-  const [tagId, setTagId] = useState('');
-  const [cefrId, setCefrId] = useState('');
-  const [page, setPage] = useState(1);
-  const isFirstKeywordMount = useRef(true);
+  const [status, setStatus] = useState(initialQuery.status);
+  const [isPremium, setIsPremium] = useState(initialQuery.isPremium);
+  const [tagId, setTagId] = useState(initialQuery.tagId);
+  const [cefrId, setCefrId] = useState(initialQuery.cefrId);
+  const [page, setPage] = useState(initialQuery.page);
 
   // Catalogs
   const [tags, setTags] = useState([]);
@@ -115,13 +125,27 @@ export default function LessonListPage({ onNavigate }) {
     [debouncedKeyword, status, isPremium, tagId, cefrId, page, t]
   );
 
-  useEffect(() => {
-    if (isFirstKeywordMount.current) {
-      isFirstKeywordMount.current = false;
-      return;
-    }
-    setPage(1);
-  }, [debouncedKeyword]);
+  useAdminQuerySync({
+    schema: LESSON_QUERY_SCHEMA,
+    values: {
+      keyword: debouncedKeyword,
+      status,
+      isPremium,
+      tagId,
+      cefrId,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [debouncedKeyword],
+    onPopState: (next) => {
+      setKeyword(next.keyword);
+      setStatus(next.status);
+      setIsPremium(next.isPremium);
+      setTagId(next.tagId);
+      setCefrId(next.cefrId);
+      setPage(next.page);
+    },
+  });
 
   useEffect(() => {
     void loadLessons();

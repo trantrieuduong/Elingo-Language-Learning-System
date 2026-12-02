@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PostCardActions from '@/modules/community/components/PostCard/PostCardActions/PostCardActions';
+import PostCardActions from '@/modules/community/components/PostCardActions/PostCardActions';
 import { LANGS, tr, trRx, useLang } from '../../../utils/i18n';
 
 describe('PostCardActions', () => {
@@ -54,6 +54,28 @@ describe('PostCardActions', () => {
       expect(commentButton).toBeDisabled();
       expect(likeButton).toHaveAttribute('title', disabledTitle);
       expect(commentButton).toHaveAttribute('title', disabledTitle);
+    });
+
+    it('disables both actions and exposes login-required tooltip when isAuthRequired is true', () => {
+      render(
+        <PostCardActions
+          isLiked={false}
+          isAuthRequired={true}
+          onLike={onLike}
+          onCommentToggle={onCommentToggle}
+        />
+      );
+
+      const likeButton = screen.getByRole('button', { name: trRx('community:postCard.like') });
+      const commentButton = screen.getByRole('button', {
+        name: trRx('community:postCard.comment'),
+      });
+      const loginTitle = tr('community:postCard.loginToInteract');
+
+      expect(likeButton).toBeDisabled();
+      expect(commentButton).toBeDisabled();
+      expect(likeButton).toHaveAttribute('title', loginTitle);
+      expect(commentButton).toHaveAttribute('title', loginTitle);
     });
   });
 

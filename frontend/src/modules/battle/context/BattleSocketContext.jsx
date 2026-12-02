@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { subscribeBattle, onStatus, send } from '../battleSocket';
 import { getSocketStatus } from '../../../services/stompClient';
 
@@ -33,6 +33,7 @@ export const BattleSocketProvider = ({ children }) => {
   const [roundResult, setRoundResult] = useState(null);
   const [scores, setScores] = useState({});
   const [finished, setFinished] = useState(null);
+  const [finishedAt, setFinishedAt] = useState(null);
   const [cancelReason, setCancelReason] = useState(null);
 
   // Refs tránh stale closure và lưu trạng thái tức thì
@@ -140,6 +141,7 @@ export const BattleSocketProvider = ({ children }) => {
           setRoundResult(null);
           setQuestion(null);
           setFinished(null);
+    setFinishedAt(null);
           setCancelReason(null);
           setAnswered(false);
           setOpponentAnswered(false);
@@ -178,6 +180,7 @@ export const BattleSocketProvider = ({ children }) => {
           setScores(newScores);
 
           setFinished(null);
+    setFinishedAt(null);
           setCancelReason(null);
           setOpponentDisconnected(null);
           setError(null);
@@ -243,6 +246,7 @@ export const BattleSocketProvider = ({ children }) => {
           finishedRef.current = true;
           setOpponentDisconnected(null);
           setFinished(data);
+          setFinishedAt(Date.now());
           if (Array.isArray(data?.players)) {
             setScores(Object.fromEntries(data.players.map((p) => [p.userId, p.score])));
           }
@@ -372,6 +376,7 @@ export const BattleSocketProvider = ({ children }) => {
     setRoundResult(null);
     setScores({});
     setFinished(null);
+    setFinishedAt(null);
     setCancelReason(null);
     matchRef.current = null;
     questionRef.current = null;
@@ -383,6 +388,19 @@ export const BattleSocketProvider = ({ children }) => {
   const clearError = () => {
     setError(null);
   };
+
+  const checkActiveMatch = useCallback(() => {
+    if (matchRef.current) {
+      if (!finishedRef.current && statusRef.current !== 'cancelled') {
+        window.location.replace('/battle');
+        return;
+      }
+      exitBattle();
+    }
+    if (getSocketStatus() === 'connected') {
+      send('/app/battle/active-match');
+    }
+  }, []);
 
   const value = {
     connection,
@@ -401,6 +419,7 @@ export const BattleSocketProvider = ({ children }) => {
     roundResult,
     scores,
     finished,
+    finishedAt,
     cancelReason,
     joinQueue,
     leaveQueue,
@@ -410,6 +429,7 @@ export const BattleSocketProvider = ({ children }) => {
     rejoinMatch,
     sendAnswer,
     exitBattle,
+    checkActiveMatch,
     clearError,
   };
 

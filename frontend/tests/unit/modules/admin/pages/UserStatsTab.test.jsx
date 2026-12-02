@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import UserStatsTab from '@/modules/admin/pages/DashboardPage/tabs/UserStatsTab';
 import {
   fetchUserGrowth,
@@ -149,6 +150,28 @@ describe('UserStatsTab component', () => {
         'aria-valuenow',
         '0',
       );
+    });
+
+    it('retries fetching when clicking retry button after an error', async () => {
+      const user = userEvent.setup();
+      fetchUserBreakdown
+        .mockRejectedValueOnce(new Error('Server error'))
+        .mockResolvedValueOnce(mockBreakdownData);
+
+      render(<UserStatsTab filter={sampleFilter} reloadKey={0} />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Server error')).toBeInTheDocument();
+      });
+
+      const retryLabel = lng === 'vi' ? 'Thử lại' : 'Retry';
+      await user.click(screen.getByRole('button', { name: retryLabel }));
+
+      const activeLabel = lng === 'vi' ? 'Hoạt động bình thường' : 'Active Accounts';
+      await waitFor(() => {
+        expect(screen.getByText(activeLabel)).toBeInTheDocument();
+      });
+      expect(fetchUserBreakdown).toHaveBeenCalledTimes(2);
     });
   });
 });

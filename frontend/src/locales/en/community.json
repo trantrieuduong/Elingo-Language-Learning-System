@@ -72,7 +72,8 @@
     "attachImage": "Attach an image",
     "imageTypeError": "Please select an image file.",
     "imageSizeError": "Image size must not exceed 5 MB.",
-    "cannotInteractUnpublished": "Post is not published yet and cannot be liked or commented on"
+    "cannotInteractUnpublished": "Post is not published yet and cannot be liked or commented on",
+    "loginToInteract": "Please log in to like or comment"
   },
   "postDetail": {
     "notFound": "This post could not be found."

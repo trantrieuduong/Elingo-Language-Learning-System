@@ -14,6 +14,8 @@ import {
   SearchIcon,
 } from '../../components/icons/AdminIcons';
 import { getAllPlans } from '../../services/adminPremiumApi';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import PlanFormModal from './components/PlanFormModal';
 import PlanStatusModal from './components/PlanStatusModal';
 import styles from './PlanManagementPage.module.css';
@@ -44,9 +46,15 @@ const formatDateTime = (isoString, locale = 'vi-VN') => {
   });
 };
 
+const PLAN_QUERY_SCHEMA = {
+  q: { defaultValue: '' },
+  status: { defaultValue: 'ALL', allowedValues: ['ALL', 'ACTIVE', 'INACTIVE'] },
+};
+
 export default function PlanManagementPage({ onNavigate: _onNavigate }) {
   const { t, i18n } = useTranslation('admin');
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'vi-VN';
+  const [initialQuery] = useState(() => readAdminQueryParams(PLAN_QUERY_SCHEMA));
 
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -54,8 +62,21 @@ export default function PlanManagementPage({ onNavigate: _onNavigate }) {
   const [error, setError] = useState(null);
 
   // Client-side filter (controller GET /admin/premium/plans trả toàn bộ danh sách)
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [searchTerm, setSearchTerm] = useState(initialQuery.q);
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 400);
+  const [statusFilter, setStatusFilter] = useState(initialQuery.status);
+
+  useAdminQuerySync({
+    schema: PLAN_QUERY_SCHEMA,
+    values: {
+      q: debouncedSearchTerm,
+      status: statusFilter,
+    },
+    onPopState: (next) => {
+      setSearchTerm(next.q);
+      setStatusFilter(next.status);
+    },
+  });
 
   const [toastMessage, setToastMessage] = useState(null);
   const [formModal, setFormModal] = useState({ isOpen: false, plan: null });

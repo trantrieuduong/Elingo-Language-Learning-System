@@ -1,13 +1,13 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../../context/AuthContext';
-import PostCardHeader from './PostCardHeader/PostCardHeader';
-import PostCardContent from './PostCardContent/PostCardContent';
-import PostCardMedia from './PostCardMedia/PostCardMedia';
-import PostCardStats from './PostCardStats/PostCardStats';
-import PostCardActions from './PostCardActions/PostCardActions';
-import PostCardCommentInput from './PostCardCommentInput/PostCardCommentInput';
-import PostComments from './PostComments/PostComments';
+import PostCardHeader from '../PostCardHeader/PostCardHeader';
+import PostCardContent from '../PostCardContent/PostCardContent';
+import PostCardMedia from '../PostCardMedia/PostCardMedia';
+import PostCardStats from '../PostCardStats/PostCardStats';
+import PostCardActions from '../PostCardActions/PostCardActions';
+import PostCardCommentInput from '../PostCardCommentInput/PostCardCommentInput';
+import PostComments from '../PostComments/PostComments';
 import useCommunityComments from '../../hooks/useCommunityComments';
 import OptionsModal from '../../../../components/OptionsModal/OptionsModal';
 import ConfirmModal from '../../../../components/ConfirmModal/ConfirmModal';
@@ -47,6 +47,7 @@ function PostCard({
   const [isLiked, setIsLiked] = useState(likedByMe);
   const [isCommentOpen, setIsCommentOpen] = useState(false);
   const [isLikePending, setIsLikePending] = useState(false);
+  const [commentScrollToTopTrigger, setCommentScrollToTopTrigger] = useState(0);
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
   const { isReportOpen, targetType, targetId, targetLabel, openReport, closeReport } =
     useReportModal();
@@ -88,12 +89,13 @@ function PostCard({
   });
 
   const isPublished = status === 'PUBLISHED';
+  const isAuthenticated = Boolean(user?.id);
   const isOwnPost = Boolean(user?.id && author?.id) && String(user.id) === String(author.id);
 
   const displayedLikeCount = likeCount + (isLiked ? 1 : 0) - (likedByMe ? 1 : 0);
 
   const handleLike = async () => {
-    if (!isPublished || isLikePending || !onLike) return;
+    if (!isAuthenticated || !isPublished || isLikePending || !onLike) return;
 
     const previousLiked = isLiked;
     const nextLiked = !previousLiked;
@@ -111,7 +113,7 @@ function PostCard({
   };
 
   const handleCommentToggle = () => {
-    if (!isPublished) return;
+    if (!isAuthenticated || !isPublished) return;
     if (isCommentOpen) {
       setIsCommentOpen(false);
       return;
@@ -122,7 +124,11 @@ function PostCard({
   };
 
   const handleCommentSubmit = async (newComment, imageFile) => {
-    return handleCreateComment(newComment, imageFile);
+    const created = await handleCreateComment(newComment, imageFile);
+    if (created) {
+      setCommentScrollToTopTrigger((prev) => prev + 1);
+    }
+    return created;
   };
 
   const handleConfirmDelete = async () => {
@@ -204,7 +210,7 @@ function PostCard({
               onNavigate(`/profile/${authorId}`);
             }
           }}
-          onOptionsClick={() => setIsOptionsModalOpen(true)}
+          onOptionsClick={isAuthenticated ? () => setIsOptionsModalOpen(true) : undefined}
         />
 
         <PostCardContent title={title} content={content} onOpenPost={onOpenPost} />
@@ -225,6 +231,7 @@ function PostCard({
           isCommentOpen={isCommentOpen}
           onCommentToggle={handleCommentToggle}
           isPostUnpublished={!isPublished}
+          isAuthRequired={!isAuthenticated}
           isLikePending={isLikePending}
         />
 
@@ -246,9 +253,15 @@ function PostCard({
               onLoadReplies={handleLoadReplies}
               onCreateReply={handleCreateReply}
               onReportComment={openReport}
+              onAuthorClick={(targetUserId) => {
+                if (targetUserId && onNavigate) {
+                  onNavigate(`/profile/${targetUserId}`);
+                }
+              }}
               repliesByCommentId={repliesByCommentId}
               avatarUrl={user?.avatarUrl}
               userName={user?.fullName}
+              scrollToTopTrigger={commentScrollToTopTrigger}
             />
             <PostCardCommentInput
               avatarUrl={user?.avatarUrl}
@@ -259,7 +272,7 @@ function PostCard({
           </div>
         )}
       </div>
-      {isOptionsModalOpen && (
+      {isAuthenticated && isOptionsModalOpen && (
         <OptionsModal
           isOpen={isOptionsModalOpen}
           title={t('community:postCard.postOptionsTitle')}

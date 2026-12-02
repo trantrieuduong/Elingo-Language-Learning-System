@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import TopicListPage from '@/modules/vocabulary/pages/TopicListPage/TopicListPage'
+import TopicListPage from '@/modules/vocabulary/pages/TopicListPage'
 import { toggleStarApi } from '@/modules/learning/flashcard/flashcardApi'
 import {
   getDeckByIdApi,
