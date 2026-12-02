@@ -2,7 +2,7 @@
   background-color: transparent;
   width: 100% !important;
   max-width: 100% !important;
-  height: clamp(280px, 70vh, 800px);
+  height: clamp(280px, 64vh, 580px);
   min-height: 0;
   margin: 0 auto;
 }
@@ -39,6 +39,7 @@
   padding: var(--spacing-xl);
   overflow: hidden;
   border-radius: var(--radius-apple, 26px);
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -59,11 +60,14 @@
 }
 
 .vocabulary-flashcard:not(.vocabulary-flashcard--compact) .flashcard-face-content {
+  flex: 1 1 auto;
   height: 100%;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 .flashcard-front-content {
@@ -427,7 +431,7 @@
 
 @media (max-width: 600px) {
   .vocabulary-flashcard:not(.vocabulary-flashcard--compact) {
-    height: clamp(260px, 68svh, 640px);
+    height: clamp(260px, 56svh, 500px);
     min-height: 0;
   }
 
