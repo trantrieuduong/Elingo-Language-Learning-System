@@ -23,11 +23,13 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 @Component
@@ -35,9 +37,22 @@ import java.util.List;
 @Slf4j(topic = "JWT-AUTHENTICATION-FILTER")
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
+
     private final JwtService jwtService;
     private final TokenInvalidationService tokenInvalidationService;
     private final ObjectMapper objectMapper;
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+        String method = request.getMethod();
+
+        return SecurityEndpoints.JWT_EXCLUDED_ENDPOINTS.entrySet().stream()
+                .anyMatch(entry -> PATH_MATCHER.match(entry.getKey(), path)
+                        && Arrays.stream(entry.getValue())
+                        .anyMatch(allowedMethod -> allowedMethod.name().equalsIgnoreCase(method)));
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,

@@ -60,4 +60,31 @@ public class SecurityEndpoints {
             Map.entry("/gamification/levels",           GET_ONLY),
             Map.entry("/gamification/leaderboards/history", GET_ONLY)
     );
+
+    /**
+     * Danh sách các endpoint public không cần đi qua JwtAuthenticationFilter (shouldNotFilter).
+     * Chỉ bao gồm các endpoint không sử dụng SecurityContext / @CurrentUserId,
+     * giúp tránh lỗi 401 ở filter khi client gửi kèm token cũ hoặc hết hạn.
+     */
+    public static final Map<String, HttpMethod[]> JWT_EXCLUDED_ENDPOINTS = Map.ofEntries(
+            Map.entry("/auth/login",                    POST_ONLY),
+            Map.entry("/auth/signup",                   POST_ONLY),
+            Map.entry("/auth/google",                   POST_ONLY),
+            Map.entry("/auth/refresh",                  POST_ONLY),
+            Map.entry("/auth/logout",                   POST_ONLY),
+            Map.entry("/auth/password-reset/**",        POST_ONLY),
+            Map.entry("/auth/account-verifications/**", POST_ONLY),
+            Map.entry("/webhooks/payments/**",          POST_ONLY),
+            Map.entry("/swagger-ui/**",                 ALL_METHODS),
+            Map.entry("/swagger-ui.html",               ALL_METHODS),
+            Map.entry("/v3/api-docs/**",                ALL_METHODS),
+            Map.entry("/v3/api-docs*/**",               ALL_METHODS),
+            Map.entry("/ws/**",                         ALL_METHODS),
+            Map.entry("/public/stats",                  GET_ONLY),
+            Map.entry("/premium/plans",                 GET_ONLY),
+            Map.entry("/tags",                          GET_ONLY),
+            Map.entry("/cefr-levels",                   GET_ONLY),
+            Map.entry("/post-groups",                   GET_ONLY),
+            Map.entry("/gamification/levels",           GET_ONLY)
+    );
 }
