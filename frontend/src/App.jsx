@@ -238,7 +238,7 @@ function App() {
       return (
         <UserProfilePage
           key={currentPath}
-          userId={decodeURIComponent(userProfileMatch[1])}
+          idOrUsername={decodeURIComponent(userProfileMatch[1])}
           onNavigate={navigate}
         />
       );
