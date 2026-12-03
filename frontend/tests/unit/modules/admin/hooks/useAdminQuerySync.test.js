@@ -186,4 +186,33 @@ describe('useAdminQuerySync', () => {
     expect(parsedValidRange.createdFrom).toBe('2026-12-01');
     expect(parsedValidRange.createdTo).toBe('2026-12-10');
   });
+
+  it('handles resetDeps length changes across rerenders without React hook errors', () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const resetPage = vi.fn();
+
+    const { rerender } = renderHook(
+      ({ resetDeps }) =>
+        useAdminQuerySync({
+          schema: TEST_SCHEMA,
+          values: { keyword: '', status: '', tab: 'all', page: 2 },
+          resetPage,
+          resetDeps,
+        }),
+      {
+        initialProps: { resetDeps: ['alpha'] },
+      },
+    );
+
+    rerender({ resetDeps: ['alpha', 'PUBLISHED', 'all', '2026-01-01'] });
+    rerender({ resetDeps: ['beta'] });
+
+    const hookSizeErrors = consoleErrorSpy.mock.calls.filter((args) =>
+      args.some((arg) => String(arg).includes('changed size between renders'))
+    );
+    expect(hookSizeErrors).toHaveLength(0);
+    expect(resetPage).toHaveBeenCalledTimes(2);
+    expect(resetPage).toHaveBeenNthCalledWith(1, 1);
+    expect(resetPage).toHaveBeenNthCalledWith(2, 1);
+  });
 });

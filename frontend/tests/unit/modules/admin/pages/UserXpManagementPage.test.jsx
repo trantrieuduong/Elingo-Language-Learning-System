@@ -264,5 +264,39 @@ describe('UserXpManagementPage', () => {
       await user.click(backBtn);
       expect(onNavigate).toHaveBeenCalledWith('/admin/user-xp');
     });
+
+    it('switches cleanly between user directory and user detail without React hook size mismatch errors', async () => {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      try {
+        window.history.replaceState(null, '', '/admin/user-xp');
+        const { rerender } = render(<UserXpManagementPage onNavigate={onNavigate} />);
+
+        await waitFor(() => {
+          expect(screen.getByText('learner42')).toBeInTheDocument();
+        });
+
+        window.history.replaceState(null, '', '/admin/user-xp/42');
+        rerender(<UserXpManagementPage userId="42" onNavigate={onNavigate} />);
+
+        await waitFor(() => {
+          expect(screen.getByText('250')).toBeInTheDocument();
+        });
+
+        window.history.replaceState(null, '', '/admin/user-xp');
+        rerender(<UserXpManagementPage onNavigate={onNavigate} />);
+
+        await waitFor(() => {
+          expect(screen.getByText('learner42')).toBeInTheDocument();
+        });
+
+        const hookSizeErrors = consoleErrorSpy.mock.calls.filter((args) =>
+          args.some((arg) => String(arg).includes('changed size between renders'))
+        );
+        expect(hookSizeErrors).toHaveLength(0);
+      } finally {
+        consoleErrorSpy.mockRestore();
+      }
+    });
   });
 });

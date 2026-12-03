@@ -124,6 +124,7 @@ export function useAdminQuerySync({
   resetDeps = [],
 }) {
   const isFirstResetMountRef = useRef(true);
+  const prevResetDepsRef = useRef(Array.isArray(resetDeps) ? resetDeps : []);
   const skipNextResetRef = useRef(false);
   const skipNextSyncRef = useRef(false);
   const onPopStateRef = useRef(onPopState);
@@ -135,7 +136,16 @@ export function useAdminQuerySync({
   const serializedQuery = buildAdminQueryString(schema, values);
 
   // Tự động đưa trang về 1 khi bộ lọc/từ khóa thay đổi (bỏ qua lần mount đầu tiên và popstate)
+  // So sánh mảng resetDeps bằng ref để tránh lỗi React khi caller đổi kích thước mảng giữa các lần render
   useEffect(() => {
+    const prevDeps = prevResetDepsRef.current;
+    const currentDeps = Array.isArray(resetDeps) ? resetDeps : [];
+    const changed =
+      prevDeps.length !== currentDeps.length ||
+      currentDeps.some((dep, index) => !Object.is(dep, prevDeps[index]));
+
+    prevResetDepsRef.current = currentDeps;
+
     if (isFirstResetMountRef.current) {
       isFirstResetMountRef.current = false;
       return;
@@ -146,11 +156,14 @@ export function useAdminQuerySync({
       return;
     }
 
+    if (!changed) {
+      return;
+    }
+
     if (typeof resetPageRef.current === 'function') {
       resetPageRef.current(1);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, resetDeps);
+  });
 
   // Đồng bộ giá trị hiệu lực ra URL bằng replaceState
   useEffect(() => {
