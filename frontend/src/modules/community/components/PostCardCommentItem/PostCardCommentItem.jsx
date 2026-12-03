@@ -6,6 +6,7 @@ import ConfirmModal from '../../../../components/ConfirmModal/ConfirmModal';
 import { formatRelativeTime, getFallbackAvatarUrl } from '../../../../utils/utils';
 import PostCardCommentInput from '../PostCardCommentInput/PostCardCommentInput';
 import PostCardLikeButton from '../PostCardActions/PostCardLikeButton';
+import MediaLightbox from '../MediaLightbox/MediaLightbox';
 import useScrollEnd from '../../hooks/useScrollEnd';
 import './PostCardCommentItem.css';
 
@@ -35,6 +36,7 @@ function PostCardCommentItem({
   const [isLikePending, setIsLikePending] = useState(false);
   const [isReplyFormOpen, setIsReplyFormOpen] = useState(false);
   const [areRepliesOpen, setAreRepliesOpen] = useState(false);
+  const [isImageLightboxOpen, setIsImageLightboxOpen] = useState(false);
   const {
     scrollContainerRef: repliesListRef,
     isAtEnd: isAtRepliesEnd,
@@ -226,11 +228,32 @@ function PostCardCommentItem({
           <p className="post-card-comment-item__content">{comment.content}</p>
         )}
         {!isEditing && comment.imageUrl && (
-          <img
-            src={comment.imageUrl}
-            alt={t('community:comments.attachedImage', { name: authorName })}
-            className="post-card-comment-item__image"
-          />
+          <>
+            <button
+              type="button"
+              className="post-card-comment-item__image-btn"
+              onClick={() => setIsImageLightboxOpen(true)}
+            >
+              <img
+                src={comment.imageUrl}
+                alt={t('community:comments.attachedImage', { name: authorName })}
+                className="post-card-comment-item__image"
+              />
+            </button>
+            {isImageLightboxOpen && (
+              <MediaLightbox
+                media={[
+                  {
+                    type: 'image',
+                    url: comment.imageUrl,
+                    alt: t('community:comments.attachedImage', { name: authorName }),
+                  },
+                ]}
+                initialIndex={0}
+                onClose={() => setIsImageLightboxOpen(false)}
+              />
+            )}
+          </>
         )}
         {!isEditing && (
           <div className="post-card-comment-item__actions">

@@ -83,11 +83,31 @@
   white-space: pre-wrap;
 }
 
-.post-card-comment-item__image {
+.post-card-comment-item__image-btn {
   display: block;
   max-width: min(100%, 240px);
-  max-height: 240px;
   margin-top: var(--spacing-sm);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.post-card-comment-item__image-btn:hover {
+  opacity: 0.92;
+}
+
+.post-card-comment-item__image-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.post-card-comment-item__image {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
   border: 1px solid var(--color-outline-variant);
   border-radius: var(--radius-md);
   object-fit: cover;

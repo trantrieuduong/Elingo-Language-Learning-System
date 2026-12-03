@@ -74,11 +74,18 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  overflow: hidden;
   border-radius: var(--radius-pill);
 }
 
 .post-card-comment-input__submit-btn .material-symbols-outlined {
   font-size: 16px;
+}
+
+.post-card-comment-input__submit-btn .app-loading-spinner {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
 }
 
 .post-card-comment-input__cancel-btn {
