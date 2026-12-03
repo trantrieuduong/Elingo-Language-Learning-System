@@ -293,7 +293,7 @@ describe('NotificationPanel', () => {
       });
     });
 
-    it('navigates to /progress when clicking BADGE item', async () => {
+    it('navigates to /gamification when clicking BADGE item', async () => {
       const mockNavigate = vi.fn();
       const badgeItem = {
         id: 44,
@@ -317,7 +317,7 @@ describe('NotificationPanel', () => {
       fireEvent.click(container.querySelector('.notification-item'));
 
       await waitFor(() => {
-        expect(mockNavigate).toHaveBeenCalledWith('/progress');
+        expect(mockNavigate).toHaveBeenCalledWith('/gamification');
       });
     });
 
