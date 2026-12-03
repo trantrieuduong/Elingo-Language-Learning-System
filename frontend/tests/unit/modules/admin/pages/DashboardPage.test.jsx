@@ -143,6 +143,30 @@ describe('DashboardPage component', () => {
       await user.click(revenueTabBtn);
 
       expect(window.location.search).toBe('?tab=revenue');
+      window.history.replaceState(null, '', '/admin/dashboard');
+    });
+
+    it('restores active preset button highlight from URL query param on reload', () => {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - 6);
+      const pad = (n) => String(n).padStart(2, '0');
+      const from7d = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`;
+
+      window.history.replaceState(null, '', `/admin/dashboard?from=${from7d}`);
+
+      render(<DashboardPage onNavigate={mockNavigate} />);
+
+      const preset7Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '7 ngày qua' : 'Last 7 days',
+      });
+      const preset30Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '30 ngày qua' : 'Last 30 days',
+      });
+
+      expect(preset7Btn.className).toMatch(/activePreset/);
+      expect(preset30Btn.className).not.toMatch(/activePreset/);
+      window.history.replaceState(null, '', '/admin/dashboard');
     });
   });
 });
