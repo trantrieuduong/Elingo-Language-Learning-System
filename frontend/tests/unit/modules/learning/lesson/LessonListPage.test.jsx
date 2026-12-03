@@ -120,7 +120,9 @@ describe('LessonListPage page component', () => {
     const dictationCard = dictationTitle.closest('.lesson-mode-card');
     await user.click(dictationCard);
 
-    expect(onNavigate).toHaveBeenCalledWith('/lessons/dictation/lesson-1');
+    expect(onNavigate).toHaveBeenCalledWith('/lessons/dictation/lesson-1', {
+      returnTo: '/lessons',
+    });
   });
 
   it('handles search input with debounce and filter clearing', async () => {

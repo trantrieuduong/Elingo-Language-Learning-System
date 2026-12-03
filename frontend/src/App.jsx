@@ -227,11 +227,23 @@ function App() {
     }
 
     if (dictationMatch) {
-      return <DictationPage slug={decodeURIComponent(dictationMatch[1])} onNavigate={navigate} />;
+      return (
+        <DictationPage
+          slug={decodeURIComponent(dictationMatch[1])}
+          returnTo={window.history.state?.returnTo}
+          onNavigate={navigate}
+        />
+      );
     }
 
     if (shadowingMatch) {
-      return <ShadowingPage slug={decodeURIComponent(shadowingMatch[1])} onNavigate={navigate} />;
+      return (
+        <ShadowingPage
+          slug={decodeURIComponent(shadowingMatch[1])}
+          returnTo={window.history.state?.returnTo}
+          onNavigate={navigate}
+        />
+      );
     }
 
     if (userProfileMatch) {

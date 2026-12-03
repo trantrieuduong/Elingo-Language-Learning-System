@@ -2,7 +2,7 @@ import EmptyState from "../../../../components/EmptyState/EmptyState";
 import ShadowingLessonLayout from "./ShadowingLessonLayout";
 
 function ShadowingPageContent(props) {
-  const { errorMessage, errorType, lesson, loading, onNavigate, segments, t } =
+  const { backPath = "/lessons", errorMessage, errorType, lesson, loading, onNavigate, segments, t } =
     props;
 
   if (loading) {
@@ -34,7 +34,7 @@ function ShadowingPageContent(props) {
           description={description}
           actionLabel={t("lessonStudy.backToLessons")}
           actionVariant="primary"
-          onAction={() => onNavigate && onNavigate("/lessons")}
+          onAction={() => onNavigate && onNavigate(backPath)}
         />
       </div>
     );
@@ -48,7 +48,7 @@ function ShadowingPageContent(props) {
           description={t("lessonStudy.noSegments")}
           actionLabel={t("lessonStudy.backToLessons")}
           actionVariant="primary"
-          onAction={() => onNavigate && onNavigate("/lessons")}
+          onAction={() => onNavigate && onNavigate(backPath)}
         />
       </div>
     );

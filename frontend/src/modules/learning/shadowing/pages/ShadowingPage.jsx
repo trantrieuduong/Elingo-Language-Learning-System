@@ -9,8 +9,10 @@ import { pickModelConfig, isMobileDevice } from '../whisper/modelConfig';
 import ShadowingPageContent from '../components/ShadowingPageContent';
 import './ShadowingPage.css';
 
-function ShadowingPage({ slug, onNavigate }) {
+function ShadowingPage({ slug, returnTo, onNavigate }) {
   const { t } = useTranslation(['learning', 'api', 'common']);
+  const backPath =
+    typeof returnTo === 'string' && /^\/lessons(?:\/|\?|$)/.test(returnTo) ? returnTo : '/lessons';
 
   // Dữ liệu bài học và phân đoạn
   const [lesson, setLesson] = useState(null);
@@ -333,6 +335,7 @@ function ShadowingPage({ slug, onNavigate }) {
   return (
     <ShadowingPageContent
       attemptCount={attemptCount}
+      backPath={backPath}
       currentIndex={currentIndex}
       currentSegment={currentSegment}
       displayWordsList={displayWordsList}

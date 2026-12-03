@@ -479,7 +479,9 @@ describe('ShadowingPage page component', () => {
     const dictationBtn = screen.getByRole('button', { name: /dictation/i });
     await user.click(dictationBtn);
 
-    expect(onNavigate).toHaveBeenCalledWith('/lessons/dictation/shadowing-lesson');
+    expect(onNavigate).toHaveBeenCalledWith('/lessons/dictation/shadowing-lesson', {
+      returnTo: '/lessons',
+    });
   });
 
   it('displays whisper error message when whisper fails to load', async () => {
