@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { RefreshIcon } from '../icons/AdminIcons';
 import styles from './DateRangeFilter.module.css';
+
+const PRESET_DAYS = [7, 30, 90];
 
 /**
  * Format Date to YYYY-MM-DD
@@ -12,6 +14,31 @@ const formatDate = (date) => {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+};
+
+const getPresetRange = (days) => {
+  const end = new Date();
+  const start = new Date();
+  start.setDate(end.getDate() - (days - 1));
+  return {
+    from: formatDate(start),
+    to: formatDate(end),
+  };
+};
+
+const resolvePresetFromRange = (fromStr, toStr) => {
+  if (!fromStr || !toStr) return null;
+  const todayStr = formatDate(new Date());
+  if (toStr !== todayStr) return null;
+
+  for (const days of PRESET_DAYS) {
+    const { from } = getPresetRange(days);
+    if (fromStr === from) {
+      return days;
+    }
+  }
+
+  return null;
 };
 
 const MAX_DAYS_BY_GRANULARITY = {
@@ -48,17 +75,22 @@ export default function DateRangeFilter({ value, onChange, onRefresh, isLoading 
   const [localFrom, setLocalFrom] = useState(value.from);
   const [localTo, setLocalTo] = useState(value.to);
   const [localGranularity, setLocalGranularity] = useState(value.granularity || 'DAY');
-  const [activePreset, setActivePreset] = useState(30);
+  const [activePreset, setActivePreset] = useState(() =>
+    resolvePresetFromRange(value.from, value.to)
+  );
+
+  useEffect(() => {
+    setLocalFrom(value.from);
+    setLocalTo(value.to);
+    setLocalGranularity(value.granularity || 'DAY');
+    setActivePreset(resolvePresetFromRange(value.from, value.to));
+  }, [value.from, value.to, value.granularity]);
 
   const validationError = validateDateRange(localFrom, localTo, localGranularity, t);
 
   const handlePreset = (days) => {
     setActivePreset(days);
-    const end = new Date();
-    const start = new Date();
-    start.setDate(end.getDate() - (days - 1));
-    const newFrom = formatDate(start);
-    const newTo = formatDate(end);
+    const { from: newFrom, to: newTo } = getPresetRange(days);
     setLocalFrom(newFrom);
     setLocalTo(newTo);
     onChange({
@@ -81,6 +113,7 @@ export default function DateRangeFilter({ value, onChange, onRefresh, isLoading 
   const handleApply = (e) => {
     e.preventDefault();
     if (validationError) return;
+    setActivePreset(resolvePresetFromRange(localFrom, localTo));
     onChange({
       from: localFrom,
       to: localTo,
