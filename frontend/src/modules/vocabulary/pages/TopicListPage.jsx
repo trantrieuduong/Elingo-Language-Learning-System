@@ -203,10 +203,6 @@ function CardsSection({
           </p>
         </div>
         <div className="topic-list-page__cards-actions">
-          <button type="button" className="btn-secondary">
-            <span className="material-symbols-outlined">upload_file</span>
-            {t('userCards.importVocabulary')}
-          </button>
           <button
             type="button"
             className="btn-primary"
