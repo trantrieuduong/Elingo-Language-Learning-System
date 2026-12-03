@@ -7,10 +7,14 @@ import BattleAvatar from '../components/BattleAvatar/BattleAvatar';
 import PageLoading from '../../../components/PageLoading/PageLoading';
 import './BattleMatchDetailPage.css';
 
-const BattleMatchDetailPage = ({ matchId, onNavigate }) => {
+const BattleMatchDetailPage = ({ matchId, returnTo, onNavigate }) => {
   const { t, i18n } = useTranslation('battle');
   const { t: tApi } = useTranslation('api');
   const { user } = useAuth();
+  const backPath =
+    typeof returnTo === 'string' && /^\/battle\/history(?:\?|$)/.test(returnTo)
+      ? returnTo
+      : '/battle/history';
 
   const [matchDetail, setMatchDetail] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -90,7 +94,7 @@ const BattleMatchDetailPage = ({ matchId, onNavigate }) => {
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() => onNavigate('/battle/history')}
+                onClick={() => onNavigate(backPath)}
               >
                 {t('detail.back')}
               </button>
@@ -155,7 +159,7 @@ const BattleMatchDetailPage = ({ matchId, onNavigate }) => {
         <div className="battle-detail-top-nav">
           <BackButton
             label={t('detail.back')}
-            onClick={() => onNavigate('/battle/history')}
+            onClick={() => onNavigate(backPath)}
           />
         </div>
 

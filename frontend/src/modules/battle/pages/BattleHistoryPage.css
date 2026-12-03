@@ -204,7 +204,7 @@
   padding: 0 12px;
 }
 
-.battle-filter-group:not(:last-child)::after {
+.battle-filter-group:not(:last-of-type)::after {
   content: '';
   position: absolute;
   right: 0;
@@ -487,8 +487,13 @@
     gap: var(--spacing-xs);
   }
 
-  .battle-filter-group:not(:last-child)::after {
+  .battle-filter-group:not(:last-of-type)::after {
     display: none;
+  }
+
+  .battle-filter-clear-btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .battle-filter-pills {
@@ -504,6 +509,20 @@
     padding: 0.35rem 0.75rem;
     font-size: 13px;
   }
+}
+
+.battle-filter-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.battle-filter-clear-btn .material-symbols-outlined {
+  font-size: 16px;
 }
 
 @media (max-width: 600px) {

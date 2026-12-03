@@ -12,16 +12,29 @@ import useCommunityPostDelete from '../hooks/useCommunityPostDelete';
 import useCommunityPostEditor from '../hooks/useCommunityPostEditor';
 import useInfiniteScroll from '../hooks/useInfiniteScroll';
 import { mapPost } from '../utils/mapPost';
+import { readQueryParams, useQuerySync } from '../../../hooks/useQuerySync';
 import './CommunityFeedPage.css';
+
+const COMMUNITY_QUERY_SCHEMA = {
+  group: { defaultValue: 'ALL' },
+};
+
+const normalizeGroupValue = (value) => {
+  if (!value || value === 'ALL') return 'ALL';
+  return /^\d+$/.test(String(value)) ? Number(value) : value;
+};
 
 function CommunityFeedPage({ onNavigate }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
 
+  const [initialQuery] = useState(() => readQueryParams(COMMUNITY_QUERY_SCHEMA));
   const [posts, setPosts] = useState([]);
   const [groups, setGroups] = useState([]);
-  const [selectedGroupId, setSelectedGroupId] = useState('ALL');
+  const [selectedGroupId, setSelectedGroupId] = useState(() =>
+    normalizeGroupValue(initialQuery.group)
+  );
   const [cursor, setCursor] = useState(null);
   const [hasMore, setHasMore] = useState(false);
   const [isLoadingFirstPage, setIsLoadingFirstPage] = useState(false);
@@ -196,6 +209,13 @@ function CommunityFeedPage({ onNavigate }) {
         }
       });
   };
+
+  useQuerySync({
+    pathname: '/community',
+    schema: COMMUNITY_QUERY_SCHEMA,
+    values: { group: selectedGroupId },
+    onPopState: (next) => setSelectedGroupId(normalizeGroupValue(next.group)),
+  });
 
   useEffect(() => {
     loadInitialPosts(selectedGroupId);

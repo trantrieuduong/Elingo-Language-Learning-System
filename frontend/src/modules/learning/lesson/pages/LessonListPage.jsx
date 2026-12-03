@@ -13,90 +13,21 @@ import LessonCard from '../components/LessonCard/LessonCard';
 import LessonModeModal from '../components/LessonModeModal/LessonModeModal';
 import ReportModal from '../../../report/components/ReportModal/ReportModal';
 import { useReportModal } from '../../../report/hooks/useReportModal';
+import {
+  readQueryParams,
+  reconcileSelectedIds,
+  useQuerySync,
+} from '../../../../hooks/useQuerySync';
 import './LessonListPage.css';
 
 const MAX_CEFR_FILTER_COUNT = 6;
 const MAX_TAG_FILTER_COUNT = 10;
 
-const parsePositivePage = (value) => {
-  const parsed = Number.parseInt(value, 10);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
-};
-
-const parseFilterIds = (searchParams, key) => {
-  const rawValues = searchParams
-    .getAll(key)
-    .flatMap((item) => item.split(','))
-    .map((item) => item.trim())
-    .filter(Boolean);
-
-  const seen = new Set();
-  const result = [];
-  for (const val of rawValues) {
-    const normalized = /^\d+$/.test(val) ? Number(val) : val;
-    const dedupeKey = String(normalized);
-    if (!seen.has(dedupeKey)) {
-      seen.add(dedupeKey);
-      result.push(normalized);
-    }
-  }
-  return result;
-};
-
-const getInitialFiltersFromUrl = () => {
-  const searchParams = new URLSearchParams(window.location.search);
-  const q = searchParams.get('q') ?? '';
-  const cefrIds = parseFilterIds(searchParams, 'cefr');
-  const tagIds = parseFilterIds(searchParams, 'tag');
-  const page = parsePositivePage(searchParams.get('page'));
-
-  return { q, cefrIds, tagIds, page };
-};
-
-const buildLessonsQueryString = ({ q, cefrIds, tagIds, page }) => {
-  const params = new URLSearchParams();
-
-  if (q && q.trim()) {
-    params.set('q', q.trim());
-  }
-  if (cefrIds.length > 0) {
-    params.set('cefr', cefrIds.join(','));
-  }
-  if (tagIds.length > 0) {
-    params.set('tag', tagIds.join(','));
-  }
-  if (page > 1) {
-    params.set('page', String(page));
-  }
-
-  return params.toString();
-};
-
-const reconcileSelectedIds = (selectedIds, options) => {
-  if (selectedIds.length === 0 || options.length === 0) return selectedIds;
-
-  let changed = false;
-  const nextIds = [];
-  const seen = new Set();
-
-  for (const selected of selectedIds) {
-    const selectedStr = String(selected).toLowerCase();
-    const matched = options.find(
-      (opt) =>
-        String(opt._id) === String(selected) || (opt.name && opt.name.toLowerCase() === selectedStr)
-    );
-    const resolved = matched ? matched._id : selected;
-    if (resolved !== selected) changed = true;
-    const key = String(resolved);
-    if (!seen.has(key)) {
-      seen.add(key);
-      nextIds.push(resolved);
-    } else {
-      changed = true;
-    }
-  }
-
-  return changed ? nextIds : selectedIds;
+const LESSON_QUERY_SCHEMA = {
+  q: { defaultValue: '' },
+  cefrIds: { param: 'cefr', type: 'ids', defaultValue: [] },
+  tagIds: { param: 'tag', type: 'ids', defaultValue: [] },
+  page: { type: 'page', defaultValue: 1 },
 };
 
 // ── Helper Functions ──
@@ -177,7 +108,7 @@ function LessonListPage({ onNavigate }) {
     setToastMessage(message);
   }, []);
 
-  const [initialFilters] = useState(getInitialFiltersFromUrl);
+  const [initialFilters] = useState(() => readQueryParams(LESSON_QUERY_SCHEMA));
 
   // Dữ liệu danh sách bài học và phân trang
   const [lessons, setLessons] = useState([]);
@@ -247,39 +178,26 @@ function LessonListPage({ onNavigate }) {
   }, []);
 
   // Đồng bộ trạng thái lọc, tìm kiếm và trang hiện tại lên URL query params
-  useEffect(() => {
-    if (window.location.pathname !== '/lessons') return;
-
-    const queryString = buildLessonsQueryString({
+  const { buildReturnUrl } = useQuerySync({
+    pathname: '/lessons',
+    schema: LESSON_QUERY_SCHEMA,
+    values: {
       q: debouncedQuery,
       cefrIds: resolvedCefrLevelIds,
       tagIds: resolvedTagIds,
       page,
-    });
-    const nextUrl = queryString ? `/lessons?${queryString}` : '/lessons';
-    const currentUrl = `${window.location.pathname}${window.location.search}`;
-
-    if (nextUrl !== currentUrl) {
-      window.history.replaceState(window.history.state, '', nextUrl);
-    }
-  }, [debouncedQuery, resolvedCefrLevelIds, resolvedTagIds, page]);
-
-  // Đồng bộ lại state khi browser Back/Forward thay đổi query params trên /lessons
-  useEffect(() => {
-    const handlePopState = () => {
-      if (window.location.pathname !== '/lessons') return;
-      const next = getInitialFiltersFromUrl();
+    },
+    resetPage: setPage,
+    resetDeps: [debouncedQuery],
+    onPopState: (next) => {
       prevSearchQueryRef.current = next.q;
       setSearchQuery(next.q);
       setDebouncedQuery(next.q.trim());
       setSelectedCefrLevelIds(next.cefrIds);
       setSelectedTagIds(next.tagIds);
       setPage(next.page);
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+    },
+  });
 
   // Debounce tìm kiếm 500ms
   useEffect(() => {
@@ -288,7 +206,6 @@ function LessonListPage({ onNavigate }) {
     const timer = setTimeout(() => {
       prevSearchQueryRef.current = searchQuery;
       setDebouncedQuery(searchQuery.trim());
-      setPage(1);
     }, 500);
 
     return () => clearTimeout(timer);
@@ -365,13 +282,7 @@ function LessonListPage({ onNavigate }) {
   const handleSelectMode = (mode, lesson) => {
     if (!lesson) return;
     const slug = encodeURIComponent(lesson.slug);
-    const queryString = buildLessonsQueryString({
-      q: debouncedQuery,
-      cefrIds: resolvedCefrLevelIds,
-      tagIds: resolvedTagIds,
-      page,
-    });
-    const returnTo = queryString ? `/lessons?${queryString}` : '/lessons';
+    const returnTo = buildReturnUrl();
     setSelectedLesson(null);
     onNavigate?.(`/lessons/${mode}/${slug}`, { returnTo });
   };

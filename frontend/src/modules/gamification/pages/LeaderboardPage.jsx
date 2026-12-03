@@ -8,7 +8,18 @@ import Pagination from '../../../components/Pagination/Pagination';
 import EmptyState from '../../../components/EmptyState/EmptyState';
 import PageLoading from '../../../components/PageLoading/PageLoading';
 import Tabs from '../../../components/Tabs/Tabs';
+import { readQueryParams, useQuerySync } from '../../../hooks/useQuerySync';
 import './LeaderboardPage.css';
+
+const LEADERBOARD_QUERY_SCHEMA = {
+  mode: { defaultValue: 'realtime', allowedValues: ['realtime', 'history'] },
+  periodType: { defaultValue: 'WEEKLY', allowedValues: ['WEEKLY', 'MONTHLY'] },
+  periodKey: {
+    defaultValue: '',
+    when: (values) => values.mode === 'history',
+  },
+  page: { type: 'page', defaultValue: 1 },
+};
 
 dayjs.extend(isoWeek);
 
@@ -21,11 +32,24 @@ const formatIsoWeekKey = (date) => {
 
 function LeaderboardPage({ onNavigate }) {
   const { t } = useTranslation('gamification');
+  const [initialQuery] = useState(() => readQueryParams(LEADERBOARD_QUERY_SCHEMA));
 
-  const [mode, setMode] = useState('realtime'); // 'realtime' | 'history'
-  const [periodType, setPeriodType] = useState('WEEKLY'); // 'WEEKLY' | 'MONTHLY'
-  const [periodKey, setPeriodKey] = useState('');
-  const [page, setPage] = useState(1);
+  const [mode, setMode] = useState(initialQuery.mode); // 'realtime' | 'history'
+  const [periodType, setPeriodType] = useState(initialQuery.periodType); // 'WEEKLY' | 'MONTHLY'
+  const [periodKey, setPeriodKey] = useState(initialQuery.periodKey);
+  const [page, setPage] = useState(initialQuery.page);
+
+  useQuerySync({
+    pathname: '/leaderboard',
+    schema: LEADERBOARD_QUERY_SCHEMA,
+    values: { mode, periodType, periodKey, page },
+    onPopState: (next) => {
+      setMode(next.mode);
+      setPeriodType(next.periodType);
+      setPeriodKey(next.periodKey);
+      setPage(next.page);
+    },
+  });
 
   // Data states
   const [loading, setLoading] = useState(true);

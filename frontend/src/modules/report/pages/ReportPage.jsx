@@ -7,9 +7,14 @@ import Table from '../../../components/Table/Table';
 import { formatDateTime, truncate } from '../../../utils/utils';
 import ReportDetailModal from '../components/ReportDetailModal/ReportDetailModal';
 import { getMyReportsApi } from '../reportApi';
+import { readQueryParams, useQuerySync } from '../../../hooks/useQuerySync';
 import './ReportPage.css';
 
 const PAGE_SIZE = 10;
+
+const REPORT_QUERY_SCHEMA = {
+  page: { type: 'page', defaultValue: 1 },
+};
 
 /**
  * ReportPage - Trang xem danh sách các báo cáo của người dùng
@@ -23,7 +28,15 @@ function ReportPage({ onNavigate }) {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
   // States phân trang & loading
-  const [page, setPage] = useState(1);
+  const [initialQuery] = useState(() => readQueryParams(REPORT_QUERY_SCHEMA));
+  const [page, setPage] = useState(initialQuery.page);
+
+  useQuerySync({
+    pathname: '/reports',
+    schema: REPORT_QUERY_SCHEMA,
+    values: { page },
+    onPopState: (next) => setPage(next.page),
+  });
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
