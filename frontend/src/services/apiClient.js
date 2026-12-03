@@ -19,7 +19,26 @@ export const requestRefresh = () =>
   axios.post(`${import.meta.env.VITE_API_URL}/auth/refresh`, {}, { withCredentials: true });
 
 let isRefreshing = false;
+let refreshPromise = null;
 let failedQueue = [];
+
+export const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = requestRefresh()
+      .then((response) => {
+        const newAccessToken = response.data?.data?.accessToken ?? null;
+        if (newAccessToken) {
+          localStorage.setItem('accessToken', newAccessToken);
+          apiClient.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+        }
+        return newAccessToken;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
 
 const processQueue = (error, token = null) => {
   failedQueue.forEach((promise) => {
@@ -149,12 +168,8 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const response = await requestRefresh();
-
-        const newAccessToken = response.data?.data?.accessToken;
+        const newAccessToken = await refreshAccessToken();
         if (newAccessToken) {
-          localStorage.setItem('accessToken', newAccessToken);
-          apiClient.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
 
           processQueue(null, newAccessToken);
@@ -162,7 +177,7 @@ apiClient.interceptors.response.use(
         }
       } catch (refreshError) {
         processQueue(refreshError, null);
-        handleForceLogout();
+        forceLogout();
         throw refreshError;
       } finally {
         isRefreshing = false;
@@ -188,7 +203,7 @@ apiClient.interceptors.response.use(
   }
 );
 
-function handleForceLogout() {
+export function forceLogout() {
   localStorage.removeItem('accessToken');
   localStorage.removeItem('user');
   window.dispatchEvent(new Event('auth:logout'));

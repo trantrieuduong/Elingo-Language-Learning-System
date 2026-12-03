@@ -1,4 +1,7 @@
 import { Client } from '@stomp/stompjs'
+import { refreshAccessToken, forceLogout } from './apiClient'
+
+const TOKEN_EXPIRY_BUFFER_MS = 30_000
 
 /**
  * Quản lý kết nối STOMP dùng chung cho toàn app.
@@ -6,6 +9,7 @@ import { Client } from '@stomp/stompjs'
  */
 let client = null
 let status = 'disconnected' // 'connecting' | 'connected' | 'disconnected'
+let needsTokenRefresh = false
 const statusHandlers = new Set()
 const topicHandlers = new Map() // destination -> Set(handler) (các handler đã đăng ký, được giữ lại khi reconnect)
 const liveSubs = new Map() // destination -> StompSubscription (các subscription đang hoạt động)
@@ -30,6 +34,21 @@ const attach = (destination) => {
   liveSubs.set(destination, sub);
 }
 
+// Kiểm tra JWT accessToken đã hết hạn hoặc sắp hết hạn (trong vòng 30s)
+const isTokenExpiringOrExpired = (token) => {
+  if (!token) return true;
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    if (typeof payload?.exp !== 'number') return false;
+    return Date.now() >= payload.exp * 1000 - TOKEN_EXPIRY_BUFFER_MS;
+  } catch {
+    return false;
+  }
+}
+
 export const getSocketStatus = () => status
 
 export const connectSocket = () => {
@@ -37,10 +56,35 @@ export const connectSocket = () => {
   client = new Client({
     brokerURL: WS_URL,
     reconnectDelay: 3000,
-    beforeConnect: () => {
-      client.connectHeaders = { Authorization: `Bearer ${localStorage.getItem('accessToken')}` };
+    beforeConnect: async () => {
+      const activeClient = client;
+      if (!activeClient) return;
+
+      let token = localStorage.getItem('accessToken');
+      if (needsTokenRefresh || !token || isTokenExpiringOrExpired(token)) {
+        try {
+          const refreshedToken = await refreshAccessToken();
+          if (refreshedToken) {
+            token = refreshedToken;
+            needsTokenRefresh = false;
+          }
+        } catch (err) {
+          const statusCode = err?.response?.status;
+          if (statusCode === 401 || statusCode === 403 || !localStorage.getItem('accessToken')) {
+            disconnectSocket();
+            forceLogout();
+            return;
+          }
+        }
+      }
+
+      if (!client || client !== activeClient) return;
+      activeClient.connectHeaders = {
+        Authorization: `Bearer ${token ?? localStorage.getItem('accessToken')}`,
+      };
     },
     onConnect: () => {
+      needsTokenRefresh = false;
       liveSubs.clear();
       topicHandlers.forEach((_, destination) => attach(destination)); // Đăng ký lại các kênh đã đăng ký trước đó
       setStatus('connected');
@@ -50,6 +94,7 @@ export const connectSocket = () => {
       setStatus('disconnected');
     },
     onStompError: () => {
+      needsTokenRefresh = true;
       liveSubs.clear();
       setStatus('disconnected');
     },
@@ -59,6 +104,7 @@ export const connectSocket = () => {
 }
 
 export const disconnectSocket = () => {
+  needsTokenRefresh = false;
   if (!client) return;
   const c = client;
   client = null;
