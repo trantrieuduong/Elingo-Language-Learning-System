@@ -26,6 +26,7 @@ import com.elingo.user.dto.request.SetPasswordRequest;
 import com.elingo.user.dto.request.UpdateEmailRequest;
 import com.elingo.user.dto.request.UpdateProfileRequest;
 import com.elingo.user.dto.response.UserMeResponse;
+import com.elingo.user.dto.response.UserPublicResponse;
 import com.elingo.user.entity.Role;
 import com.elingo.user.service.UserService;
 import com.elingo.vocabulary.dto.response.DeckResponse;
@@ -253,19 +254,35 @@ class UserControllerTest {
     }
 
     @Nested
-    @DisplayName("getUserById")
-    class GetUserByIdTests {
+    @DisplayName("getUserByIdOrUsername")
+    class GetUserByIdOrUsernameTests {
         @Test
-        @DisplayName("Get user by id successfully")
-        void getUserById_Success() throws Exception {
+        @DisplayName("should return user profile when requested by id")
+        void shouldReturnUser_whenRequestedById() throws Exception {
             UserMeResponse responseMock = new UserMeResponse(USER_ID, "testuser", "test@gmail.com", "Test User", null,
                     Role.USER, true, false, null, null, true, false);
-            when(userService.getUserById(USER_ID, USER_ID)).thenReturn(responseMock);
+            when(userService.getUserByIdOrUsername(String.valueOf(USER_ID), USER_ID)).thenReturn(responseMock);
 
-            mockMvc.perform(get("/users/{id}", USER_ID))
+            mockMvc.perform(get("/users/{idOrUsername}", USER_ID))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.data.username").value("testuser"));
+
+            verify(userService).getUserByIdOrUsername(String.valueOf(USER_ID), USER_ID);
+        }
+
+        @Test
+        @DisplayName("should return user profile when requested by username")
+        void shouldReturnUser_whenRequestedByUsername() throws Exception {
+            UserPublicResponse responseMock = new UserPublicResponse(2L, "otheruser", "Other User", null);
+            when(userService.getUserByIdOrUsername("otheruser", USER_ID)).thenReturn(responseMock);
+
+            mockMvc.perform(get("/users/{idOrUsername}", "otheruser"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.username").value("otheruser"));
+
+            verify(userService).getUserByIdOrUsername("otheruser", USER_ID);
         }
     }
 

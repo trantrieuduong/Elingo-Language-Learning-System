@@ -87,12 +87,12 @@ public class UserController {
                 .build();
     }
 
-    @GetMapping("/{id}")
-    @Operation(summary = "Get user profile by id")
-    public ApiResponse<Object> getUserById(
-            @PathVariable Long id,
+    @GetMapping("/{idOrUsername}")
+    @Operation(summary = "Get user profile by id or username")
+    public ApiResponse<Object> getUserByIdOrUsername(
+            @PathVariable String idOrUsername,
             @CurrentUserId Long currentUserId) {
-        Object response = userService.getUserById(id, currentUserId);
+        Object response = userService.getUserByIdOrUsername(idOrUsername, currentUserId);
         return ApiResponse.builder()
                 .success(true)
                 .data(response)
