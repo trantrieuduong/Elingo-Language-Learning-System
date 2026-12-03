@@ -117,6 +117,7 @@ function UserProfilePage({ userId, onNavigate }) {
     <main className="user-profile-page container">
       <ProfileGamificationOverview
         profile={profile}
+        isOwnProfile={user?.id != null && user.id === profile.id}
         actionMenu={
           user ? (
             <OptionsMenu

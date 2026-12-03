@@ -14,7 +14,7 @@ import {
 import ProfileCard from '../ProfileCard/ProfileCard';
 import './ProfileGamificationOverview.css';
 
-function ProfileGamificationOverview({ profile, actionMenu }) {
+function ProfileGamificationOverview({ profile, actionMenu, isOwnProfile = false }) {
   const { t } = useTranslation('gamification');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -128,6 +128,7 @@ function ProfileGamificationOverview({ profile, actionMenu }) {
           onPrevMonth={handlePrevMonth}
           onNextMonth={handleNextMonth}
           t={t}
+          showCheckinStatus={isOwnProfile}
         />
       </div>
       <GamificationBadgesCard badges={badges} t={t} />

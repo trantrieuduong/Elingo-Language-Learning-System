@@ -54,6 +54,27 @@ describe('GamificationStreakCard', () => {
       expect(screen.getByText(t('overview.streakCard.notCheckedInToday'))).toBeInTheDocument();
       expect(screen.getByText(t('overview.streakCard.checkinHelp'))).toBeInTheDocument();
     });
+
+    it('hides check-in status badge and checkinHelp when showCheckinStatus is false', async () => {
+      await useLang(lang);
+      render(
+        <GamificationStreakCard
+          streakData={{ currentStreak: 5, longestStreak: 10, checkedInToday: false, monthCheckinCount: 4 }}
+          calendarYear={2026}
+          calendarMonth={11}
+          calendarCells={[]}
+          onPrevMonth={vi.fn()}
+          onNextMonth={vi.fn()}
+          t={t}
+          showCheckinStatus={false}
+        />
+      );
+
+      expect(screen.getByText('5')).toBeInTheDocument();
+      expect(screen.queryByText(t('overview.streakCard.checkedInToday'))).not.toBeInTheDocument();
+      expect(screen.queryByText(t('overview.streakCard.notCheckedInToday'))).not.toBeInTheDocument();
+      expect(screen.queryByText(t('overview.streakCard.checkinHelp'))).not.toBeInTheDocument();
+    });
   });
 
   it('calls onPrevMonth and onNextMonth when navigation buttons are clicked', () => {
