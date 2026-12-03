@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import MetricCard from '../../../components/MetricCard/MetricCard';
 import DataTable from '../../../components/DataTable/DataTable';
@@ -26,7 +27,7 @@ import styles from './OrphanedCardsTab.module.css';
 
 const PAGE_SIZE = 20;
 
-export default function OrphanedCardsTab() {
+export default function OrphanedCardsTab({ page: controlledPage, onPageChange }) {
   const { t } = useTranslation('admin');
 
   const [stats, setStats] = useState({
@@ -44,7 +45,9 @@ export default function OrphanedCardsTab() {
     totalPages: 1,
     isLast: true,
   });
-  const [page, setPage] = useState(1);
+  const [internalPage, setInternalPage] = useState(1);
+  const page = controlledPage ?? internalPage;
+  const setPage = onPageChange || setInternalPage;
   const [cardsLoading, setCardsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -425,3 +428,8 @@ export default function OrphanedCardsTab() {
     </div>
   );
 }
+
+OrphanedCardsTab.propTypes = {
+  page: PropTypes.number,
+  onPageChange: PropTypes.func,
+};

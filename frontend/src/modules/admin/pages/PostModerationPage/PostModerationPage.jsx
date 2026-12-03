@@ -248,10 +248,23 @@ export default function PostModerationPage({ initialPostId = '' }) {
     t,
   ]);
 
-  useAdminQuerySync({
-    schema: POST_MODERATION_QUERY_SCHEMA,
-    values: {
-      tab: activeTab,
+  const queryValues = useMemo(() => {
+    if (activeTab === 'logs') {
+      return {
+        tab: 'logs',
+        logPostId: debouncedLogPostId,
+        logActorType,
+        logAction,
+        logAiLabel: debouncedLogAiLabel,
+        logCreatedFrom,
+        logCreatedTo,
+        logSort,
+        logPage,
+      };
+    }
+
+    return {
+      tab: 'posts',
       postId: detailModal.isOpen && detailModal.postId ? String(detailModal.postId) : '',
       keyword: debouncedKeyword,
       status,
@@ -261,15 +274,32 @@ export default function PostModerationPage({ initialPostId = '' }) {
       createdTo,
       sort,
       postPage,
-      logPostId: debouncedLogPostId,
-      logActorType,
-      logAction,
-      logAiLabel: debouncedLogAiLabel,
-      logCreatedFrom,
-      logCreatedTo,
-      logSort,
-      logPage,
-    },
+    };
+  }, [
+    activeTab,
+    detailModal.isOpen,
+    detailModal.postId,
+    debouncedKeyword,
+    status,
+    groupId,
+    debouncedUserId,
+    createdFrom,
+    createdTo,
+    sort,
+    postPage,
+    debouncedLogPostId,
+    logActorType,
+    logAction,
+    debouncedLogAiLabel,
+    logCreatedFrom,
+    logCreatedTo,
+    logSort,
+    logPage,
+  ]);
+
+  useAdminQuerySync({
+    schema: POST_MODERATION_QUERY_SCHEMA,
+    values: queryValues,
     resetPage: setPostPage,
     resetDeps: [debouncedKeyword, status, groupId, debouncedUserId, createdFrom, createdTo, sort],
     onPopState: (next) => {
