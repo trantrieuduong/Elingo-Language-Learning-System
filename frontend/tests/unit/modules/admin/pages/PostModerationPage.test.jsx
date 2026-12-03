@@ -78,6 +78,7 @@ describe('PostModerationPage component', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    window.history.replaceState(null, '', '/admin/posts');
     adminCommunityApi.getPostGroups.mockResolvedValue([{ id: 1, groupName: 'English Grammar' }]);
     adminCommunityApi.searchModerationPosts.mockResolvedValue(samplePosts);
     adminCommunityApi.searchModerationLogs.mockResolvedValue(sampleLogs);
@@ -224,6 +225,24 @@ describe('PostModerationPage component', () => {
           105,
           'Violates community guidelines'
         );
+      });
+    });
+
+    it('clears Posts tab query params when switching to Moderation Logs tab', async () => {
+      window.history.replaceState(null, '', '/admin/posts?status=PUBLISHED&postPage=2');
+      const user = userEvent.setup();
+      render(<PostModerationPage />);
+
+      await screen.findByText('Tips for IELTS Speaking');
+      expect(window.location.search).toBe('?status=PUBLISHED&postPage=2');
+
+      const logsTab = screen.getByRole('tab', {
+        name: lng === 'vi' ? 'Nhật ký kiểm duyệt' : 'Moderation Logs',
+      });
+      await user.click(logsTab);
+
+      await waitFor(() => {
+        expect(window.location.search).toBe('?tab=logs');
       });
     });
   });

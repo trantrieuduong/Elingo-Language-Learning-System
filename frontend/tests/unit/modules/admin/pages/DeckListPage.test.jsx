@@ -53,6 +53,7 @@ describe('DeckListPage component', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    window.history.replaceState(null, '', '/admin/decks');
     adminContentApi.fetchAdminTags.mockResolvedValue([{ id: 1, label: 'General' }]);
     adminContentApi.fetchCefrLevels.mockResolvedValue([{ id: 2, label: 'B1' }]);
   });
@@ -439,6 +440,101 @@ describe('DeckListPage component', () => {
           size: 20,
           sort: 'id,desc',
         });
+      });
+    });
+
+    it('clears Decks List query params when switching to Orphaned Cards tab and syncs orphaned page', async () => {
+      window.history.replaceState(
+        null,
+        '',
+        '/admin/decks?ownerType=USER&keyword=test&status=PUBLISHED&isPremium=false&tagId=1&cefrId=2'
+      );
+
+      adminContentApi.fetchAdminDecks.mockResolvedValue({
+        content: [sampleUserDeck],
+        page: 1,
+        size: 20,
+        totalElements: 1,
+        totalPages: 1,
+        isLast: true,
+      });
+      adminContentApi.fetchOrphanedCardStats.mockResolvedValueOnce({
+        totalOrphanedCards: 25,
+        safeToDeleteCards: 5,
+        retainedInStudyCards: 20,
+      });
+      adminContentApi.fetchOrphanedCards
+        .mockResolvedValueOnce({
+          content: [
+            {
+              id: 501,
+              order: 1,
+              term: 'obsolete',
+              pos: 'adjective',
+              translation: 'lỗi thời',
+              phonetics: [],
+            },
+          ],
+          page: 1,
+          size: 20,
+          totalElements: 25,
+          totalPages: 2,
+          isLast: false,
+        })
+        .mockResolvedValueOnce({
+          content: [
+            {
+              id: 502,
+              order: 2,
+              term: 'archaic',
+              pos: 'adjective',
+              translation: 'cổ xưa',
+              phonetics: [],
+            },
+          ],
+          page: 2,
+          size: 20,
+          totalElements: 25,
+          totalPages: 2,
+          isLast: true,
+        });
+
+      const user = userEvent.setup();
+      render(<DeckListPage onNavigate={mockNavigate} />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Inappropriate Deck')).toBeInTheDocument();
+      });
+
+      const orphanedTabBtn = screen.getByRole('tab', {
+        name: /Card mồ côi|Orphaned Cards/i,
+      });
+      await user.click(orphanedTabBtn);
+
+      await waitFor(() => {
+        expect(window.location.search).toBe('?tab=orphanedCards');
+      });
+
+      const nextBtn = await screen.findByRole('button', { name: /Next Page|Trang sau/i });
+      await user.click(nextBtn);
+
+      await waitFor(() => {
+        expect(adminContentApi.fetchOrphanedCards).toHaveBeenCalledWith({
+          page: 2,
+          size: 20,
+          sort: 'id,desc',
+        });
+        expect(window.location.search).toBe('?tab=orphanedCards&page=2');
+      });
+
+      const decksTabBtn = screen.getByRole('tab', {
+        name: /Danh sách Bộ từ|Decks List/i,
+      });
+      await user.click(decksTabBtn);
+
+      await waitFor(() => {
+        expect(window.location.search).toContain('ownerType=USER');
+        expect(window.location.search).not.toContain('page=2');
       });
     });
   });
