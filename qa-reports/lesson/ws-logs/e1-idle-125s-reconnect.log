@@ -1,0 +1,8 @@
+=== Idle 125s Proxy Disconnect + Auto-Reconnect (User 5, wss://api.elingo.pro/api/v1/ws) ===
+{"t":1796271155995,"dir":"in","data":"CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:5\n\n\u0000"}
+{"t":1796271281111,"dir":"close","code":1006,"reason":"","wasClean":false,"data":""}
+{"t":1796271284525,"dir":"open","url":"wss://api.elingo.pro/api/v1/ws","data":""}
+{"t":1796271284641,"dir":"in","data":"CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:5\n\n\u0000"}
+{"t":1796271409745,"dir":"close","code":1006,"reason":"","wasClean":false,"data":""}
+{"t":1796271413221,"dir":"open","url":"wss://api.elingo.pro/api/v1/ws","data":""}
+{"t":1796271413344,"dir":"in","data":"CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:5\n\n\u0000"}
