@@ -21,7 +21,8 @@ import java.time.LocalDateTime;
 @Table(
         name = "refresh_tokens",
         indexes = {
-                @Index(name = "idx_refresh_token_user_revoked", columnList = "user_id, revoked")
+                @Index(name = "idx_refresh_token_user_revoked", columnList = "user_id, revoked"),
+                @Index(name = "idx_refresh_token_expires_at", columnList = "expires_at")
         },
         uniqueConstraints = {
                 @UniqueConstraint(name = "uk_refresh_token_id", columnNames = "token_id")
