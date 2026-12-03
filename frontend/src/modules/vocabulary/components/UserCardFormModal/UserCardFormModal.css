@@ -45,10 +45,18 @@
   font-size: 24px;
 }
 
+.user-card-form-modal__form {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
 .user-card-form-modal__body {
   flex: 1;
   min-height: 0;
   display: grid;
+  align-content: start;
   gap: var(--spacing-lg);
   overflow-y: auto;
   overscroll-behavior: contain;
