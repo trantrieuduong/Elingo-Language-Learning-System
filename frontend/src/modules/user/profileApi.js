@@ -5,8 +5,8 @@ export const getMyProfileApi = async () => {
   return response.data;
 };
 
-export const getUserByIdApi = async (userId) => {
-  const response = await apiClient.get(`/users/${userId}`);
+export const getUserByIdOrUsernameApi = async (idOrUsername) => {
+  const response = await apiClient.get(`/users/${encodeURIComponent(idOrUsername)}`);
   return response.data;
 };
 
