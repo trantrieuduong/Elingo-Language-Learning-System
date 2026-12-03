@@ -42,6 +42,7 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -151,14 +152,28 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public Object getUserById(Long targetUserId, Long currentUserId) {
-        User user = userRepository.findById(targetUserId)
+    public Object getUserByIdOrUsername(String targetIdOrUsername, Long currentUserId) {
+        User user = resolveTargetUser(targetIdOrUsername)
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
-        if (Objects.equals(targetUserId, currentUserId))
+        if (Objects.equals(user.getId(), currentUserId))
             return userMapper.toUserMeResponse(user);
 
         return userMapper.toUserPublicResponse(user);
+    }
+
+    private Optional<User> resolveTargetUser(String targetUser) {
+        String trimmed = targetUser.trim();
+        if (trimmed.isEmpty()) {
+            return Optional.empty();
+        }
+
+        try {
+            Long id = Long.parseLong(trimmed);
+            return userRepository.findById(id);
+        } catch (NumberFormatException ignored) {
+            return userRepository.findByUsername(trimmed);
+        }
     }
 
     @Override
