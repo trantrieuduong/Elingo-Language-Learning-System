@@ -1,4 +1,5 @@
 function ShadowingCompletionCard({
+  backPath = "/lessons",
   onNavigate,
   passedSegmentsCount,
   segments,
@@ -30,7 +31,7 @@ function ShadowingCompletionCard({
         <button
           type="button"
           className="btn-secondary"
-          onClick={() => onNavigate && onNavigate("/lessons")}
+          onClick={() => onNavigate && onNavigate(backPath)}
         >
           {t("common:back")}
         </button>
@@ -39,7 +40,9 @@ function ShadowingCompletionCard({
           className="btn-primary"
           onClick={() =>
             onNavigate &&
-            onNavigate(`/lessons/dictation/${encodeURIComponent(slug)}`)
+            onNavigate(`/lessons/dictation/${encodeURIComponent(slug)}`, {
+              returnTo: backPath,
+            })
           }
         >
           <span className="material-symbols-outlined">edit_note</span>

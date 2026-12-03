@@ -23,7 +23,7 @@ function LoadingState({ t }) {
   );
 }
 
-function ErrorState({ errorType, errorMessage, t, onNavigate }) {
+function ErrorState({ errorType, errorMessage, t, onNavigate, backPath }) {
   const isPremium = errorType === 'premium';
   const description = isPremium
     ? errorMessage
@@ -39,13 +39,13 @@ function ErrorState({ errorType, errorMessage, t, onNavigate }) {
         description={description}
         actionLabel={t('lessonStudy.backToLessons')}
         actionVariant="primary"
-        onAction={() => onNavigate && onNavigate('/lessons')}
+        onAction={() => onNavigate && onNavigate(backPath)}
       />
     </div>
   );
 }
 
-function EmptySegmentsState({ t, onNavigate }) {
+function EmptySegmentsState({ t, onNavigate, backPath }) {
   return (
     <div className="dictation-page-container">
       <EmptyState
@@ -53,13 +53,13 @@ function EmptySegmentsState({ t, onNavigate }) {
         description={t('lessonStudy.noSegments')}
         actionLabel={t('lessonStudy.backToLessons')}
         actionVariant="primary"
-        onAction={() => onNavigate && onNavigate('/lessons')}
+        onAction={() => onNavigate && onNavigate(backPath)}
       />
     </div>
   );
 }
 
-function CompletionCard({ t, passedSegmentsCount, totalSegments, onNavigate, slug }) {
+function CompletionCard({ t, passedSegmentsCount, totalSegments, onNavigate, slug, backPath }) {
   return (
     <div className="dictation-completion-card glass-card">
       <div className="dictation-completion-icon-wrapper">
@@ -83,7 +83,7 @@ function CompletionCard({ t, passedSegmentsCount, totalSegments, onNavigate, slu
         <button
           type="button"
           className="btn-secondary"
-          onClick={() => onNavigate && onNavigate('/lessons')}
+          onClick={() => onNavigate && onNavigate(backPath)}
         >
           {t('common:back')}
         </button>
@@ -91,7 +91,8 @@ function CompletionCard({ t, passedSegmentsCount, totalSegments, onNavigate, slu
           type="button"
           className="btn-primary"
           onClick={() =>
-            onNavigate && onNavigate(`/lessons/shadowing/${encodeURIComponent(slug)}`)
+            onNavigate &&
+            onNavigate(`/lessons/shadowing/${encodeURIComponent(slug)}`, { returnTo: backPath })
           }
         >
           <span className="material-symbols-outlined">record_voice_over</span>
@@ -315,8 +316,10 @@ function countPassedSegments(segments, passScore) {
   }).length;
 }
 
-function DictationPage({ slug, onNavigate }) {
+function DictationPage({ slug, returnTo, onNavigate }) {
   const { t } = useTranslation(['learning', 'api', 'common']);
+  const backPath =
+    typeof returnTo === 'string' && /^\/lessons(?:\/|\?|$)/.test(returnTo) ? returnTo : '/lessons';
 
   // Dữ liệu bài học và danh sách phân đoạn
   const [lesson, setLesson] = useState(null);
@@ -545,13 +548,14 @@ function DictationPage({ slug, onNavigate }) {
         errorMessage={errorMessage}
         t={t}
         onNavigate={onNavigate}
+        backPath={backPath}
       />
     );
   }
 
   // ── Màn hình Bài học rỗng không có segment ──
   if (segments.length === 0) {
-    return <EmptySegmentsState t={t} onNavigate={onNavigate} />;
+    return <EmptySegmentsState t={t} onNavigate={onNavigate} backPath={backPath} />;
   }
 
   // Đếm số segment đạt yêu cầu (bestScore >= passScore)
@@ -561,7 +565,7 @@ function DictationPage({ slug, onNavigate }) {
     <div className="dictation-page-container">
       {/* Thanh điều hướng quay lại danh sách */}
       <div className="dictation-top-bar">
-        <BackButton label={t('common:back')} onClick={() => onNavigate && onNavigate('/lessons')} />
+        <BackButton label={t('common:back')} onClick={() => onNavigate && onNavigate(backPath)} />
       </div>
 
       {/* Layout 3 cột: Player | Khu học tập / Kết quả | Sidebar tiến độ */}
@@ -599,6 +603,7 @@ function DictationPage({ slug, onNavigate }) {
               totalSegments={segments.length}
               onNavigate={onNavigate}
               slug={slug}
+              backPath={backPath}
             />
           ) : segmentResult ? (
             <ResultCard

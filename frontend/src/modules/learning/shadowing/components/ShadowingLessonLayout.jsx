@@ -6,6 +6,7 @@ import ShadowingPracticeCard from "./ShadowingPracticeCard";
 
 function ShadowingLessonLayout(props) {
   const {
+    backPath = "/lessons",
     currentIndex,
     currentSegment,
     handleReplay,
@@ -26,7 +27,7 @@ function ShadowingLessonLayout(props) {
       <div className="shadowing-top-bar">
         <BackButton
           label={t("common:back")}
-          onClick={() => onNavigate && onNavigate("/lessons")}
+          onClick={() => onNavigate && onNavigate(backPath)}
         />
       </div>
 
