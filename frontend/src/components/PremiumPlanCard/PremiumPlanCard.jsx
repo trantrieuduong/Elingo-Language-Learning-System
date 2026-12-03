@@ -11,6 +11,7 @@ function PremiumPlanCard({
   features,
   monthlyPriceLabel,
   savingsLabel,
+  planSelector,
 }) {
   const { t, i18n } = useTranslation(['premium']);
 
@@ -52,6 +53,7 @@ function PremiumPlanCard({
             )}
           </div>
         )}
+        {planSelector && <div className="premium-plan-card__selector">{planSelector}</div>}
         {plan.description && <p className="premium-plan-card__description">{plan.description}</p>}
         {Array.isArray(features) && features.length > 0 && (
           <ul className="premium-plan-card__features">

@@ -38,6 +38,7 @@
   },
   "plans": {
     "bestValue": "Best value",
+    "selectDuration": "Choose plan duration",
     "emptyDescription": "There are no active Premium plans right now. Please check back later.",
     "emptyTitle": "No Premium plans available",
     "loading": "Loading Premium plans...",

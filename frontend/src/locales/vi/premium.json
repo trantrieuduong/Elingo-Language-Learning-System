@@ -38,6 +38,7 @@
   },
   "plans": {
     "bestValue": "Giá tốt nhất",
+    "selectDuration": "Chọn thời hạn gói",
     "emptyDescription": "Hiện chưa có gói Premium nào đang hoạt động. Vui lòng quay lại sau.",
     "emptyTitle": "Chưa có gói Premium",
     "loading": "Đang tải gói Premium...",
