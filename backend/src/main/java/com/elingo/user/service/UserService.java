@@ -22,7 +22,7 @@ public interface UserService {
     void sendOTPUpdateEmail(Long userId, SendOTPUpdateEmailRequest request);
     void updateEmail(Long userId, UpdateEmailRequest request);
     UserMeResponse getMyInfo(Long userId);
-    Object getUserById(Long targetUserId, Long currentUserId);
+    Object getUserByIdOrUsername(String targetIdOrUsername, Long currentUserId);
     UserMeResponse updateProfile(Long userId, UpdateProfileRequest request);
 
     // User Stats for Admin

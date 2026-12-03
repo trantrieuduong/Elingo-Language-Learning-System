@@ -69,20 +69,32 @@ const POST_MODERATION_QUERY_SCHEMA = {
   tab: { defaultValue: 'posts', allowedValues: ['posts', 'logs'] },
   postId: { defaultValue: '' },
   keyword: { defaultValue: '' },
-  status: { defaultValue: DEFAULT_POST_STATUS },
+  status: {
+    defaultValue: DEFAULT_POST_STATUS,
+    allowedValues: ['', 'NEEDS_REVIEW', 'PENDING', 'PUBLISHED', 'REJECTED', 'DELETED'],
+  },
   groupId: { defaultValue: '' },
   userId: { defaultValue: '' },
-  createdFrom: { defaultValue: '' },
-  createdTo: { defaultValue: '' },
-  sort: { defaultValue: 'createdAt,desc' },
+  createdFrom: { type: 'date', defaultValue: '' },
+  createdTo: { type: 'date', defaultValue: '', dateRangeFrom: 'createdFrom' },
+  sort: {
+    defaultValue: 'createdAt,desc',
+    allowedValues: ['createdAt,desc', 'createdAt,asc', 'id,desc'],
+  },
   postPage: { type: 'page', defaultValue: 1 },
   logPostId: { defaultValue: '' },
-  logActorType: { defaultValue: '' },
-  logAction: { defaultValue: '' },
+  logActorType: { defaultValue: '', allowedValues: ['', 'AI', 'ADMIN'] },
+  logAction: {
+    defaultValue: '',
+    allowedValues: ['', 'FLAG_FOR_REVIEW', 'AUTO_APPROVE', 'AUTO_REJECT', 'MANUAL_APPROVE', 'MANUAL_REJECT'],
+  },
   logAiLabel: { defaultValue: '' },
-  logCreatedFrom: { defaultValue: '' },
-  logCreatedTo: { defaultValue: '' },
-  logSort: { defaultValue: 'createdAt,desc' },
+  logCreatedFrom: { type: 'date', defaultValue: '' },
+  logCreatedTo: { type: 'date', defaultValue: '', dateRangeFrom: 'logCreatedFrom' },
+  logSort: {
+    defaultValue: 'createdAt,desc',
+    allowedValues: ['createdAt,desc', 'createdAt,asc', 'id,desc'],
+  },
   logPage: { type: 'page', defaultValue: 1 },
 };
 
@@ -236,10 +248,23 @@ export default function PostModerationPage({ initialPostId = '' }) {
     t,
   ]);
 
-  useAdminQuerySync({
-    schema: POST_MODERATION_QUERY_SCHEMA,
-    values: {
-      tab: activeTab,
+  const queryValues = useMemo(() => {
+    if (activeTab === 'logs') {
+      return {
+        tab: 'logs',
+        logPostId: debouncedLogPostId,
+        logActorType,
+        logAction,
+        logAiLabel: debouncedLogAiLabel,
+        logCreatedFrom,
+        logCreatedTo,
+        logSort,
+        logPage,
+      };
+    }
+
+    return {
+      tab: 'posts',
       postId: detailModal.isOpen && detailModal.postId ? String(detailModal.postId) : '',
       keyword: debouncedKeyword,
       status,
@@ -249,15 +274,32 @@ export default function PostModerationPage({ initialPostId = '' }) {
       createdTo,
       sort,
       postPage,
-      logPostId: debouncedLogPostId,
-      logActorType,
-      logAction,
-      logAiLabel: debouncedLogAiLabel,
-      logCreatedFrom,
-      logCreatedTo,
-      logSort,
-      logPage,
-    },
+    };
+  }, [
+    activeTab,
+    detailModal.isOpen,
+    detailModal.postId,
+    debouncedKeyword,
+    status,
+    groupId,
+    debouncedUserId,
+    createdFrom,
+    createdTo,
+    sort,
+    postPage,
+    debouncedLogPostId,
+    logActorType,
+    logAction,
+    debouncedLogAiLabel,
+    logCreatedFrom,
+    logCreatedTo,
+    logSort,
+    logPage,
+  ]);
+
+  useAdminQuerySync({
+    schema: POST_MODERATION_QUERY_SCHEMA,
+    values: queryValues,
     resetPage: setPostPage,
     resetDeps: [debouncedKeyword, status, groupId, debouncedUserId, createdFrom, createdTo, sort],
     onPopState: (next) => {

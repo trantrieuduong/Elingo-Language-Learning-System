@@ -226,25 +226,25 @@ describe('UserXpManagementPage', () => {
 
       unmount();
 
-      window.history.replaceState(null, '', '/admin/user-xp/42?source=LESSON&page=2');
+      window.history.replaceState(null, '', '/admin/user-xp/42?source=FLASHCARD_REVIEW&page=2');
       render(<UserXpManagementPage userId="42" onNavigate={vi.fn()} />);
 
       await waitFor(() => {
         expect(gamificationApi.getUserXpEvents).toHaveBeenCalledWith(
           '42',
-          expect.objectContaining({ source: 'LESSON', page: 2 })
+          expect.objectContaining({ source: 'FLASHCARD_REVIEW', page: 2 })
         );
       });
 
       act(() => {
-        window.history.replaceState(null, '', '/admin/user-xp/42?source=STREAK&page=1');
+        window.history.replaceState(null, '', '/admin/user-xp/42?source=DAILY_CHECKIN&page=1');
         window.dispatchEvent(new PopStateEvent('popstate'));
       });
 
       await waitFor(() => {
         expect(gamificationApi.getUserXpEvents).toHaveBeenCalledWith(
           '42',
-          expect.objectContaining({ source: 'STREAK', page: 1 })
+          expect.objectContaining({ source: 'DAILY_CHECKIN', page: 1 })
         );
       });
     });
@@ -263,6 +263,40 @@ describe('UserXpManagementPage', () => {
       });
       await user.click(backBtn);
       expect(onNavigate).toHaveBeenCalledWith('/admin/user-xp');
+    });
+
+    it('switches cleanly between user directory and user detail without React hook size mismatch errors', async () => {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      try {
+        window.history.replaceState(null, '', '/admin/user-xp');
+        const { rerender } = render(<UserXpManagementPage onNavigate={onNavigate} />);
+
+        await waitFor(() => {
+          expect(screen.getByText('learner42')).toBeInTheDocument();
+        });
+
+        window.history.replaceState(null, '', '/admin/user-xp/42');
+        rerender(<UserXpManagementPage userId="42" onNavigate={onNavigate} />);
+
+        await waitFor(() => {
+          expect(screen.getByText('250')).toBeInTheDocument();
+        });
+
+        window.history.replaceState(null, '', '/admin/user-xp');
+        rerender(<UserXpManagementPage onNavigate={onNavigate} />);
+
+        await waitFor(() => {
+          expect(screen.getByText('learner42')).toBeInTheDocument();
+        });
+
+        const hookSizeErrors = consoleErrorSpy.mock.calls.filter((args) =>
+          args.some((arg) => String(arg).includes('changed size between renders'))
+        );
+        expect(hookSizeErrors).toHaveLength(0);
+      } finally {
+        consoleErrorSpy.mockRestore();
+      }
     });
   });
 });

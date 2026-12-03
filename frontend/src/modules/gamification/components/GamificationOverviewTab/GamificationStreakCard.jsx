@@ -8,6 +8,7 @@ function GamificationStreakCard({
   onPrevMonth,
   onNextMonth,
   t,
+  showCheckinStatus = true,
 }) {
   return (
     <section className="glass-card gamification-overview__card gamification-overview__card--streak">
@@ -31,20 +32,22 @@ function GamificationStreakCard({
             <span className="overview-streak-days">{streakData?.currentStreak ?? 0}</span>
             <span className="overview-streak-label">days streak</span>
           </div>
-          <div
-            className={`overview-streak-status badge ${streakData?.checkedInToday ? 'badge--mint' : 'badge--pink'}`}
-          >
-            <span className="material-symbols-outlined">
-              {streakData?.checkedInToday ? 'task_alt' : 'schedule'}
-            </span>
-            <span>
-              {streakData?.checkedInToday
-                ? t('overview.streakCard.checkedInToday')
-                : t('overview.streakCard.notCheckedInToday')}
-            </span>
-          </div>
+          {showCheckinStatus && (
+            <div
+              className={`overview-streak-status badge ${streakData?.checkedInToday ? 'badge--mint' : 'badge--pink'}`}
+            >
+              <span className="material-symbols-outlined">
+                {streakData?.checkedInToday ? 'task_alt' : 'schedule'}
+              </span>
+              <span>
+                {streakData?.checkedInToday
+                  ? t('overview.streakCard.checkedInToday')
+                  : t('overview.streakCard.notCheckedInToday')}
+              </span>
+            </div>
+          )}
         </div>
-        {!streakData?.checkedInToday && (
+        {showCheckinStatus && !streakData?.checkedInToday && (
           <p className="overview-checkin-help text-body-sm">
             {t('overview.streakCard.checkinHelp')}
           </p>

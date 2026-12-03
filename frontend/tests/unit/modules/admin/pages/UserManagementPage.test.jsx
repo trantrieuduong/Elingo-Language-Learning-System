@@ -392,5 +392,26 @@ describe('UserManagementPage component', () => {
         expect(screen.getByText(/learner_one/)).toBeInTheDocument();
       });
     });
+
+    it('sanitizes invalid role and invalid date range from URL before calling API', async () => {
+      window.history.replaceState(
+        null,
+        '',
+        '/admin/users?role=FOO_BAR&createdFrom=2026-12-10&createdTo=2026-12-01'
+      );
+
+      render(<UserManagementPage onNavigate={mockNavigate} />);
+
+      await waitFor(() => {
+        expect(adminUserApi.searchUsers).toHaveBeenCalled();
+      });
+
+      const lastCallArgs =
+        adminUserApi.searchUsers.mock.calls[adminUserApi.searchUsers.mock.calls.length - 1][0];
+      expect(lastCallArgs.role).toBeUndefined();
+      expect(lastCallArgs.createdFrom).toBeUndefined();
+      expect(lastCallArgs.createdTo).toBeUndefined();
+      expect(window.location.search).toBe('');
+    });
   });
 });

@@ -1,0 +1,15 @@
+=== FREE (userId: 10) ===
+{"t":1796271154153,"dir":"open","url":"wss://api.elingo.pro/api/v1/ws"}
+{"t":1796271154154,"dir":"out","data":"CONNECT\nAuthorization:Bearer ***REDACTED***\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\u0000"}
+{"t":1796271154259,"dir":"in","data":"CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:10\n\n\u0000"}
+{"t":1796271154260,"dir":"out","data":"SUBSCRIBE\nid:sub-0\ndestination:/user/queue/xp-event\n\n\u0000"}
+{"t":1796271154260,"dir":"out","data":"SUBSCRIBE\nid:sub-1\ndestination:/user/queue/errors\n\n\u0000"}
+{"t":1796271154260,"dir":"out","data":"SUBSCRIBE\nid:sub-2\ndestination:/user/queue/notifications\n\n\u0000"}
+
+=== PREMIUM (userId: 5) ===
+{"t":1796271155828,"dir":"open","url":"wss://api.elingo.pro/api/v1/ws"}
+{"t":1796271155828,"dir":"out","data":"CONNECT\nAuthorization:Bearer ***REDACTED***\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\u0000"}
+{"t":1796271155995,"dir":"in","data":"CONNECTED\nversion:1.2\nheart-beat:0,0\nuser-name:5\n\n\u0000"}
+{"t":1796271155996,"dir":"out","data":"SUBSCRIBE\nid:sub-0\ndestination:/user/queue/xp-event\n\n\u0000"}
+{"t":1796271155996,"dir":"out","data":"SUBSCRIBE\nid:sub-1\ndestination:/user/queue/errors\n\n\u0000"}
+{"t":1796271155996,"dir":"out","data":"SUBSCRIBE\nid:sub-2\ndestination:/user/queue/notifications\n\n\u0000"}

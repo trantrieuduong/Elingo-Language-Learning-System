@@ -33,7 +33,7 @@ const DECK_QUERY_SCHEMA = {
   tab: { defaultValue: 'decks', allowedValues: ['decks', 'orphanedCards'] },
   ownerType: { defaultValue: 'SYSTEM', allowedValues: ['SYSTEM', 'USER'] },
   keyword: { defaultValue: '' },
-  status: { defaultValue: '' },
+  status: { defaultValue: '', allowedValues: ['', 'DRAFT', 'PUBLISHED', 'ARCHIVED'] },
   isPremium: { defaultValue: '', allowedValues: ['', 'true', 'false'] },
   tagId: { defaultValue: '' },
   cefrId: { defaultValue: '' },
@@ -55,7 +55,10 @@ export default function DeckListPage({ onNavigate }) {
   const [isPremium, setIsPremium] = useState(initialQuery.isPremium);
   const [selectedTagId, setSelectedTagId] = useState(initialQuery.tagId);
   const [selectedCefrId, setSelectedCefrId] = useState(initialQuery.cefrId);
-  const [page, setPage] = useState(initialQuery.page); // 1-indexed for Spring Pageable
+  const [page, setPage] = useState(initialQuery.tab === 'decks' ? initialQuery.page : 1); // 1-indexed for Spring Pageable
+  const [orphanedPage, setOrphanedPage] = useState(
+    initialQuery.tab === 'orphanedCards' ? initialQuery.page : 1
+  );
   const pageSize = 20;
 
   // Metadata catalogs
@@ -145,10 +148,16 @@ export default function DeckListPage({ onNavigate }) {
     }
   }, [debouncedKeyword, ownerType, status, isPremium, selectedTagId, selectedCefrId, page, t]);
 
-  useAdminQuerySync({
-    schema: DECK_QUERY_SCHEMA,
-    values: {
-      tab: activeTab,
+  const queryValues = useMemo(() => {
+    if (activeTab === 'orphanedCards') {
+      return {
+        tab: 'orphanedCards',
+        page: orphanedPage,
+      };
+    }
+
+    return {
+      tab: 'decks',
       ownerType,
       keyword: debouncedKeyword,
       status,
@@ -156,7 +165,22 @@ export default function DeckListPage({ onNavigate }) {
       tagId: selectedTagId,
       cefrId: selectedCefrId,
       page,
-    },
+    };
+  }, [
+    activeTab,
+    orphanedPage,
+    ownerType,
+    debouncedKeyword,
+    status,
+    isPremium,
+    selectedTagId,
+    selectedCefrId,
+    page,
+  ]);
+
+  useAdminQuerySync({
+    schema: DECK_QUERY_SCHEMA,
+    values: queryValues,
     resetPage: setPage,
     resetDeps: [debouncedKeyword],
     onPopState: (next) => {
@@ -167,13 +191,20 @@ export default function DeckListPage({ onNavigate }) {
       setIsPremium(next.isPremium);
       setSelectedTagId(next.tagId);
       setSelectedCefrId(next.cefrId);
-      setPage(next.page);
+      if (next.tab === 'orphanedCards') {
+        setOrphanedPage(next.page);
+        setPage(1);
+      } else {
+        setPage(next.page);
+      }
     },
   });
 
   useEffect(() => {
-    void loadDecks();
-  }, [loadDecks]);
+    if (activeTab === 'decks') {
+      void loadDecks();
+    }
+  }, [activeTab, loadDecks]);
 
   const handleResetFilters = () => {
     setKeyword('');
@@ -531,7 +562,7 @@ export default function DeckListPage({ onNavigate }) {
       </div>
 
       {activeTab === 'orphanedCards' ? (
-        <OrphanedCardsTab />
+        <OrphanedCardsTab page={orphanedPage} onPageChange={setOrphanedPage} />
       ) : (
         <>
           {/* Filter Card */}

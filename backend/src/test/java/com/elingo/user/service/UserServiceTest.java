@@ -28,6 +28,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -424,54 +426,169 @@ class UserServiceTest {
     }
 
     // ========================================================================
-    // getUserById
+    // getUserByIdOrUsername
     // ========================================================================
     @Nested
-    @DisplayName("getUserById")
-    class GetUserByIdTests {
+    @DisplayName("getUserByIdOrUsername")
+    class GetUserByIdOrUsernameTests {
 
         @Test
-        @DisplayName("Get user by id (self): Returns UserMeResponse")
-        void getUserById_Self_ReturnsUserMeResponse() {
+        @DisplayName("should return UserMeResponse when id string matches current user")
+        void shouldReturnUserMeResponse_whenIdMatchesCurrentUser() {
+            // given
             UserMeResponse expectedResponse = new UserMeResponse(
                     USER_ID, USERNAME, EMAIL, FULL_NAME, null,
                     Role.USER, true, true, null, null, true, false);
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             when(userMapper.toUserMeResponse(testUser)).thenReturn(expectedResponse);
 
-            Object result = userService.getUserById(USER_ID, USER_ID);
+            // when
+            Object result = userService.getUserByIdOrUsername(String.valueOf(USER_ID), USER_ID);
 
+            // then
             assertThat(result).isInstanceOf(UserMeResponse.class);
             assertThat(result).isEqualTo(expectedResponse);
+            verify(userRepository).findById(USER_ID);
+            verify(userRepository, never()).findByUsername(anyString());
             verify(userMapper).toUserMeResponse(testUser);
         }
 
         @Test
-        @DisplayName("Get user by id (other user): Returns UserPublicResponse")
-        void getUserById_OtherUser_ReturnsUserPublicResponse() {
+        @DisplayName("should return UserPublicResponse when id string matches other user")
+        void shouldReturnUserPublicResponse_whenIdMatchesOtherUser() {
+            // given
             Long otherUserId = 2L;
             UserPublicResponse expectedResponse = new UserPublicResponse(
                     USER_ID, USERNAME, FULL_NAME, null);
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
             when(userMapper.toUserPublicResponse(testUser)).thenReturn(expectedResponse);
 
-            Object result = userService.getUserById(USER_ID, otherUserId);
+            // when
+            Object result = userService.getUserByIdOrUsername(String.valueOf(USER_ID), otherUserId);
 
+            // then
             assertThat(result).isInstanceOf(UserPublicResponse.class);
             assertThat(result).isEqualTo(expectedResponse);
+            verify(userRepository).findById(USER_ID);
+            verify(userRepository, never()).findByUsername(anyString());
             verify(userMapper).toUserPublicResponse(testUser);
         }
 
         @Test
-        @DisplayName("Get user by id failed: User not found")
-        void getUserById_Fail_UserNotFound() {
-            Long targetUserId = 999L;
-            when(userRepository.findById(targetUserId)).thenReturn(Optional.empty());
+        @DisplayName("should return UserMeResponse when username matches current user")
+        void shouldReturnUserMeResponse_whenUsernameMatchesCurrentUser() {
+            // given
+            UserMeResponse expectedResponse = new UserMeResponse(
+                    USER_ID, USERNAME, EMAIL, FULL_NAME, null,
+                    Role.USER, true, true, null, null, true, false);
+            when(userRepository.findByUsername(USERNAME)).thenReturn(Optional.of(testUser));
+            when(userMapper.toUserMeResponse(testUser)).thenReturn(expectedResponse);
 
-            assertThatThrownBy(() -> userService.getUserById(targetUserId, USER_ID))
+            // when
+            Object result = userService.getUserByIdOrUsername(USERNAME, USER_ID);
+
+            // then
+            assertThat(result).isEqualTo(expectedResponse);
+            verify(userRepository, never()).findById(any());
+            verify(userRepository).findByUsername(USERNAME);
+            verify(userMapper).toUserMeResponse(testUser);
+        }
+
+        @Test
+        @DisplayName("should return UserPublicResponse when username matches other user")
+        void shouldReturnUserPublicResponse_whenUsernameMatchesOtherUser() {
+            // given
+            Long otherUserId = 2L;
+            UserPublicResponse expectedResponse = new UserPublicResponse(
+                    USER_ID, USERNAME, FULL_NAME, null);
+            when(userRepository.findByUsername(USERNAME)).thenReturn(Optional.of(testUser));
+            when(userMapper.toUserPublicResponse(testUser)).thenReturn(expectedResponse);
+
+            // when
+            Object result = userService.getUserByIdOrUsername(USERNAME, otherUserId);
+
+            // then
+            assertThat(result).isEqualTo(expectedResponse);
+            verify(userRepository, never()).findById(any());
+            verify(userRepository).findByUsername(USERNAME);
+            verify(userMapper).toUserPublicResponse(testUser);
+        }
+
+        @Test
+        @DisplayName("should trim whitespace before parsing id or finding by username")
+        void shouldTrimWhitespace_whenInputHasLeadingOrTrailingSpaces() {
+            // given
+            UserMeResponse expectedResponse = new UserMeResponse(
+                    USER_ID, USERNAME, EMAIL, FULL_NAME, null,
+                    Role.USER, true, true, null, null, true, false);
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+            when(userMapper.toUserMeResponse(testUser)).thenReturn(expectedResponse);
+
+            // when
+            Object result = userService.getUserByIdOrUsername("  " + USER_ID + "  ", USER_ID);
+
+            // then
+            assertThat(result).isEqualTo(expectedResponse);
+            verify(userRepository).findById(USER_ID);
+        }
+
+        @Test
+        @DisplayName("should fallback to findByUsername when numeric string overflows Long")
+        void shouldFallbackToUsername_whenNumericStringOverflowsLong() {
+            // given
+            String hugeNumber = "999999999999999999999";
+            UserPublicResponse expectedResponse = new UserPublicResponse(
+                    USER_ID, hugeNumber, FULL_NAME, null);
+            when(userRepository.findByUsername(hugeNumber)).thenReturn(Optional.of(testUser));
+            when(userMapper.toUserPublicResponse(testUser)).thenReturn(expectedResponse);
+
+            // when
+            Object result = userService.getUserByIdOrUsername(hugeNumber, 2L);
+
+            // then
+            assertThat(result).isEqualTo(expectedResponse);
+            verify(userRepository, never()).findById(any());
+            verify(userRepository).findByUsername(hugeNumber);
+        }
+
+        @Test
+        @DisplayName("should throw USER_NOT_FOUND when id does not exist")
+        void shouldThrowUserNotFound_whenIdDoesNotExist() {
+            // given
+            when(userRepository.findById(999L)).thenReturn(Optional.empty());
+
+            // when & then
+            assertThatThrownBy(() -> userService.getUserByIdOrUsername("999", USER_ID))
                     .isInstanceOf(AppException.class)
                     .satisfies(ex -> assertThat(((AppException) ex).getAppError())
                             .isEqualTo(AppError.USER_NOT_FOUND));
+            verify(userRepository, never()).findByUsername(anyString());
+        }
+
+        @Test
+        @DisplayName("should throw USER_NOT_FOUND when username does not exist")
+        void shouldThrowUserNotFound_whenUsernameDoesNotExist() {
+            // given
+            when(userRepository.findByUsername("missinguser")).thenReturn(Optional.empty());
+
+            // when & then
+            assertThatThrownBy(() -> userService.getUserByIdOrUsername("missinguser", USER_ID))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.USER_NOT_FOUND));
+            verify(userRepository, never()).findById(any());
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"", "   "})
+        @DisplayName("should throw USER_NOT_FOUND when target is empty or blank")
+        void shouldThrowUserNotFound_whenTargetIsBlank(String blankTarget) {
+            // when & then
+            assertThatThrownBy(() -> userService.getUserByIdOrUsername(blankTarget, USER_ID))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.USER_NOT_FOUND));
+            verifyNoInteractions(userRepository);
         }
     }
 

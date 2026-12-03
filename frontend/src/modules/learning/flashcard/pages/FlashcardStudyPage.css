@@ -18,22 +18,14 @@
 }
 
 .flashcard-empty-placeholder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  min-height: 280px;
+  padding: var(--spacing-3xl);
+  border-radius: var(--radius-card-lg);
   color: var(--color-text-disabled);
-}
-
-.flashcard-empty-placeholder-icon {
-  margin-bottom: var(--spacing-md);
-  font-size: 48px;
-}
-
-.flashcard-placeholder-text {
-  margin-top: var(--spacing-sm);
-}
-
-.flashcard-placeholder-icon--error {
-  color: var(--color-error);
-}
-
-.flashcard-placeholder-btn {
-  margin-top: var(--spacing-md);
 }

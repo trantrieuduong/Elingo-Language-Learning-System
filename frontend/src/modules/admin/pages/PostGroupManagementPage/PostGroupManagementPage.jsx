@@ -38,7 +38,10 @@ const formatDateTime = (isoString, locale) => {
 
 const POST_GROUP_QUERY_SCHEMA = {
   keyword: { defaultValue: '' },
-  sort: { defaultValue: 'createdAt,desc' },
+  sort: {
+    defaultValue: 'createdAt,desc',
+    allowedValues: ['createdAt,desc', 'createdAt,asc', 'groupName,asc', 'id,desc'],
+  },
   page: { type: 'page', defaultValue: 1 },
 };
 

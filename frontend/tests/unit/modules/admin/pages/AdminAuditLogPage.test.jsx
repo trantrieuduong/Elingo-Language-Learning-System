@@ -277,5 +277,27 @@ describe('AdminAuditLogPage component', () => {
         expect(screen.getByText('192.168.1.10')).toBeInTheDocument();
       });
     });
+
+    it('strips invalid action and invalid date range from URL before fetching audit logs', async () => {
+      window.history.replaceState(
+        null,
+        '',
+        '/admin/settings/audit-logs?action=FOO&fromDate=2026-02-31&toDate=2026-12-01'
+      );
+
+      render(<AdminAuditLogPage onNavigate={mockNavigate} />);
+
+      await waitFor(() => {
+        expect(adminAuditApi.fetchAuditLogs).toHaveBeenCalled();
+      });
+
+      const callArgs = adminAuditApi.fetchAuditLogs.mock.calls[0][0];
+      expect(callArgs.action).toBeUndefined();
+      expect(callArgs.from).toBeUndefined();
+      expect(callArgs.to).toBe('2026-12-01T23:59:59');
+      await waitFor(() => {
+        expect(window.location.search).toBe('?toDate=2026-12-01');
+      });
+    });
   });
 });

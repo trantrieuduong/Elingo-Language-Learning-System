@@ -67,13 +67,22 @@ const getTargetUrl = (targetType, targetId) => {
 };
 
 const REPORT_QUERY_SCHEMA = {
-  status: { defaultValue: DEFAULT_REPORT_STATUS },
-  targetType: { defaultValue: '' },
+  status: {
+    defaultValue: DEFAULT_REPORT_STATUS,
+    allowedValues: ['', 'PENDING', 'RESOLVED', 'REJECTED'],
+  },
+  targetType: {
+    defaultValue: '',
+    allowedValues: ['', 'POST', 'COMMENT', 'USER', 'DECK', 'LESSON'],
+  },
   reporterId: { defaultValue: '' },
   targetId: { defaultValue: '' },
-  createdFrom: { defaultValue: '' },
-  createdTo: { defaultValue: '' },
-  sort: { defaultValue: 'createdAt,desc' },
+  createdFrom: { type: 'date', defaultValue: '' },
+  createdTo: { type: 'date', defaultValue: '', dateRangeFrom: 'createdFrom' },
+  sort: {
+    defaultValue: 'createdAt,desc',
+    allowedValues: ['createdAt,desc', 'createdAt,asc', 'resolvedAt,desc', 'id,desc'],
+  },
   page: { type: 'page', defaultValue: 1 },
 };
 

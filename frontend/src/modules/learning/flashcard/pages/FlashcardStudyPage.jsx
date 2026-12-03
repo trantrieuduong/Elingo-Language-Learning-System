@@ -396,32 +396,21 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
         }
       >
         {!selectedTopicId ? (
-          <div className="flashcard-empty-placeholder">
-            <span className="material-symbols-outlined flashcard-empty-placeholder-icon">
-              style
-            </span>
-            <p className="text-body-md flashcard-placeholder-text">
-              {t('flashcard.noCardsToStudy')}
-            </p>
-          </div>
+          <EmptyState icon="style" description={t('flashcard.noCardsToStudy')} />
         ) : topicCardsError[selectedTopicId] ? (
-          <div className="flashcard-empty-placeholder">
-            <span className="material-symbols-outlined flashcard-empty-placeholder-icon flashcard-placeholder-icon--error">
-              wifi_off
-            </span>
-            <h2 className="text-title-md">{t('common:loadError')}</h2>
-            <button
-              className="btn-primary flashcard-placeholder-btn"
-              onClick={() => {
-                setTopicCardsError((prev) => ({ ...prev, [selectedTopicId]: false }));
-                setUnlearnedCardsByTopic((prev) => ({ ...prev, [selectedTopicId]: undefined }));
-              }}
-            >
-              {t('common:retry')}
-            </button>
-          </div>
+          <EmptyState
+            icon="wifi_off"
+            isError
+            title={t('common:loadError')}
+            actionLabel={t('common:retry')}
+            actionVariant="primary"
+            onAction={() => {
+              setTopicCardsError((prev) => ({ ...prev, [selectedTopicId]: false }));
+              setUnlearnedCardsByTopic((prev) => ({ ...prev, [selectedTopicId]: undefined }));
+            }}
+          />
         ) : unlearnedCardsByTopic[selectedTopicId] === undefined ? (
-          <div className="flashcard-empty-placeholder">
+          <div className="flashcard-empty-placeholder glass-card">
             <div className="app-loading-spinner" />
             <p className="text-body-md">{t('flashcard.loadingCards')}</p>
           </div>

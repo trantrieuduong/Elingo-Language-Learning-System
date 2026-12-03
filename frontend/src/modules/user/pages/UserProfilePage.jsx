@@ -10,10 +10,11 @@ import ReportModal from '../../report/components/ReportModal/ReportModal';
 import { useReportModal } from '../../report/hooks/useReportModal';
 import ProfilePosts from '../components/ProfilePosts/ProfilePosts';
 import ProfileGamificationOverview from '../components/ProfileGamificationOverview/ProfileGamificationOverview';
-import { getUserByIdApi } from '../profileApi';
+import { getUserByIdOrUsernameApi } from '../profileApi';
 import './UserProfilePage.css';
 
-function UserProfilePage({ userId, onNavigate }) {
+function UserProfilePage({ idOrUsername, userId, onNavigate }) {
+  const targetIdentifier = String(idOrUsername ?? userId ?? '').trim();
   const { t } = useTranslation(['user', 'common', 'report']);
   const { user } = useAuth();
   const [profile, setProfile] = useState(null);
@@ -31,7 +32,7 @@ function UserProfilePage({ userId, onNavigate }) {
   }, []);
 
   const fetchUserProfile = async () => {
-    if (!userId) {
+    if (!targetIdentifier) {
       setIsNotFound(true);
       setLoading(false);
       return;
@@ -42,7 +43,7 @@ function UserProfilePage({ userId, onNavigate }) {
     setIsNotFound(false);
 
     try {
-      const res = await getUserByIdApi(userId);
+      const res = await getUserByIdOrUsernameApi(targetIdentifier);
       if (res?.success && res?.data) {
         setProfile(res.data);
       } else {
@@ -67,7 +68,7 @@ function UserProfilePage({ userId, onNavigate }) {
 
   useEffect(() => {
     void fetchUserProfile();
-  }, [userId]);
+  }, [targetIdentifier]);
 
   const options = [
     {
@@ -117,6 +118,7 @@ function UserProfilePage({ userId, onNavigate }) {
     <main className="user-profile-page container">
       <ProfileGamificationOverview
         profile={profile}
+        isOwnProfile={user?.id != null && user.id === profile.id}
         actionMenu={
           user ? (
             <OptionsMenu
@@ -126,7 +128,7 @@ function UserProfilePage({ userId, onNavigate }) {
           ) : null
         }
       />
-      <ProfilePosts userId={userId} onNavigate={onNavigate} />
+      <ProfilePosts userId={profile.id} onNavigate={onNavigate} />
 
       {user && (
         <>

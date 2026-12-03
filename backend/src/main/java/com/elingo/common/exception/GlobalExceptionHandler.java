@@ -80,20 +80,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ApiResponse<Void>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
         List<ErrorDetail> errors = ex.getBindingResult().getFieldErrors().stream()
-                .map(fieldError -> {
-                    String code = fieldError.getDefaultMessage();
-                    String message;
-                    try {
-                        message = AppError.valueOf(code).getMessage();
-                    } catch (Exception e) {
-                        message = fieldError.getDefaultMessage();
-                    }
-                    return ErrorDetail.builder()
-                            .field(fieldError.getField())
-                            .code(code)
-                            .message(message)
-                            .build();
-                })
+                .map(this::mapFieldError)
                 .toList();
 
         log.info("Validation failed fields={}",
@@ -104,6 +91,32 @@ public class GlobalExceptionHandler {
                         .success(false)
                         .errors(errors)
                         .build());
+    }
+
+    private ErrorDetail mapFieldError(FieldError fieldError) {
+        if (fieldError.isBindingFailure()) {
+            return ErrorDetail.builder()
+                    .field(fieldError.getField())
+                    .code(AppError.PARAM_TYPE_MISMATCH.getCode())
+                    .message(AppError.PARAM_TYPE_MISMATCH.getMessage())
+                    .build();
+        }
+
+        String rawMessage = fieldError.getDefaultMessage();
+        try {
+            AppError appError = AppError.valueOf(rawMessage);
+            return ErrorDetail.builder()
+                    .field(fieldError.getField())
+                    .code(appError.getCode())
+                    .message(appError.getMessage())
+                    .build();
+        } catch (IllegalArgumentException | NullPointerException e) {
+            return ErrorDetail.builder()
+                    .field(fieldError.getField())
+                    .code(AppError.INVALID_REQUEST.getCode())
+                    .message(AppError.INVALID_REQUEST.getMessage())
+                    .build();
+        }
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)

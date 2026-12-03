@@ -5,12 +5,26 @@ import userEvent from '@testing-library/user-event';
 import DateRangeFilter from '@/modules/admin/components/DateRangeFilter/DateRangeFilter';
 import { useLang, LANGS } from '../../../../utils/i18n';
 
-describe('DateRangeFilter component', () => {
-  const initialValue = {
-    from: '2026-10-24',
-    to: '2026-11-22',
+const formatDate = (date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+const buildRange = (days) => {
+  const end = new Date();
+  const start = new Date();
+  start.setDate(end.getDate() - (days - 1));
+  return {
+    from: formatDate(start),
+    to: formatDate(end),
     granularity: 'DAY',
   };
+};
+
+describe('DateRangeFilter component', () => {
+  const initialValue = buildRange(30);
 
   const mockOnChange = vi.fn();
   const mockOnRefresh = vi.fn();
@@ -149,6 +163,97 @@ describe('DateRangeFilter component', () => {
       expect(refreshBtn).toBeDisabled();
       const icon = refreshBtn.querySelector('svg');
       expect(icon.getAttribute('class')).toMatch(/spinning/);
+    });
+
+    it('highlights "7 days" preset when initialized with 7-day range', () => {
+      render(
+        <DateRangeFilter
+          value={buildRange(7)}
+          onChange={mockOnChange}
+          onRefresh={mockOnRefresh}
+        />
+      );
+
+      const preset7Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '7 ngày qua' : 'Last 7 days',
+      });
+      const preset30Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '30 ngày qua' : 'Last 30 days',
+      });
+
+      expect(preset7Btn.className).toMatch(/activePreset/);
+      expect(preset30Btn.className).not.toMatch(/activePreset/);
+    });
+
+    it('highlights "90 days" preset when initialized with 90-day range', () => {
+      render(
+        <DateRangeFilter
+          value={buildRange(90)}
+          onChange={mockOnChange}
+          onRefresh={mockOnRefresh}
+        />
+      );
+
+      const preset90Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '90 ngày qua' : 'Last 90 days',
+      });
+      const preset30Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '30 ngày qua' : 'Last 30 days',
+      });
+
+      expect(preset90Btn.className).toMatch(/activePreset/);
+      expect(preset30Btn.className).not.toMatch(/activePreset/);
+    });
+
+    it('does not highlight any preset when initialized with a custom range', () => {
+      render(
+        <DateRangeFilter
+          value={{ from: '2026-10-01', to: '2026-10-30', granularity: 'DAY' }}
+          onChange={mockOnChange}
+          onRefresh={mockOnRefresh}
+        />
+      );
+
+      const preset7Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '7 ngày qua' : 'Last 7 days',
+      });
+      const preset30Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '30 ngày qua' : 'Last 30 days',
+      });
+      const preset90Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '90 ngày qua' : 'Last 90 days',
+      });
+
+      expect(preset7Btn.className).not.toMatch(/activePreset/);
+      expect(preset30Btn.className).not.toMatch(/activePreset/);
+      expect(preset90Btn.className).not.toMatch(/activePreset/);
+    });
+
+    it('syncs active preset and inputs when value prop changes externally', () => {
+      const { rerender } = render(
+        <DateRangeFilter
+          value={buildRange(30)}
+          onChange={mockOnChange}
+          onRefresh={mockOnRefresh}
+        />
+      );
+
+      const next7d = buildRange(7);
+      rerender(
+        <DateRangeFilter
+          value={next7d}
+          onChange={mockOnChange}
+          onRefresh={mockOnRefresh}
+        />
+      );
+
+      const preset7Btn = screen.getByRole('button', {
+        name: lng === 'vi' ? '7 ngày qua' : 'Last 7 days',
+      });
+      const fromInput = screen.getByLabelText(lng === 'vi' ? 'Từ ngày' : 'From');
+
+      expect(preset7Btn.className).toMatch(/activePreset/);
+      expect(fromInput.value).toBe(next7d.from);
     });
   });
 });

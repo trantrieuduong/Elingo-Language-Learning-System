@@ -195,7 +195,7 @@ function UserCardFormModal({
 
         <FormAlert message={generalError} />
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form className="user-card-form-modal__form" onSubmit={handleSubmit} noValidate>
           <div className="user-card-form-modal__body">
             <div className="user-card-form-modal__grid">
               <div className="user-card-form-modal__field">
