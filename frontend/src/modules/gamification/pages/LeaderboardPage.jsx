@@ -19,7 +19,7 @@ const formatIsoWeekKey = (date) => {
   return `${d.isoWeekYear()}-W${String(d.isoWeek()).padStart(2, '0')}`;
 };
 
-function LeaderboardPage() {
+function LeaderboardPage({ onNavigate }) {
   const { t } = useTranslation('gamification');
 
   const [mode, setMode] = useState('realtime'); // 'realtime' | 'history'
@@ -114,6 +114,12 @@ function LeaderboardPage() {
     void fetchLeaderboard();
   }, [mode, periodType, periodKey, page]);
 
+  const handleUserClick = (userId) => {
+    if (userId && onNavigate) {
+      onNavigate(`/profile/${userId}`);
+    }
+  };
+
   const columns = [
     {
       key: 'rank',
@@ -148,18 +154,44 @@ function LeaderboardPage() {
       title: t('leaderboard.columns.user'),
       width: 55,
       align: 'left',
-      render: (value, row) => (
-        <div className="leaderboard-user-cell">
-          {row.avatarUrl ? (
-            <img src={row.avatarUrl} alt={value} className="leaderboard-avatar" />
-          ) : (
-            <div className="leaderboard-avatar-fallback">
-              <span className="material-symbols-outlined">person</span>
-            </div>
-          )}
-          <span className="leaderboard-username">{value}</span>
-        </div>
-      ),
+      render: (value, row) => {
+        const canNavigate = Boolean(row.userId && onNavigate);
+        const avatarContent = row.avatarUrl ? (
+          <img src={row.avatarUrl} alt={value} className="leaderboard-avatar" />
+        ) : (
+          <div className="leaderboard-avatar-fallback">
+            <span className="material-symbols-outlined">person</span>
+          </div>
+        );
+
+        return (
+          <div className="leaderboard-user-cell">
+            {canNavigate ? (
+              <>
+                <button
+                  type="button"
+                  className="leaderboard-avatar-btn"
+                  onClick={() => handleUserClick(row.userId)}
+                >
+                  {avatarContent}
+                </button>
+                <button
+                  type="button"
+                  className="leaderboard-username leaderboard-username-btn"
+                  onClick={() => handleUserClick(row.userId)}
+                >
+                  {value}
+                </button>
+              </>
+            ) : (
+              <>
+                {avatarContent}
+                <span className="leaderboard-username">{value}</span>
+              </>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: 'totalXp',
