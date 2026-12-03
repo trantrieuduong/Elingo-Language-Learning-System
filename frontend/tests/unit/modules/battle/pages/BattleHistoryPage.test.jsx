@@ -134,7 +134,9 @@ describe('BattleHistoryPage page component', () => {
 
       await user.click(screen.getByRole('button', { name: `${tr('battle:history.title')} #100` }));
 
-      expect(onNavigate).toHaveBeenCalledWith('/battle/history/100');
+      expect(onNavigate).toHaveBeenCalledWith('/battle/history/100', {
+        returnTo: '/battle/history',
+      });
     });
 
     it('navigates back to the lobby', async () => {

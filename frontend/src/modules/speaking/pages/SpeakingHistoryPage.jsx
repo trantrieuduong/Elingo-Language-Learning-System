@@ -10,9 +10,21 @@ import { useSpeakingSocket } from '../context/SpeakingSocketContext';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { getSpeakingHistoryApi, getSpeakingHistorySummaryApi } from '../speakingApi';
 import { formatDuration } from '../utils/formatDuration';
+import { readQueryParams, useQuerySync } from '../../../hooks/useQuerySync';
 import './SpeakingHistoryPage.css';
 
 const PAGE_SIZE = 10;
+
+const SPEAKING_HISTORY_QUERY_SCHEMA = {
+  q: { defaultValue: '' },
+  maxParticipants: {
+    param: 'size',
+    type: 'number',
+    defaultValue: null,
+    allowedValues: [2, 3, 4],
+  },
+  page: { type: 'page', defaultValue: 1 },
+};
 
 const getCannotRejoinReason = ({ activeRoomCode, item, t }) => {
   if (activeRoomCode && activeRoomCode !== item.roomCode) {
@@ -147,11 +159,13 @@ const SpeakingHistoryPage = ({ onNavigate }) => {
   const { t, i18n } = useTranslation('speaking');
   const { connection, activeRoomCode, checkActiveRoom } = useSpeakingSocket();
 
+  const [initialQuery] = useState(() => readQueryParams(SPEAKING_HISTORY_QUERY_SCHEMA));
+
   // States bộ lọc và phân trang
-  const [keywordInput, setKeywordInput] = useState('');
+  const [keywordInput, setKeywordInput] = useState(initialQuery.q);
   const keyword = useDebouncedValue(keywordInput, 400);
-  const [maxParticipants, setMaxParticipants] = useState(null);
-  const [page, setPage] = useState(1);
+  const [maxParticipants, setMaxParticipants] = useState(initialQuery.maxParticipants);
+  const [page, setPage] = useState(initialQuery.page);
 
   // States dữ liệu trang
   const [items, setItems] = useState([]);
@@ -219,9 +233,22 @@ const SpeakingHistoryPage = ({ onNavigate }) => {
     void fetchHistory();
   }, [fetchHistory]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [keyword, maxParticipants]);
+  useQuerySync({
+    pathname: '/speaking/history',
+    schema: SPEAKING_HISTORY_QUERY_SCHEMA,
+    values: {
+      q: keyword,
+      maxParticipants,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [keyword, maxParticipants],
+    onPopState: (next) => {
+      setKeywordInput(next.q);
+      setMaxParticipants(next.maxParticipants);
+      setPage(next.page);
+    },
+  });
 
   const handleClearFilters = () => {
     setKeywordInput('');

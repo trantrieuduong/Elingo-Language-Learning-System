@@ -10,13 +10,42 @@ import useCommunityPostActions from '../../../community/hooks/useCommunityPostAc
 import useCommunityPostDelete from '../../../community/hooks/useCommunityPostDelete';
 import useCommunityPostEditor from '../../../community/hooks/useCommunityPostEditor';
 import { mapPost } from '../../../community/utils/mapPost';
+import { readQueryParams, useQuerySync } from '../../../../hooks/useQuerySync';
 import './ProfilePosts.css';
+
+const OWN_PROFILE_STATUSES = ['ALL', 'PUBLISHED', 'PENDING', 'NEEDS_REVIEW', 'REJECTED'];
+
+const normalizeProfileFilter = (value, isOwnProfile) => {
+  if (!value || value === 'ALL') return 'ALL';
+  if (isOwnProfile) {
+    return OWN_PROFILE_STATUSES.includes(value) ? value : 'ALL';
+  }
+  return /^\d+$/.test(String(value)) ? Number(value) : value;
+};
 
 function ProfilePosts({ userId, onNavigate, isOwnProfile = false }) {
   const { t } = useTranslation(['community', 'common', 'user']);
+  const filterSchema = useMemo(
+    () => ({
+      filter: {
+        defaultValue: 'ALL',
+        allowedValues: isOwnProfile ? OWN_PROFILE_STATUSES : undefined,
+      },
+    }),
+    [isOwnProfile]
+  );
+  const [initialQuery] = useState(() => readQueryParams(filterSchema));
   const [posts, setPosts] = useState([]);
   const [groups, setGroups] = useState([]);
-  const [selectedFilter, setSelectedFilter] = useState('ALL');
+  const [selectedFilter, setSelectedFilter] = useState(() =>
+    normalizeProfileFilter(initialQuery.filter, isOwnProfile)
+  );
+
+  useQuerySync({
+    schema: filterSchema,
+    values: { filter: selectedFilter },
+    onPopState: (next) => setSelectedFilter(normalizeProfileFilter(next.filter, isOwnProfile)),
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState({ message: '', variant: 'success' });

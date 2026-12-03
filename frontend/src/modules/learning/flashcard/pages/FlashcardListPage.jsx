@@ -15,6 +15,7 @@ import Pagination from '../../../../components/Pagination/Pagination';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
 import PageLoading from '../../../../components/PageLoading/PageLoading';
 import Toast from '../../../../components/Toast/Toast';
+import { readQueryParams, useQuerySync } from '../../../../hooks/useQuerySync';
 import './FlashcardListPage.css';
 
 const PAGE_SIZE = 20;
@@ -22,6 +23,12 @@ const PAGE_SIZE = 20;
 const FLASHCARD_TABS = {
   STARRED: 'starred',
   HIDDEN: 'hidden',
+};
+
+const FLASHCARD_LIST_QUERY_SCHEMA = {
+  tab: { defaultValue: FLASHCARD_TABS.STARRED, allowedValues: [FLASHCARD_TABS.STARRED, FLASHCARD_TABS.HIDDEN] },
+  q: { defaultValue: '' },
+  page: { type: 'page', defaultValue: 1 },
 };
 
 const getApiErrorMessage = (error, fallback, t) => {
@@ -44,20 +51,22 @@ function FlashcardListPage({ onNavigate }) {
 
   const { user } = useAuth();
 
+  const [initialQuery] = useState(() => readQueryParams(FLASHCARD_LIST_QUERY_SCHEMA));
+
   // States danh sách flashcard
   const [cards, setCards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   // States tab
-  const [activeTab, setActiveTab] = useState(FLASHCARD_TABS.STARRED);
+  const [activeTab, setActiveTab] = useState(initialQuery.tab);
 
   // States tìm kiếm
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialQuery.q);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery.q.trim());
 
   // States phân trang
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialQuery.page);
   const [totalPages, setTotalPages] = useState(1);
   const [totalElements, setTotalElements] = useState(0);
 
@@ -73,6 +82,22 @@ function FlashcardListPage({ onNavigate }) {
     setToastVariant(variant);
     setToastMessage(message);
   };
+
+  useQuerySync({
+    pathname: '/flashcards',
+    schema: FLASHCARD_LIST_QUERY_SCHEMA,
+    values: {
+      tab: activeTab,
+      q: debouncedQuery,
+      page,
+    },
+    onPopState: (next) => {
+      setActiveTab(next.tab);
+      setSearchQuery(next.q);
+      setDebouncedQuery(next.q.trim());
+      setPage(next.page);
+    },
+  });
 
   // Debounce từ khóa tìm kiếm để tránh gọi API liên tục khi đang gõ
   useEffect(() => {

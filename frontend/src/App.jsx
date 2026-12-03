@@ -194,7 +194,13 @@ function App() {
       );
     }
     if (battleDetailMatch) {
-      return <BattleMatchDetailPage matchId={battleDetailMatch[1]} onNavigate={navigate} />;
+      return (
+        <BattleMatchDetailPage
+          matchId={battleDetailMatch[1]}
+          returnTo={window.history.state?.returnTo}
+          onNavigate={navigate}
+        />
+      );
     }
 
     if (battlePlayMatch) {
