@@ -312,9 +312,10 @@ function PremiumCheckoutModal({ plan, onClose, onSuccess, onNavigate }) {
       } else {
         setCheckoutError(res.message ?? t('checkout.createError'));
       }
-    } catch {
+    } catch (err) {
       if (!isMountedRef.current) return;
-      setCheckoutError(t('checkout.createError'));
+      const apiMessage = err?.response?.data?.code ? err.response.data.message : null;
+      setCheckoutError(apiMessage || t('checkout.createError'));
     } finally {
       if (isMountedRef.current) {
         setIsLoading(false);

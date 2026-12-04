@@ -30,7 +30,7 @@
     "statusFailed": "Transaction failed or was cancelled.",
     "statusRefunded": "Transaction has been refunded.",
     "statusTimeout": "Payment session timed out (10 minutes).",
-    "waitingHint": "Please transfer the exact amount and description. Underpaid or incorrect transfers will not be processed. If any error occurs, please contact support email.",
+    "waitingHint": "Please transfer the exact amount and description. If any error occurs, please contact support email: support@elingo.pro",
     "qrFallback": "Could not load QR code. Please make a manual bank transfer.",
     "createError": "Unable to initialize checkout. Please try again later.",
     "transactionId": "Transaction ID",
