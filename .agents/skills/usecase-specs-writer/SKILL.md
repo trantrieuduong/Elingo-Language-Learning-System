@@ -93,10 +93,13 @@ Giữ ở mức tổng quan, tập trung vào luồng của người dùng. Lý 
 
 - Tiếng Việt, câu ngắn, thể chủ động, không dùng thuật ngữ lập trình.
 - Chủ ngữ ở bước chính: người thực hiện là "Tác nhân" (trong mẫu dùng "Tác nhân" thay vì lặp lại tên actor), phía còn lại là "Hệ thống".
+- Phân biệt rõ bước của tác nhân (nhập, chọn, nhấn nút) và bước của hệ thống (kiểm tra, tải, gửi, hiển thị). Nên đặt xen kẽ hợp lý. Nếu hệ thống tự thực hiện ngay sau khi tác nhân vào trang (ví dụ tự tải danh sách), vẫn ghi thành bước riêng nhưng nhớ rằng đó không phải bước tác nhân có thể "quay lại" thao tác.
 - Mỗi bước chỉ một ý chính; có thể gộp những hành động liên tục của hệ thống trong một bước (ví dụ tạo tài khoản, tạo mã và gửi email).
 - Bước nhập liệu liệt kê rõ các trường bắt buộc, dùng đúng tên trường trên giao diện, ngăn cách bằng dấu phẩy.
 - Bước cuối của Main Flow nói rõ hệ thống chuyển người dùng đến đâu và, nếu có mô tả/lời nhắn hiển thị, trích nguyên văn trong dấu nháy cong “…”.
 - Mọi thông báo hiển thị cho người dùng đặt trong dấu nháy cong “…”, đúng nguyên văn trên giao diện, kể cả dấu câu.
+
+**Phân loại luồng:** Alternative Flow là cách khác hoặc lựa chọn tùy ý để vẫn đạt mục tiêu thành công (lọc, làm mới, chuyển trang, gửi lại mã). Exception Flow là lỗi hoặc sự cố khiến mục tiêu không thể hoàn thành như mong đợi (dữ liệu không hợp lệ, trùng lặp, không đủ quyền, hết hạn, vượt giới hạn, dịch vụ không phản hồi). Khi phân vân, tự hỏi: hệ thống có chạy đúng như thiết kế và tác nhân có đạt mục đích không? Nếu có thì là Alternative, nếu không thì là Exception.
 
 ### Luồng ngoại lệ và rẽ nhánh
 
@@ -109,13 +112,19 @@ Mỗi mục có dạng:
 - **Số bước + chữ cái**: số của bước trong Main Flow tại đó tình huống xảy ra, kèm chữ cái a, b, c... theo thứ tự. Ví dụ `4a`, `4b`. Các tình huống cùng một bước đánh chữ cái liên tiếp, theo thứ tự hệ thống kiểm tra.
 - **Điều kiện** là mệnh đề ngắn, mô tả tình huống ("Email đã tồn tại", "Một hoặc nhiều trường thông tin để trống"), theo sau là dấu `=>`.
 - **Vị trí hiển thị**: lỗi gắn với một trường thì thêm "ngay dưới trường tương ứng"; lỗi chung thì bỏ cụm này.
-- **Điểm kết thúc** viết nghiêng ở cuối mục: `*Quay lại bước N.*` khi người dùng được thử lại từ bước N, hoặc `*Use Case dừng lại.*` khi luồng kết thúc. Giữ nguyên hai cách viết này, vì mẫu đã dùng chúng.
+- **Điểm kết thúc** viết nghiêng ở cuối mục, chọn một trong ba cách sau:
+  - `*Quay lại bước N.*`: chỉ dùng khi bước N là bước **tác nhân tự thao tác** (nhập liệu, chọn, nhấn nút) và tác nhân làm lại bước đó. "Quay lại" nghĩa là người dùng thao tác lại, nên nếu bước N là bước hệ thống tự thực hiện (ví dụ tự tải danh sách) thì cách viết này sai nghĩa. Khi đó trỏ tới bước tác nhân gần nhất mà họ có thể làm lại.
+  - `*Tiếp tục bước N.*`: dùng khi luồng rẽ nhánh đã xong và quay về luồng chính tại bước N, thường là bước tác nhân kế tiếp. Ví dụ sau khi lọc hoặc chuyển trang, tác nhân có thể nhấn “Chi tiết” nên viết `*Tiếp tục bước 3.*`.
+  - `*Use Case dừng lại.*`: dùng khi luồng kết thúc và tác nhân không còn lựa chọn nào tiếp tục trong use case. Không dùng khi màn hình có nút cho phép thử lại; khi đó nêu nút đó trong điều kiện và kết thúc bằng `*Quay lại bước N.*` với N là bước phát sinh lỗi.
 - Trường hợp tên trường thay đổi theo ngữ cảnh, dùng khung như “[Tên trường thông tin] là bắt buộc” đúng như mẫu.
-- Luồng thay thế (Alternative Flow) viết cùng cấu trúc, chỉ khác là điều kiện không phải lỗi (ví dụ "Tác nhân nhấn “Gửi lại mã” => hệ thống gửi mã mới đến email. *Quay lại bước 3.*").
+- Luồng thay thế (Alternative Flow) viết cùng cấu trúc, nhưng điều kiện không phải lỗi (ví dụ "Tác nhân nhấn “Gửi lại mã” => hệ thống gửi mã mới đến email. *Quay lại bước 3.*").
+  - Khi có nhiều luồng thay thế cùng chủ đề (lọc, làm mới, chuyển trang...), gom nhóm in đậm theo chữ cái (**A. Lọc danh sách**, **B. ...**) và đánh số `A.1`, `A.2`.
+  - Lỗi phát sinh khi đang thực hiện một luồng thay thế (ví dụ ngày bắt đầu lớn hơn ngày kết thúc khi lọc) vẫn là lỗi, nên viết trong Exception Flow, đánh số theo mã của luồng thay thế đó (`A.1a`, `A.1b`) và kết thúc theo quy tắc ở trên.
+  - Trạng thái rỗng (danh sách không có bản ghi nào): nếu hệ thống hoạt động đúng thiết kế và tác nhân vẫn đạt mục đích (xem, tra cứu), đây không phải lỗi, thuộc Alternative Flow. Nếu chức năng cần có dữ liệu mới làm tiếp được (ví dụ phải chọn một bản ghi để thao tác), đây là Exception Flow.
 
 ### Business Rule(s)
 
-`docs/business-rules.md` là nơi lưu trữ các quy tắc nghiệp vụ. Nếu code có kiểm tra một quy tắc, hãy tìm mã của nó trong file này và ghi vào bản đặc tả. Nếu không tìm thấy, bỏ trống.
+`docs/business-rules.md` là nơi lưu trữ các quy tắc nghiệp vụ. Nếu code có kiểm tra một quy tắc, hãy tìm mã của nó trong file này và ghi vào bản đặc tả. Nếu không tìm thấy mã tương ứng (hoặc file không tồn tại), để trống ô, không tự đặt mã mới, và nhắc người dùng ở phần trả lời để họ bổ sung vào file quy tắc nghiệp vụ.
 
 ## Checklist trước khi trả kết quả
 
@@ -124,7 +133,7 @@ Rà lại bản nháp theo từng mục, sửa nếu phát hiện lỗi:
 1. Có từ nào thuộc mã nguồn (tên hàm, biến, class, bảng, endpoint, đường dẫn, mã HTTP, tên thư viện/công nghệ) không? Nếu có thì bỏ hoặc diễn đạt lại bằng hành vi.
 2. Có chỗ nào viết "frontend", "backend", "service", tên dịch vụ ngoài chưa? Đổi thành "hệ thống".
 3. Mọi thông báo trong ngoặc “…” đã đúng nguyên văn với giao diện chưa?
-4. Mỗi nhánh lỗi có điểm kết thúc (`Quay lại bước N` hoặc `Use Case dừng lại`) và số bước khớp với Main Flow chưa?
+4. Mỗi nhánh có điểm kết thúc đúng loại và số bước khớp với Main Flow chưa? Kiểm tra: `Quay lại bước N` chỉ trỏ tới bước tác nhân thao tác; `Use Case dừng lại` không đi kèm nút thử lại; lỗi (kể cả lỗi phát sinh trong luồng thay thế) nằm ở Exception Flow, còn trạng thái rỗng và các lựa chọn tùy ý nằm ở Alternative Flow chưa?
 5. Đã phủ đủ các nhánh code xử lý, nhưng không thêm tình huống code không có chưa?
 6. Thứ tự các lỗi cùng một bước có khớp thứ tự hệ thống kiểm tra thực tế không?
 7. Pre/Post-Condition có đúng với trạng thái thực tế của dữ liệu sau khi thành công không?
