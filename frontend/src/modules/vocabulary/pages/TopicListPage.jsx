@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQuerySync, readQueryParams } from '../../../hooks/useQuerySync';
 import {
   getDeckByIdApi,
   getTopicsApi,
@@ -26,6 +27,14 @@ import UserCardItem from '../components/UserCardItem/UserCardItem';
 import './TopicListPage.css';
 
 const DECK_LIST_MY_DECKS_URL = '/decks?tab=my-decks';
+
+const TOPIC_QUERY_SCHEMA = {
+  topic: {
+    param: 'topic',
+    type: 'string',
+    defaultValue: '',
+  },
+};
 
 const getApiErrorMessage = (error, fallback, t) => {
   const errorData = error?.response?.data ?? error;
@@ -254,12 +263,17 @@ function TopicListPage({ deckId, onNavigate }) {
     translationRef.current = t;
   }, [t]);
 
+  // Đọc topic từ URL khi mount (hỗ trợ F5 / Browser Back giữ nguyên topic được chọn)
+  const [selectedTopicId, setSelectedTopicId] = useState(() => {
+    const parsed = readQueryParams(TOPIC_QUERY_SCHEMA);
+    return parsed.topic || null;
+  });
+
   // States dữ liệu
   const [deck, setDeck] = useState(null);
   const [isLoadingDeck, setIsLoadingDeck] = useState(true);
   const [deckLoadError, setDeckLoadError] = useState('');
   const [topics, setTopics] = useState([]);
-  const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [isLoadingTopics, setIsLoadingTopics] = useState(true);
   const [topicsLoadError, setTopicsLoadError] = useState(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -304,6 +318,16 @@ function TopicListPage({ deckId, onNavigate }) {
 
   const selectedTopic =
     topics.find((topic) => String(topic.id) === String(selectedTopicId)) ?? null;
+
+  // Đồng bộ selectedTopicId lên URL (?topic=<id>), hỗ trợ F5 và nút Browser Back
+  useQuerySync({
+    pathname: window.location.pathname,
+    schema: TOPIC_QUERY_SCHEMA,
+    values: { topic: selectedTopicId ?? '' },
+    onPopState: (parsed) => {
+      setSelectedTopicId(parsed.topic || null);
+    },
+  });
 
   useEffect(() => {
     let isActive = true;
@@ -351,7 +375,7 @@ function TopicListPage({ deckId, onNavigate }) {
           const fetchedTopics = res.data;
           setTopics(fetchedTopics);
           setSelectedTopicId((currentId) =>
-            fetchedTopics.some((topic) => topic.id === currentId)
+            fetchedTopics.some((topic) => String(topic.id) === String(currentId))
               ? currentId
               : (fetchedTopics[0]?.id ?? null)
           );
