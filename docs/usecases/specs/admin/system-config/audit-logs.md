@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép quản trị viên xem, lọc, phân trang và kiểm tra chi tiết nhật ký các thao tác quản trị trên hệ thống. |
+| **Description** | Cho phép tác nhân xem, lọc, phân trang và kiểm tra chi tiết nhật ký các thao tác quản trị trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách nhật ký hoạt động quản trị hoặc thông tin chi tiết của bản ghi được hiển thị đúng theo điều kiện tra cứu hiện tại của tác nhân. |

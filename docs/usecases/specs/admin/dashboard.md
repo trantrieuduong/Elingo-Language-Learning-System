@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép quản trị viên xem các chỉ số tổng quan, biểu đồ xu hướng và phân bổ số liệu về người dùng, doanh thu, học tập và cộng đồng theo khoảng thời gian. |
+| **Description** | Cho phép tác nhân xem các chỉ số tổng quan, biểu đồ xu hướng và phân bổ số liệu về người dùng, doanh thu, học tập và cộng đồng theo khoảng thời gian. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Các chỉ số, biểu đồ và bảng số liệu thống kê được hiển thị đúng theo thẻ nội dung, khoảng thời gian và bộ lọc đã chọn. |

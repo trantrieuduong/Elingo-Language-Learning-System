@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép quản trị viên xem, tìm kiếm, lọc và cập nhật các cấu hình vận hành của hệ thống. |
+| **Description** | Cho phép tác nhân xem, tìm kiếm, lọc và cập nhật các cấu hình vận hành của hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Giá trị và mô tả cấu hình được cập nhật trên hệ thống, cấu hình đang áp dụng được làm mới và thao tác thay đổi được ghi nhận vào nhật ký hoạt động quản trị. |
