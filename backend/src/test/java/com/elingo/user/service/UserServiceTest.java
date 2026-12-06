@@ -274,6 +274,22 @@ class UserServiceTest {
         }
 
         @Test
+        @DisplayName("Send OTP failed: Password not set")
+        void sendOTPUpdateEmail_Fail_PasswordNotSet() {
+            testUser.setPasswordHash(null);
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+
+            SendOTPUpdateEmailRequest request = new SendOTPUpdateEmailRequest(NEW_EMAIL);
+
+            assertThatThrownBy(() -> userService.sendOTPUpdateEmail(USER_ID, request))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.PASSWORD_NOT_SET));
+
+            verify(emailService, never()).sendEmail(any(), any(), any(), any(), any());
+        }
+
+        @Test
         @DisplayName("Send OTP failed: Email unchanged")
         void sendOTPUpdateEmail_Fail_EmailUnchanged() {
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
@@ -339,6 +355,22 @@ class UserServiceTest {
                     .isInstanceOf(AppException.class)
                     .satisfies(ex -> assertThat(((AppException) ex).getAppError())
                             .isEqualTo(AppError.USER_NOT_FOUND));
+        }
+
+        @Test
+        @DisplayName("Update email failed: Password not set")
+        void updateEmail_Fail_PasswordNotSet() {
+            testUser.setPasswordHash(null);
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(testUser));
+
+            UpdateEmailRequest request = new UpdateEmailRequest(NEW_EMAIL, OTP, OLD_PASSWORD);
+
+            assertThatThrownBy(() -> userService.updateEmail(USER_ID, request))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.PASSWORD_NOT_SET));
+
+            verify(otpService, never()).verifyOtp(any(), any(), any());
         }
 
         @Test

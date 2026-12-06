@@ -28,6 +28,7 @@ describe('MyProfilePage', () => {
     fullName: 'Vo Le Khanh Duy',
     avatarUrl: null,
     role: 'USER',
+    hasPassword: true,
   };
 
   beforeEach(() => {
@@ -126,6 +127,7 @@ describe('MyProfilePage', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: tr('user:options') }));
+    expect(screen.queryByText(tr('user:updateEmail'))).not.toBeInTheDocument();
     fireEvent.click(await screen.findByText(tr('user:setPassword')));
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
