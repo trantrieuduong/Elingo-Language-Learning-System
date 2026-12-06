@@ -1,0 +1,12 @@
+### Đặc tả chức năng giải quyết báo cáo vi phạm
+
+| Thành phần | Nội dung |
+| :--- | :--- |
+| **Description** | Cho phép tác nhân xử lý hoặc từ chối báo cáo vi phạm đang ở trạng thái chờ xử lý. |
+| **Actor(s)** | Quản trị viên |
+| **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên.<br>• Báo cáo vi phạm mục tiêu đang ở trạng thái “Chờ xử lý”. |
+| **Post-Condition(s)** | Báo cáo được cập nhật sang trạng thái “Đã xử lý” hoặc “Đã từ chối”, thông tin người xử lý, thời gian và ghi chú xử lý được lưu lại, nhật ký hoạt động quản trị được ghi nhận và thông báo kết quả xử lý được gửi đến người báo cáo (khi chọn xử lý). |
+| **Main Flow** | 1. Tác nhân truy cập trang “Xử lý Báo cáo vi phạm” và nhấn nút “Xử lý” hoặc “Từ chối” tại báo cáo đang ở trạng thái “Chờ xử lý” trên danh sách (hoặc trong hộp thoại “Chi tiết báo cáo”).<br>2. Hệ thống mở hộp thoại “Xác nhận xử lý báo cáo” (hoặc “Từ chối báo cáo vi phạm”) hiển thị mã báo cáo, đối tượng bị báo cáo và trường “Ghi chú xử lý” (không bắt buộc khi xử lý, bắt buộc khi từ chối, tối đa 500 ký tự).<br>3. Tác nhân nhập ghi chú hoặc lý do vào trường “Ghi chú xử lý”.<br>4. Tác nhân nhấn nút “Xử lý” (hoặc “Từ chối”).<br>5. Hệ thống kiểm tra tính hợp lệ của ghi chú và trạng thái báo cáo, cập nhật báo cáo sang trạng thái “Đã xử lý” (hoặc “Đã từ chối”) kèm người xử lý và thời gian xử lý, lưu nhật ký hoạt động quản trị, gửi thông báo đến người báo cáo (nếu xử lý), đóng hộp thoại, tải lại danh sách báo cáo và hiển thị thông báo “Đã xử lý báo cáo vi phạm thành công” (hoặc “Đã từ chối báo cáo vi phạm”). |
+| **Alternative Flow** | **A. Hủy thao tác giải quyết báo cáo:**<br>**A.1.** Tại bước 3 của luồng chính, tác nhân nhấn nút “Hủy” hoặc nút đóng hộp thoại => hệ thống đóng hộp thoại và giữ nguyên trạng thái báo cáo. *Use Case dừng lại.* |
+| **Exception Flow** | **4a.** Tác nhân thực hiện từ chối nhưng trường “Ghi chú xử lý” để trống hoặc chỉ chứa khoảng trắng => hệ thống hiển thị thông báo lỗi “Vui lòng nhập lý do từ chối báo cáo” trong hộp thoại. *Quay lại bước 3.*<br>**5a.** Báo cáo đã được xử lý hoặc từ chối trước đó (không còn ở trạng thái “Chờ xử lý”) => hệ thống hiển thị thông báo lỗi “Báo cáo này đã được xử lý hoặc từ chối trước đó.” trong hộp thoại. *Use Case dừng lại.*<br>**5b.** Lỗi kết nối hoặc lỗi hệ thống khi gửi yêu cầu cập nhật => hệ thống hiển thị thông báo lỗi “Không thể cập nhật trạng thái báo cáo. Vui lòng thử lại.” trong hộp thoại; tác nhân có thể nhấn lại nút xác nhận. *Quay lại bước 4.* |
+| **Business Rule(s)** | |
