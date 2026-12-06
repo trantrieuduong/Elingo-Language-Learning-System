@@ -101,6 +101,10 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
+        if (user.getPasswordHash() == null) {
+            throw new AppException(AppError.PASSWORD_NOT_SET);
+        }
+
         String oldEmail = user.getEmail();
         if (oldEmail.equals(newEmail)) {
             throw new AppException(AppError.EMAIL_UNCHANGED);
@@ -126,6 +130,10 @@ public class UserServiceImpl implements UserService {
         String newEmail = request.newEmail();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
+
+        if (user.getPasswordHash() == null) {
+            throw new AppException(AppError.PASSWORD_NOT_SET);
+        }
 
         if (userRepository.existsByEmail(newEmail)) {
             throw new AppException(AppError.EMAIL_EXISTED);
