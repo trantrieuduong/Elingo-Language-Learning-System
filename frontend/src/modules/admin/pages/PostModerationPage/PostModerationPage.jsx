@@ -20,6 +20,7 @@ import {
   searchModerationLogs,
   searchModerationPosts,
 } from '../../services/adminCommunityApi';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import PostModerationFilterBar from './components/PostModerationFilterBar';
 import ModerationLogFilterBar from './components/ModerationLogFilterBar';
 import PostModerationDetailModal from './components/PostModerationDetailModal';
@@ -663,7 +664,10 @@ export default function PostModerationPage({ initialPostId = '' }) {
           />
 
           {postError ? (
-            <AdminErrorState onRetry={() => fetchPosts()} />
+            <AdminErrorState
+              message={getAdminErrorMessage(postError, t('feedback.errorDesc'))}
+              onRetry={() => fetchPosts()}
+            />
           ) : (
             <div className={styles.tableSection}>
               <DataTable
@@ -707,7 +711,10 @@ export default function PostModerationPage({ initialPostId = '' }) {
           />
 
           {logError ? (
-            <AdminErrorState onRetry={() => fetchLogs()} />
+            <AdminErrorState
+              message={getAdminErrorMessage(logError, t('feedback.errorDesc'))}
+              onRetry={() => fetchLogs()}
+            />
           ) : (
             <div className={styles.tableSection}>
               <DataTable

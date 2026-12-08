@@ -16,6 +16,7 @@ import {
   ShieldCheckIcon,
 } from '../../components/icons/AdminIcons';
 import { searchWebhookLogs } from '../../services/adminPremiumApi';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import WebhookLogFilterBar from './components/WebhookLogFilterBar';
 import WebhookLogDetailModal from './components/WebhookLogDetailModal';
 import styles from './WebhookLogPage.module.css';
@@ -351,7 +352,10 @@ export default function WebhookLogPage({ initialTransactionId = '', onNavigate: 
       />
 
       {error ? (
-        <AdminErrorState onRetry={() => loadLogs(false)} />
+        <AdminErrorState
+          message={getAdminErrorMessage(error, t('feedback.errorDesc'))}
+          onRetry={() => loadLogs(false)}
+        />
       ) : (
         <div className={styles.tableCard}>
           <DataTable

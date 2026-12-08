@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { CloseIcon, ShieldCheckIcon } from '../../../components/icons/AdminIcons';
 import { getModerationPostDetail } from '../../../services/adminCommunityApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './CommunityModal.module.css';
 
 const STATUS_BADGE_MAP = {
@@ -57,8 +58,8 @@ export default function PostModerationDetailModal({
       .then((data) => {
         if (!cancelled) setDetail(data);
       })
-      .catch(() => {
-        if (!cancelled) setError(t('postModeration.detail.loadError'));
+      .catch((err) => {
+        if (!cancelled) setError(getAdminErrorMessage(err, t('postModeration.detail.loadError')));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

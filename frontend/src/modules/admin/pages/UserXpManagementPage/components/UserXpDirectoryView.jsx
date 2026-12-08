@@ -15,6 +15,7 @@ import {
 } from '../../../components/icons/AdminIcons';
 import { searchUsers } from '../../../services/adminUserApi';
 import { EMPTY_PAGE_RESPONSE } from '../../../utils/adminApiUtils';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from '../UserXpManagementPage.module.css';
 
 const USER_XP_LIST_SCHEMA = {
@@ -44,7 +45,7 @@ export default function UserXpDirectoryView({ onNavigate }) {
       });
       setUserListData(res);
     } catch (err) {
-      setUserListError(err?.response?.data?.error?.message || t('feedback.errorDesc'));
+      setUserListError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setUserListLoading(false);
     }

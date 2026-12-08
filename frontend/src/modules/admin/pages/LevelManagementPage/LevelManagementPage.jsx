@@ -16,6 +16,7 @@ import {
   AwardIcon,
 } from '../../components/icons/AdminIcons';
 import { getAllLevels } from '../../services/adminGamificationApi';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import LevelFormModal from './components/LevelFormModal';
@@ -307,7 +308,7 @@ export default function LevelManagementPage({ onNavigate: _onNavigate }) {
 
       {error ? (
         <AdminErrorState
-          message={error?.response?.data?.error?.message || error?.message}
+          message={getAdminErrorMessage(error, t('feedback.errorDesc'))}
           onRetry={() => loadLevels(false)}
         />
       ) : (
