@@ -117,9 +117,9 @@ Mỗi mục có dạng:
   - `*Tiếp tục bước N.*`: dùng khi luồng rẽ nhánh đã xong và quay về luồng chính tại bước N, thường là bước tác nhân kế tiếp. Ví dụ sau khi lọc hoặc chuyển trang, tác nhân có thể nhấn “Chi tiết” nên viết `*Tiếp tục bước 3.*`.
   - `*Use Case dừng lại.*`: dùng khi luồng kết thúc và tác nhân không còn lựa chọn nào tiếp tục trong use case. Không dùng khi màn hình có nút cho phép thử lại; khi đó nêu nút đó trong điều kiện và kết thúc bằng `*Quay lại bước N.*` với N là bước phát sinh lỗi.
 - Trường hợp tên trường thay đổi theo ngữ cảnh, dùng khung như “[Tên trường thông tin] là bắt buộc” đúng như mẫu.
-- Luồng thay thế (Alternative Flow) viết cùng cấu trúc, nhưng điều kiện không phải lỗi (ví dụ "Tác nhân nhấn “Gửi lại mã” => hệ thống gửi mã mới đến email. *Quay lại bước 3.*").
-  - Khi có nhiều luồng thay thế cùng chủ đề (lọc, làm mới, chuyển trang...), gom nhóm in đậm theo chữ cái (**A. Lọc danh sách**, **B. ...**) và đánh số `A.1`, `A.2`.
-  - Lỗi phát sinh khi đang thực hiện một luồng thay thế (ví dụ ngày bắt đầu lớn hơn ngày kết thúc khi lọc) vẫn là lỗi, nên viết trong Exception Flow, đánh số theo mã của luồng thay thế đó (`A.1a`, `A.1b`) và kết thúc theo quy tắc ở trên.
+- Luồng thay thế (Alternative Flow) tách rõ bước của tác nhân và bước của hệ thống thành các bước tuần tự đánh số theo chữ cái (`A.1`, `A.2`...), **không** dùng dấu `=>` để gộp hành động tác nhân và phản hồi hệ thống trong cùng một bước (trừ các điều kiện rẽ nhánh nội bộ của hệ thống như trạng thái rỗng). Ví dụ: `**A.1.** Tại bước 3 của luồng chính, tác nhân nhấn nút “Gửi lại mã”.` và `**A.2.** Hệ thống gửi mã mới đến email của tác nhân. *Quay lại bước 3.*`
+  - Mỗi luồng thay thế độc lập đặt một chữ cái riêng (**A. ...**, **B. ...**); không đặt hai nhánh độc lập cùng dừng hoặc quay lại dưới cùng một chữ cái.
+  - Lỗi phát sinh khi đang thực hiện một luồng thay thế (ví dụ ngày bắt đầu lớn hơn ngày kết thúc khi hệ thống lọc ở bước `A.2`) vẫn là lỗi, nên viết trong Exception Flow, đánh số theo mã bước tương ứng (`A.2a`, `A.2b`) và kết thúc theo quy tắc ở trên.
   - Trạng thái rỗng (danh sách không có bản ghi nào): nếu hệ thống hoạt động đúng thiết kế và tác nhân vẫn đạt mục đích (xem, tra cứu), đây không phải lỗi, thuộc Alternative Flow. Nếu chức năng cần có dữ liệu mới làm tiếp được (ví dụ phải chọn một bản ghi để thao tác), đây là Exception Flow.
 
 ### Business Rule(s)
