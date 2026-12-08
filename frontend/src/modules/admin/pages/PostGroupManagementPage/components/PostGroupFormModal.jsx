@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { CloseIcon, EditIcon, PlusIcon } from '../../../components/icons/AdminIcons';
 import { createPostGroup, updatePostGroup } from '../../../services/adminCommunityApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from '../../PostModerationPage/components/CommunityModal.module.css';
 
 export default function PostGroupFormModal({
@@ -57,7 +58,7 @@ export default function PostGroupFormModal({
       if (code === 'POST_GROUP_ALREADY_EXISTS') {
         setError(t('postGroups.errors.alreadyExists'));
       } else {
-        setError(err?.response?.data?.error?.message || t('postGroups.form.submitError'));
+        setError(getAdminErrorMessage(err, t('postGroups.form.submitError')));
       }
     } finally {
       setSubmitting(false);

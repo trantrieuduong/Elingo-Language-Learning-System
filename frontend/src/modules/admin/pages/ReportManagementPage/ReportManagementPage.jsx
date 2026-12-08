@@ -16,6 +16,7 @@ import {
   XCircleIcon,
 } from '../../components/icons/AdminIcons';
 import { searchReports } from '../../services/adminCommunityApi';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import ReportFilterBar from './components/ReportFilterBar';
 import ReportDetailModal from './components/ReportDetailModal';
 import ReportDecisionModal from './components/ReportDecisionModal';
@@ -393,7 +394,10 @@ export default function ReportManagementPage() {
       />
 
       {error ? (
-        <AdminErrorState onRetry={() => fetchReports()} />
+        <AdminErrorState
+          message={getAdminErrorMessage(error, t('feedback.errorDesc'))}
+          onRetry={() => fetchReports()}
+        />
       ) : (
         <div className={styles.tableSection}>
           <DataTable

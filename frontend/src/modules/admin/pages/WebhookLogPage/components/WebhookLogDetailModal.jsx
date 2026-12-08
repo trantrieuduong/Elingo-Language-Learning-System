@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { CloseIcon, ActivityIcon } from '../../../components/icons/AdminIcons';
 import { getWebhookLogById } from '../../../services/adminPremiumApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './WebhookLogDetailModal.module.css';
 
 const formatDateTime = (isoString, locale = 'vi-VN') => {
@@ -54,7 +55,7 @@ export default function WebhookLogDetailModal({ isOpen, logId, onClose }) {
           setErrorMsg(
             err?.response?.data?.error?.code === 'PAYMENT_WEBHOOK_LOG_NOT_FOUND'
               ? t('premiumWebhookLogs.errors.notFound')
-              : t('premiumWebhookLogs.errors.generic')
+              : getAdminErrorMessage(err, t('premiumWebhookLogs.errors.generic'))
           );
         }
       })

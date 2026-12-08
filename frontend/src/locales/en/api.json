@@ -1,6 +1,8 @@
 {
   "common": {
     "UNKNOWN_ERROR": "A server error occurred. Please try again later.",
+    "NETWORK_ERROR": "Network connection lost or unable to reach the server. Please check your internet connection.",
+    "TIMEOUT_ERROR": "Request timed out. Please try again later.",
     "fallback": "An error occurred. Please try again."
   },
   "error": {
@@ -107,8 +109,6 @@
     "EMAIL_INVALID": "Email format is invalid.",
     "IDENTIFIER_INVALID": "Email or username must not be blank.",
     "FULL_NAME_INVALID": "Full name must not be blank and less than 150 characters.",
-    "EMAIL_UNCHANGED": "New email and old email are the same.",
-    "CANNOT_CHANGE_USERNAME_YET": "Username can only be changed once within allowed cooldown period.",
     "PASSWORD_ALREADY_SET": "Password is already set for this account, use change password instead.",
     "CANNOT_DELETE_SYSTEM_DECK": "System decks cannot be permanently deleted, archive instead.",
     "DECK_NOT_USER": "Only user-created decks can be deleted via this endpoint.",
@@ -184,7 +184,21 @@
     "NOTIFICATION_NOT_FOUND": "Notification not found.",
     "NOTIFICATION_ACCESS_DENIED": "You do not have permission to access this notification.",
     "SYSTEM_CONFIG_NOT_FOUND": "System config not found.",
-    "SYSTEM_CONFIG_VALUE_INVALID": "Invalid system config value."
+    "SYSTEM_CONFIG_VALUE_INVALID": "Invalid system config value.",
+    "USER_ALREADY_ACTIVE": "User account is already active.",
+    "CANNOT_MODIFY_SELF": "You cannot perform this action on your own account.",
+    "CANNOT_MODIFY_ADMIN": "Cannot perform administrative actions on another administrator.",
+    "PASSWORD_NOT_SET": "Please set a password before updating email.",
+    "INSUFFICIENT_XP": "User does not have enough XP to deduct.",
+    "INVALID_XP_ADJUST_REASON": "XP adjustment reason must not be blank or exceed 500 characters.",
+    "POST_GROUP_ALREADY_EXISTS": "Post group name already exists.",
+    "POST_GROUP_IN_USE": "Cannot delete post group because it still contains posts.",
+    "PREMIUM_PLAN_ALREADY_ACTIVE": "Premium plan is already active.",
+    "PREMIUM_PLAN_ALREADY_INACTIVE": "Premium plan is already inactive.",
+    "PAYMENT_TRANSACTION_NOT_REFUNDABLE": "Only successful payment transactions can be refunded.",
+    "PAYMENT_TRANSACTION_REFUND_EXPIRED": "Payment transaction has exceeded the allowed refund window.",
+    "PAYMENT_WEBHOOK_LOG_NOT_FOUND": "Payment webhook log not found.",
+    "CHECKOUT_IN_PROGRESS": "A checkout request is already being processed, please try again."
   },
   "validation": {
     "username": {

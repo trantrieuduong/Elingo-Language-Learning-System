@@ -184,9 +184,17 @@ apiClient.interceptors.response.use(
       }
     }
 
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
+      throw error;
+    }
+
     // Map thông báo lỗi qua i18n khi response.data là object hợp lệ
-    if (error.response && error.response.data) {
-      if (typeof error.response.data === 'object' && !(error.response.data instanceof Blob)) {
+    if (error.response) {
+      if (
+        error.response.data &&
+        typeof error.response.data === 'object' &&
+        !(error.response.data instanceof Blob)
+      ) {
         error.response.data = mapApiResponse(error.response.data, true);
         if (error.response.data?.message) {
           error.message = error.response.data.message;
@@ -195,8 +203,11 @@ apiClient.interceptors.response.use(
         // Nginx/Gateway trả HTML string hoặc Blob — gán thông báo chung
         error.message = i18n.t('api:common.UNKNOWN_ERROR');
       }
+    } else if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+      error.message = i18n.t('api:common.TIMEOUT_ERROR');
     } else {
-      error.message = i18n.t('api:common.UNKNOWN_ERROR');
+      // Không có phản hồi từ server (ERR_NETWORK, mất mạng, DNS/CORS/server down)
+      error.message = i18n.t('api:common.NETWORK_ERROR');
     }
 
     throw error;
