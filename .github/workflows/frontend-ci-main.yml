@@ -142,3 +142,65 @@ jobs:
       #   timeout-minutes: 5
       #   env:
       #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_FRONTEND }}
+
+  # ---------------------------------------------------------------------------
+  # 5. SECURITY / DEPENDENCY SCANNING
+  # ---------------------------------------------------------------------------
+  security:
+    name: 5. Security & Dependency Scanning
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      security-events: write
+    env:
+      TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
+      TRIVY_SKIP_VERSION_CHECK: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # ---- 5a. Secret scanning (Gitleaks) ---------------------------------
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # ---- 5b. Dependency / source scanning (Trivy) -----------------------
+      - name: Trivy - print findings (table)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: frontend
+          scanners: vuln,misconfig,secret
+          trivyignores: frontend/.trivyignore
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+
+      - name: Trivy - scan filesystem (source, dependency, config)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: frontend
+          scanners: vuln,misconfig,secret
+          trivyignores: frontend/.trivyignore
+          exit-code: '1'
+          severity: CRITICAL,HIGH
+          limit-severities-for-sarif: true
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-fe.sarif
+
+      - name: Upload Trivy filesystem SARIF
+        if: always() && hashFiles('trivy-fe.sarif') != ''
+        continue-on-error: true   # repo private không có GHAS thì upload SARIF sẽ lỗi, không chặn pipeline
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fe.sarif
+          category: trivy-frontend
