@@ -14,6 +14,7 @@ import {
   SearchIcon,
 } from '../../components/icons/AdminIcons';
 import { getAllPlans } from '../../services/adminPremiumApi';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import PlanFormModal from './components/PlanFormModal';
@@ -342,7 +343,10 @@ export default function PlanManagementPage({ onNavigate: _onNavigate }) {
 
       {/* Content */}
       {error ? (
-        <AdminErrorState onRetry={() => loadPlans(false)} />
+        <AdminErrorState
+          message={getAdminErrorMessage(error, t('feedback.errorDesc'))}
+          onRetry={() => loadPlans(false)}
+        />
       ) : (
         <div className={styles.tableCard}>
           <DataTable

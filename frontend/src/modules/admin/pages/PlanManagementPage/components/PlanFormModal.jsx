@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { CloseIcon, CrownIcon } from '../../../components/icons/AdminIcons';
 import { createPlan, updatePlan } from '../../../services/adminPremiumApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './PlanModal.module.css';
 
 export default function PlanFormModal({ isOpen, plan, onClose, onSaved }) {
@@ -92,7 +93,7 @@ export default function PlanFormModal({ isOpen, plan, onClose, onSaved }) {
       if (code === 'PREMIUM_PLAN_NOT_FOUND') {
         setErrorMsg(t('premiumPlans.errors.notFound'));
       } else {
-        setErrorMsg(err?.response?.data?.error?.message || t('premiumPlans.errors.generic'));
+        setErrorMsg(getAdminErrorMessage(err, t('premiumPlans.errors.generic')));
       }
     } finally {
       setSubmitting(false);

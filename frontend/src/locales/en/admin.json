@@ -1259,6 +1259,7 @@
     },
     "actions": {
       "edit": "Edit",
+      "cannotEditDefault": "Cannot edit default level (Level 1)",
       "delete": "Delete",
       "cannotDeleteDefault": "Cannot delete default level (Level 1)",
       "cannotDeleteNotHighest": "Only the highest level can be deleted"

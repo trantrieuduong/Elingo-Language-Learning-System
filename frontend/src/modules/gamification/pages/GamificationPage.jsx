@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next';
 import Tabs from '../../../components/Tabs/Tabs';
 import GamificationOverviewTab from '../components/GamificationOverviewTab/GamificationOverviewTab';
 import GamificationLevelsTab from '../components/GamificationLevelsTab/GamificationLevelsTab';
+import { readQueryParams, useQuerySync } from '../../../hooks/useQuerySync';
 import './GamificationPage.css';
+
+const GAMIFICATION_QUERY_SCHEMA = {
+  tab: { defaultValue: 'overview', allowedValues: ['overview', 'levels'] },
+};
 
 /**
  * GamificationPage — Trang tổng hợp Gamification gồm 2 tab:
@@ -14,7 +19,15 @@ import './GamificationPage.css';
  */
 function GamificationPage({ userId }) {
   const { t } = useTranslation('gamification');
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'levels'
+  const [initialQuery] = useState(() => readQueryParams(GAMIFICATION_QUERY_SCHEMA));
+  const [activeTab, setActiveTab] = useState(initialQuery.tab); // 'overview' | 'levels'
+
+  useQuerySync({
+    pathname: '/gamification',
+    schema: GAMIFICATION_QUERY_SCHEMA,
+    values: { tab: activeTab },
+    onPopState: (next) => setActiveTab(next.tab),
+  });
 
   return (
     <div className="gamification-page container">

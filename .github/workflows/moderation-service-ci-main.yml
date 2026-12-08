@@ -112,6 +112,9 @@ jobs:
       contents: read
       pull-requests: read
       security-events: write
+    env:
+      TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
+      TRIVY_SKIP_VERSION_CHECK: 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -134,8 +137,6 @@ jobs:
           trivyignores: moderation-service/.trivyignore
           format: table
           exit-code: '0'
-        env:
-          TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
 
       - name: Trivy - scan filesystem (source, dependency, Dockerfile)
         uses: aquasecurity/trivy-action@0.35.0
@@ -150,8 +151,6 @@ jobs:
           trivyignores: moderation-service/.trivyignore
           format: sarif
           output: trivy-moderation.sarif
-        env:
-          TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
 
       - name: Upload Trivy SARIF
         if: always() && hashFiles('trivy-moderation.sarif') != ''

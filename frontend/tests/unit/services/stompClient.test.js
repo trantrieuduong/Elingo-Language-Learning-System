@@ -1,6 +1,21 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const holder = vi.hoisted(() => ({ clients: [] }));
+const holder = vi.hoisted(() => ({
+  clients: [],
+  refreshAccessToken: vi.fn(),
+  forceLogout: vi.fn(),
+}));
+
+vi.mock('@/services/apiClient', () => ({
+  refreshAccessToken: holder.refreshAccessToken,
+  forceLogout: holder.forceLogout,
+}));
+
+const createJwtWithExp = (expSeconds) => {
+  const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = btoa(JSON.stringify({ sub: '1', exp: expSeconds }));
+  return `${header}.${payload}.sig`;
+};
 
 vi.mock('@stomp/stompjs', () => ({
   Client: class FakeClient {
@@ -49,6 +64,8 @@ describe('services/stompClient.js', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    holder.refreshAccessToken.mockReset();
+    holder.forceLogout.mockReset();
     stomp = await loadModule();
   });
 
@@ -95,18 +112,73 @@ describe('services/stompClient.js', () => {
       expect(currentClient().activate).toHaveBeenCalledTimes(1);
     });
 
-    it('sends the access token on every connection attempt', () => {
+    it('sends the access token on every connection attempt', async () => {
       localStorage.setItem('accessToken', 'token-1');
       stomp.connectSocket();
       const client = currentClient();
 
-      client.config.beforeConnect();
+      await client.config.beforeConnect();
       expect(client.connectHeaders).toEqual({ Authorization: 'Bearer token-1' });
 
       // Token mới sau khi refresh sẽ được dùng ở lần reconnect kế tiếp
       localStorage.setItem('accessToken', 'token-2');
-      client.config.beforeConnect();
+      await client.config.beforeConnect();
       expect(client.connectHeaders).toEqual({ Authorization: 'Bearer token-2' });
+    });
+
+    it('refreshes an expired JWT access token before connecting', async () => {
+      const expiredToken = createJwtWithExp(Math.floor(Date.now() / 1000) - 60);
+      localStorage.setItem('accessToken', expiredToken);
+      holder.refreshAccessToken.mockResolvedValueOnce('fresh-token');
+
+      stomp.connectSocket();
+      const client = currentClient();
+      await client.config.beforeConnect();
+
+      expect(holder.refreshAccessToken).toHaveBeenCalledTimes(1);
+      expect(client.connectHeaders).toEqual({ Authorization: 'Bearer fresh-token' });
+    });
+
+    it('forces a token refresh on the next beforeConnect after a STOMP error', async () => {
+      const validToken = createJwtWithExp(Math.floor(Date.now() / 1000) + 600);
+      localStorage.setItem('accessToken', validToken);
+      holder.refreshAccessToken.mockResolvedValueOnce('rotated-token');
+
+      stomp.connectSocket();
+      const client = currentClient();
+      client.config.onStompError();
+
+      await client.config.beforeConnect();
+
+      expect(holder.refreshAccessToken).toHaveBeenCalledTimes(1);
+      expect(client.connectHeaders).toEqual({ Authorization: 'Bearer rotated-token' });
+    });
+
+    it('disconnects and triggers forceLogout when token refresh fails with 401', async () => {
+      const expiredToken = createJwtWithExp(Math.floor(Date.now() / 1000) - 60);
+      localStorage.setItem('accessToken', expiredToken);
+      holder.refreshAccessToken.mockRejectedValueOnce({ response: { status: 401 } });
+
+      stomp.connectSocket();
+      const client = currentClient();
+      await client.config.beforeConnect();
+
+      expect(client.deactivate).toHaveBeenCalledTimes(1);
+      expect(holder.forceLogout).toHaveBeenCalledTimes(1);
+      expect(stomp.getSocketStatus()).toBe('disconnected');
+    });
+
+    it('does not forceLogout when token refresh fails due to transient network error', async () => {
+      const expiredToken = createJwtWithExp(Math.floor(Date.now() / 1000) - 60);
+      localStorage.setItem('accessToken', expiredToken);
+      holder.refreshAccessToken.mockRejectedValueOnce(new Error('Network Error'));
+
+      stomp.connectSocket();
+      const client = currentClient();
+      await client.config.beforeConnect();
+
+      expect(client.deactivate).not.toHaveBeenCalled();
+      expect(holder.forceLogout).not.toHaveBeenCalled();
     });
 
     it('moves to connected when the broker accepts the connection', () => {

@@ -7,7 +7,12 @@ import Table from '../../../components/Table/Table';
 import { formatPremiumPrice } from '../../../utils/utils';
 import { getMySubscriptionApi, getMyTransactionsApi } from '../premiumApi';
 import { formatDateTime } from '../utils/format';
+import { readQueryParams, useQuerySync } from '../../../hooks/useQuerySync';
 import './MySubscriptionPage.css';
+
+const SUBSCRIPTION_QUERY_SCHEMA = {
+  page: { type: 'page', defaultValue: 1 },
+};
 
 function MySubscriptionPage({ onNavigate }) {
   const { t, i18n } = useTranslation(['premium', 'common']);
@@ -23,8 +28,16 @@ function MySubscriptionPage({ onNavigate }) {
   const [isTxLoading, setIsTxLoading] = useState(true);
   const [txError, setTxError] = useState(null);
   const [txRetryCount, setTxRetryCount] = useState(0);
-  const [page, setPage] = useState(1);
+  const [initialQuery] = useState(() => readQueryParams(SUBSCRIPTION_QUERY_SCHEMA));
+  const [page, setPage] = useState(initialQuery.page);
   const [totalPages, setTotalPages] = useState(1);
+
+  useQuerySync({
+    pathname: '/premium/my-subscription',
+    schema: SUBSCRIPTION_QUERY_SCHEMA,
+    values: { page },
+    onPopState: (next) => setPage(next.page),
+  });
 
   useEffect(() => {
     window.scrollTo({ top: 0 });

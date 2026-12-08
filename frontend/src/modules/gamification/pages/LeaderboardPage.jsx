@@ -8,7 +8,18 @@ import Pagination from '../../../components/Pagination/Pagination';
 import EmptyState from '../../../components/EmptyState/EmptyState';
 import PageLoading from '../../../components/PageLoading/PageLoading';
 import Tabs from '../../../components/Tabs/Tabs';
+import { readQueryParams, useQuerySync } from '../../../hooks/useQuerySync';
 import './LeaderboardPage.css';
+
+const LEADERBOARD_QUERY_SCHEMA = {
+  mode: { defaultValue: 'realtime', allowedValues: ['realtime', 'history'] },
+  periodType: { defaultValue: 'WEEKLY', allowedValues: ['WEEKLY', 'MONTHLY'] },
+  periodKey: {
+    defaultValue: '',
+    when: (values) => values.mode === 'history',
+  },
+  page: { type: 'page', defaultValue: 1 },
+};
 
 dayjs.extend(isoWeek);
 
@@ -19,13 +30,26 @@ const formatIsoWeekKey = (date) => {
   return `${d.isoWeekYear()}-W${String(d.isoWeek()).padStart(2, '0')}`;
 };
 
-function LeaderboardPage() {
+function LeaderboardPage({ onNavigate }) {
   const { t } = useTranslation('gamification');
+  const [initialQuery] = useState(() => readQueryParams(LEADERBOARD_QUERY_SCHEMA));
 
-  const [mode, setMode] = useState('realtime'); // 'realtime' | 'history'
-  const [periodType, setPeriodType] = useState('WEEKLY'); // 'WEEKLY' | 'MONTHLY'
-  const [periodKey, setPeriodKey] = useState('');
-  const [page, setPage] = useState(1);
+  const [mode, setMode] = useState(initialQuery.mode); // 'realtime' | 'history'
+  const [periodType, setPeriodType] = useState(initialQuery.periodType); // 'WEEKLY' | 'MONTHLY'
+  const [periodKey, setPeriodKey] = useState(initialQuery.periodKey);
+  const [page, setPage] = useState(initialQuery.page);
+
+  useQuerySync({
+    pathname: '/leaderboard',
+    schema: LEADERBOARD_QUERY_SCHEMA,
+    values: { mode, periodType, periodKey, page },
+    onPopState: (next) => {
+      setMode(next.mode);
+      setPeriodType(next.periodType);
+      setPeriodKey(next.periodKey);
+      setPage(next.page);
+    },
+  });
 
   // Data states
   const [loading, setLoading] = useState(true);
@@ -114,6 +138,12 @@ function LeaderboardPage() {
     void fetchLeaderboard();
   }, [mode, periodType, periodKey, page]);
 
+  const handleUserClick = (userId) => {
+    if (userId && onNavigate) {
+      onNavigate(`/profile/${userId}`);
+    }
+  };
+
   const columns = [
     {
       key: 'rank',
@@ -148,18 +178,44 @@ function LeaderboardPage() {
       title: t('leaderboard.columns.user'),
       width: 55,
       align: 'left',
-      render: (value, row) => (
-        <div className="leaderboard-user-cell">
-          {row.avatarUrl ? (
-            <img src={row.avatarUrl} alt={value} className="leaderboard-avatar" />
-          ) : (
-            <div className="leaderboard-avatar-fallback">
-              <span className="material-symbols-outlined">person</span>
-            </div>
-          )}
-          <span className="leaderboard-username">{value}</span>
-        </div>
-      ),
+      render: (value, row) => {
+        const canNavigate = Boolean(row.userId && onNavigate);
+        const avatarContent = row.avatarUrl ? (
+          <img src={row.avatarUrl} alt={value} className="leaderboard-avatar" />
+        ) : (
+          <div className="leaderboard-avatar-fallback">
+            <span className="material-symbols-outlined">person</span>
+          </div>
+        );
+
+        return (
+          <div className="leaderboard-user-cell">
+            {canNavigate ? (
+              <>
+                <button
+                  type="button"
+                  className="leaderboard-avatar-btn"
+                  onClick={() => handleUserClick(row.userId)}
+                >
+                  {avatarContent}
+                </button>
+                <button
+                  type="button"
+                  className="leaderboard-username leaderboard-username-btn"
+                  onClick={() => handleUserClick(row.userId)}
+                >
+                  {value}
+                </button>
+              </>
+            ) : (
+              <>
+                {avatarContent}
+                <span className="leaderboard-username">{value}</span>
+              </>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: 'totalXp',

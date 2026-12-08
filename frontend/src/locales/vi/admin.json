@@ -1259,6 +1259,7 @@
     },
     "actions": {
       "edit": "Chỉnh sửa",
+      "cannotEditDefault": "Không thể chỉnh sửa cấp độ mặc định (Cấp 1)",
       "delete": "Xóa",
       "cannotDeleteDefault": "Không thể xóa cấp độ mặc định (Cấp 1)",
       "cannotDeleteNotHighest": "Chỉ có thể xóa cấp độ cao nhất hiện tại"

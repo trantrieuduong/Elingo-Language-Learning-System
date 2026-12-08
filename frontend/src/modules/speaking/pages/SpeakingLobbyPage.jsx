@@ -10,7 +10,19 @@ import RoomCard from '../components/RoomCard/RoomCard';
 import { useSpeakingSocket } from '../context/SpeakingSocketContext';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { getSpeakingRoomsApi } from '../speakingApi';
+import { readQueryParams, useQuerySync } from '../../../hooks/useQuerySync';
 import './SpeakingLobbyPage.css';
+
+const SPEAKING_LOBBY_QUERY_SCHEMA = {
+  q: { defaultValue: '' },
+  maxParticipants: {
+    param: 'size',
+    type: 'number',
+    defaultValue: null,
+    allowedValues: [2, 3, 4],
+  },
+  page: { type: 'page', defaultValue: 1 },
+};
 
 const CODE_REGEX = /^[A-HJ-NP-Z2-9]{6}$/;
 
@@ -174,11 +186,13 @@ const SpeakingLobbyPage = ({ onNavigate }) => {
     clearCreated,
   } = useSpeakingSocket();
 
+  const [initialQuery] = useState(() => readQueryParams(SPEAKING_LOBBY_QUERY_SCHEMA));
+
   // Search & Filter state
-  const [keywordInput, setKeywordInput] = useState('');
+  const [keywordInput, setKeywordInput] = useState(initialQuery.q);
   const debouncedKeyword = useDebouncedValue(keywordInput, 400);
-  const [maxParticipants, setMaxParticipants] = useState(null); // null | 2 | 3 | 4
-  const [page, setPage] = useState(1);
+  const [maxParticipants, setMaxParticipants] = useState(initialQuery.maxParticipants); // null | 2 | 3 | 4
+  const [page, setPage] = useState(initialQuery.page);
 
   // danh sách phòng từ REST
   const [rooms, setRooms] = useState([]);
@@ -239,9 +253,22 @@ const SpeakingLobbyPage = ({ onNavigate }) => {
     };
   }, []);
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedKeyword, maxParticipants]);
+  useQuerySync({
+    pathname: '/speaking',
+    schema: SPEAKING_LOBBY_QUERY_SCHEMA,
+    values: {
+      q: debouncedKeyword,
+      maxParticipants,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [debouncedKeyword, maxParticipants],
+    onPopState: (next) => {
+      setKeywordInput(next.q);
+      setMaxParticipants(next.maxParticipants);
+      setPage(next.page);
+    },
+  });
 
   // tải danh sách phòng từ REST API
   const fetchRooms = useCallback(async () => {

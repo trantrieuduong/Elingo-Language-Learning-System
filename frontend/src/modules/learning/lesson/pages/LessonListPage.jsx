@@ -13,10 +13,22 @@ import LessonCard from '../components/LessonCard/LessonCard';
 import LessonModeModal from '../components/LessonModeModal/LessonModeModal';
 import ReportModal from '../../../report/components/ReportModal/ReportModal';
 import { useReportModal } from '../../../report/hooks/useReportModal';
+import {
+  readQueryParams,
+  reconcileSelectedIds,
+  useQuerySync,
+} from '../../../../hooks/useQuerySync';
 import './LessonListPage.css';
 
 const MAX_CEFR_FILTER_COUNT = 6;
 const MAX_TAG_FILTER_COUNT = 10;
+
+const LESSON_QUERY_SCHEMA = {
+  q: { defaultValue: '' },
+  cefrIds: { param: 'cefr', type: 'ids', defaultValue: [] },
+  tagIds: { param: 'tag', type: 'ids', defaultValue: [] },
+  page: { type: 'page', defaultValue: 1 },
+};
 
 // ── Helper Functions ──
 function normalizeApiResponse(response, key = 'data') {
@@ -96,9 +108,11 @@ function LessonListPage({ onNavigate }) {
     setToastMessage(message);
   }, []);
 
+  const [initialFilters] = useState(() => readQueryParams(LESSON_QUERY_SCHEMA));
+
   // Dữ liệu danh sách bài học và phân trang
   const [lessons, setLessons] = useState([]);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialFilters.page);
   const [totalPages, setTotalPages] = useState(1);
 
   // Dữ liệu metadata bộ lọc
@@ -106,10 +120,19 @@ function LessonListPage({ onNavigate }) {
   const [tags, setTags] = useState([]);
 
   // State bộ lọc và tìm kiếm
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [selectedCefrLevelIds, setSelectedCefrLevelIds] = useState([]);
-  const [selectedTagIds, setSelectedTagIds] = useState([]);
+  const [searchQuery, setSearchQuery] = useState(initialFilters.q);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialFilters.q.trim());
+  const [selectedCefrLevelIds, setSelectedCefrLevelIds] = useState(initialFilters.cefrIds);
+  const [selectedTagIds, setSelectedTagIds] = useState(initialFilters.tagIds);
+  const resolvedCefrLevelIds = useMemo(
+    () => reconcileSelectedIds(selectedCefrLevelIds, cefrLevels),
+    [selectedCefrLevelIds, cefrLevels]
+  );
+  const resolvedTagIds = useMemo(
+    () => reconcileSelectedIds(selectedTagIds, tags),
+    [selectedTagIds, tags]
+  );
+  const prevSearchQueryRef = useRef(initialFilters.q);
 
   // State trạng thái tải & lỗi
   const [loading, setLoading] = useState(true);
@@ -154,19 +177,39 @@ function LessonListPage({ onNavigate }) {
     };
   }, []);
 
+  // Đồng bộ trạng thái lọc, tìm kiếm và trang hiện tại lên URL query params
+  const { buildReturnUrl } = useQuerySync({
+    pathname: '/lessons',
+    schema: LESSON_QUERY_SCHEMA,
+    values: {
+      q: debouncedQuery,
+      cefrIds: resolvedCefrLevelIds,
+      tagIds: resolvedTagIds,
+      page,
+    },
+    resetPage: setPage,
+    resetDeps: [debouncedQuery],
+    onPopState: (next) => {
+      prevSearchQueryRef.current = next.q;
+      setSearchQuery(next.q);
+      setDebouncedQuery(next.q.trim());
+      setSelectedCefrLevelIds(next.cefrIds);
+      setSelectedTagIds(next.tagIds);
+      setPage(next.page);
+    },
+  });
+
   // Debounce tìm kiếm 500ms
   useEffect(() => {
+    if (searchQuery === prevSearchQueryRef.current) return;
+
     const timer = setTimeout(() => {
+      prevSearchQueryRef.current = searchQuery;
       setDebouncedQuery(searchQuery.trim());
     }, 500);
 
     return () => clearTimeout(timer);
   }, [searchQuery]);
-
-  // Đổi từ khóa hoặc bộ lọc -> reset về trang 1
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedQuery, selectedCefrLevelIds, selectedTagIds]);
 
   // Tải danh sách bài học mỗi khi query, filter, page hoặc retryCount thay đổi
   useEffect(() => {
@@ -180,16 +223,16 @@ function LessonListPage({ onNavigate }) {
       try {
         const res = await getLessonsApi({
           keyword: debouncedQuery || undefined,
-          cefrLevelIds: selectedCefrLevelIds,
-          tagIds: selectedTagIds,
+          cefrLevelIds: resolvedCefrLevelIds,
+          tagIds: resolvedTagIds,
           page,
         });
 
         if (!isMounted || currentRequestId !== activeRequestIdRef.current) return;
 
-        const { lessons: fetchedLessons, totalPages: fetchedTotalPages } = 
+        const { lessons: fetchedLessons, totalPages: fetchedTotalPages } =
           normalizeLessonsResponse(res);
-        
+
         setLessons(fetchedLessons);
         setTotalPages(fetchedTotalPages);
       } catch {
@@ -207,7 +250,17 @@ function LessonListPage({ onNavigate }) {
     return () => {
       isMounted = false;
     };
-  }, [debouncedQuery, selectedCefrLevelIds, selectedTagIds, page, retryCount, t]);
+  }, [debouncedQuery, resolvedCefrLevelIds, resolvedTagIds, page, retryCount, t]);
+
+  const handleCefrChange = (ids) => {
+    setSelectedCefrLevelIds(ids);
+    setPage(1);
+  };
+
+  const handleTagChange = (ids) => {
+    setSelectedTagIds(ids);
+    setPage(1);
+  };
 
   // Xử lý chuyển trang và cuộn mượt lên đầu danh sách
   const handlePageChange = (newPage) => {
@@ -217,6 +270,7 @@ function LessonListPage({ onNavigate }) {
 
   // Xóa toàn bộ bộ lọc
   const handleClearFilters = () => {
+    prevSearchQueryRef.current = '';
     setSearchQuery('');
     setDebouncedQuery('');
     setSelectedCefrLevelIds([]);
@@ -228,19 +282,20 @@ function LessonListPage({ onNavigate }) {
   const handleSelectMode = (mode, lesson) => {
     if (!lesson) return;
     const slug = encodeURIComponent(lesson.slug);
+    const returnTo = buildReturnUrl();
     setSelectedLesson(null);
-    onNavigate?.(`/lessons/${mode}/${slug}`);
+    onNavigate?.(`/lessons/${mode}/${slug}`, { returnTo });
   };
 
   const isFiltering = !!(
     debouncedQuery ||
-    selectedCefrLevelIds.length > 0 ||
-    selectedTagIds.length > 0
+    resolvedCefrLevelIds.length > 0 ||
+    resolvedTagIds.length > 0
   );
 
   const lessonOptions = useMemo(() => {
     if (!targetLessonForOptions || !user) return [];
-    
+
     return [
       {
         id: 'report-lesson',
@@ -278,10 +333,10 @@ function LessonListPage({ onNavigate }) {
         searchPlaceholder={t('lessonList.searchPlaceholder')}
         cefrLevels={cefrLevels}
         tags={tags}
-        selectedCefrLevelIds={selectedCefrLevelIds}
-        selectedTagIds={selectedTagIds}
-        onCefrChange={setSelectedCefrLevelIds}
-        onTagChange={setSelectedTagIds}
+        selectedCefrLevelIds={resolvedCefrLevelIds}
+        selectedTagIds={resolvedTagIds}
+        onCefrChange={handleCefrChange}
+        onTagChange={handleTagChange}
         hasActiveFilters={isFiltering}
         onClearFilters={handleClearFilters}
         maxCefrCount={MAX_CEFR_FILTER_COUNT}

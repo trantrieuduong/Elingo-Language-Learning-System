@@ -107,6 +107,10 @@
   line-height: 1.2;
 }
 
+.premium-plan-card__selector {
+  margin-bottom: var(--spacing-md);
+}
+
 .premium-plan-card__description {
   margin: 0;
   color: var(--color-on-surface-variant);

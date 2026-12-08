@@ -112,11 +112,7 @@ describe('PostModerationDetailModal', () => {
       );
 
       await waitFor(() => {
-        expect(
-          screen.getByText(
-            lng === 'vi' ? 'Không thể tải chi tiết bài viết.' : 'Unable to load post details.'
-          )
-        ).toBeInTheDocument();
+        expect(screen.getByText('Failed')).toBeInTheDocument();
       });
     });
   });

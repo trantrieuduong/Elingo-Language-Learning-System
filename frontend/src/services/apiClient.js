@@ -19,7 +19,26 @@ export const requestRefresh = () =>
   axios.post(`${import.meta.env.VITE_API_URL}/auth/refresh`, {}, { withCredentials: true });
 
 let isRefreshing = false;
+let refreshPromise = null;
 let failedQueue = [];
+
+export const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = requestRefresh()
+      .then((response) => {
+        const newAccessToken = response.data?.data?.accessToken ?? null;
+        if (newAccessToken) {
+          localStorage.setItem('accessToken', newAccessToken);
+          apiClient.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+        }
+        return newAccessToken;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
 
 const processQueue = (error, token = null) => {
   failedQueue.forEach((promise) => {
@@ -149,12 +168,8 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const response = await requestRefresh();
-
-        const newAccessToken = response.data?.data?.accessToken;
+        const newAccessToken = await refreshAccessToken();
         if (newAccessToken) {
-          localStorage.setItem('accessToken', newAccessToken);
-          apiClient.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
 
           processQueue(null, newAccessToken);
@@ -162,16 +177,24 @@ apiClient.interceptors.response.use(
         }
       } catch (refreshError) {
         processQueue(refreshError, null);
-        handleForceLogout();
+        forceLogout();
         throw refreshError;
       } finally {
         isRefreshing = false;
       }
     }
 
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
+      throw error;
+    }
+
     // Map thông báo lỗi qua i18n khi response.data là object hợp lệ
-    if (error.response && error.response.data) {
-      if (typeof error.response.data === 'object' && !(error.response.data instanceof Blob)) {
+    if (error.response) {
+      if (
+        error.response.data &&
+        typeof error.response.data === 'object' &&
+        !(error.response.data instanceof Blob)
+      ) {
         error.response.data = mapApiResponse(error.response.data, true);
         if (error.response.data?.message) {
           error.message = error.response.data.message;
@@ -180,15 +203,18 @@ apiClient.interceptors.response.use(
         // Nginx/Gateway trả HTML string hoặc Blob — gán thông báo chung
         error.message = i18n.t('api:common.UNKNOWN_ERROR');
       }
+    } else if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+      error.message = i18n.t('api:common.TIMEOUT_ERROR');
     } else {
-      error.message = i18n.t('api:common.UNKNOWN_ERROR');
+      // Không có phản hồi từ server (ERR_NETWORK, mất mạng, DNS/CORS/server down)
+      error.message = i18n.t('api:common.NETWORK_ERROR');
     }
 
     throw error;
   }
 );
 
-function handleForceLogout() {
+export function forceLogout() {
   localStorage.removeItem('accessToken');
   localStorage.removeItem('user');
   window.dispatchEvent(new Event('auth:logout'));

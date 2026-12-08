@@ -17,6 +17,7 @@ import {
   ArrowDownRightIcon,
 } from '../../components/icons/AdminIcons';
 import { getAllPlans, searchTransactions } from '../../services/adminPremiumApi';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import TransactionFilterBar from './components/TransactionFilterBar';
 import TransactionDetailModal from './components/TransactionDetailModal';
 import TransactionReasonModal from './components/TransactionReasonModal';
@@ -417,7 +418,10 @@ export default function TransactionManagementPage({ onNavigate }) {
 
       {/* Table & Pagination */}
       {error ? (
-        <AdminErrorState onRetry={() => loadTransactions(false)} />
+        <AdminErrorState
+          message={getAdminErrorMessage(error, t('feedback.errorDesc'))}
+          onRetry={() => loadTransactions(false)}
+        />
       ) : (
         <div className={styles.tableCard}>
           <DataTable

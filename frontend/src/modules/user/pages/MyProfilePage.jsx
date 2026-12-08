@@ -103,14 +103,14 @@ function MyProfilePage({ onNavigate }) {
       icon: 'edit',
       onSelect: handleEditProfile,
     },
-    {
-      id: 'update-email',
-      label: t('user:updateEmail'),
-      icon: 'mail',
-      onSelect: handleOpenUpdateEmail,
-    },
     ...(profile?.hasPassword
       ? [
+          {
+            id: 'update-email',
+            label: t('user:updateEmail'),
+            icon: 'mail',
+            onSelect: handleOpenUpdateEmail,
+          },
           {
             id: 'change-password',
             label: t('user:changePassword'),

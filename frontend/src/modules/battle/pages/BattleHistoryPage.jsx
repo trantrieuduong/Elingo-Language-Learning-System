@@ -8,7 +8,15 @@ import PillRadioGroup from '../components/PillRadioGroup/PillRadioGroup';
 import Pagination from '../../../components/Pagination/Pagination';
 import EmptyState from '../../../components/EmptyState/EmptyState';
 import PageLoading from '../../../components/PageLoading/PageLoading';
+import { readQueryParams, useQuerySync } from '../../../hooks/useQuerySync';
 import './BattleHistoryPage.css';
+
+const BATTLE_HISTORY_QUERY_SCHEMA = {
+  result: { defaultValue: 'ALL', allowedValues: ['ALL', 'WIN', 'LOSE', 'DRAW'] },
+  mode: { defaultValue: 'ALL', allowedValues: ['ALL', 'MULTIPLE_CHOICE', 'TYPING'] },
+  matchType: { defaultValue: 'ALL', allowedValues: ['ALL', 'RANDOM', 'ROOM'] },
+  page: { type: 'page', defaultValue: 1 },
+};
 
 const RESULT_FILTERS = [
   { key: 'ALL', labelKey: 'history.filter.all' },
@@ -37,7 +45,7 @@ const BADGE_CLASSES = {
 
 const getBadgeClass = (result) => BADGE_CLASSES[result] || BADGE_CLASSES.DRAW;
 
-const BattleHistoryItem = ({ item, i18n, onNavigate, t }) => {
+const BattleHistoryItem = ({ item, i18n, onNavigate, returnTo, t }) => {
   const opponent = item.opponent;
   const opponentName = opponent?.displayName || t('play.opponentFallback');
   const dateText = item.finishedAt
@@ -49,7 +57,7 @@ const BattleHistoryItem = ({ item, i18n, onNavigate, t }) => {
       key={item.matchId}
       type="button"
       className="battle-history-item glass-card"
-      onClick={() => onNavigate(`/battle/history/${item.matchId}`)}
+      onClick={() => onNavigate(`/battle/history/${item.matchId}`, returnTo ? { returnTo } : undefined)}
       aria-label={`${t('history.title')} #${item.matchId}`}
     >
       <div className="battle-history-item__left">
@@ -97,6 +105,7 @@ const BattleHistoryContent = ({
   loading,
   onNavigate,
   page,
+  returnTo,
   setRetryCount,
   t,
   totalPages,
@@ -133,7 +142,7 @@ const BattleHistoryContent = ({
   return (
     <div className="battle-history-list">
       {historyList.map((item) => (
-        <BattleHistoryItem key={item.matchId} item={item} i18n={i18n} onNavigate={onNavigate} t={t} />
+        <BattleHistoryItem key={item.matchId} item={item} i18n={i18n} onNavigate={onNavigate} returnTo={returnTo} t={t} />
       ))}
       {totalPages > 1 && (
         <div className="battle-history-pagination">
@@ -148,23 +157,42 @@ const BattleHistoryPage = ({ onNavigate }) => {
   const { t, i18n } = useTranslation('battle');
   const { user } = useAuth();
 
+  const [initialQuery] = useState(() => readQueryParams(BATTLE_HISTORY_QUERY_SCHEMA));
+
   // Thống kê
   const [stats, setStats] = useState(null);
 
   // Bộ lọc
-  const [resultFilter, setResultFilter] = useState('ALL');
-  const [modeFilter, setModeFilter] = useState('ALL');
-  const [matchTypeFilter, setMatchTypeFilter] = useState('ALL');
+  const [resultFilter, setResultFilter] = useState(initialQuery.result);
+  const [modeFilter, setModeFilter] = useState(initialQuery.mode);
+  const [matchTypeFilter, setMatchTypeFilter] = useState(initialQuery.matchType);
 
   // Danh sách & Phân trang
   const [historyList, setHistoryList] = useState([]);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialQuery.page);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
 
   const topRef = useRef(null);
+
+  const { buildReturnUrl } = useQuerySync({
+    pathname: '/battle/history',
+    schema: BATTLE_HISTORY_QUERY_SCHEMA,
+    values: {
+      result: resultFilter,
+      mode: modeFilter,
+      matchType: matchTypeFilter,
+      page,
+    },
+    onPopState: (next) => {
+      setResultFilter(next.result);
+      setModeFilter(next.mode);
+      setMatchTypeFilter(next.matchType);
+      setPage(next.page);
+    },
+  });
 
   // 1. Lấy dữ liệu thống kê một lần
   useEffect(() => {
@@ -354,6 +382,17 @@ const BattleHistoryPage = ({ onNavigate }) => {
               onChange={changeFilter(setMatchTypeFilter)}
               t={t}
             />
+
+            {isFiltered && (
+              <button
+                type="button"
+                className="btn-secondary battle-filter-clear-btn"
+                onClick={handleClearFilters}
+              >
+                <span className="material-symbols-outlined">filter_alt_off</span>
+                <span>{t('history.clearFilters')}</span>
+              </button>
+            )}
           </div>
 
           {/* 3. Danh sách trận đấu */}
@@ -367,6 +406,7 @@ const BattleHistoryPage = ({ onNavigate }) => {
             loading={loading}
             onNavigate={onNavigate}
             page={page}
+            returnTo={buildReturnUrl()}
             setRetryCount={setRetryCount}
             t={t}
             totalPages={totalPages}
