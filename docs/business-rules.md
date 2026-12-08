@@ -12,3 +12,8 @@
 | BR-09a | Lọc thống kê Dashboard Admin theo chế độ ngày | Khoảng thời gian | 90 ngày |
 | BR-09b | Lọc thống kê Dashboard Admin theo chế độ tuần | Khoảng thời gian | 180 ngày |
 | BR-09c | Lọc thống kê Dashboard Admin theo chế độ tháng | Khoảng thời gian | 400 ngày |
+| BR-10a | Tạo / cập nhật mốc cấp độ (Level) | Thứ tự XP yêu cầu | Lớn hơn cấp độ trước và nhỏ hơn cấp độ sau (> 0 XP) |
+| BR-10b | Chỉnh sửa / xóa cấp độ mặc định (Cấp 1) | Quyền thao tác | Không thể chỉnh sửa hoặc xóa |
+| BR-10c | Xóa mốc cấp độ (Level) | Điều kiện xóa | Chỉ xóa được cấp độ cao nhất và chưa có người dùng đạt tới |
+| BR-11 | Xóa huy hiệu (Badge) | Trạng thái sử dụng | Không thể xóa khi đã có người dùng đạt được |
+| BR-13b | Trừ XP thủ công cho người dùng | Tổng XP hiện có | Không được làm tổng XP âm (< 0) |
