@@ -1,0 +1,12 @@
+### Đặc tả chức năng chỉnh sửa nhóm học tập
+
+| Thành phần | Nội dung |
+| :--- | :--- |
+| **Description** | Cho phép tác nhân chỉnh sửa tên và mô tả của một nhóm học tập hiện có trên hệ thống. |
+| **Actor(s)** | Quản trị viên |
+| **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Nhóm học tập”. |
+| **Post-Condition(s)** | Thông tin tên và mô tả của nhóm học tập được cập nhật trên hệ thống và hành động chỉnh sửa được ghi nhận vào nhật ký hoạt động quản trị. |
+| **Main Flow** | 1. Tại dòng nhóm học tập cần chỉnh sửa trong bảng danh sách, tác nhân nhấn nút “Chỉnh sửa”.<br>2. Hệ thống mở hộp thoại “Chỉnh sửa nhóm học tập” kèm thông tin định danh nhóm và điền sẵn dữ liệu hiện tại vào các trường “Tên nhóm” và “Mô tả”.<br>3. Tác nhân chỉnh sửa trường bắt buộc “Tên nhóm” (tối đa 255 ký tự) và có thể chỉnh sửa hoặc xóa nội dung trường “Mô tả” (tối đa 500 ký tự).<br>4. Tác nhân nhấn nút “Lưu thay đổi”.<br>5. Hệ thống kiểm tra tính hợp lệ của dữ liệu đầu vào, sự tồn tại của nhóm và tính duy nhất của tên nhóm mới (không phân biệt chữ hoa, chữ thường, ngoại trừ chính nhóm đang sửa).<br>6. Hệ thống cập nhật thông tin nhóm học tập (xóa mô tả nếu trường mô tả để trống) và ghi nhận hành động cập nhật vào nhật ký hoạt động quản trị.<br>7. Hệ thống đóng hộp thoại, tải lại danh sách nhóm học tập trên trang và hiển thị thông báo “Đã cập nhật nhóm học tập thành công”. |
+| **Alternative Flow** | **A. Hủy thao tác chỉnh sửa:**<br>**A.1.** Tại bước 3 của luồng chính, tác nhân nhấn nút “Hủy” hoặc nút đóng hộp thoại.<br>**A.2.** Hệ thống đóng hộp thoại và giữ nguyên thông tin nhóm học tập. *Use Case dừng lại.* |
+| **Exception Flow** | **5a.** Trường “Tên nhóm” để trống hoặc chỉ chứa khoảng trắng => hệ thống hiển thị thông báo lỗi “Vui lòng nhập tên nhóm học tập” trong hộp thoại. *Quay lại bước 3.*<br>**5b.** Nhóm học tập không còn tồn tại trên hệ thống => hệ thống từ chối cập nhật và hiển thị thông báo lỗi tương ứng trong hộp thoại. *Quay lại bước 3.*<br>**5c.** Tên nhóm học tập mới trùng với tên của một nhóm khác đã tồn tại => hệ thống từ chối cập nhật và hiển thị thông báo lỗi “Tên nhóm học tập đã tồn tại trong hệ thống” trong hộp thoại. *Quay lại bước 3.*<br>**6a.** Hệ thống gặp lỗi kết nối hoặc lỗi xử lý khi lưu thay đổi => hệ thống hiển thị thông báo lỗi “Không thể lưu nhóm học tập. Vui lòng thử lại.” (hoặc thông báo lỗi cụ thể từ hệ thống) trong hộp thoại. *Quay lại bước 3.* |
+| **Business Rule(s)** | |

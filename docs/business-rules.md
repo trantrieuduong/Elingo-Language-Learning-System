@@ -17,3 +17,4 @@
 | BR-10c | Xóa mốc cấp độ (Level) | Điều kiện xóa | Chỉ xóa được cấp độ cao nhất và chưa có người dùng đạt tới |
 | BR-11 | Xóa huy hiệu (Badge) | Trạng thái sử dụng | Không thể xóa khi đã có người dùng đạt được |
 | BR-13b | Trừ XP thủ công cho người dùng | Tổng XP hiện có | Không được làm tổng XP âm (< 0) |
+| BR-14 | Xóa nhóm học tập | Trạng thái sử dụng | Không thể xóa khi vẫn còn bài viết thuộc nhóm |
