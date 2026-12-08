@@ -83,6 +83,9 @@ jobs:
       contents: read
       pull-requests: read
       security-events: write
+    env:
+      TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
+      TRIVY_SKIP_VERSION_CHECK: 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -96,6 +99,18 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # ---- 2b. Dependency / source scanning (Trivy) -----------------------
+      - name: Trivy - print findings (table)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: backend
+          scanners: vuln,misconfig,secret
+          trivyignores: backend/.trivyignore
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+
       - name: Trivy - scan filesystem (source, dependency, config)
         uses: aquasecurity/trivy-action@0.35.0
         with:
@@ -107,13 +122,12 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           format: sarif
-          output: trivy-fs-dev.sarif
-        env:
-          TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
+          output: trivy-be-dev.sarif
 
       - name: Upload Trivy filesystem SARIF
-        if: always() && hashFiles('backend/trivy-fs-dev.sarif') != ''
+        if: always() && hashFiles('trivy-be-dev.sarif') != ''
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: backend/trivy-fs-dev.sarif
-          category: trivy-filesystem-dev
+          sarif_file: trivy-be-dev.sarif
+          category: trivy-backend-dev
