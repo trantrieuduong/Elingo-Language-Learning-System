@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import {
   CrownIcon,
@@ -79,6 +80,9 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
     error: null,
   });
 
+  // Toast feedback
+  const [toast, setToast] = useState({ message: null, variant: 'error' });
+
   // Load catalogs once
   useEffect(() => {
     const loadCatalogs = async () => {
@@ -128,7 +132,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       deck.status === 'PUBLISHED' || deck.status === 'ARCHIVED' ? deck.status : 'PUBLISHED';
     setStatusModal({
       isOpen: true,
-      status: deck.status || 'PUBLISHED',
+      status: initialStatus,
       submitting: false,
       error: null,
     });
@@ -266,6 +270,10 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       const orderedIds = newTopics.map((t) => t.id);
       await reorderDeckTopics(deckId, orderedIds);
     } catch (err) {
+      setToast({
+        message: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        variant: 'error',
+      });
       // Revert on failure
       void loadData();
     }
@@ -833,6 +841,11 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
           </div>
         </div>
       )}
+      <AdminToast
+        message={toast.message}
+        variant={toast.variant}
+        onClose={() => setToast((prev) => ({ ...prev, message: null }))}
+      />
     </div>
   );
 }
