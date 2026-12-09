@@ -18,3 +18,7 @@
 | BR-11 | Xóa huy hiệu (Badge) | Trạng thái sử dụng | Không thể xóa khi đã có người dùng đạt được |
 | BR-13b | Trừ XP thủ công cho người dùng | Tổng XP hiện có | Không được làm tổng XP âm (< 0) |
 | BR-14 | Xóa nhóm học tập | Trạng thái sử dụng | Không thể xóa khi vẫn còn bài viết thuộc nhóm |
+| BR-15 | Xuất bản bộ từ hệ thống | Số lượng thẻ từ vựng | Phải có ít nhất 1 thẻ từ vựng mới được chuyển sang trạng thái Đã xuất bản |
+| BR-16 | Xóa bộ từ phía quản trị | Loại sở hữu | Chỉ cho phép xóa bộ từ do người dùng tạo, không thể xóa bộ từ hệ thống |
+| BR-17 | Chỉnh sửa / đổi trạng thái / sắp xếp chủ đề bộ từ phía quản trị | Loại sở hữu | Chỉ áp dụng cho bộ từ hệ thống, không áp dụng cho bộ từ người dùng |
+| BR-18 | Sắp xếp thứ tự chủ đề trong bộ từ hệ thống | Tính toàn vẹn danh sách | Danh sách chủ đề phải đầy đủ, không trùng lặp và thuộc cùng bộ từ |
