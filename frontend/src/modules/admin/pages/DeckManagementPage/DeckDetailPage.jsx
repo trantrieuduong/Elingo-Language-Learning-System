@@ -124,6 +124,8 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
   // Open Status Modal
   const handleOpenStatusModal = () => {
     if (!deck) return;
+    const initialStatus =
+      deck.status === 'PUBLISHED' || deck.status === 'ARCHIVED' ? deck.status : 'PUBLISHED';
     setStatusModal({
       isOpen: true,
       status: deck.status || 'PUBLISHED',
@@ -589,7 +591,6 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
                       setStatusModal((prev) => ({ ...prev, status: e.target.value }))
                     }
                   >
-                    <option value="DRAFT">{t('content.decks.statusDraft')}</option>
                     <option value="PUBLISHED">{t('content.decks.statusPublished')}</option>
                     <option value="ARCHIVED">{t('content.decks.statusArchived')}</option>
                   </select>
