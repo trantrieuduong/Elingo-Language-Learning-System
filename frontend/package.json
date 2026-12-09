@@ -54,5 +54,10 @@
     "storybook": "^10.6.3",
     "vite": "^8.2.2",
     "vitest": "^5.0.2"
+  },
+  "overrides": {
+    "follow-redirects": ">=1.16.2",
+    "sharp": ">=0.35.5",
+    "tar": ">=8.0.2"
   }
 }

@@ -55,11 +55,35 @@ jobs:
         run: npm run lint
 
   # ---------------------------------------------------------------------------
-  # 2. TEST (+ coverage)
+  # 2. BUILD
+  # ---------------------------------------------------------------------------
+  build:
+    name: 2. Build
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Frontend
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # 3. TEST (+ coverage)
   # ---------------------------------------------------------------------------
   test:
-    name: 2. Test (+ coverage)
-    needs: lint
+    name: 3. Test (+ coverage)
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -79,25 +103,62 @@ jobs:
         run: npm run test:coverage
 
   # ---------------------------------------------------------------------------
-  # 3. BUILD
+  # 4. SECURITY / DEPENDENCY SCANNING
   # ---------------------------------------------------------------------------
-  build:
-    name: 3. Build
-    needs: test
+  security:
+    name: 4. Security & Dependency Scanning
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      security-events: write
+    env:
+      TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
+      TRIVY_SKIP_VERSION_CHECK: 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-
-      - name: Setup Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v5
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          fetch-depth: 0
 
-      - name: Install dependencies
-        run: npm ci
+      # ---- 4a. Secret scanning (Gitleaks) ---------------------------------
+      - name: Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Frontend
-        run: npm run build
+      # ---- 4b. Dependency / source scanning (Trivy) -----------------------
+      - name: Trivy - print findings (table)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: frontend
+          scanners: vuln,misconfig,secret
+          trivyignores: frontend/.trivyignore
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+
+      - name: Trivy - scan filesystem (source, dependency, config)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: frontend
+          scanners: vuln,misconfig,secret
+          trivyignores: frontend/.trivyignore
+          exit-code: '1'
+          severity: CRITICAL,HIGH
+          limit-severities-for-sarif: true
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-fe-dev.sarif
+
+      - name: Upload Trivy filesystem SARIF
+        if: always() && hashFiles('trivy-fe-dev.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-fe-dev.sarif
+          category: trivy-frontend-dev
