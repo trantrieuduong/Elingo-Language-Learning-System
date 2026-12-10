@@ -20,3 +20,5 @@
 | BR-14 | Xóa nhóm học tập | Trạng thái sử dụng | Không thể xóa khi vẫn còn bài viết thuộc nhóm |
 | BR-15 | Xuất bản bộ từ hệ thống | Số lượng thẻ từ vựng | Phải có ít nhất 1 thẻ từ vựng mới được chuyển sang trạng thái Đã xuất bản |
 | BR-16 | Xóa bộ từ phía quản trị | Loại sở hữu | Chỉ cho phép xóa bộ từ do người dùng tạo nếu vi phạm, không thể xóa bộ từ hệ thống |
+| BR-17 | Tạo / chỉnh sửa thẻ chủ đề (Tag) | Tính duy nhất | Tên thẻ chủ đề không được trùng lặp (không phân biệt chữ hoa, chữ thường) |
+| BR-18 | Xóa thẻ chủ đề (Tag) | Trạng thái sử dụng | Không thể xóa khi thẻ đang được gán cho bộ từ hoặc bài học |
