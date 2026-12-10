@@ -1,0 +1,77 @@
+@startuml
+title Sơ đồ tuần tự - Chức năng Đăng nhập (Tài khoản hệ thống)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Khách vãng lai" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Đăng nhập" as UI
+    control "Hệ thống Xác thực" as AuthSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+    control "Dịch vụ Thông báo" as NotifSys
+end box
+
+' Assumption: Khách vãng lai chưa đăng nhập vào hệ thống trước đó.
+
+== Giai đoạn 1: Khởi tạo & Nhập thông tin ==
+
+User -> UI : Truy cập trang đăng nhập
+activate UI
+UI --> User : Hiển thị biểu mẫu đăng nhập
+
+User -> UI : Nhập Email/Username, Mật khẩu và nhấn "Đăng nhập"
+UI -> AuthSys : Gửi yêu cầu đăng nhập
+activate AuthSys
+
+== Giai đoạn 2: Kiểm tra điều kiện & Xác thực tài khoản ==
+
+AuthSys -> AuthSys : Kiểm tra giới hạn tần suất [BR-02a, BR-02b]\nvà tính đầy đủ của dữ liệu đầu vào
+note right of AuthSys
+    **BR-02a:** Tối đa 10 lần / 10 phút theo IP.
+    **BR-02b:** Tối đa 5 lần / 10 phút theo Email / Username.
+end note
+
+alt Quá nhiều yêu cầu trong thời gian ngắn
+    AuthSys --> UI : Từ chối do vượt giới hạn yêu cầu
+    UI --> User : Hiển thị "Quá nhiều yêu cầu, vui lòng thử lại sau."
+
+else Một hoặc nhiều trường thông tin để trống
+    AuthSys --> UI : Báo thiếu thông tin bắt buộc
+    UI --> User : Hiển thị "[Tên trường thông tin] là bắt buộc."
+
+else Dữ liệu đầu vào hợp lệ
+    AuthSys -> AccountDB : Kiểm tra thông tin đăng nhập & trạng thái tài khoản
+    activate AccountDB
+    AccountDB --> AuthSys : Trả về kết quả đối chiếu tài khoản
+    deactivate AccountDB
+
+    alt Email/Username hoặc mật khẩu không đúng
+        AuthSys --> UI : Báo thông tin đăng nhập không chính xác
+        UI --> User : Hiển thị "Email/Username hoặc mật khẩu không chính xác."
+
+    else Tài khoản tồn tại nhưng đang bị vô hiệu hóa
+        AuthSys --> UI : Báo tài khoản bị vô hiệu hóa
+        UI --> User : Hiển thị "Tài khoản hiện đang bị vô hiệu hóa."
+
+    else Tài khoản chưa xác thực
+        AuthSys ->> NotifSys : Tạo mã OTP 6 chữ số và gửi đến email tài khoản
+        activate NotifSys
+        deactivate NotifSys
+        AuthSys --> UI : Yêu cầu xác thực tài khoản
+        UI --> User : Chuyển hướng đến trang "Xác thực tài khoản"
+
+    else Tài khoản hợp lệ & Đang hoạt động
+        AuthSys --> UI : Xác thực thành công kèm thông tin vai trò
+        UI --> User : Chuyển hướng đến trang chức năng theo vai trò\n(Trang quản trị nếu là Quản trị viên, hoặc trang trước đó / Trang chủ)
+    end
+end
+
+deactivate AuthSys
+deactivate UI
+@enduml
