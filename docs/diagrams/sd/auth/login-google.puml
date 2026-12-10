@@ -1,4 +1,4 @@
-@startuml
+@startuml login-google
 title Sơ đồ tuần tự - Chức năng Đăng nhập (Tài khoản Google)
 skinparam style strictuml
 skinparam sequenceMessageAlign center
@@ -18,65 +18,58 @@ end box
 
 participant "Dịch vụ Google" as Google
 
-' Assumption: Khách vãng lai đang ở Trang Đăng nhập và chưa đăng nhập vào hệ thống.
-
-== Giai đoạn 1: Xác thực với Google ==
+' Assumption: Khách vãng lai đang ở Trang Đăng nhập và chưa đăng nhập.
 
 User -> UI : Chọn đăng nhập bằng Google
 activate UI
-UI -> Google : Yêu cầu mở cửa sổ xác thực Google
-activate Google
+UI -> Google : Yêu cầu mở xác thực Google
 
-alt Không thể tải dịch vụ đăng nhập Google
-    Google --> UI : Lỗi không thể tải dịch vụ
+alt Không thể tải dịch vụ Google
+    activate Google
+    Google --> UI : Báo lỗi kết nối dịch vụ
     deactivate Google
-    UI --> User : Hiển thị "Không thể tải đăng nhập Google. Vui lòng thử lại."
+    UI --> User : Hiển thị lỗi: không tải được Google
 
-else Mở cửa sổ xác thực thành công
-    Google --> User : Hiển thị màn hình đăng nhập & yêu cầu cấp quyền
-    User -> Google : Đăng nhập tài khoản Google & xác nhận cấp quyền
-    Google --> UI : Trả về kết quả xác thực từ Google
+else Tải dịch vụ thành công
+    Google --> User : Hiển thị màn hình đăng nhập Google
+    User -> Google : Đăng nhập và cấp quyền truy cập
+    activate Google
+    Google --> UI : Trả về kết quả xác thực
     deactivate Google
 
-    alt Không nhận được thông tin xác thực từ Google
-        UI --> User : Hiển thị "Không nhận được thông tin đăng nhập từ Google."
+    UI -> AuthSys : Gửi thông tin xác thực Google
+    activate AuthSys
+    AuthSys -> AuthSys : Kiểm tra tính hợp lệ thông tin Google
 
-    else Nhận được thông tin xác thực
-        UI -> AuthSys : Gửi thông tin xác thực Google (Mã định danh & Email)
-        activate AuthSys
-        AuthSys -> AuthSys : Kiểm tra tính hợp lệ, hạn sử dụng\nvà trạng thái xác thực email Google
+    alt Thiếu thông tin hoặc xác thực không hợp lệ
+        AuthSys --> UI : Từ chối thông tin xác thực
+        UI --> User : Hiển thị lỗi: xác thực Google thất bại
 
-        alt Thông tin không hợp lệ, hết hạn hoặc email chưa được Google xác thực
-            AuthSys --> UI : Báo thông tin xác thực Google không hợp lệ
-            UI --> User : Hiển thị "Thông tin xác thực Google không hợp lệ hoặc đã hết hạn."
+    else Thông tin Google hợp lệ
+        AuthSys -> AccountDB : Đối chiếu và cập nhật tài khoản
+        activate AccountDB
+        note right of AccountDB
+            **Quy tắc đối chiếu tài khoản:**
+            - Đã liên kết Google ID: Dùng tài khoản hiện có.
+            - Email mới: Tạo tài khoản đã xác thực,
+              username ngẫu nhiên & liên kết Google ID.
+            - Email đã xác thực: Liên kết Google ID.
+            - Email chưa xác thực: Xóa mật khẩu cũ,
+              liên kết Google ID & đánh dấu đã xác thực.
+        end note
+        AccountDB --> AuthSys : Trả về tài khoản và trạng thái
+        deactivate AccountDB
 
-        else Thông tin Google hợp lệ
-            == Giai đoạn 2: Đối chiếu tài khoản & Hoàn tất đăng nhập ==
-            AuthSys -> AccountDB : Đối chiếu mã định danh Google & Email
-            activate AccountDB
-            note right of AccountDB
-                **Quy tắc xử lý tài khoản:**
-                - Đã liên kết Google ID: Dùng tài khoản hiện có.
-                - Email chưa tồn tại: Tạo tài khoản mới (đã xác thực,
-                  username ngẫu nhiên, chưa có mật khẩu) & liên kết.
-                - Email đã tồn tại & đã xác thực: Liên kết Google ID.
-                - Email đã tồn tại & chưa xác thực: Xóa mật khẩu cũ,
-                  liên kết Google ID & chuyển sang đã xác thực.
-            end note
-            AccountDB --> AuthSys : Trả về tài khoản & trạng thái hoạt động
-            deactivate AccountDB
+        alt Tài khoản bị vô hiệu hóa
+            AuthSys --> UI : Báo tài khoản bị vô hiệu hóa
+            UI --> User : Hiển thị lỗi: tài khoản bị khóa
 
-            alt Tài khoản tương ứng đang bị vô hiệu hóa
-                AuthSys --> UI : Báo tài khoản bị vô hiệu hóa
-                UI --> User : Hiển thị "Tài khoản hiện đang bị vô hiệu hóa."
-
-            else Tài khoản đang hoạt động
-                AuthSys --> UI : Xác thực thành công kèm thông tin vai trò
-                UI --> User : Chuyển hướng đến trang chức năng theo vai trò\n(Trang quản trị nếu là Quản trị viên, hoặc trang trước đó / Trang chủ)
-            end
+        else Tài khoản đang hoạt động
+            AuthSys --> UI : Xác thực thành công kèm vai trò
+            UI --> User : Chuyển hướng theo vai trò
         end
-        deactivate AuthSys
     end
+    deactivate AuthSys
 end
 
 deactivate UI
