@@ -125,13 +125,23 @@ describe('TopicDetailPage component', () => {
         expect(screen.getByText('perseverance')).toBeInTheDocument();
       });
 
-      // Move perseverance down
+      // Enter reorder mode, move perseverance down, then save
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Sắp xếp thứ tự' : 'Reorder' })
+      );
+
       const moveDownBtn = screen.getByRole('button', {
         name: /Di chuyển xuống perseverance|Move Down perseverance/i,
       });
       await user.click(moveDownBtn);
+      expect(adminContentApi.reorderTopicCards).not.toHaveBeenCalled();
+
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      );
 
       await waitFor(() => {
+        expect(adminContentApi.reorderTopicCards).toHaveBeenCalledTimes(1);
         expect(adminContentApi.reorderTopicCards).toHaveBeenCalledWith('5', [102, 101]);
       });
     });
@@ -318,12 +328,35 @@ describe('TopicDetailPage component', () => {
         expect(screen.getByText('resilience')).toBeInTheDocument();
       });
 
-      const moveUpBtn = screen.getByRole('button', {
-        name: /Di chuyển lên resilience|Move Up resilience/i,
-      });
-      await user.click(moveUpBtn);
+      // Enter reorder mode, move resilience up, down, up again, then save once
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Sắp xếp thứ tự' : 'Reorder' })
+      );
+
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển lên resilience|Move Up resilience/i,
+        })
+      );
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển xuống resilience|Move Down resilience/i,
+        })
+      );
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển lên resilience|Move Up resilience/i,
+        })
+      );
+
+      expect(adminContentApi.reorderTopicCards).not.toHaveBeenCalled();
+
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      );
 
       await waitFor(() => {
+        expect(adminContentApi.reorderTopicCards).toHaveBeenCalledTimes(1);
         expect(adminContentApi.reorderTopicCards).toHaveBeenCalledWith('5', [102, 101]);
       });
     });
@@ -435,10 +468,10 @@ describe('TopicDetailPage component', () => {
       })).not.toBeInTheDocument();
     });
 
-    it('shows error toast and reverts when reordering cards fails', async () => {
-      adminContentApi.fetchAdminDeckDetail.mockResolvedValue(systemDeck);
-      adminContentApi.fetchDeckTopics.mockResolvedValue(sampleTopics);
-      adminContentApi.fetchTopicCards.mockResolvedValue(sampleCards);
+    it('shows error toast and stays in reorder mode when saving card order fails', async () => {
+      adminContentApi.fetchAdminDeckDetail.mockResolvedValueOnce(systemDeck);
+      adminContentApi.fetchDeckTopics.mockResolvedValueOnce(sampleTopics);
+      adminContentApi.fetchTopicCards.mockResolvedValueOnce(sampleCards);
       adminContentApi.reorderTopicCards.mockRejectedValueOnce(new Error('Reorder failed'));
 
       const user = userEvent.setup();
@@ -448,17 +481,34 @@ describe('TopicDetailPage component', () => {
         expect(screen.getByText('perseverance')).toBeInTheDocument();
       });
 
-      const moveDownBtn = screen.getByRole('button', {
-        name: /Di chuyển xuống perseverance|Move Down perseverance/i,
-      });
-      await user.click(moveDownBtn);
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Sắp xếp thứ tự' : 'Reorder' })
+      );
+
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển xuống perseverance|Move Down perseverance/i,
+        })
+      );
+
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      );
 
       await waitFor(() => {
         expect(screen.getByRole('alert')).toHaveTextContent('Reorder failed');
       });
 
-      // Reloads data to revert order
-      expect(adminContentApi.fetchTopicCards).toHaveBeenCalledTimes(2);
+      // Stays in reorder mode so user can retry or cancel
+      expect(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      ).toBeInTheDocument();
+
+      // Cancel restores original order without extra API call
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Hủy bỏ' : 'Cancel' })
+      );
+      expect(adminContentApi.fetchTopicCards).toHaveBeenCalledTimes(1);
     });
 
     it('creates a system card with explanationEn', async () => {

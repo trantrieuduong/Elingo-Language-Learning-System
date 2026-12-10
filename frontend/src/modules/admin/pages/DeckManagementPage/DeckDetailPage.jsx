@@ -80,6 +80,11 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
     error: null,
   });
 
+  // Reorder mode
+  const [isReordering, setIsReordering] = useState(false);
+  const [originalTopics, setOriginalTopics] = useState([]);
+  const [savingOrder, setSavingOrder] = useState(false);
+
   // Toast feedback
   const [toast, setToast] = useState({ message: null, variant: 'error' });
 
@@ -254,28 +259,59 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
     }
   };
 
-  // Reorder Topics (Move Up / Down)
-  const handleMoveTopic = async (index, direction) => {
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= topics.length) return;
+  // Reorder Topics (Reorder Mode + Move Up / Down)
+  const handleStartReorder = () => {
+    setOriginalTopics(topics);
+    setIsReordering(true);
+  };
 
-    const newTopics = [...topics];
-    const temp = newTopics[index];
-    newTopics[index] = newTopics[targetIndex];
-    newTopics[targetIndex] = temp;
+  const handleCancelReorder = () => {
+    setTopics(originalTopics);
+    setOriginalTopics([]);
+    setIsReordering(false);
+  };
 
-    setTopics(newTopics);
+  const handleMoveTopic = (index, direction) => {
+    setTopics((prev) => {
+      const targetIndex = direction === 'up' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[targetIndex];
+      next[targetIndex] = temp;
+      return next;
+    });
+  };
+
+  const handleSaveReorder = async () => {
+    const newIds = topics.map((tp) => tp.id);
+    const oldIds = originalTopics.map((tp) => tp.id);
+    const hasChanged =
+      newIds.length !== oldIds.length || newIds.some((id, idx) => id !== oldIds[idx]);
+
+    if (!hasChanged) {
+      setIsReordering(false);
+      setOriginalTopics([]);
+      return;
+    }
 
     try {
-      const orderedIds = newTopics.map((t) => t.id);
-      await reorderDeckTopics(deckId, orderedIds);
+      setSavingOrder(true);
+      await reorderDeckTopics(deckId, newIds);
+      setIsReordering(false);
+      setOriginalTopics([]);
+      setToast({
+        message: t('content.topics.reorderSuccess'),
+        variant: 'success',
+      });
     } catch (err) {
       setToast({
-        message: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        message: err?.response?.data?.message || err?.message || t('content.topics.reorderError'),
         variant: 'error',
       });
-      // Revert on failure
-      void loadData();
+    } finally {
+      setSavingOrder(false);
     }
   };
 
@@ -340,52 +376,57 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
 
             {/* Chỉ hiện các nút quản lý nếu deck là SYSTEM */}
             {!isUserDeck && (
-              <>
-                <button
-                  type="button"
-                  className={styles.actionBtn}
-                  disabled={index === 0}
-                  onClick={() => handleMoveTopic(index, 'up')}
-                  title={t('content.topics.moveUp')}
-                  aria-label={`${t('content.topics.moveUp')} ${record.name}`}
-                >
-                  <ArrowUpIcon size={14} />
-                </button>
-                <button
-                  type="button"
-                  className={styles.actionBtn}
-                  disabled={index === topics.length - 1}
-                  onClick={() => handleMoveTopic(index, 'down')}
-                  title={t('content.topics.moveDown')}
-                  aria-label={`${t('content.topics.moveDown')} ${record.name}`}
-                >
-                  <ArrowDownIcon size={14} />
-                </button>
-                <button
-                  type="button"
-                  className={styles.actionBtn}
-                  onClick={() => handleOpenEditTopic(record)}
-                  title={t('content.topics.editTopic')}
-                  aria-label={`${t('content.topics.editTopic')} ${record.name}`}
-                >
-                  <EditIcon size={14} />
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.actionBtn} ${styles.deleteActionBtn}`}
-                  onClick={() => handleOpenDeleteTopic(record)}
-                  title={t('content.topics.deleteTopic')}
-                  aria-label={`${t('content.topics.deleteTopic')} ${record.name}`}
-                >
-                  <TrashIcon size={14} />
-                </button>
-              </>
+              isReordering ? (
+                <>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    disabled={savingOrder || index === 0}
+                    onClick={() => handleMoveTopic(index, 'up')}
+                    title={t('content.topics.moveUp')}
+                    aria-label={`${t('content.topics.moveUp')} ${record.name}`}
+                  >
+                    <ArrowUpIcon size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    disabled={savingOrder || index === topics.length - 1}
+                    onClick={() => handleMoveTopic(index, 'down')}
+                    title={t('content.topics.moveDown')}
+                    aria-label={`${t('content.topics.moveDown')} ${record.name}`}
+                  >
+                    <ArrowDownIcon size={14} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    onClick={() => handleOpenEditTopic(record)}
+                    title={t('content.topics.editTopic')}
+                    aria-label={`${t('content.topics.editTopic')} ${record.name}`}
+                  >
+                    <EditIcon size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.actionBtn} ${styles.deleteActionBtn}`}
+                    onClick={() => handleOpenDeleteTopic(record)}
+                    title={t('content.topics.deleteTopic')}
+                    aria-label={`${t('content.topics.deleteTopic')} ${record.name}`}
+                  >
+                    <TrashIcon size={14} />
+                  </button>
+                </>
+              )
             )}
           </div>
         ),
       },
     ],
-    [t, deckId, onNavigate, isUserDeck, topics.length]
+    [t, deckId, onNavigate, isUserDeck, topics.length, isReordering, savingOrder]
   );
 
   if (error && !deck) {
@@ -533,14 +574,48 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>{t('content.topics.title')}</h2>
         {!isUserDeck && (
-          <button
-            type="button"
-            className={styles.primaryBtn}
-            onClick={handleOpenCreateTopic}
-          >
-            <PlusIcon size={16} />
-            {t('content.topics.createTopicBtn')}
-          </button>
+          <div className={styles.headerActions}>
+            {isReordering ? (
+              <>
+                <button
+                  type="button"
+                  className={styles.cancelBtn}
+                  onClick={handleCancelReorder}
+                  disabled={savingOrder}
+                >
+                  {t('content.decks.cancelBtn')}
+                </button>
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={handleSaveReorder}
+                  disabled={savingOrder}
+                >
+                  {t('content.topics.saveOrderBtn')}
+                </button>
+              </>
+            ) : (
+              <>
+                {topics.length >= 2 && (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={handleStartReorder}
+                  >
+                    {t('content.topics.reorderBtn')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={handleOpenCreateTopic}
+                >
+                  <PlusIcon size={16} />
+                  {t('content.topics.createTopicBtn')}
+                </button>
+              </>
+            )}
+          </div>
         )}
       </div>
 

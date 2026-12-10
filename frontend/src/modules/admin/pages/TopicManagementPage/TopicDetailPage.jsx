@@ -80,6 +80,11 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
   // Toast feedback
   const [toast, setToast] = useState({ message: null, variant: 'error' });
 
+  // Reorder mode
+  const [isReordering, setIsReordering] = useState(false);
+  const [originalCards, setOriginalCards] = useState([]);
+  const [savingOrder, setSavingOrder] = useState(false);
+
   // Upload state & refs for card image & audio (UK and US)
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingAudioUk, setUploadingAudioUk] = useState(false);
@@ -382,28 +387,59 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
     }
   };
 
-  // Reorder Cards
-  const handleMoveCard = async (index, direction) => {
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= cards.length) return;
+  // Reorder Cards (Reorder Mode + Move Up / Down)
+  const handleStartReorder = () => {
+    setOriginalCards(cards);
+    setIsReordering(true);
+  };
 
-    const newCards = [...cards];
-    const temp = newCards[index];
-    newCards[index] = newCards[targetIndex];
-    newCards[targetIndex] = temp;
+  const handleCancelReorder = () => {
+    setCards(originalCards);
+    setOriginalCards([]);
+    setIsReordering(false);
+  };
 
-    setCards(newCards);
+  const handleMoveCard = (index, direction) => {
+    setCards((prev) => {
+      const targetIndex = direction === 'up' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[targetIndex];
+      next[targetIndex] = temp;
+      return next;
+    });
+  };
+
+  const handleSaveReorder = async () => {
+    const newIds = cards.map((c) => c.id);
+    const oldIds = originalCards.map((c) => c.id);
+    const hasChanged =
+      newIds.length !== oldIds.length || newIds.some((id, idx) => id !== oldIds[idx]);
+
+    if (!hasChanged) {
+      setIsReordering(false);
+      setOriginalCards([]);
+      return;
+    }
 
     try {
-      const orderedIds = newCards.map((c) => c.id);
-      await reorderTopicCards(topicId, orderedIds);
+      setSavingOrder(true);
+      await reorderTopicCards(topicId, newIds);
+      setIsReordering(false);
+      setOriginalCards([]);
+      setToast({
+        message: t('content.cards.reorderCardsSuccess'),
+        variant: 'success',
+      });
     } catch (err) {
       setToast({
         message: err?.response?.data?.message || err?.message || t('content.cards.reorderCardsError'),
         variant: 'error',
       });
-      // Revert on error
-      void loadData();
+    } finally {
+      setSavingOrder(false);
     }
   };
 
@@ -523,50 +559,57 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
 
           return (
             <div className={styles.actionsCell}>
-              <button
-                type="button"
-                className={styles.actionBtn}
-                disabled={index === 0}
-                onClick={() => handleMoveCard(index, 'up')}
-                title={t('content.topics.moveUp')}
-                aria-label={`${t('content.topics.moveUp')} ${record.term}`}
-              >
-                <ArrowUpIcon size={14} />
-              </button>
-              <button
-                type="button"
-                className={styles.actionBtn}
-                disabled={index === cards.length - 1}
-                onClick={() => handleMoveCard(index, 'down')}
-                title={t('content.topics.moveDown')}
-                aria-label={`${t('content.topics.moveDown')} ${record.term}`}
-              >
-                <ArrowDownIcon size={14} />
-              </button>
-              <button
-                type="button"
-                className={styles.actionBtn}
-                onClick={() => handleOpenEditCard(record)}
-                title={t('content.cards.editCardBtn')}
-                aria-label={`${t('content.cards.editCardBtn')} ${record.term}`}
-              >
-                <EditIcon size={14} />
-              </button>
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.deleteActionBtn}`}
-                onClick={() => handleOpenDeleteCard(record)}
-                title={t('content.cards.deleteCardConfirm')}
-                aria-label={`${t('content.cards.deleteCardConfirm')} ${record.term}`}
-              >
-                <TrashIcon size={14} />
-              </button>
+              {isReordering ? (
+                <>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    disabled={savingOrder || index === 0}
+                    onClick={() => handleMoveCard(index, 'up')}
+                    title={t('content.topics.moveUp')}
+                    aria-label={`${t('content.topics.moveUp')} ${record.term}`}
+                  >
+                    <ArrowUpIcon size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    disabled={savingOrder || index === cards.length - 1}
+                    onClick={() => handleMoveCard(index, 'down')}
+                    title={t('content.topics.moveDown')}
+                    aria-label={`${t('content.topics.moveDown')} ${record.term}`}
+                  >
+                    <ArrowDownIcon size={14} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    onClick={() => handleOpenEditCard(record)}
+                    title={t('content.cards.editCardBtn')}
+                    aria-label={`${t('content.cards.editCardBtn')} ${record.term}`}
+                  >
+                    <EditIcon size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.actionBtn} ${styles.deleteActionBtn}`}
+                    onClick={() => handleOpenDeleteCard(record)}
+                    title={t('content.cards.deleteCardConfirm')}
+                    aria-label={`${t('content.cards.deleteCardConfirm')} ${record.term}`}
+                  >
+                    <TrashIcon size={14} />
+                  </button>
+                </>
+              )}
             </div>
           );
         },
       },
     ],
-    [t, isUserDeck, cards.length]
+    [t, isUserDeck, cards.length, isReordering, savingOrder]
   );
 
   if (error && !deck) {
@@ -597,14 +640,48 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
           </div>
         </div>
         {!isUserDeck && (
-          <button
-            type="button"
-            className={styles.primaryBtn}
-            onClick={handleOpenCreateCard}
-          >
-            <PlusIcon size={16} />
-            {t('content.cards.createCardBtn')}
-          </button>
+          <div className={styles.headerActions}>
+            {isReordering ? (
+              <>
+                <button
+                  type="button"
+                  className={styles.cancelBtn}
+                  onClick={handleCancelReorder}
+                  disabled={savingOrder}
+                >
+                  {t('content.decks.cancelBtn')}
+                </button>
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={handleSaveReorder}
+                  disabled={savingOrder}
+                >
+                  {t('content.cards.saveOrderBtn')}
+                </button>
+              </>
+            ) : (
+              <>
+                {cards.length >= 2 && (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={handleStartReorder}
+                  >
+                    {t('content.cards.reorderBtn')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={handleOpenCreateCard}
+                >
+                  <PlusIcon size={16} />
+                  {t('content.cards.createCardBtn')}
+                </button>
+              </>
+            )}
+          </div>
         )}
       </div>
 
