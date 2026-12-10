@@ -396,6 +396,7 @@
       "cardUpdateSuccess": "Card updated successfully",
       "cardDeleteSuccess": "Card deleted successfully",
       "reorderCardsSuccess": "Card display order updated successfully",
+      "reorderCardsError": "Failed to update card display order. Please try again.",
       "playAudio": "Listen"
     },
     "lessons": {

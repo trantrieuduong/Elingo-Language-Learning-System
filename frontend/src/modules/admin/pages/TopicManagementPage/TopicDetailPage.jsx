@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import {
   BookOpenIcon,
@@ -75,6 +76,9 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
     submitting: false,
     error: null,
   });
+
+  // Toast feedback
+  const [toast, setToast] = useState({ message: null, variant: 'error' });
 
   // Upload state & refs for card image & audio (UK and US)
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -394,6 +398,10 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
       const orderedIds = newCards.map((c) => c.id);
       await reorderTopicCards(topicId, orderedIds);
     } catch (err) {
+      setToast({
+        message: err?.response?.data?.message || err?.message || t('content.cards.reorderCardsError'),
+        variant: 'error',
+      });
       // Revert on error
       void loadData();
     }
@@ -912,16 +920,15 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label htmlFor="cardExEnInput" className={styles.formLabel}>
-                    {t('content.cards.examplesEn')}
+                  <label htmlFor="cardExpEnInput" className={styles.formLabel}>
+                    {t('content.cards.explanationEn')}
                   </label>
-                  <input
-                    id="cardExEnInput"
-                    type="text"
-                    className={styles.formInput}
-                    value={cardModal.examplesEn}
+                  <textarea
+                    id="cardExpEnInput"
+                    className={styles.formTextarea}
+                    value={cardModal.explanationEn}
                     onChange={(e) =>
-                      setCardModal((prev) => ({ ...prev, examplesEn: e.target.value }))
+                      setCardModal((prev) => ({ ...prev, explanationEn: e.target.value }))
                     }
                   />
                 </div>
@@ -937,6 +944,21 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
                     value={cardModal.examplesVi}
                     onChange={(e) =>
                       setCardModal((prev) => ({ ...prev, examplesVi: e.target.value }))
+                    }
+                  />
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label htmlFor="cardExEnInput" className={styles.formLabel}>
+                    {t('content.cards.examplesEn')}
+                  </label>
+                  <input
+                    id="cardExEnInput"
+                    type="text"
+                    className={styles.formInput}
+                    value={cardModal.examplesEn}
+                    onChange={(e) =>
+                      setCardModal((prev) => ({ ...prev, examplesEn: e.target.value }))
                     }
                   />
                 </div>
@@ -1045,6 +1067,12 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
           </div>
         </div>
       )}
+
+      <AdminToast
+        message={toast.message}
+        variant={toast.variant}
+        onClose={() => setToast((prev) => ({ ...prev, message: null }))}
+      />
     </div>
   );
 }

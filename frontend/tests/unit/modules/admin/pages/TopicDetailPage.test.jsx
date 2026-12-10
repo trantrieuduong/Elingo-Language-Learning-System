@@ -434,5 +434,88 @@ describe('TopicDetailPage component', () => {
         name: lng === 'vi' ? 'Xác nhận xóa vĩnh viễn' : 'Confirm Permanent Deletion',
       })).not.toBeInTheDocument();
     });
+
+    it('shows error toast and reverts when reordering cards fails', async () => {
+      adminContentApi.fetchAdminDeckDetail.mockResolvedValue(systemDeck);
+      adminContentApi.fetchDeckTopics.mockResolvedValue(sampleTopics);
+      adminContentApi.fetchTopicCards.mockResolvedValue(sampleCards);
+      adminContentApi.reorderTopicCards.mockRejectedValueOnce(new Error('Reorder failed'));
+
+      const user = userEvent.setup();
+      render(<TopicDetailPage deckId="1" topicId="5" onNavigate={mockNavigate} />);
+
+      await waitFor(() => {
+        expect(screen.getByText('perseverance')).toBeInTheDocument();
+      });
+
+      const moveDownBtn = screen.getByRole('button', {
+        name: /Di chuyển xuống perseverance|Move Down perseverance/i,
+      });
+      await user.click(moveDownBtn);
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent('Reorder failed');
+      });
+
+      // Reloads data to revert order
+      expect(adminContentApi.fetchTopicCards).toHaveBeenCalledTimes(2);
+    });
+
+    it('creates a system card with explanationEn', async () => {
+      adminContentApi.fetchAdminDeckDetail.mockResolvedValueOnce(systemDeck);
+      adminContentApi.fetchDeckTopics.mockResolvedValueOnce(sampleTopics);
+      adminContentApi.fetchTopicCards.mockResolvedValueOnce(sampleCards);
+      adminContentApi.createSystemCard.mockResolvedValueOnce({
+        id: 104,
+        term: 'grit',
+        pos: 'noun',
+        translation: 'lòng quả cảm',
+        explanationEn: 'Courage and resolve',
+        phonetics: [],
+      });
+
+      const user = userEvent.setup();
+      render(<TopicDetailPage deckId="1" topicId="5" onNavigate={mockNavigate} />);
+
+      await waitFor(() => {
+        expect(screen.getByText('perseverance')).toBeInTheDocument();
+      });
+
+      await user.click(
+        screen.getByRole('button', {
+          name: lng === 'vi' ? 'Thêm thẻ từ vựng' : 'Add New Card',
+        })
+      );
+
+      await user.type(
+        screen.getByLabelText(new RegExp(lng === 'vi' ? 'Thuật ngữ' : 'Term', 'i')),
+        'grit'
+      );
+      await user.type(
+        screen.getByLabelText(new RegExp(lng === 'vi' ? 'Nghĩa tiếng Việt' : 'Translation', 'i')),
+        'lòng quả cảm'
+      );
+      await user.type(
+        screen.getByLabelText(new RegExp(lng === 'vi' ? 'Giải thích tiếng Anh' : 'English Explanation', 'i')),
+        'Courage and resolve'
+      );
+
+      await user.click(
+        screen.getByRole('button', {
+          name: lng === 'vi' ? 'Tạo mới' : 'Create',
+        })
+      );
+
+      await waitFor(() => {
+        expect(adminContentApi.createSystemCard).toHaveBeenCalledWith(
+          expect.objectContaining({
+            topicId: 5,
+            term: 'grit',
+            translation: 'lòng quả cảm',
+            explanationEn: 'Courage and resolve',
+          })
+        );
+      });
+    });
   });
 });
