@@ -1,0 +1,56 @@
+@startuml lock-user
+title Sơ đồ tuần tự - Khóa tài khoản người dùng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Người dùng" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang xem danh sách hoặc chi tiết người dùng đang hoạt động.
+
+Admin -> UI : Chọn "Khóa tài khoản"
+activate UI
+UI --> Admin : Mở hộp thoại khóa
+
+Admin -> UI : Nhập lý do khóa và nhấn xác nhận
+
+alt Lý do không hợp lệ (Trống / Quá 500 kí tự)
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lý do hợp lệ
+    UI -> AdminSys : Gửi yêu cầu khóa tài khoản kèm lý do
+    activate AdminSys
+    AdminSys -> AccountDB : Kiểm tra thông tin tài khoản mục tiêu
+    activate AccountDB
+    AccountDB --> AdminSys : Trả về trạng thái và vai trò tài khoản
+    deactivate AccountDB
+
+    alt Vi phạm quy tắc khóa (chính mình / Admin khác / đã bị khóa)
+        AdminSys --> UI : Từ chối yêu cầu khóa tài khoản
+        UI --> Admin : Hiển thị lỗi quy tắc khóa trong hộp thoại
+    else Lỗi kết nối hoặc lỗi hệ thống
+        AdminSys --> UI : Báo lỗi hệ thống khi khóa tài khoản
+        UI --> Admin : Hiển thị lỗi và cho phép thử lại
+    else Hợp lệ để khóa
+        AdminSys -> AccountDB : Cập nhật trạng thái khóa và lưu lý do
+        activate AccountDB
+        AccountDB --> AdminSys : Xác nhận đã cập nhật trạng thái
+        deactivate AccountDB
+        AdminSys -> AdminSys : Vô hiệu hóa phiên và ghi nhật ký quản trị
+        AdminSys --> UI : Thông báo khóa tài khoản thành công
+        UI --> Admin : Đóng hộp thoại, cập nhật bảng và báo thành công
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,51 @@
+@startuml unlock-user
+title Sơ đồ tuần tự - Mở khóa tài khoản người dùng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Người dùng" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang xem danh sách hoặc chi tiết người dùng đang bị khóa.
+
+Admin -> UI : Chọn "Mở khóa tài khoản"
+activate UI
+UI --> Admin : Mở hộp thoại xác nhận mở khóa tài khoản
+
+Admin -> UI : Nhấn nút xác nhận mở khóa
+UI -> AdminSys : Gửi yêu cầu mở khóa tài khoản
+activate AdminSys
+AdminSys -> AccountDB : Kiểm tra thông tin tài khoản mục tiêu
+activate AccountDB
+AccountDB --> AdminSys : Trả về trạng thái và vai trò tài khoản
+deactivate AccountDB
+
+alt Vi phạm quy tắc mở khóa (chính mình / Admin khác / đang hoạt động)
+    AdminSys --> UI : Từ chối yêu cầu mở khóa tài khoản
+    UI --> Admin : Hiển thị lỗi quy tắc mở khóa trong hộp thoại
+else Lỗi kết nối hoặc lỗi hệ thống
+    AdminSys --> UI : Báo lỗi hệ thống khi mở khóa
+    UI --> Admin : Hiển thị lỗi và cho phép thử lại
+else Hợp lệ để mở khóa
+    AdminSys -> AccountDB : Chuyển trạng thái hoạt động và xóa lý do khóa
+    activate AccountDB
+    AccountDB --> AdminSys : Xác nhận đã cập nhật trạng thái
+    deactivate AccountDB
+    AdminSys -> AdminSys : Ghi nhận nhật ký hoạt động quản trị
+    AdminSys --> UI : Thông báo mở khóa tài khoản thành công
+    UI --> Admin : Đóng hộp thoại, cập nhật bảng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml
