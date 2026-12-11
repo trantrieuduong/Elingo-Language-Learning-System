@@ -1,0 +1,69 @@
+@startuml create-room
+title Sơ đồ tuần tự - Chức năng Tạo phòng speaking
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Phòng luyện nói" as UI
+    control "Hệ thống Speaking" as SpeakSys
+    entity "Phòng Luyện nói" as RoomDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Kiểm tra điều kiện mở hộp thoại ==
+
+User -> UI : Truy cập trang và nhấn Tạo phòng
+activate UI
+UI -> SpeakSys : Kiểm tra kết nối và trạng thái phòng hiện tại
+activate SpeakSys
+
+alt Chưa kết nối máy chủ
+    SpeakSys --> UI : Báo mất kết nối máy chủ
+    UI --> User : Thông báo mất kết nối và khóa nút Tạo phòng
+
+else Đang ở trong phòng speaking khác
+    SpeakSys --> UI : Trả về thông tin phòng đang tham gia
+    UI --> User : Hiển thị biểu ngữ Quay lại phòng và khóa Tạo phòng
+
+else Đủ điều kiện tạo phòng
+    SpeakSys --> UI : Xác nhận đủ điều kiện tạo phòng
+    deactivate SpeakSys
+    UI --> User : Mở hộp thoại Tạo phòng
+
+    == Giai đoạn 2: Thiết lập và khởi tạo phòng ==
+
+    alt Hủy tạo phòng
+        User -> UI : Nhấn Hủy hoặc đóng hộp thoại
+        UI --> User : Đóng hộp thoại và giữ nguyên trang
+
+    else Xác nhận tạo phòng
+        User -> UI : Nhập chủ đề, chọn sức chứa, chế độ và nhấn Tạo phòng
+        UI -> SpeakSys : Gửi yêu cầu tạo phòng mới
+        activate SpeakSys
+
+        alt Mất kết nối máy chủ khi gửi yêu cầu
+            SpeakSys --> UI : Báo lỗi mất kết nối máy chủ
+            UI --> User : Hiển thị lỗi ngay trong hộp thoại
+
+        else Kết nối ổn định
+            SpeakSys -> RoomDB : Sinh mã 6 ký tự và lưu phòng mới (vai trò Host)
+            activate RoomDB
+            RoomDB --> SpeakSys : Trả về thông tin phòng vừa tạo
+            deactivate RoomDB
+            SpeakSys --> UI : Trả về thông tin phòng và mã 6 ký tự
+            UI --> User : Chuyển vào giao diện phòng chờ kèm mã phòng
+        end
+        deactivate SpeakSys
+    end
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,82 @@
+@startuml in-room-speaking
+title Sơ đồ tuần tự - Chức năng Luyện nói trong phòng speaking
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Giao diện Phòng Speaking" as UI
+    control "Hệ thống Phòng & Âm thanh" as RoomSys
+    entity "Phiên & Lịch sử" as SessionDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và tạo hoặc tham gia phòng speaking thành công.
+
+== Giai đoạn 1: Kiểm tra micro và kết nối phòng ==
+
+User -> UI : Vào giao diện phòng speaking
+activate UI
+UI -> RoomSys : Kiểm tra phòng, quyền micro và thiết lập kết nối
+activate RoomSys
+
+alt Chưa cấp quyền hoặc không tìm thấy micro
+    RoomSys --> UI : Báo lỗi quyền hoặc thiết bị micro
+    UI --> User : Hiển thị lỗi kèm nút Thử lại và Về lobby
+
+else Phòng không tồn tại, đã đóng, đầy hoặc bị chặn
+    RoomSys --> UI : Từ chối truy cập phòng
+    UI --> User : Hiển thị lỗi tương ứng kèm nút Về lobby
+
+else Kết nối micro và phòng thành công
+    RoomSys --> UI : Trả về thông tin phòng, thành viên và đồng hồ
+    deactivate RoomSys
+    UI --> User : Hiển thị giao diện phòng và thanh điều khiển
+
+    == Giai đoạn 2: Giao tiếp giọng nói và tương tác trong phòng ==
+
+    loop Trong thời gian ở phòng
+        User -> UI : Trao đổi giọng nói, bật/tắt mic hoặc gửi tin nhắn
+        UI -> RoomSys : Truyền phát âm thanh và đồng bộ trạng thái/tin nhắn
+        activate RoomSys
+        RoomSys --> UI : Cập nhật âm thanh, tin nhắn và danh sách thành viên
+        deactivate RoomSys
+        UI --> User : Phát âm thanh và hiển thị cập nhật phòng
+    end
+    note right of RoomSys
+        Mất kết nối <= 20s (thành viên) hoặc <= 5 phút (Host)
+        sẽ tự động khôi phục phiên; quá hạn sẽ ngắt phiên.
+    end note
+
+    == Giai đoạn 3: Rời phòng hoặc kết thúc phiên ==
+
+    alt Người dùng nhấn Rời phòng
+        User -> UI : Nhấn nút Rời phòng
+        UI -> RoomSys : Yêu cầu rời phòng
+        activate RoomSys
+        RoomSys -> SessionDB : Ngắt kết nối và lưu thời gian vào lịch sử
+        activate SessionDB
+        SessionDB --> RoomSys : Xác nhận đã lưu
+        deactivate SessionDB
+        RoomSys --> UI : Trả về tóm tắt buổi nói chuyện
+        UI --> User : Hiển thị tóm tắt kèm nút Về lobby / Xem lịch sử
+
+    else Phòng đóng, bị mời ra hoặc mất kết nối quá hạn
+        RoomSys -> SessionDB : Ngắt phiên và cập nhật lịch sử
+        activate RoomSys
+        activate SessionDB
+        SessionDB --> RoomSys : Xác nhận đã cập nhật
+        deactivate SessionDB
+        RoomSys --> UI : Thông báo ngắt phiên kèm lý do
+        UI --> User : Hiển thị màn hình thông báo kèm nút Về lobby
+    end
+    deactivate RoomSys
+end
+
+deactivate UI
+@enduml

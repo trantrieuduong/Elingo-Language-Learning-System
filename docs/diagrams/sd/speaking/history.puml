@@ -1,0 +1,74 @@
+@startuml history
+title Sơ đồ tuần tự - Chức năng Xem lịch sử luyện nói
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Lịch sử luyện nói" as UI
+    control "Hệ thống Lịch sử" as HistorySys
+    entity "Lịch sử Luyện nói" as HistoryDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Tải thống kê và danh sách lịch sử ==
+
+User -> UI : Truy cập trang Lịch sử luyện nói
+activate UI
+UI -> HistorySys : Yêu cầu tải thống kê và lịch sử (10 phòng/trang)
+activate HistorySys
+HistorySys -> HistoryDB : Truy vấn thống kê tổng quan và danh sách phòng
+activate HistoryDB
+HistoryDB --> HistorySys : Trả về dữ liệu thống kê và danh sách
+deactivate HistoryDB
+
+alt Lỗi kết nối hoặc không tải được lịch sử
+    HistorySys --> UI : Báo lỗi tải lịch sử
+    UI --> User : Hiển thị lỗi kèm nút Thử lại
+
+else Chưa tham gia phòng nào
+    HistorySys --> UI : Trả về danh sách trống
+    UI --> User : Hiển thị thông báo chưa có buổi nói nào
+
+else Tải dữ liệu thành công
+    HistorySys --> UI : Trả về thẻ thống kê và danh sách phòng
+    deactivate HistorySys
+    UI --> User : Hiển thị thống kê, bộ lọc và danh sách phòng
+
+    == Giai đoạn 2: Tìm kiếm, lọc và vào lại phòng ==
+
+    opt Tìm kiếm, lọc, xóa lọc hoặc chuyển trang
+        User -> UI : Nhập từ khóa, chọn sức chứa, xóa lọc hoặc chuyển trang
+        UI -> HistorySys : Yêu cầu tải lại danh sách theo điều kiện
+        activate HistorySys
+        HistorySys -> HistoryDB : Truy vấn danh sách lịch sử phù hợp
+        activate HistoryDB
+        HistoryDB --> HistorySys : Trả về kết quả truy vấn
+        deactivate HistoryDB
+
+        alt Lỗi tải lại danh sách
+            HistorySys --> UI : Báo lỗi tải lịch sử
+            UI --> User : Hiển thị lỗi kèm nút Thử lại
+
+        else Tải lại thành công
+            HistorySys --> UI : Trả về danh sách phòng mới
+            UI --> User : Hiển thị danh sách mới (hoặc báo không khớp bộ lọc)
+        end
+        deactivate HistorySys
+    end
+
+    opt Vào lại phòng còn khả dụng
+        User -> UI : Nhấn nút Vào lại hoặc Quay lại phòng
+        UI --> User : Chuyển sang luồng tham gia phòng speaking
+    end
+end
+
+deactivate UI
+@enduml

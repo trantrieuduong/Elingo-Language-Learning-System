@@ -1,0 +1,82 @@
+@startuml view-search-rooms
+title Sơ đồ tuần tự - Chức năng Xem và tìm phòng speaking
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Phòng luyện nói" as UI
+    control "Hệ thống Speaking" as SpeakSys
+    entity "Phòng Luyện nói" as RoomDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Kiểm tra trạng thái và tải danh sách phòng ==
+
+User -> UI : Truy cập trang Phòng luyện nói
+activate UI
+UI -> SpeakSys : Kết nối, kiểm tra trạng thái và tải danh sách
+activate SpeakSys
+
+alt Chưa kết nối được tới máy chủ
+    SpeakSys --> UI : Báo chưa kết nối máy chủ
+    UI --> User : Thông báo mất kết nối và khóa nút tạo/vào phòng
+
+else Lỗi kết nối hoặc không tải được danh sách
+    SpeakSys --> UI : Báo lỗi tải danh sách phòng
+    UI --> User : Hiển thị lỗi kèm nút Thử lại
+
+else Kết nối thành công
+    SpeakSys -> RoomDB : Kiểm tra phòng hiện tại và lấy phòng công khai (10/trang)
+    activate RoomDB
+    RoomDB --> SpeakSys : Trả về trạng thái và danh sách phòng
+    deactivate RoomDB
+    SpeakSys --> UI : Trả về trạng thái tham gia và danh sách phòng
+    deactivate SpeakSys
+
+    alt Đang tham gia một phòng khác
+        UI --> User : Hiển thị biểu ngữ kèm nút Quay lại phòng
+        opt Nhấn Quay lại phòng
+            User -> UI : Nhấn nút Quay lại phòng
+            UI --> User : Chuyển hướng về phòng đang tham gia
+        end
+
+    else Danh sách phòng công khai trống
+        UI --> User : Thông báo chưa có phòng nào kèm nút Tạo phòng
+
+    else Có danh sách phòng công khai
+        UI --> User : Hiển thị bộ lọc và danh sách phòng công khai
+
+        == Giai đoạn 2: Tìm kiếm, lọc và phân trang ==
+
+        opt Tìm kiếm, lọc, làm mới hoặc chuyển trang
+            User -> UI : Nhập từ khóa, chọn sức chứa, làm mới hoặc chuyển trang
+            UI -> SpeakSys : Yêu cầu tải lại danh sách theo điều kiện
+            activate SpeakSys
+            SpeakSys -> RoomDB : Truy vấn danh sách phòng phù hợp
+            activate RoomDB
+            RoomDB --> SpeakSys : Trả về kết quả truy vấn
+            deactivate RoomDB
+
+            alt Lỗi tải lại danh sách
+                SpeakSys --> UI : Báo lỗi tải danh sách phòng
+                UI --> User : Hiển thị lỗi kèm nút Thử lại
+
+            else Tải lại thành công
+                SpeakSys --> UI : Trả về danh sách phòng mới
+                UI --> User : Cập nhật danh sách (hoặc báo không khớp bộ lọc)
+            end
+            deactivate SpeakSys
+        end
+    end
+end
+
+deactivate UI
+@enduml
