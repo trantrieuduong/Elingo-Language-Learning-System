@@ -1,0 +1,53 @@
+@startuml create-tag
+title Sơ đồ tuần tự - Tạo thẻ chủ đề (Tag) mới
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Chủ đề (Tag)" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Chủ đề (Tag)" as TagDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý chủ đề (Tag).
+
+Admin -> UI : Chọn "Tạo chủ đề (Tag) mới"
+activate UI
+UI --> Admin : Mở hộp thoại tạo thẻ mới
+
+Admin -> UI : Nhập tên thẻ chủ đề và nhấn "Tạo mới"
+UI -> AdminSys : Gửi yêu cầu tạo thẻ chủ đề mới
+activate AdminSys
+
+AdminSys -> TagDB : Kiểm tra trùng tên thẻ (không phân biệt hoa/thường)
+activate TagDB
+note right of AdminSys : **BR-17:** Tên thẻ bắt buộc,\ntối đa 150 ký tự và không trùng.
+TagDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate TagDB
+
+alt Dữ liệu không hợp lệ (quá 150 ký tự / trùng tên)
+    AdminSys --> UI : Từ chối tạo và báo lỗi
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Hợp lệ để tạo
+    AdminSys -> TagDB : Lưu thẻ chủ đề mới
+    activate TagDB
+    TagDB --> AdminSys : Xác nhận đã tạo thẻ
+    deactivate TagDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thẻ chủ đề mới
+    UI --> Admin : Đóng hộp thoại và cập nhật bảng danh sách
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml
