@@ -1,6 +1,6 @@
 {
   "common": {
-    "UNKNOWN_ERROR": "A server error occurred. Please try again later.",
+    "UNKNOWN_ERROR": "A error occurred. Please try again later.",
     "NETWORK_ERROR": "Network connection lost or unable to reach the server. Please check your internet connection.",
     "TIMEOUT_ERROR": "Request timed out. Please try again later.",
     "fallback": "An error occurred. Please try again."
