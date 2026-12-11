@@ -25,3 +25,5 @@
 | BR-19 | Xuất bản bài học | Số lượng đoạn phụ đề | Phải có ít nhất 1 đoạn phụ đề mới được chuyển sang trạng thái Đã xuất bản |
 | BR-20 | Xóa phân đoạn của bài học đã xuất bản | Số lượng đoạn còn lại | Bài học đang ở trạng thái Đã xuất bản phải giữ lại ít nhất 1 đoạn phụ đề (phải chuyển về Bản nháp trước khi xóa hết) |
 | BR-21 | Thêm / chỉnh sửa phân đoạn bài học | Khoảng thời gian đoạn | Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc, không vượt quá thời lượng video và không trùng lặp với đoạn khác |
+| BR-22 | Đổi username | UserId | 1 lần / 30 ngày |
+| BR-23 | Tạo mật khẩu lần đầu | Trạng thái mật khẩu của tài khoản | Chỉ áp dụng khi tài khoản chưa được thiết lập mật khẩu trước đó |
