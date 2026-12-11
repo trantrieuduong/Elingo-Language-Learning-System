@@ -1,0 +1,101 @@
+@startuml play-battle
+title Sơ đồ tuần tự - Chức năng Thi đấu đối kháng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Màn hình Thi đấu" as UI
+    control "Hệ thống Điều phối Trận" as Engine
+    entity "Dữ liệu Trận đấu" as BattleDB
+    control "Hệ thống Điểm & XP" as XpSys
+end box
+
+' Assumption: Người dùng đã đăng nhập và được ghép cặp thành công vào trận đấu.
+
+== Giai đoạn 1: Chuẩn bị vào trận ==
+
+User -> UI : Truy cập màn hình thi đấu
+activate UI
+UI -> Engine : Yêu cầu tải thông tin trận đấu
+activate Engine
+Engine -> BattleDB : Kiểm tra tồn tại và trạng thái trận đấu
+activate BattleDB
+BattleDB --> Engine : Trả về thông tin trận đấu
+deactivate BattleDB
+
+alt Trận đấu không tồn tại hoặc đã kết thúc
+    Engine --> UI : Báo trận đấu không hợp lệ
+    UI --> User : Chuyển về sảnh hoặc báo trận đã hủy
+
+else Trận đấu hợp lệ
+    Engine --> UI : Trả về thông tin người chơi và chế độ
+    UI --> User : Hiển thị đếm ngược chuẩn bị 3 giây
+
+    == Giai đoạn 2: Thi đấu 10 vòng câu hỏi ==
+
+    loop Tối đa 10 vòng câu hỏi (15 giây / vòng)
+        Engine --> UI : Bắt đầu vòng và gửi câu hỏi
+        UI --> User : Hiển thị câu hỏi và đếm ngược 15 giây
+
+        alt Người dùng gửi đáp án trong 15 giây
+            User -> UI : Chọn/nhập đáp án và nhấn Gửi
+            UI -> Engine : Gửi câu trả lời của người dùng
+            Engine -> BattleDB : Lưu câu trả lời và thời gian phản hồi
+            activate BattleDB
+            BattleDB --> Engine : Xác nhận đã lưu
+            deactivate BattleDB
+            Engine --> UI : Cập nhật trạng thái đã gửi
+
+        else Hết 15 giây không trả lời
+            UI --> User : Khóa khu vực trả lời (0 điểm)
+        end
+
+        Engine -> Engine : Chấm điểm khi đủ 2 người trả lời hoặc hết giờ
+        note right of Engine
+            **Quy tắc tính điểm:**
+            Đúng = 100 điểm + tối đa 50 điểm tốc độ.
+            Sai hoặc hết giờ = 0 điểm.
+            Mất kết nối <= 15s được khôi phục vòng hiện tại.
+        end note
+        Engine --> UI : Trả về đáp án đúng và điểm vòng đấu
+        UI --> User : Hiển thị đáp án và điểm (2.5 giây)
+    end
+
+    == Giai đoạn 3: Kết thúc và tổng kết trận đấu ==
+
+    alt Hoàn thành đủ 10 vòng
+        Engine -> BattleDB : Tổng kết điểm và lưu kết quả trận đấu
+        activate BattleDB
+        BattleDB --> Engine : Xác nhận đã lưu kết quả
+        deactivate BattleDB
+        Engine -> XpSys : Tính và cộng XP cho người chơi
+        activate XpSys
+        note right of XpSys
+            **Quy tắc cộng XP:** Chỉ cộng cho trận ngẫu nhiên
+            đạt >= 3 câu đúng (Thắng +30, Thua/Hòa +10).
+        end note
+        XpSys --> Engine : Trả về số XP được cộng
+        deactivate XpSys
+        Engine --> UI : Trả về kết quả chung cuộc và XP
+        UI --> User : Hiển thị kết quả, điểm số và nút Chơi lại / Lịch sử
+
+    else Mất kết nối quá 15 giây hoặc sự cố kỹ thuật
+        Engine -> BattleDB : Xử thắng/thua hoặc hủy trận theo trạng thái
+        activate BattleDB
+        BattleDB --> Engine : Xác nhận cập nhật trạng thái trận
+        deactivate BattleDB
+        Engine --> UI : Thông báo kết thúc trận sớm
+        UI --> User : Hiển thị kết quả xử thắng/thua hoặc trận bị hủy
+    end
+end
+
+deactivate Engine
+deactivate UI
+@enduml

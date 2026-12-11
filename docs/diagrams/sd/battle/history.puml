@@ -1,0 +1,89 @@
+@startuml history
+title Sơ đồ tuần tự - Chức năng Xem lịch sử và thống kê thi đấu
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Lịch sử đấu" as HistoryUI
+    boundary "Trang Chi tiết trận" as DetailUI
+    control "Hệ thống Lịch sử" as HistorySys
+    entity "Lịch sử & Thống kê" as HistoryDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Xem thống kê và danh sách lịch sử ==
+
+User -> HistoryUI : Truy cập trang Lịch sử đấu
+activate HistoryUI
+HistoryUI -> HistorySys : Yêu cầu tải thống kê và lịch sử đấu
+activate HistorySys
+HistorySys -> HistoryDB : Truy vấn thống kê và danh sách (10 trận/trang)
+activate HistoryDB
+HistoryDB --> HistorySys : Trả về dữ liệu thống kê và danh sách
+deactivate HistoryDB
+
+alt Lỗi kết nối hoặc không tải được dữ liệu
+    HistorySys --> HistoryUI : Báo lỗi tải lịch sử đấu
+    HistoryUI --> User : Hiển thị lỗi kèm nút Thử lại
+
+else Chưa có trận đấu nào
+    HistorySys --> HistoryUI : Trả về danh sách trống
+    HistoryUI --> User : Hiển thị thông báo chưa có trận đấu
+
+else Tải dữ liệu thành công
+    HistorySys --> HistoryUI : Trả về thẻ thống kê và danh sách trận
+    deactivate HistorySys
+    HistoryUI --> User : Hiển thị thống kê, bộ lọc và danh sách trận
+
+    opt Lọc danh sách hoặc chuyển trang
+        User -> HistoryUI : Chọn bộ lọc / xóa lọc hoặc chuyển trang
+        HistoryUI -> HistorySys : Yêu cầu tải lại danh sách theo điều kiện
+        activate HistorySys
+        HistorySys -> HistoryDB : Truy vấn danh sách trận phù hợp
+        activate HistoryDB
+        HistoryDB --> HistorySys : Trả về danh sách mới
+        deactivate HistoryDB
+        HistorySys --> HistoryUI : Cập nhật danh sách trận đấu
+        deactivate HistorySys
+        HistoryUI --> User : Hiển thị danh sách mới (hoặc báo không tìm thấy)
+    end
+
+    == Giai đoạn 2: Xem chi tiết trận đấu và từng vòng ==
+
+    User -> HistoryUI : Chọn một trận đấu để xem chi tiết
+    HistoryUI -> DetailUI : Chuyển hướng sang trang Chi tiết trận
+    activate DetailUI
+    DetailUI -> HistorySys : Yêu cầu tải chi tiết trận đấu
+    activate HistorySys
+    HistorySys -> HistoryDB : Kiểm tra quyền tham gia và lấy chi tiết trận
+    activate HistoryDB
+    HistoryDB --> HistorySys : Trả về kết quả kiểm tra và chi tiết trận
+    deactivate HistoryDB
+
+    alt Trận không hợp lệ hoặc lỗi tải dữ liệu
+        HistorySys --> DetailUI : Báo lỗi không tìm thấy hoặc lỗi kết nối
+        DetailUI --> User : Hiển thị lỗi kèm nút Quay lại lịch sử / Thử lại
+
+    else Tải chi tiết thành công
+        HistorySys --> DetailUI : Trả về kết quả chung cuộc và các vòng
+        DetailUI --> User : Hiển thị trang Chi tiết trận
+
+        opt Mở rộng xem chi tiết một vòng câu hỏi
+            User -> DetailUI : Nhấn vào một vòng câu hỏi
+            DetailUI --> User : Hiển thị đáp án đúng, câu trả lời và thời gian
+        end
+    end
+    deactivate HistorySys
+    deactivate DetailUI
+end
+
+deactivate HistoryUI
+@enduml

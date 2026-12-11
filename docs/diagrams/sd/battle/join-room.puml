@@ -1,0 +1,85 @@
+@startuml join-room
+title Sơ đồ tuần tự - Chức năng Tham gia phòng thi đấu riêng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Đấu trường" as UI
+    control "Hệ thống Thi đấu" as BattleSys
+    entity "Phòng & Trận đấu" as BattleDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Kiểm tra trạng thái sảnh ==
+
+User -> UI : Truy cập trang Đấu trường từ vựng
+activate UI
+UI -> BattleSys : Kết nối và kiểm tra trạng thái thi đấu
+activate BattleSys
+
+alt Mất kết nối máy chủ thi đấu
+    BattleSys --> UI : Báo mất kết nối máy chủ
+    UI --> User : Hiển thị thông báo mất kết nối và khóa nút
+
+else Đang có trận đấu chưa kết thúc
+    BattleSys --> UI : Trả về thông tin trận đấu đang dở
+    UI --> User : Hiển thị thông báo trận dở kèm nút Quay lại trận
+
+else Sẵn sàng tham gia phòng
+    BattleSys --> UI : Xác nhận trạng thái sẵn sàng
+    deactivate BattleSys
+    UI --> User : Hiển thị mục Vào phòng bằng mã
+
+    == Giai đoạn 2: Nhập mã và tham gia phòng ==
+
+    User -> UI : Nhập mã 6 ký tự và nhấn Vào phòng
+    UI -> UI : Kiểm tra định dạng mã phòng (6 ký tự)
+
+    alt Mã phòng trống hoặc không đủ 6 ký tự
+        UI --> User : Hiển thị lỗi: mã phòng phải gồm 6 ký tự
+
+    else Mã phòng đúng định dạng
+        UI -> BattleSys : Gửi yêu cầu tham gia phòng theo mã
+        activate BattleSys
+        BattleSys -> BattleDB : Kiểm tra mã phòng và trạng thái phòng chờ
+        activate BattleDB
+        note right of BattleDB
+            Phòng không hợp lệ nếu không tồn tại,
+            đã bị hủy hoặc do chính người dùng tạo.
+        end note
+        BattleDB --> BattleSys : Trả về kết quả kiểm tra phòng
+        deactivate BattleDB
+
+        alt Phòng không tồn tại hoặc đã bị hủy
+            BattleSys --> UI : Từ chối yêu cầu vào phòng
+            UI --> User : Hiển thị lỗi phòng không tồn tại
+
+        else Phòng hợp lệ
+            BattleSys -> BattleDB : Đóng phòng chờ và tạo trận 10 vòng
+            activate BattleDB
+            BattleDB --> BattleSys : Trả về kết quả khởi tạo trận
+            deactivate BattleDB
+
+            alt Khởi tạo trận đấu thất bại
+                BattleSys --> UI : Báo lỗi khởi tạo trận đấu
+                UI --> User : Hiển thị lỗi hệ thống
+
+            else Khởi tạo trận đấu thành công
+                BattleSys --> UI : Chuyển hướng vào màn hình thi đấu
+                UI --> User : Mở màn hình thi đấu
+            end
+        end
+        deactivate BattleSys
+    end
+end
+
+deactivate UI
+@enduml
