@@ -1,0 +1,89 @@
+@startuml view-post-moderation
+title Sơ đồ tuần tự - Xem danh sách, chi tiết và nhật ký kiểm duyệt bài viết
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Kiểm duyệt Bài viết" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bài viết & Nhật ký" as PostDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Kiểm duyệt & Quản lý Bài viết
+activate UI
+UI -> AdminSys : Yêu cầu danh sách bài viết (Cần duyệt tay, 20 bài/trang)
+activate AdminSys
+AdminSys -> PostDB : Truy vấn danh sách bài viết cần kiểm duyệt
+activate PostDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    PostDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate PostDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    PostDB --> AdminSys : Trả về danh sách bài viết (hoặc rỗng)
+    deactivate PostDB
+    AdminSys --> UI : Trả về danh sách bài viết
+    UI --> Admin : Hiển thị bảng bài viết hoặc thông báo trống
+end
+deactivate AdminSys
+
+== Chuyển thẻ, lọc, sắp xếp và phân trang ==
+
+opt Chuyển thẻ, lọc, xóa lọc, làm mới hoặc chuyển trang
+    Admin -> UI : Chọn thẻ (Bài viết / Nhật ký), đổi bộ lọc hoặc trang
+
+    alt Khoảng ngày không hợp lệ (> 366 ngày hoặc Từ ngày > Đến ngày)
+        UI --> Admin : Hiển thị lỗi khoảng thời gian dưới bộ lọc
+    else Lỗi kết nối hoặc lỗi hệ thống
+        UI -> AdminSys : Tải dữ liệu theo thẻ và bộ lọc
+        activate AdminSys
+        AdminSys --> UI : Báo lỗi tải dữ liệu
+        deactivate AdminSys
+        UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+    else Điều kiện hợp lệ
+        UI -> AdminSys : Tải dữ liệu theo thẻ, bộ lọc và trang
+        activate AdminSys
+        AdminSys -> PostDB : Truy vấn bài viết hoặc nhật ký kiểm duyệt
+        activate PostDB
+        PostDB --> AdminSys : Trả về kết quả (hoặc rỗng)
+        deactivate PostDB
+        AdminSys --> UI : Trả về danh sách theo điều kiện
+        deactivate AdminSys
+        UI --> Admin : Cập nhật bảng hoặc thông báo trống
+    end
+end
+
+== Xem chi tiết bài viết ==
+
+Admin -> UI : Chọn "Xem chi tiết" tại bài viết
+UI -> AdminSys : Yêu cầu chi tiết và lịch sử kiểm duyệt bài viết
+activate AdminSys
+AdminSys -> PostDB : Truy vấn nội dung, đính kèm và lịch sử kiểm duyệt
+activate PostDB
+
+alt Bài viết không tồn tại hoặc lỗi hệ thống
+    PostDB --> AdminSys : Không thể tải chi tiết bài viết
+    deactivate PostDB
+    AdminSys --> UI : Báo lỗi tải chi tiết bài viết
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Tải thành công
+    PostDB --> AdminSys : Trả về chi tiết bài viết và lịch sử
+    deactivate PostDB
+    AdminSys --> UI : Trả về thông tin chi tiết bài viết
+    UI --> Admin : Mở hộp thoại chi tiết bài viết
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

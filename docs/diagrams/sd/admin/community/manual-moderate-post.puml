@@ -1,0 +1,59 @@
+@startuml manual-moderate-post
+title Sơ đồ tuần tự - Kiểm duyệt bài viết thủ công
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Kiểm duyệt Bài viết" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bài viết & Nhật ký" as PostDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập; bài viết ở trạng thái "Chờ quét AI" hoặc "Cần duyệt tay".
+
+Admin -> UI : Chọn "Duyệt bài" hoặc "Từ chối" tại bài viết
+activate UI
+UI --> Admin : Mở hộp thoại kiểm duyệt bài viết
+
+Admin -> UI : Nhập ghi chú kiểm duyệt và xác nhận
+
+alt Từ chối nhưng thiếu lý do (trống / khoảng trắng)
+    UI --> Admin : Hiển thị lỗi nhập lý do trong hộp thoại
+else Bài viết đã được kiểm duyệt trước đó
+    UI -> AdminSys : Gửi yêu cầu kiểm duyệt bài viết
+    activate AdminSys
+    AdminSys -> PostDB : Kiểm tra trạng thái hiện tại của bài viết
+    activate PostDB
+    PostDB --> AdminSys : Trả về trạng thái không còn chờ duyệt
+    deactivate PostDB
+    AdminSys --> UI : Từ chối vì bài viết đã được kiểm duyệt
+    deactivate AdminSys
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi hệ thống
+    UI -> AdminSys : Gửi yêu cầu kiểm duyệt bài viết
+    activate AdminSys
+    AdminSys --> UI : Báo lỗi cập nhật trạng thái kiểm duyệt
+    deactivate AdminSys
+    UI --> Admin : Hiển thị lỗi và cho phép thử lại
+else Hợp lệ để kiểm duyệt
+    UI -> AdminSys : Gửi yêu cầu duyệt hoặc từ chối kèm ghi chú
+    activate AdminSys
+    AdminSys -> PostDB : Cập nhật trạng thái bài viết và lưu nhật ký kiểm duyệt
+    activate PostDB
+    PostDB --> AdminSys : Xác nhận đã cập nhật
+    deactivate PostDB
+    AdminSys -> AdminSys : Ghi nhật ký quản trị và phát sự kiện kết quả
+    AdminSys --> UI : Thông báo kiểm duyệt thành công
+    deactivate AdminSys
+    UI --> Admin : Đóng hộp thoại, tải lại bảng và báo thành công
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,52 @@
+@startuml update-post-group
+title Sơ đồ tuần tự - Chỉnh sửa nhóm học tập
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Nhóm học tập" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Nhóm học tập" as GroupDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý Nhóm học tập.
+
+Admin -> UI : Chọn "Chỉnh sửa" tại nhóm cần sửa
+activate UI
+UI --> Admin : Mở hộp thoại chỉnh sửa với dữ liệu hiện tại
+
+Admin -> UI : Chỉnh sửa tên, mô tả và nhấn "Lưu thay đổi"
+UI -> AdminSys : Gửi yêu cầu cập nhật nhóm học tập
+activate AdminSys
+
+AdminSys -> GroupDB : Kiểm tra tồn tại và trùng tên với nhóm khác
+activate GroupDB
+GroupDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate GroupDB
+
+alt Không hợp lệ (tên trống / không tồn tại / trùng tên)
+    AdminSys --> UI : Từ chối cập nhật và báo lỗi
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi lưu thay đổi
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Hợp lệ để cập nhật
+    AdminSys -> GroupDB : Cập nhật thông tin nhóm học tập
+    activate GroupDB
+    GroupDB --> AdminSys : Xác nhận đã cập nhật
+    deactivate GroupDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Thông báo cập nhật thành công
+    UI --> Admin : Đóng hộp thoại, tải lại bảng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

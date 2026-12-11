@@ -1,0 +1,89 @@
+@startuml view-reports
+title Sơ đồ tuần tự - Xem danh sách, lọc và xem chi tiết báo cáo vi phạm
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Xử lý Báo cáo vi phạm" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Báo cáo vi phạm" as ReportDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Xử lý Báo cáo vi phạm
+activate UI
+UI -> AdminSys : Yêu cầu danh sách báo cáo (Chờ xử lý, 20 bản ghi/trang)
+activate AdminSys
+AdminSys -> ReportDB : Truy vấn danh sách báo cáo vi phạm
+activate ReportDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    ReportDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate ReportDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    ReportDB --> AdminSys : Trả về danh sách báo cáo (hoặc rỗng)
+    deactivate ReportDB
+    AdminSys --> UI : Trả về danh sách báo cáo vi phạm
+    UI --> Admin : Hiển thị bảng báo cáo hoặc thông báo trống
+end
+deactivate AdminSys
+
+== Lọc, sắp xếp và phân trang ==
+
+opt Lọc, xóa lọc, làm mới hoặc chuyển trang
+    Admin -> UI : Thay đổi bộ lọc, sắp xếp hoặc chuyển trang
+
+    alt Khoảng ngày không hợp lệ (> 366 ngày hoặc Từ ngày > Đến ngày)
+        UI --> Admin : Hiển thị lỗi khoảng thời gian dưới bộ lọc
+    else Lỗi kết nối hoặc lỗi hệ thống
+        UI -> AdminSys : Tải báo cáo theo bộ lọc
+        activate AdminSys
+        AdminSys --> UI : Báo lỗi tải dữ liệu
+        deactivate AdminSys
+        UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+    else Điều kiện hợp lệ
+        UI -> AdminSys : Tải báo cáo theo bộ lọc và trang
+        activate AdminSys
+        AdminSys -> ReportDB : Truy vấn báo cáo phù hợp
+        activate ReportDB
+        ReportDB --> AdminSys : Trả về kết quả (hoặc rỗng)
+        deactivate ReportDB
+        AdminSys --> UI : Trả về danh sách báo cáo
+        deactivate AdminSys
+        UI --> Admin : Cập nhật bảng hoặc thông báo trống
+    end
+end
+
+== Xem chi tiết báo cáo ==
+
+Admin -> UI : Chọn "Xem chi tiết" tại một báo cáo
+UI -> AdminSys : Yêu cầu thông tin chi tiết báo cáo
+activate AdminSys
+AdminSys -> ReportDB : Truy vấn chi tiết, ảnh bằng chứng và kết quả xử lý
+activate ReportDB
+
+alt Báo cáo không tồn tại hoặc lỗi hệ thống
+    ReportDB --> AdminSys : Không thể tải chi tiết báo cáo
+    deactivate ReportDB
+    AdminSys --> UI : Báo lỗi tải chi tiết báo cáo
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Tải thành công
+    ReportDB --> AdminSys : Trả về chi tiết báo cáo vi phạm
+    deactivate ReportDB
+    AdminSys --> UI : Trả về thông tin chi tiết báo cáo
+    UI --> Admin : Mở hộp thoại chi tiết báo cáo
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml
