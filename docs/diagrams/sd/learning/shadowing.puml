@@ -1,0 +1,96 @@
+@startuml shadowing
+title Sơ đồ tuần tự - Chức năng Học Shadowing
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Học Shadowing" as UI
+    control "Hệ thống Học tập" as LearnSys
+    entity "Bài học & Bản ghi" as LearnDB
+    control "Hệ thống Điểm & XP" as XpSys
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Kiểm tra điều kiện và nạp mô hình ==
+
+User -> UI : Truy cập trang học Shadowing của bài học
+activate UI
+UI -> LearnSys : Yêu cầu tải bài học và nạp mô hình nhận dạng
+activate LearnSys
+LearnSys -> LearnDB : Kiểm tra bài học, quyền Premium và tiến độ
+activate LearnDB
+LearnDB --> LearnSys : Trả về kết quả kiểm tra và dữ liệu bài học
+deactivate LearnDB
+
+alt Bài học không tồn tại, chưa có phân đoạn hoặc lỗi tải
+    LearnSys --> UI : Báo lỗi không thể mở bài học
+    UI --> User : Hiển thị lỗi kèm nút Quay lại danh sách bài học
+
+else Bài học cao cấp nhưng chưa có gói Premium
+    LearnSys --> UI : Báo yêu cầu tài khoản Premium
+    UI --> User : Thông báo cần nâng cấp Premium kèm nút Quay lại
+
+else Đủ điều kiện học
+    LearnSys --> UI : Trả về dữ liệu bài học và trạng thái mô hình
+    deactivate LearnSys
+    UI --> User : Hiển thị video, câu thoại và tiến độ (hoặc báo lỗi mô hình)
+
+    == Giai đoạn 2: Ghi âm, chấm điểm phát âm từng phân đoạn ==
+
+    loop Từng phân đoạn bài học
+        User -> UI : Nghe đoạn mẫu và nhấn Bấm để nói
+
+        alt Mô hình chưa sẵn sàng hoặc lỗi/từ chối micro
+            UI --> User : Thông báo trạng thái mô hình hoặc lỗi micro
+
+        else Micro và mô hình sẵn sàng
+            UI --> User : Bắt đầu ghi âm (tự động dừng sau 10-60 giây)
+            User -> UI : Đọc theo câu thoại và nhấn Dừng ghi âm
+            UI -> LearnSys : Gửi bản ghi âm để nhận dạng và chấm điểm
+            activate LearnSys
+            LearnSys -> LearnSys : Nhận dạng giọng đọc và chấm điểm phát âm
+            note right of LearnSys
+                Thang điểm 100, trừ 10 điểm mỗi lần thử hoặc nghe lại.
+                Đạt >= 55 điểm lần đầu được cộng XP.
+            end note
+
+            alt Bản ghi không hợp lệ, lỗi nhận dạng hoặc lỗi lưu
+                LearnSys --> UI : Báo lỗi nhận dạng, tải tệp hoặc lưu kết quả
+                UI --> User : Hiển thị cảnh báo/lỗi và cho phép thử lại
+
+            else Chấm điểm và lưu thành công
+                LearnSys -> LearnDB : Lưu bản ghi âm, độ chính xác từng từ và tiến độ
+                activate LearnDB
+                LearnDB --> LearnSys : Xác nhận đã lưu
+                deactivate LearnDB
+
+                opt Đạt >= 55 điểm lần đầu
+                    LearnSys -> XpSys : Cộng điểm kinh nghiệm cho người dùng
+                    activate XpSys
+                    XpSys --> LearnSys : Xác nhận đã cộng XP
+                    deactivate XpSys
+                end
+
+                LearnSys --> UI : Trả về điểm số, phân tích từng từ và bản ghi
+                UI --> User : Hiển thị kết quả và tùy chọn Ghi âm lại / Đoạn tiếp theo
+            end
+            deactivate LearnSys
+        end
+    end
+
+    == Giai đoạn 3: Hoàn thành bài học ==
+
+    User -> UI : Nhấn Hoàn thành bài ở phân đoạn cuối
+    UI --> User : Hiển thị màn hình chúc mừng và nút Học Dictation
+end
+
+deactivate UI
+@enduml

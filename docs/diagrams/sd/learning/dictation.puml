@@ -1,0 +1,88 @@
+@startuml dictation
+title Sơ đồ tuần tự - Chức năng Học Dictation
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Học Dictation" as UI
+    control "Hệ thống Học tập" as LearnSys
+    entity "Bài học & Tiến độ" as LearnDB
+    control "Hệ thống Điểm & XP" as XpSys
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Kiểm tra điều kiện và tải bài học ==
+
+User -> UI : Truy cập trang học Dictation của bài học
+activate UI
+UI -> LearnSys : Yêu cầu tải thông tin bài học và phân đoạn
+activate LearnSys
+LearnSys -> LearnDB : Kiểm tra bài học, quyền Premium và tiến độ
+activate LearnDB
+LearnDB --> LearnSys : Trả về kết quả kiểm tra và dữ liệu bài học
+deactivate LearnDB
+
+alt Bài học không tồn tại, chưa có phân đoạn hoặc lỗi tải
+    LearnSys --> UI : Báo lỗi không thể mở bài học
+    UI --> User : Hiển thị lỗi kèm nút Quay lại danh sách bài học
+
+else Bài học cao cấp nhưng chưa có gói Premium
+    LearnSys --> UI : Báo yêu cầu tài khoản Premium
+    UI --> User : Thông báo cần nâng cấp Premium kèm nút Quay lại
+
+else Đủ điều kiện học
+    LearnSys --> UI : Trả về dữ liệu bài học và phân đoạn cần mở
+    deactivate LearnSys
+    UI --> User : Hiển thị video, ô nhập câu thoại, gợi ý và tiến độ
+
+    == Giai đoạn 2: Luyện nghe và nộp từng phân đoạn ==
+
+    loop Từng phân đoạn bài học
+        User -> UI : Nghe video, gõ câu thoại (hoặc dùng gợi ý) và nhấn Hoàn thành
+        UI -> LearnSys : Gửi kết quả phân đoạn (số lần thử, gợi ý đã dùng)
+        activate LearnSys
+        LearnSys -> LearnSys : Chấm điểm phân đoạn (thang 100)
+        note right of LearnSys
+            Trừ 5 điểm mỗi lần thử lại và trừ theo số từ dùng gợi ý.
+            Đạt >= 60 điểm lần đầu được cộng XP.
+        end note
+
+        alt Lỗi bài học, hết hạn Premium hoặc lỗi lưu kết quả
+            LearnSys --> UI : Báo lỗi lưu kết quả phân đoạn
+            UI --> User : Hiển thị thông báo lỗi và giữ tại phân đoạn
+
+        else Lưu kết quả thành công
+            LearnSys -> LearnDB : Cập nhật điểm cao nhất và tiến độ
+            activate LearnDB
+            LearnDB --> LearnSys : Xác nhận đã lưu
+            deactivate LearnDB
+
+            opt Đạt >= 60 điểm lần đầu
+                LearnSys -> XpSys : Cộng điểm kinh nghiệm cho người dùng
+                activate XpSys
+                XpSys --> LearnSys : Xác nhận đã cộng XP
+                deactivate XpSys
+            end
+
+            LearnSys --> UI : Trả về trạng thái Đạt/Chưa đạt và điểm số
+            UI --> User : Hiển thị kết quả và tùy chọn Làm lại / Đoạn tiếp theo
+        end
+        deactivate LearnSys
+    end
+
+    == Giai đoạn 3: Hoàn thành bài học ==
+
+    User -> UI : Nhấn Hoàn thành bài ở phân đoạn cuối
+    UI --> User : Hiển thị màn hình chúc mừng và nút Học Shadowing
+end
+
+deactivate UI
+@enduml

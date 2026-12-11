@@ -1,0 +1,87 @@
+@startuml lesson-list
+title Sơ đồ tuần tự - Chức năng Xem và tìm kiếm danh sách bài học
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Khách / Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Danh sách bài học" as UI
+    control "Hệ thống Bài học" as LessonSys
+    entity "Dữ liệu Bài học" as LessonDB
+end box
+
+== Giai đoạn 1: Tải và tìm kiếm danh sách bài học ==
+
+User -> UI : Truy cập trang danh sách bài học
+activate UI
+UI -> LessonSys : Yêu cầu tải bộ lọc và bài học (9 bài/trang)
+activate LessonSys
+LessonSys -> LessonDB : Truy vấn cấp độ, chủ đề và bài học đã đăng tải
+activate LessonDB
+LessonDB --> LessonSys : Trả về dữ liệu bộ lọc và bài học
+deactivate LessonDB
+
+alt Lỗi kết nối hoặc không tải được dữ liệu
+    LessonSys --> UI : Báo lỗi tải danh sách bài học
+    UI --> User : Hiển thị lỗi kèm nút Thử lại
+
+else Chưa có bài học nào được đăng tải
+    LessonSys --> UI : Trả về danh sách trống
+    UI --> User : Thông báo chưa có bài học nào được đăng tải
+
+else Tải dữ liệu thành công
+    LessonSys --> UI : Trả về bộ lọc và danh sách bài học
+    deactivate LessonSys
+    UI --> User : Hiển thị thanh tìm kiếm, bộ lọc và thẻ bài học
+
+    opt Tìm kiếm, lọc, xóa lọc hoặc chuyển trang
+        User -> UI : Nhập từ khóa, chọn bộ lọc hoặc chuyển trang
+
+        alt Chọn vượt quá 6 cấp độ hoặc 10 chủ đề
+            UI --> User : Báo lỗi giới hạn bộ lọc và chặn chọn thêm
+
+        else Điều kiện lọc hợp lệ
+            UI -> LessonSys : Yêu cầu tải lại danh sách theo điều kiện
+            activate LessonSys
+            LessonSys -> LessonDB : Truy vấn bài học phù hợp
+            activate LessonDB
+            LessonDB --> LessonSys : Trả về kết quả truy vấn
+            deactivate LessonDB
+
+            alt Lỗi tải lại danh sách
+                LessonSys --> UI : Báo lỗi tải dữ liệu
+                UI --> User : Hiển thị lỗi kèm nút Thử lại
+
+            else Tải lại thành công
+                LessonSys --> UI : Trả về danh sách bài học mới
+                UI --> User : Cập nhật danh sách (hoặc báo không khớp bộ lọc)
+            end
+            deactivate LessonSys
+        end
+    end
+
+    == Giai đoạn 2: Chọn chế độ học hoặc báo cáo bài học ==
+
+    alt Chọn một bài học để luyện tập
+        User -> UI : Nhấn vào một thẻ bài học
+        UI --> User : Hiển thị hộp thoại Chọn chế độ (Dictation / Shadowing)
+
+        opt Chọn chế độ luyện tập
+            User -> UI : Chọn Dictation hoặc Shadowing
+            UI --> User : Chuyển sang trang học tương ứng
+        end
+
+    else Báo cáo bài học (khi đã đăng nhập)
+        User -> UI : Chọn Báo cáo trên thẻ bài học
+        UI --> User : Mở hộp thoại báo cáo nội dung bài học
+    end
+end
+
+deactivate UI
+@enduml
