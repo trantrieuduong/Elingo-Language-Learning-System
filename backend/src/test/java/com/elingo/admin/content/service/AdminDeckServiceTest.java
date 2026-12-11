@@ -32,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -229,16 +230,14 @@ class AdminDeckServiceTest {
         }
 
         @Test
-        @DisplayName("Update status to DRAFT routes to deckService directly")
-        void updateStatus_Draft_Success() {
-            DeckResponse expected = createSampleDeckResponse(50L, "Deck", DeckStatus.DRAFT);
+        @DisplayName("Update status to DRAFT throws INVALID_REQUEST")
+        void updateStatus_Draft_ThrowsInvalidRequest() {
             UpdateDeckStatusRequest request = new UpdateDeckStatusRequest(DeckStatus.DRAFT);
-            when(deckService.updateDeckStatus(50L, request)).thenReturn(expected);
 
-            DeckResponse actual = adminDeckService.updateStatus(50L, request);
-
-            assertThat(actual).isEqualTo(expected);
-            verify(deckService).updateDeckStatus(50L, request);
+            assertThatThrownBy(() -> adminDeckService.updateStatus(50L, request))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.INVALID_REQUEST));
+            verifyNoInteractions(deckService);
         }
     }
 

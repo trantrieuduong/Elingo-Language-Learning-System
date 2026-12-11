@@ -336,6 +336,9 @@
       "topicNameLabel": "Topic Name",
       "topicNamePlaceholder": "Enter topic name...",
       "reorderSuccess": "Topic order updated successfully",
+      "reorderError": "Failed to update topic display order. Please try again.",
+      "reorderBtn": "Reorder",
+      "saveOrderBtn": "Save Order",
       "deleteTopicConfirm": "Are you sure you want to delete this topic?",
       "viewCardsBtn": "View Vocabulary Cards",
       "cardsInTopic": "Topic Vocabulary Cards",
@@ -396,6 +399,9 @@
       "cardUpdateSuccess": "Card updated successfully",
       "cardDeleteSuccess": "Card deleted successfully",
       "reorderCardsSuccess": "Card display order updated successfully",
+      "reorderCardsError": "Failed to update card display order. Please try again.",
+      "reorderBtn": "Reorder",
+      "saveOrderBtn": "Save Order",
       "playAudio": "Listen"
     },
     "lessons": {

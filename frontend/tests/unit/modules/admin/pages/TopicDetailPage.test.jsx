@@ -125,13 +125,23 @@ describe('TopicDetailPage component', () => {
         expect(screen.getByText('perseverance')).toBeInTheDocument();
       });
 
-      // Move perseverance down
+      // Enter reorder mode, move perseverance down, then save
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Sắp xếp thứ tự' : 'Reorder' })
+      );
+
       const moveDownBtn = screen.getByRole('button', {
         name: /Di chuyển xuống perseverance|Move Down perseverance/i,
       });
       await user.click(moveDownBtn);
+      expect(adminContentApi.reorderTopicCards).not.toHaveBeenCalled();
+
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      );
 
       await waitFor(() => {
+        expect(adminContentApi.reorderTopicCards).toHaveBeenCalledTimes(1);
         expect(adminContentApi.reorderTopicCards).toHaveBeenCalledWith('5', [102, 101]);
       });
     });
@@ -318,12 +328,35 @@ describe('TopicDetailPage component', () => {
         expect(screen.getByText('resilience')).toBeInTheDocument();
       });
 
-      const moveUpBtn = screen.getByRole('button', {
-        name: /Di chuyển lên resilience|Move Up resilience/i,
-      });
-      await user.click(moveUpBtn);
+      // Enter reorder mode, move resilience up, down, up again, then save once
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Sắp xếp thứ tự' : 'Reorder' })
+      );
+
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển lên resilience|Move Up resilience/i,
+        })
+      );
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển xuống resilience|Move Down resilience/i,
+        })
+      );
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển lên resilience|Move Up resilience/i,
+        })
+      );
+
+      expect(adminContentApi.reorderTopicCards).not.toHaveBeenCalled();
+
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      );
 
       await waitFor(() => {
+        expect(adminContentApi.reorderTopicCards).toHaveBeenCalledTimes(1);
         expect(adminContentApi.reorderTopicCards).toHaveBeenCalledWith('5', [102, 101]);
       });
     });
@@ -433,6 +466,106 @@ describe('TopicDetailPage component', () => {
       expect(screen.queryByRole('button', {
         name: lng === 'vi' ? 'Xác nhận xóa vĩnh viễn' : 'Confirm Permanent Deletion',
       })).not.toBeInTheDocument();
+    });
+
+    it('shows error toast and stays in reorder mode when saving card order fails', async () => {
+      adminContentApi.fetchAdminDeckDetail.mockResolvedValueOnce(systemDeck);
+      adminContentApi.fetchDeckTopics.mockResolvedValueOnce(sampleTopics);
+      adminContentApi.fetchTopicCards.mockResolvedValueOnce(sampleCards);
+      adminContentApi.reorderTopicCards.mockRejectedValueOnce(new Error('Reorder failed'));
+
+      const user = userEvent.setup();
+      render(<TopicDetailPage deckId="1" topicId="5" onNavigate={mockNavigate} />);
+
+      await waitFor(() => {
+        expect(screen.getByText('perseverance')).toBeInTheDocument();
+      });
+
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Sắp xếp thứ tự' : 'Reorder' })
+      );
+
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển xuống perseverance|Move Down perseverance/i,
+        })
+      );
+
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      );
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent('Reorder failed');
+      });
+
+      // Stays in reorder mode so user can retry or cancel
+      expect(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      ).toBeInTheDocument();
+
+      // Cancel restores original order without extra API call
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Hủy bỏ' : 'Cancel' })
+      );
+      expect(adminContentApi.fetchTopicCards).toHaveBeenCalledTimes(1);
+    });
+
+    it('creates a system card with explanationEn', async () => {
+      adminContentApi.fetchAdminDeckDetail.mockResolvedValueOnce(systemDeck);
+      adminContentApi.fetchDeckTopics.mockResolvedValueOnce(sampleTopics);
+      adminContentApi.fetchTopicCards.mockResolvedValueOnce(sampleCards);
+      adminContentApi.createSystemCard.mockResolvedValueOnce({
+        id: 104,
+        term: 'grit',
+        pos: 'noun',
+        translation: 'lòng quả cảm',
+        explanationEn: 'Courage and resolve',
+        phonetics: [],
+      });
+
+      const user = userEvent.setup();
+      render(<TopicDetailPage deckId="1" topicId="5" onNavigate={mockNavigate} />);
+
+      await waitFor(() => {
+        expect(screen.getByText('perseverance')).toBeInTheDocument();
+      });
+
+      await user.click(
+        screen.getByRole('button', {
+          name: lng === 'vi' ? 'Thêm thẻ từ vựng' : 'Add New Card',
+        })
+      );
+
+      await user.type(
+        screen.getByLabelText(new RegExp(lng === 'vi' ? 'Thuật ngữ' : 'Term', 'i')),
+        'grit'
+      );
+      await user.type(
+        screen.getByLabelText(new RegExp(lng === 'vi' ? 'Nghĩa tiếng Việt' : 'Translation', 'i')),
+        'lòng quả cảm'
+      );
+      await user.type(
+        screen.getByLabelText(new RegExp(lng === 'vi' ? 'Giải thích tiếng Anh' : 'English Explanation', 'i')),
+        'Courage and resolve'
+      );
+
+      await user.click(
+        screen.getByRole('button', {
+          name: lng === 'vi' ? 'Tạo mới' : 'Create',
+        })
+      );
+
+      await waitFor(() => {
+        expect(adminContentApi.createSystemCard).toHaveBeenCalledWith(
+          expect.objectContaining({
+            topicId: 5,
+            term: 'grit',
+            translation: 'lòng quả cảm',
+            explanationEn: 'Courage and resolve',
+          })
+        );
+      });
     });
   });
 });

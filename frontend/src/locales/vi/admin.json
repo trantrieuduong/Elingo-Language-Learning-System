@@ -336,6 +336,9 @@
       "topicNameLabel": "Tên chủ đề",
       "topicNamePlaceholder": "Nhập tên chủ đề bài học...",
       "reorderSuccess": "Cập nhật thứ tự chủ đề thành công",
+      "reorderError": "Không thể cập nhật thứ tự chủ đề. Vui lòng thử lại.",
+      "reorderBtn": "Sắp xếp thứ tự",
+      "saveOrderBtn": "Lưu thứ tự",
       "deleteTopicConfirm": "Bạn có chắc chắn muốn xóa chủ đề này?",
       "viewCardsBtn": "Xem thẻ từ vựng",
       "cardsInTopic": "Danh sách thẻ từ vựng",
@@ -396,6 +399,9 @@
       "cardUpdateSuccess": "Cập nhật thẻ từ vựng thành công",
       "cardDeleteSuccess": "Đã xóa thẻ từ vựng",
       "reorderCardsSuccess": "Cập nhật thứ tự thẻ thành công",
+      "reorderCardsError": "Không thể cập nhật thứ tự thẻ từ vựng. Vui lòng thử lại.",
+      "reorderBtn": "Sắp xếp thứ tự",
+      "saveOrderBtn": "Lưu thứ tự",
       "playAudio": "Nghe phát âm"
     },
     "lessons": {
