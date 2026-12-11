@@ -160,10 +160,6 @@ function UpdateProfileModal({ isOpen, profile, onClose, onSuccess }) {
 
     setErrors(newErrors);
 
-    if (trimmedFullName.length > MAX_FULL_NAME_LENGTH) {
-      setGeneralError(t('user:updateProfile.errorFullNameMaxLength'));
-    }
-
     return Object.keys(newErrors).length === 0;
   };
 

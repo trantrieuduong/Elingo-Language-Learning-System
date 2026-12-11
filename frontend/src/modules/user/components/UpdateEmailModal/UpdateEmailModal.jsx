@@ -90,19 +90,17 @@ function UpdateEmailModal({ isOpen, onClose, onSuccess, onOtpSent }) {
     if (generalError) setGeneralError('');
   };
 
+  const getEmailError = (emailValue) => {
+    const trimmedEmail = emailValue.trim();
+    if (!trimmedEmail) return t('user:updateEmailModal.errorEmailRequired');
+    if (!EMAIL_REGEX.test(trimmedEmail)) return t('user:updateEmailModal.errorEmailInvalid');
+    return '';
+  };
+
   const validateEmail = () => {
-    const trimmedEmail = form.newEmail.trim();
-    if (!trimmedEmail) {
-      const msg = t('user:updateEmailModal.errorEmailRequired');
-      setGeneralError(msg);
-      return false;
-    }
-    if (!EMAIL_REGEX.test(trimmedEmail)) {
-      const msg = t('user:updateEmailModal.errorEmailInvalid');
-      setGeneralError(msg);
-      return false;
-    }
-    return true;
+    const emailError = getEmailError(form.newEmail);
+    setErrors((prev) => ({ ...prev, newEmail: emailError }));
+    return !emailError;
   };
 
   const handleSendOtp = async () => {
@@ -135,30 +133,23 @@ function UpdateEmailModal({ isOpen, onClose, onSuccess, onOtpSent }) {
   };
 
   const validateSubmit = () => {
-    const trimmedEmail = form.newEmail.trim();
-    const trimmedOtp = form.newEmailOtp.trim();
-    const trimmedPassword = form.password.trim();
+    const nextErrors = {};
+    const emailError = getEmailError(form.newEmail);
 
-    if (!trimmedEmail) {
-      setGeneralError(t('user:updateEmailModal.errorEmailRequired'));
-      return false;
-    }
-    if (!EMAIL_REGEX.test(trimmedEmail)) {
-      setGeneralError(t('user:updateEmailModal.errorEmailInvalid'));
-      return false;
+    if (emailError) {
+      nextErrors.newEmail = emailError;
     }
 
-    if (!trimmedOtp) {
-      setGeneralError(t('user:updateEmailModal.errorOtpRequired'));
-      return false;
+    if (!form.newEmailOtp.trim()) {
+      nextErrors.newEmailOtp = t('user:updateEmailModal.errorOtpRequired');
     }
 
-    if (!trimmedPassword) {
-      setGeneralError(t('user:updateEmailModal.errorPasswordRequired'));
-      return false;
+    if (!form.password.trim()) {
+      nextErrors.password = t('user:updateEmailModal.errorPasswordRequired');
     }
 
-    return true;
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
