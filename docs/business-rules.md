@@ -22,3 +22,6 @@
 | BR-16 | Xóa bộ từ phía quản trị | Loại sở hữu | Chỉ cho phép xóa bộ từ do người dùng tạo nếu vi phạm, không thể xóa bộ từ hệ thống |
 | BR-17 | Tạo / chỉnh sửa thẻ chủ đề (Tag) | Tính duy nhất | Tên thẻ chủ đề không được trùng lặp (không phân biệt chữ hoa, chữ thường) |
 | BR-18 | Xóa thẻ chủ đề (Tag) | Trạng thái sử dụng | Không thể xóa khi thẻ đang được gán cho bộ từ hoặc bài học |
+| BR-19 | Xuất bản bài học | Số lượng đoạn phụ đề | Phải có ít nhất 1 đoạn phụ đề mới được chuyển sang trạng thái Đã xuất bản |
+| BR-20 | Xóa phân đoạn của bài học đã xuất bản | Số lượng đoạn còn lại | Bài học đang ở trạng thái Đã xuất bản phải giữ lại ít nhất 1 đoạn phụ đề (phải chuyển về Bản nháp trước khi xóa hết) |
+| BR-21 | Thêm / chỉnh sửa phân đoạn bài học | Khoảng thời gian đoạn | Thời gian bắt đầu phải nhỏ hơn thời gian kết thúc, không vượt quá thời lượng video và không trùng lặp với đoạn khác |
