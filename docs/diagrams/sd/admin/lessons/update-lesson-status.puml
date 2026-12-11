@@ -1,0 +1,57 @@
+@startuml update-lesson-status
+title Sơ đồ tuần tự - Cập nhật trạng thái bài học (Admin)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý / Chi tiết Bài học" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bài học" as LessonDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với quyền Admin và bài học đang tồn tại.
+
+Admin -> UI : Nhấn nút Đổi trạng thái
+activate UI
+UI --> Admin : Mở hộp thoại Đổi trạng thái với trạng thái hiện tại
+
+Admin -> UI : Chọn trạng thái mới và nhấn Lưu
+UI -> AdminSys : Gửi yêu cầu cập nhật trạng thái bài học
+activate AdminSys
+AdminSys -> LessonDB : Kiểm tra bài học và số lượng đoạn phụ đề
+activate LessonDB
+LessonDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate LessonDB
+note right of AdminSys
+    **BR-19:** Bài học phải có ít nhất 1 đoạn phụ đề
+    mới được chuyển sang trạng thái Đã xuất bản.
+end note
+
+alt Chưa có đoạn phụ đề khi chọn Đã xuất bản
+    AdminSys --> UI : Từ chối xuất bản và báo lỗi
+    UI --> Admin : Hiển thị lỗi ngay trong hộp thoại
+
+else Bài học không tồn tại hoặc lỗi hệ thống
+    AdminSys --> UI : Báo lỗi cập nhật trạng thái
+    UI --> Admin : Giữ hộp thoại và hiển thị thông báo lỗi
+
+else Đủ điều kiện cập nhật
+    AdminSys -> LessonDB : Cập nhật trạng thái mới của bài học
+    activate LessonDB
+    LessonDB --> AdminSys : Xác nhận đã cập nhật
+    deactivate LessonDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Xác nhận đã cập nhật trạng thái
+    UI --> Admin : Đóng hộp thoại, thông báo và làm mới dữ liệu
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

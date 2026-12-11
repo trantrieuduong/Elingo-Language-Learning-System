@@ -1,0 +1,46 @@
+@startuml lesson-detail
+title Sơ đồ tuần tự - Xem chi tiết bài học và danh sách phân đoạn (Admin)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Bài học" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bài học" as LessonDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với quyền Admin và chọn bài học từ trang Quản lý bài học.
+
+Admin -> UI : Nhấn Xem chi tiết một bài học
+activate UI
+UI -> AdminSys : Yêu cầu tải chi tiết bài học và danh sách phân đoạn
+activate AdminSys
+AdminSys -> LessonDB : Truy vấn thông tin bài học và các đoạn phụ đề
+activate LessonDB
+LessonDB --> AdminSys : Trả về kết quả truy vấn
+deactivate LessonDB
+
+alt Bài học không tồn tại hoặc lỗi tải dữ liệu
+    AdminSys --> UI : Báo lỗi không thể tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại và Quay lại
+
+else Tải dữ liệu thành công
+    AdminSys --> UI : Trả về thông tin bài học và danh sách phân đoạn
+    deactivate AdminSys
+    UI --> Admin : Hiển thị thẻ tổng quan, video và danh sách đoạn (hoặc báo chưa có đoạn)
+
+    opt Chọn đoạn phụ đề hoặc phát video
+        Admin -> UI : Chọn một đoạn phụ đề hoặc phát video
+        UI --> Admin : Tua video và đồng bộ đánh dấu / mở biểu mẫu đoạn
+    end
+end
+
+deactivate UI
+@enduml

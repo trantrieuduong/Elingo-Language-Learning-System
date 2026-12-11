@@ -1,0 +1,53 @@
+@startuml create-segment
+title Sơ đồ tuần tự - Thêm phân đoạn bài học (Admin)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Bài học" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Phân đoạn" as SegmentDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với quyền Admin và đang ở trang Chi tiết bài học.
+
+Admin -> UI : Nhấn nút Thêm đoạn
+activate UI
+UI --> Admin : Mở biểu mẫu Đoạn mới (gợi ý thời gian nối tiếp)
+
+Admin -> UI : Nhập thời gian (mm:ss), phụ đề gốc và bản dịch
+UI -> UI : Kiểm tra định dạng thời gian, trùng lặp và nội dung
+
+alt Dữ liệu nhập không hợp lệ
+    UI --> Admin : Hiển thị lỗi và vô hiệu hóa nút Lưu đoạn
+
+else Dữ liệu nhập hợp lệ
+    Admin -> UI : Nhấn nút Lưu đoạn
+    UI -> AdminSys : Gửi yêu cầu thêm phân đoạn mới
+    activate AdminSys
+    AdminSys -> SegmentDB : Lưu đoạn phụ đề mới vào bài học
+    activate SegmentDB
+    SegmentDB --> AdminSys : Trả về kết quả lưu phân đoạn
+    deactivate SegmentDB
+
+    alt Lỗi kết nối hoặc sự cố khi lưu
+        AdminSys --> UI : Báo lỗi lưu phân đoạn
+        UI --> Admin : Giữ biểu mẫu và hiển thị thông báo lỗi
+
+    else Lưu phân đoạn thành công
+        AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+        AdminSys --> UI : Trả về đoạn phụ đề mới tạo
+        UI --> Admin : Tải lại danh sách, chọn đoạn mới và báo Đã lưu đoạn
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

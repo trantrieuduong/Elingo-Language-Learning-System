@@ -1,0 +1,53 @@
+@startuml edit-segment
+title Sơ đồ tuần tự - Sửa phân đoạn bài học (Admin)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Bài học" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Phân đoạn" as SegmentDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với quyền Admin và đang ở trang Chi tiết bài học.
+
+Admin -> UI : Chọn một đoạn trong danh sách Các đoạn phụ đề
+activate UI
+UI --> Admin : Tua video tới đoạn và mở biểu mẫu Chỉnh sửa đoạn
+
+Admin -> UI : Chỉnh sửa thời gian (mm:ss), phụ đề gốc hoặc bản dịch
+UI -> UI : Kiểm tra định dạng thời gian, trùng lặp và nội dung
+
+alt Dữ liệu nhập không hợp lệ
+    UI --> Admin : Hiển thị lỗi và vô hiệu hóa nút Lưu đoạn
+
+else Dữ liệu nhập hợp lệ
+    Admin -> UI : Nhấn nút Lưu đoạn
+    UI -> AdminSys : Gửi yêu cầu cập nhật phân đoạn
+    activate AdminSys
+    AdminSys -> SegmentDB : Cập nhật thông tin đoạn phụ đề
+    activate SegmentDB
+    SegmentDB --> AdminSys : Trả về kết quả cập nhật
+    deactivate SegmentDB
+
+    alt Đoạn không còn tồn tại hoặc lỗi khi lưu
+        AdminSys --> UI : Báo lỗi cập nhật phân đoạn
+        UI --> Admin : Giữ biểu mẫu và hiển thị thông báo lỗi
+
+    else Cập nhật phân đoạn thành công
+        AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+        AdminSys --> UI : Trả về thông tin đoạn đã cập nhật
+        UI --> Admin : Tải lại danh sách và thông báo Đã lưu đoạn
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml
