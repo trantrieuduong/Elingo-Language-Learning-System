@@ -297,7 +297,6 @@
     "publishDeck": "Publish deck",
     "statusAll": "All",
     "statusArchived": "Archived",
-    "statusChangeError": "Could not update deck status",
     "statusChanged": "Vocabulary deck status updated!",
     "statusDraft": "Draft",
     "statusPublished": "Published",
