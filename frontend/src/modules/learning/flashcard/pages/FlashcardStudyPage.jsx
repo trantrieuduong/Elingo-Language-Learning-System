@@ -17,6 +17,12 @@ import Toast from '../../../../components/Toast/Toast';
 import './FlashcardSessionItems.css';
 import './FlashcardStudyPage.css';
 
+const FULL_PAGE_ERROR_CODES = new Set([
+  'PREMIUM_REQUIRED',
+  'DECK_NOT_FOUND',
+  'DECK_ACCESS_DENIED',
+]);
+
 function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
   const { t } = useTranslation(['learning', 'api', 'common']);
   const translationRef = useRef(t);
@@ -123,13 +129,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
           (errorCode && translationRef.current(`api:error.${errorCode}`, { defaultValue: '' })) ||
           translationRef.current('common:loadError');
 
-        if (errorCode === 'PREMIUM_REQUIRED') {
-          setError({
-            message: errorMessage,
-            actionLabel: translationRef.current('flashcard.backToDecks'),
-            actionPath: backPath,
-          });
-        } else if (errorCode === 'DECK_NOT_FOUND') {
+        if (FULL_PAGE_ERROR_CODES.has(errorCode)) {
           setError({
             message: errorMessage,
             actionLabel: translationRef.current('flashcard.backToDecks'),
@@ -178,13 +178,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
     const errorMessage =
       mappedMessage || err?.response?.data?.message || t('api:common.UNKNOWN_ERROR');
 
-    if (errorCode === 'PREMIUM_REQUIRED') {
-      setError({
-        message: errorMessage,
-        actionLabel: t('flashcard.backToDecks'),
-        actionPath: backPath,
-      });
-    } else if (errorCode === 'DECK_NOT_FOUND' || errorCode === 'DECK_ACCESS_DENIED') {
+    if (FULL_PAGE_ERROR_CODES.has(errorCode)) {
       setError({
         message: errorMessage,
         actionLabel: t('flashcard.backToDecks'),
@@ -399,7 +393,7 @@ function FlashcardStudyPage({ deckSlug, returnTo, onNavigate }) {
           <EmptyState icon="style" description={t('flashcard.noCardsToStudy')} />
         ) : topicCardsError[selectedTopicId] ? (
           <EmptyState
-            icon="wifi_off"
+            icon="error"
             isError
             title={t('common:loadError')}
             actionLabel={t('common:retry')}
