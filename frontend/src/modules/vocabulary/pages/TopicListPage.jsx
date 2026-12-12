@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../../context/AuthContext';
 import { useQuerySync, readQueryParams } from '../../../hooks/useQuerySync';
 import {
   getDeckByIdApi,
@@ -27,6 +28,12 @@ import UserCardItem from '../components/UserCardItem/UserCardItem';
 import './TopicListPage.css';
 
 const DECK_LIST_MY_DECKS_URL = '/decks?tab=my-decks';
+const FULL_PAGE_ERROR_CODES = new Set(['DECK_NOT_FOUND', 'DECK_ACCESS_DENIED', 'PREMIUM_REQUIRED']);
+
+const extractErrorCode = (error) => {
+  const errorData = error?.response?.data ?? error;
+  return errorData?.errors?.[0]?.code || errorData?.code;
+};
 
 const TOPIC_QUERY_SCHEMA = {
   topic: {
@@ -37,14 +44,23 @@ const TOPIC_QUERY_SCHEMA = {
 };
 
 const getApiErrorMessage = (error, fallback, t) => {
-  const errorData = error?.response?.data ?? error;
-  const errorCode = errorData?.code;
+  const errorData = error?.response?.data ?? (error instanceof Error ? null : error);
+  const errorCode = extractErrorCode(error);
   return (
     (errorCode && t(`api:error.${errorCode}`, { defaultValue: '' })) ||
+    errorData?.errors?.[0]?.message ||
     errorData?.message ||
-    error?.message ||
     fallback
   );
+};
+
+const applySectionLoadError = (source, t, setDeckLoadError, setSectionError) => {
+  const message = getApiErrorMessage(source, t('common:loadError'), t);
+  if (FULL_PAGE_ERROR_CODES.has(extractErrorCode(source))) {
+    setDeckLoadError(message);
+  } else {
+    setSectionError(message);
+  }
 };
 
 const getStarErrorMessage = (errorData, t) => {
@@ -258,6 +274,7 @@ function CardsSection({
 
 function TopicListPage({ deckId, onNavigate }) {
   const { t } = useTranslation(['learning', 'api', 'common']);
+  const { user } = useAuth();
   const translationRef = useRef(t);
   useEffect(() => {
     translationRef.current = t;
@@ -341,14 +358,26 @@ function TopicListPage({ deckId, onNavigate }) {
 
         if (!response?.success || !response.data) {
           setDeck(null);
-          setDeckLoadError(translationRef.current('common:loadError'));
+          setDeckLoadError(
+            getApiErrorMessage(response, translationRef.current('common:loadError'), translationRef.current)
+          );
+          return;
+        }
+        const isOwner =
+          response.data.ownerType === 'USER' &&
+          String(response.data.ownerId) === String(user?.id);
+        if (!isOwner) {
+          setDeck(null);
+          setDeckLoadError(translationRef.current('api:error.DECK_ACCESS_DENIED'));
           return;
         }
         setDeck(response.data);
-      } catch {
+      } catch (err) {
         if (!isActive) return;
         setDeck(null);
-        setDeckLoadError(translationRef.current('common:loadError'));
+        setDeckLoadError(
+          getApiErrorMessage(err, translationRef.current('common:loadError'), translationRef.current)
+        );
       } finally {
         if (isActive) setIsLoadingDeck(false);
       }
@@ -359,7 +388,7 @@ function TopicListPage({ deckId, onNavigate }) {
     return () => {
       isActive = false;
     };
-  }, [deckId, refreshTrigger]);
+  }, [deckId, refreshTrigger, user?.id]);
 
   useEffect(() => {
     let isActive = true;
@@ -380,11 +409,11 @@ function TopicListPage({ deckId, onNavigate }) {
               : (fetchedTopics[0]?.id ?? null)
           );
         } else {
-          setTopicsLoadError(translationRef.current('common:loadError'));
+          applySectionLoadError(res, translationRef.current, setDeckLoadError, setTopicsLoadError);
         }
-      } catch {
+      } catch (err) {
         if (!isActive) return;
-        setTopicsLoadError(translationRef.current('common:loadError'));
+        applySectionLoadError(err, translationRef.current, setDeckLoadError, setTopicsLoadError);
       } finally {
         if (isActive) setIsLoadingTopics(false);
       }
@@ -417,18 +446,16 @@ function TopicListPage({ deckId, onNavigate }) {
             setTopicCards(res.data);
             setLoadedCardsRequestKey(requestKey);
           }
-        } else {
-          if (isCurrentRequest) {
-            setTopicCards([]);
-            setLoadedCardsRequestKey(requestKey);
-            setCardsLoadError(translationRef.current('common:loadError'));
-          }
+        } else if (isCurrentRequest) {
+          setTopicCards([]);
+          setLoadedCardsRequestKey(requestKey);
+          applySectionLoadError(res, translationRef.current, setDeckLoadError, setCardsLoadError);
         }
-      } catch {
+      } catch (err) {
         if (isCurrentRequest) {
           setTopicCards([]);
           setLoadedCardsRequestKey(requestKey);
-          setCardsLoadError(translationRef.current('common:loadError'));
+          applySectionLoadError(err, translationRef.current, setDeckLoadError, setCardsLoadError);
         }
       } finally {
         if (isCurrentRequest) {

@@ -15,8 +15,14 @@ import {
   updateUserCardApi,
   deleteUserCardApi,
 } from '@/modules/vocabulary/vocabularyApi'
-import { MOCK_CARD, MOCK_DECK, MOCK_TOPIC } from '../../utils/mockData'
+import { MOCK_AUTH_CONTEXT_LOGGED_IN, MOCK_CARD, MOCK_DECK, MOCK_TOPIC } from '../../utils/mockData'
 import { tr } from '../../utils/i18n'
+
+const OWNED_MOCK_DECK = { ...MOCK_DECK, ownerType: 'USER' }
+
+vi.mock('@/context/AuthContext', () => ({
+  useAuth: () => MOCK_AUTH_CONTEXT_LOGGED_IN,
+}))
 
 vi.mock('@/modules/vocabulary/vocabularyApi', () => ({
   getDeckByIdApi: vi.fn(),
@@ -40,7 +46,7 @@ describe('TopicListPage (unit)', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    getDeckByIdApi.mockResolvedValue({ success: true, data: MOCK_DECK })
+    getDeckByIdApi.mockResolvedValue({ success: true, data: OWNED_MOCK_DECK })
     getTopicsApi.mockResolvedValue({ success: true, data: [MOCK_TOPIC] })
     getCardsByTopicApi.mockResolvedValue({ success: true, data: [MOCK_CARD] })
   })
@@ -72,7 +78,7 @@ describe('TopicListPage (unit)', () => {
       const user = userEvent.setup()
       updateUserDeckApi.mockResolvedValue({
         success: true,
-        data: { ...MOCK_DECK, title: 'Updated Deck' },
+        data: { ...OWNED_MOCK_DECK, title: 'Updated Deck' },
       })
 
       render(<TopicListPage deckId="deck-1" onNavigate={mockNavigate} />)
