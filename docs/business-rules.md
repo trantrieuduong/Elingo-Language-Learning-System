@@ -26,3 +26,5 @@
 | BR-20 | Xóa phân đoạn của bài học đã xuất bản | Số lượng đoạn còn lại | Bài học đang ở trạng thái Đã xuất bản phải giữ lại ít nhất 1 đoạn phụ đề (phải chuyển về Bản nháp trước khi xóa hết) |
 | BR-22 | Đổi username | UserId | 1 lần / 30 ngày |
 | BR-23 | Tạo mật khẩu lần đầu | Trạng thái mật khẩu của tài khoản | Chỉ áp dụng khi tài khoản chưa được thiết lập mật khẩu trước đó |
+| BR-24 | Tạo bộ từ vựng cá nhân | UserId | Tối đa 5 bộ từ |
+| BR-25 | Công khai bộ từ vựng cá nhân | Số lượng thẻ từ vựng | Phải có ít nhất 1 thẻ từ vựng mới được chuyển sang trạng thái Đã công khai |
