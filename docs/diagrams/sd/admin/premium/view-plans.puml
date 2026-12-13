@@ -1,0 +1,63 @@
+@startuml view-plans
+title Sơ đồ tuần tự - Xem danh sách và tìm kiếm gói Premium
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Gói Premium" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Gói Premium" as PlanDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Quản lý Gói Premium
+activate UI
+UI -> AdminSys : Yêu cầu danh sách gói thuê bao
+activate AdminSys
+AdminSys -> PlanDB : Truy vấn toàn bộ gói thuê bao
+activate PlanDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    PlanDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate PlanDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    PlanDB --> AdminSys : Trả về danh sách gói (hoặc rỗng)
+    deactivate PlanDB
+    AdminSys --> UI : Trả về danh sách và số liệu thống kê
+    UI --> Admin : Hiển thị thống kê và bảng gói (hoặc thông báo trống)
+end
+deactivate AdminSys
+
+== Thao tác trên danh sách ==
+
+opt Tìm kiếm hoặc lọc theo trạng thái
+    Admin -> UI : Nhập từ khóa hoặc chọn bộ lọc trạng thái
+    UI -> UI : Lọc danh sách gói theo điều kiện
+    UI --> Admin : Hiển thị kết quả lọc (hoặc thông báo trống)
+end
+
+opt Làm mới danh sách
+    Admin -> UI : Nhấn nút "Làm mới"
+    UI -> AdminSys : Yêu cầu tải lại danh sách gói
+    activate AdminSys
+    AdminSys -> PlanDB : Truy vấn dữ liệu gói mới nhất
+    activate PlanDB
+    PlanDB --> AdminSys : Trả về danh sách gói mới nhất
+    deactivate PlanDB
+    AdminSys --> UI : Trả về danh sách và thống kê cập nhật
+    deactivate AdminSys
+    UI --> Admin : Cập nhật bảng và số liệu thống kê
+end
+
+deactivate UI
+@enduml

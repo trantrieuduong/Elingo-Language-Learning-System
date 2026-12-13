@@ -1,0 +1,53 @@
+@startuml update-plan
+title Sơ đồ tuần tự - Chỉnh sửa gói Premium
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Gói Premium" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Gói Premium" as PlanDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập, đang ở trang Quản lý Gói Premium và có ít nhất 1 gói.
+
+Admin -> UI : Chọn "Chỉnh sửa" tại gói cần cập nhật
+activate UI
+UI --> Admin : Mở hộp thoại cập nhật với thông tin hiện tại
+
+Admin -> UI : Sửa tên gói hoặc giá cước và nhấn "Lưu thay đổi"
+UI -> AdminSys : Gửi yêu cầu cập nhật tên và giá cước gói
+activate AdminSys
+
+AdminSys -> PlanDB : Kiểm tra tồn tại gói và dữ liệu đầu vào
+activate PlanDB
+PlanDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate PlanDB
+
+alt Dữ liệu không hợp lệ (tên trống / > 150 ký tự / giá < 0)
+    AdminSys --> UI : Từ chối cập nhật và báo lỗi nhập liệu
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi hệ thống
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Hợp lệ để cập nhật
+    AdminSys -> PlanDB : Cập nhật tên và giá cước mới
+    activate PlanDB
+    PlanDB --> AdminSys : Xác nhận đã cập nhật
+    deactivate PlanDB
+    note right of AdminSys : Giá mới chỉ áp dụng cho giao dịch mới,\nkhông ảnh hưởng gói đang hoạt động.
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thông tin gói đã cập nhật
+    UI --> Admin : Đóng hộp thoại, cập nhật bảng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml
