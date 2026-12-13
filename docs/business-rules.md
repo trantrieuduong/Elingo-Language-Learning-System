@@ -28,3 +28,5 @@
 | BR-23 | Tạo mật khẩu lần đầu | Trạng thái mật khẩu của tài khoản | Chỉ áp dụng khi tài khoản chưa được thiết lập mật khẩu trước đó |
 | BR-24 | Tạo bộ từ vựng cá nhân | UserId | Tối đa 5 bộ từ |
 | BR-25 | Công khai bộ từ vựng cá nhân | Số lượng thẻ từ vựng | Phải có ít nhất 1 thẻ từ vựng mới được chuyển sang trạng thái Đã công khai |
+| BR-26 | Đính kèm tệp vào bài viết | Bài viết | Tối đa 5 tệp ảnh/video (ảnh tối đa 5 MB, video tối đa 100 MB) |
+| BR-27 | Tạo / chỉnh sửa bài viết | Trạng thái bài viết | Bài viết sau khi tạo hoặc chỉnh sửa được đặt về trạng thái Chờ duyệt trước khi công khai |
