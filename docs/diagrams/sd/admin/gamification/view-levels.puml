@@ -1,0 +1,66 @@
+@startuml view-levels
+title Sơ đồ tuần tự - Xem danh sách và chi tiết các mốc cấp độ
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Cấp độ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Cấp độ" as LevelDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập vào hệ thống với vai trò hợp lệ.
+
+Admin -> UI : Truy cập trang Quản lý Cấp độ
+activate UI
+UI -> AdminSys : Yêu cầu danh sách mốc cấp độ
+activate AdminSys
+AdminSys -> LevelDB : Truy vấn các mốc cấp độ (tăng dần)
+activate LevelDB
+LevelDB --> AdminSys : Trả về kết quả truy vấn
+deactivate LevelDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+else Tải thành công
+    AdminSys --> UI : Trả về số liệu thống kê và danh sách cấp độ
+    UI --> Admin : Hiển thị thẻ thống kê và bảng cấp độ (hoặc trống)
+end
+deactivate AdminSys
+
+== Tra cứu và làm mới ==
+
+opt Tìm kiếm hoặc xóa bộ lọc trên giao diện
+    Admin -> UI : Nhập từ khóa hoặc chọn "Xóa bộ lọc"
+    UI --> Admin : Lọc và cập nhật bảng cấp độ (hoặc báo trống)
+end
+
+opt Làm mới danh sách
+    Admin -> UI : Nhấn nút "Làm mới"
+    UI -> AdminSys : Yêu cầu tải lại danh sách cấp độ
+    activate AdminSys
+    AdminSys -> LevelDB : Truy vấn lại các mốc cấp độ
+    activate LevelDB
+    LevelDB --> AdminSys : Trả về kết quả truy vấn
+    deactivate LevelDB
+
+    alt Lỗi kết nối hoặc lỗi hệ thống
+        AdminSys --> UI : Báo lỗi tải dữ liệu
+        UI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+    else Tải thành công
+        AdminSys --> UI : Trả về danh sách và thống kê mới nhất
+        UI --> Admin : Cập nhật lại bảng cấp độ và thống kê
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

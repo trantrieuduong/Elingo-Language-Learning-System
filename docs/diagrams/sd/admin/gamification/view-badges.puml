@@ -1,0 +1,61 @@
+@startuml view-badges
+title Sơ đồ tuần tự - Xem danh sách, lọc và tìm kiếm huy hiệu
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Huy hiệu" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Huy hiệu" as BadgeDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập vào hệ thống với vai trò hợp lệ.
+
+Admin -> UI : Truy cập trang Quản lý Huy hiệu
+activate UI
+UI -> AdminSys : Yêu cầu danh sách huy hiệu mặc định
+activate AdminSys
+AdminSys -> BadgeDB : Truy vấn danh sách huy hiệu
+activate BadgeDB
+BadgeDB --> AdminSys : Trả về kết quả truy vấn
+deactivate BadgeDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+else Tải thành công
+    AdminSys --> UI : Trả về danh sách huy hiệu
+    UI --> Admin : Hiển thị bộ lọc và bảng huy hiệu (hoặc trống)
+end
+deactivate AdminSys
+
+== Lọc, tìm kiếm và làm mới ==
+
+opt Tìm kiếm, lọc loại điều kiện, xóa lọc hoặc làm mới
+    Admin -> UI : Nhập từ khóa, chọn điều kiện hoặc làm mới
+    UI -> AdminSys : Tải danh sách huy hiệu theo điều kiện
+    activate AdminSys
+    AdminSys -> BadgeDB : Truy vấn huy hiệu phù hợp
+    activate BadgeDB
+    BadgeDB --> AdminSys : Trả về kết quả truy vấn
+    deactivate BadgeDB
+
+    alt Lỗi kết nối hoặc lỗi hệ thống
+        AdminSys --> UI : Báo lỗi tải dữ liệu
+        UI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+    else Tải thành công
+        AdminSys --> UI : Trả về danh sách huy hiệu phù hợp
+        UI --> Admin : Cập nhật bảng huy hiệu (hoặc báo không tìm thấy)
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,54 @@
+@startuml delete-level
+title Sơ đồ tuần tự - Xóa cấp độ
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Cấp độ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Cấp độ" as LevelDB
+end box
+
+' Assumption: Quản trị viên đang ở trang Quản lý Cấp độ; nút Xóa chỉ khả dụng với cấp cao nhất khác Cấp 1.
+
+Admin -> UI : Chọn "Xóa" tại cấp độ cao nhất hiện tại
+activate UI
+note right of UI : **BR-10b, BR-10c:** Cấp 1 và các cấp\nkhông phải cao nhất bị khóa nút Xóa.
+UI --> Admin : Mở hộp thoại xác nhận xóa cấp độ
+
+Admin -> UI : Nhấn "Xác nhận xóa"
+UI -> AdminSys : Gửi yêu cầu xóa cấp độ
+activate AdminSys
+
+AdminSys -> LevelDB : Kiểm tra điều kiện xóa và người dùng đạt cấp
+activate LevelDB
+note right of AdminSys : **BR-10b, BR-10c:** Phải là cấp cao nhất,\nkhác Cấp 1 và chưa có người dùng đạt tới.
+LevelDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate LevelDB
+
+alt Không thể xóa (không tồn tại / không cao nhất / có người dùng)
+    AdminSys --> UI : Từ chối xóa và báo lỗi
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi xóa cấp độ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để xóa
+    AdminSys -> LevelDB : Xóa vĩnh viễn mốc cấp độ
+    activate LevelDB
+    LevelDB --> AdminSys : Xác nhận đã xóa
+    deactivate LevelDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Thông báo xóa cấp độ thành công
+    UI --> Admin : Đóng hộp thoại, loại bỏ dòng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml
