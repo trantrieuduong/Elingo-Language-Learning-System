@@ -1,0 +1,56 @@
+@startuml create-system-topic
+title Sơ đồ tuần tự - Tạo chủ đề mới trong bộ từ hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Bộ từ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Chủ đề & Bộ từ" as TopicDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang chi tiết của một bộ từ hệ thống.
+
+Admin -> UI : Nhấn nút Thêm chủ đề mới
+activate UI
+UI --> Admin : Mở hộp thoại Thêm chủ đề mới
+
+Admin -> UI : Nhập tên chủ đề và nhấn Tạo mới
+note right of UI
+    Nút Tạo mới bị vô hiệu hóa
+    nếu Tên chủ đề để trống.
+end note
+
+UI -> AdminSys : Gửi yêu cầu tạo chủ đề mới
+activate AdminSys
+AdminSys -> TopicDB : Kiểm tra dữ liệu, bộ từ và quyền hệ thống
+activate TopicDB
+TopicDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate TopicDB
+
+alt Tên vượt quá 100 ký tự hoặc bộ từ không hợp lệ
+    AdminSys --> UI : Từ chối tạo và báo lỗi dữ liệu
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý khi lưu
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để tạo
+    AdminSys -> TopicDB : Lưu chủ đề mới và tăng số lượng chủ đề bộ từ
+    activate TopicDB
+    TopicDB --> AdminSys : Xác nhận đã tạo chủ đề ở cuối danh sách
+    deactivate TopicDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thông tin chủ đề mới
+    UI --> Admin : Đóng hộp thoại và thêm vào cuối bảng chủ đề
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml
