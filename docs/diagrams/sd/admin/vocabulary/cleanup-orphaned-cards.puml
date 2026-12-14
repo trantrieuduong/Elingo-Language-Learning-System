@@ -1,0 +1,71 @@
+@startuml cleanup-orphaned-cards
+title Sơ đồ tuần tự - Dọn dẹp hàng loạt thẻ từ vựng mồ côi an toàn
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Bộ từ (Mục Card mồ côi)" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Media" as Storage
+    entity "Dữ liệu Thẻ từ & Lịch sử học" as CardDB
+end box
+
+' Assumption: Đang ở mục Card mồ côi và có ít nhất 1 thẻ ở trạng thái An toàn để xóa.
+
+Admin -> UI : Nhấn nút Xóa card mồ côi an toàn
+activate UI
+note right of UI
+    Nút bị vô hiệu hóa nếu không có thẻ an toàn
+    để xóa hoặc đang tải số liệu thống kê.
+end note
+UI --> Admin : Mở hộp thoại xác nhận số thẻ xóa và số thẻ giữ lại
+
+Admin -> UI : Nhấn nút Xác nhận xóa card mồ côi
+UI -> AdminSys : Gửi yêu cầu dọn dẹp card mồ côi an toàn
+activate AdminSys
+AdminSys -> CardDB : Quét và xóa vĩnh viễn thẻ chưa có lịch sử học
+activate CardDB
+CardDB --> AdminSys : Trả về kết quả xóa và danh sách tệp media
+deactivate CardDB
+
+alt Lỗi kết nối hoặc lỗi xử lý khi dọn dẹp
+    AdminSys --> UI : Báo lỗi dọn dẹp card mồ côi
+    UI --> Admin : Giữ hộp thoại và hiển thị thông báo lỗi
+else Dọn dẹp thẻ thành công
+    opt Có tệp hình ảnh hoặc âm thanh đính kèm
+        AdminSys -> Storage : Xóa vĩnh viễn các tệp media liên quan
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã xóa các tệp media
+        deactivate Storage
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về kết quả dọn dẹp (số thẻ quét/xóa, số tệp)
+    deactivate AdminSys
+
+    UI -> AdminSys : Tải lại số liệu thống kê và danh sách trang 1
+    activate AdminSys
+    AdminSys -> CardDB : Truy vấn lại thống kê và danh sách trang 1
+    activate CardDB
+    CardDB --> AdminSys : Trả về kết quả tải lại
+    deactivate CardDB
+
+    alt Lỗi kết nối khi tải lại dữ liệu trang 1
+        AdminSys --> UI : Báo lỗi không thể tải dữ liệu
+        UI --> Admin : Đóng hộp thoại và hiển thị lỗi kèm nút Thử lại
+    else Tải lại thành công
+        AdminSys --> UI : Trả về thống kê và danh sách trang 1
+        UI --> Admin : Đóng hộp thoại, cập nhật trang và báo hoàn tất
+    end
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml
