@@ -9,9 +9,10 @@
 ' Actors:
 '   Admin ("Quản trị viên") | Primary | Xuất hiện ở cả 4 file spec
 ' Relationships:
-'   UC2 ..> UC1 : <<include>> | Bước 1 (lock-user.md): phải truy cập trang Quản lý Người dùng (hoặc chi tiết người dùng) để xác định tài khoản cần khóa
-'   UC3 ..> UC1 : <<include>> | Bước 1 (unlock-user.md): phải truy cập trang Quản lý Người dùng (hoặc chi tiết người dùng) để xác định tài khoản cần mở khóa
-'   UC4 ..> UC1 : <<include>> | Bước 1 (reset-user-password.md): phải truy cập trang Quản lý Người dùng (hoặc chi tiết người dùng) để xác định tài khoản cần đặt lại mật khẩu
+'   UC1 là Base UC hoàn chỉnh (xem danh sách, tìm kiếm/lọc và xem chi tiết người dùng):
+'   UC2 ..> UC1 : <<extend>> | Extension point "Thao tác quản trị tài khoản" khi chọn khóa từ danh sách hoặc hộp thoại chi tiết
+'   UC3 ..> UC1 : <<extend>> | Extension point "Thao tác quản trị tài khoản" khi chọn mở khóa từ danh sách hoặc hộp thoại chi tiết
+'   UC4 ..> UC1 : <<extend>> | Extension point "Thao tác quản trị tài khoản" khi chọn đặt lại mật khẩu từ danh sách hoặc hộp thoại chi tiết
 left to right direction
 skinparam packageStyle rectangle
 
@@ -24,11 +25,9 @@ rectangle "Quản lý người dùng" {
   usecase "Đặt lại mật khẩu\ncho người dùng" as UC4
 }
 
-Admin --> UC2
-Admin --> UC3
-Admin --> UC4
+Admin --> UC1
 
-UC2 ..> UC1 : <<include>>
-UC3 ..> UC1 : <<include>>
-UC4 ..> UC1 : <<include>>
+UC1 <.. UC2 : <<extend>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
 @enduml

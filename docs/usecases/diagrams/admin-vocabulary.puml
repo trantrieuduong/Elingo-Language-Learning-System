@@ -21,10 +21,13 @@
 ' Actors:
 '   Admin ("Quản trị viên") | Primary | Xuất hiện ở cả 16 file spec
 ' Relationships:
-'   UC3, UC4, UC5 ..> UC1 : <<include>> | Chọn bộ từ cụ thể từ trang Quản lý/Chi tiết Bộ từ
-'   UC6, UC7, UC8, UC9 ..> UC1 : <<include>> | Thao tác chủ đề bên trong trang Chi tiết Bộ từ hệ thống
-'   UC11, UC12, UC13, UC14 ..> UC10 : <<include>> | Thao tác thẻ từ vựng trên trang Chi tiết Chủ đề
-'   UC16 ..> UC15 : <<include>> | Kiểm tra thống kê và danh sách thẻ mồ côi an toàn trước khi dọn dẹp
+'   UC1 là Base UC hoàn chỉnh (xem danh sách, tìm kiếm/lọc, xem chi tiết bộ từ); UC2..UC9 là tùy chọn từ màn hình đó:
+'     UC2..UC5 ..> UC1 : <<extend>> | Extension point "Thao tác bộ từ" trên trang Quản lý/Chi tiết Bộ từ
+'     UC6..UC9 ..> UC1 : <<extend>> | Extension point "Thao tác chủ đề" trên trang Chi tiết Bộ từ hệ thống
+'   UC10 là Base UC hoàn chỉnh (xem danh sách thẻ trong chủ đề); UC11..UC14 là tùy chọn từ trang Chi tiết Chủ đề:
+'     UC11..UC14 ..> UC10 : <<extend>> | Extension point "Thao tác thẻ từ vựng" trên trang Chi tiết Chủ đề hệ thống
+'   UC15 là Base UC hoàn chỉnh (xem thống kê và danh sách thẻ mồ côi); UC16 là tùy chọn khi có thẻ an toàn để xóa:
+'     UC16 ..> UC15 : <<extend>> | Extension point "Dọn dẹp thẻ mồ côi an toàn" tại mục Card mồ côi
 left to right direction
 skinparam packageStyle rectangle
 
@@ -34,12 +37,12 @@ rectangle "Quản lý từ vựng" {
   package "Quản lý Bộ từ và Chủ đề" {
     usecase "Xem danh sách, tìm kiếm/lọc\nvà xem chi tiết bộ từ" as UC1
     usecase "Tạo bộ từ hệ thống mới" as UC2
-    usecase "Chỉnh sửa thông tin bộ từ hệ thống" as UC3
+    usecase "Chỉnh sửa thông tin\nbộ từ hệ thống" as UC3
     usecase "Thay đổi trạng thái\nphát hành bộ từ hệ thống" as UC4
     usecase "Xóa bộ từ người dùng" as UC5
-    usecase "Tạo chủ đề mới trong bộ từ" as UC6
-    usecase "Chỉnh sửa chủ đề trong bộ từ" as UC7
-    usecase "Xóa chủ đề trong bộ từ" as UC8
+    usecase "Tạo chủ đề mới\ntrong bộ từ" as UC6
+    usecase "Chỉnh sửa chủ đề\ntrong bộ từ" as UC7
+    usecase "Xóa chủ đề\ntrong bộ từ" as UC8
     usecase "Sắp xếp thứ tự các chủ đề\ntrong bộ từ hệ thống" as UC9
   }
 
@@ -49,41 +52,28 @@ rectangle "Quản lý từ vựng" {
     usecase "Chỉnh sửa thẻ từ vựng" as UC12
     usecase "Xóa thẻ từ vựng" as UC13
     usecase "Sắp xếp thứ tự các thẻ\ntừ vựng trong chủ đề" as UC14
-  }
-
-  package "Quản lý Thẻ mồ côi" {
     usecase "Xem thẻ mồ côi" as UC15
     usecase "Dọn dẹp card mồ côi" as UC16
   }
 }
 
-Admin --> UC2
-Admin --> UC3
-Admin --> UC4
-Admin --> UC5
-Admin --> UC6
-Admin --> UC7
-Admin --> UC8
-Admin --> UC9
-Admin --> UC11
-Admin --> UC12
-Admin --> UC13
-Admin --> UC14
-Admin --> UC16
+Admin --> UC1
+Admin --> UC10
+Admin --> UC15
 
-UC3 ..> UC1 : <<include>>
-UC4 ..> UC1 : <<include>>
-UC5 ..> UC1 : <<include>>
+UC1 <.. UC2 : <<extend>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
+UC1 <.. UC5 : <<extend>>
+UC1 <.. UC6 : <<extend>>
+UC1 <.. UC7 : <<extend>>
+UC1 <.. UC8 : <<extend>>
+UC1 <.. UC9 : <<extend>>
 
-UC6 ..> UC1 : <<include>>
-UC7 ..> UC1 : <<include>>
-UC8 ..> UC1 : <<include>>
-UC9 ..> UC1 : <<include>>
+UC10 <.. UC11 : <<extend>>
+UC10 <.. UC12 : <<extend>>
+UC10 <.. UC13 : <<extend>>
+UC10 <.. UC14 : <<extend>>
 
-UC11 ..> UC10 : <<include>>
-UC12 ..> UC10 : <<include>>
-UC13 ..> UC10 : <<include>>
-UC14 ..> UC10 : <<include>>
-
-UC16 ..> UC15 : <<include>>
+UC15 <.. UC16 : <<extend>>
 @enduml
