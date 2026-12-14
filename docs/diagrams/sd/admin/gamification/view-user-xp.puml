@@ -11,7 +11,8 @@ hide footbox
 actor "Quản trị viên" as Admin
 
 box "Hệ thống Elingo" #F0F8FF
-    boundary "Trang Quản lý XP người dùng" as UI
+    boundary "Trang Quản lý XP người dùng" as ListUI
+    boundary "Trang Chi tiết XP người dùng" as DetailUI
     control "Hệ thống Quản trị" as AdminSys
     entity "Hồ sơ Tài khoản" as AccountDB
     entity "Dữ liệu Gamification" as GamificationDB
@@ -21,9 +22,9 @@ end box
 
 == Tra cứu danh sách người dùng ==
 
-Admin -> UI : Truy cập trang Quản lý XP người dùng
-activate UI
-UI -> AdminSys : Yêu cầu danh sách người dùng (20 dòng/trang)
+Admin -> ListUI : Truy cập trang Quản lý XP người dùng
+activate ListUI
+ListUI -> AdminSys : Yêu cầu danh sách người dùng (20 dòng/trang)
 activate AdminSys
 AdminSys -> AccountDB : Truy vấn danh sách người dùng
 activate AccountDB
@@ -31,31 +32,34 @@ AccountDB --> AdminSys : Trả về kết quả truy vấn
 deactivate AccountDB
 
 alt Lỗi kết nối hoặc lỗi hệ thống
-    AdminSys --> UI : Báo lỗi tải danh sách người dùng
-    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+    AdminSys --> ListUI : Báo lỗi tải danh sách người dùng
+    ListUI --> Admin : Hiển thị lỗi kèm nút Thử lại
 else Tải thành công
-    AdminSys --> UI : Trả về danh sách người dùng
-    UI --> Admin : Hiển thị bảng người dùng (hoặc trống)
+    AdminSys --> ListUI : Trả về danh sách người dùng
+    ListUI --> Admin : Hiển thị bảng người dùng (hoặc trống)
 end
 deactivate AdminSys
 
 opt Tìm kiếm, xóa bộ lọc, làm mới hoặc chuyển trang
-    Admin -> UI : Nhập từ khóa, làm mới hoặc chuyển trang
-    UI -> AdminSys : Yêu cầu danh sách người dùng theo điều kiện
+    Admin -> ListUI : Nhập từ khóa, làm mới hoặc chuyển trang
+    ListUI -> AdminSys : Yêu cầu danh sách người dùng theo điều kiện
     activate AdminSys
     AdminSys -> AccountDB : Truy vấn người dùng phù hợp
     activate AccountDB
     AccountDB --> AdminSys : Trả về kết quả phù hợp
     deactivate AccountDB
-    AdminSys --> UI : Trả về danh sách người dùng mới
+    AdminSys --> ListUI : Trả về danh sách người dùng mới
     deactivate AdminSys
-    UI --> Admin : Cập nhật bảng người dùng (hoặc báo không tìm thấy)
+    ListUI --> Admin : Cập nhật bảng người dùng (hoặc báo không tìm thấy)
 end
 
 == Xem chi tiết XP và lịch sử biến động ==
 
-Admin -> UI : Chọn "Xem XP" tại người dùng cần tra cứu
-UI -> AdminSys : Yêu cầu hồ sơ gamification và lịch sử XP (20 dòng/trang)
+Admin -> ListUI : Chọn "Xem XP" tại người dùng cần tra cứu
+ListUI -> DetailUI : Chuyển hướng sang trang Chi tiết XP người dùng
+activate DetailUI
+deactivate ListUI
+DetailUI -> AdminSys : Yêu cầu hồ sơ gamification và lịch sử XP (20 dòng/trang)
 activate AdminSys
 AdminSys -> GamificationDB : Truy vấn XP, cấp độ, huy hiệu và lịch sử XP
 activate GamificationDB
@@ -63,30 +67,30 @@ GamificationDB --> AdminSys : Trả về kết quả truy vấn
 deactivate GamificationDB
 
 alt Người dùng không tồn tại hoặc lỗi tải dữ liệu
-    AdminSys --> UI : Báo lỗi tải hồ sơ hoặc lịch sử XP
-    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+    AdminSys --> DetailUI : Báo lỗi tải hồ sơ hoặc lịch sử XP
+    DetailUI --> Admin : Hiển thị lỗi kèm nút Thử lại
 else Tải thành công
-    AdminSys --> UI : Trả về thống kê, huy hiệu và lịch sử XP
-    UI --> Admin : Hiển thị chi tiết gamification và bảng lịch sử XP
+    AdminSys --> DetailUI : Trả về thống kê, huy hiệu và lịch sử XP
+    DetailUI --> Admin : Hiển thị chi tiết gamification và bảng lịch sử XP
 end
 deactivate AdminSys
 
 opt Lọc, sắp xếp, xóa lọc, làm mới hoặc chuyển trang lịch sử
-    Admin -> UI : Chọn nguồn XP, khoảng ngày, sắp xếp hoặc trang
+    Admin -> DetailUI : Chọn nguồn XP, khoảng ngày, sắp xếp hoặc trang
     alt Khoảng ngày không hợp lệ
-        UI --> Admin : Báo lỗi tại thanh bộ lọc và giữ nguyên dữ liệu
+        DetailUI --> Admin : Báo lỗi tại thanh bộ lọc và giữ nguyên dữ liệu
     else Điều kiện lọc hợp lệ
-        UI -> AdminSys : Tải lại lịch sử XP theo điều kiện
+        DetailUI -> AdminSys : Tải lại lịch sử XP theo điều kiện
         activate AdminSys
         AdminSys -> GamificationDB : Truy vấn lịch sử XP phù hợp
         activate GamificationDB
         GamificationDB --> AdminSys : Trả về kết quả truy vấn
         deactivate GamificationDB
-        AdminSys --> UI : Trả về lịch sử XP đã cập nhật
+        AdminSys --> DetailUI : Trả về lịch sử XP đã cập nhật
         deactivate AdminSys
-        UI --> Admin : Cập nhật bảng lịch sử (hoặc thông báo trống)
+        DetailUI --> Admin : Cập nhật bảng lịch sử (hoặc thông báo trống)
     end
 end
 
-deactivate UI
+deactivate DetailUI
 @enduml
