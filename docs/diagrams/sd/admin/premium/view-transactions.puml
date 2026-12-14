@@ -1,0 +1,83 @@
+@startuml view-transactions
+title Sơ đồ tuần tự - Xem danh sách, lọc và chi tiết giao dịch
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Lịch sử Giao dịch" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Giao dịch" as TxDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Lịch sử Giao dịch
+activate UI
+UI -> AdminSys : Yêu cầu danh sách giao dịch mặc định
+activate AdminSys
+AdminSys -> TxDB : Truy vấn danh sách giao dịch (phân trang)
+activate TxDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    TxDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate TxDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    TxDB --> AdminSys : Trả về danh sách giao dịch (hoặc rỗng)
+    deactivate TxDB
+    AdminSys --> UI : Trả về danh sách và thông tin phân trang
+    UI --> Admin : Hiển thị bảng giao dịch (hoặc thông báo trống)
+end
+deactivate AdminSys
+
+== Tìm kiếm, lọc và sắp xếp ==
+
+opt Tìm kiếm, lọc hoặc thay đổi sắp xếp
+    Admin -> UI : Nhập từ khóa, bộ lọc, khoảng ngày hoặc sắp xếp
+    alt Khoảng ngày không hợp lệ
+        UI --> Admin : Hiển thị lỗi khoảng thời gian ngay dưới bộ lọc
+    else Khoảng ngày hợp lệ
+        UI -> AdminSys : Yêu cầu tải lại danh sách theo điều kiện (trang 1)
+        activate AdminSys
+        AdminSys -> TxDB : Truy vấn giao dịch theo bộ lọc
+        activate TxDB
+        TxDB --> AdminSys : Trả về kết quả lọc
+        deactivate TxDB
+        AdminSys --> UI : Trả về danh sách cập nhật
+        deactivate AdminSys
+        UI --> Admin : Cập nhật bảng giao dịch (hoặc thông báo trống)
+    end
+end
+
+== Xem chi tiết giao dịch ==
+
+opt Xem chi tiết giao dịch
+    Admin -> UI : Chọn "Xem chi tiết" tại một giao dịch
+    UI -> AdminSys : Yêu cầu thông tin chi tiết giao dịch
+    activate AdminSys
+    AdminSys -> TxDB : Truy vấn chi tiết giao dịch, người dùng và gói
+    activate TxDB
+    alt Lỗi kết nối hoặc lỗi xử lý
+        TxDB --> AdminSys : Không thể truy vấn chi tiết
+        deactivate TxDB
+        AdminSys --> UI : Báo lỗi tải chi tiết
+        UI --> Admin : Hiển thị lỗi trong hộp thoại
+    else Tải thành công
+        TxDB --> AdminSys : Trả về chi tiết giao dịch và metadata
+        deactivate TxDB
+        AdminSys --> UI : Trả về thông tin chi tiết giao dịch
+        UI --> Admin : Mở hộp thoại chi tiết giao dịch
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

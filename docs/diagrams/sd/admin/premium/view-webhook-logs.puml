@@ -1,0 +1,83 @@
+@startuml view-webhook-logs
+title Sơ đồ tuần tự - Xem danh sách, lọc và chi tiết nhật ký webhook
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Nhật ký Webhook" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Nhật ký Webhook" as WebhookDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Nhật ký Webhook
+activate UI
+UI -> AdminSys : Yêu cầu danh sách nhật ký mặc định
+activate AdminSys
+AdminSys -> WebhookDB : Truy vấn danh sách nhật ký (phân trang)
+activate WebhookDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    WebhookDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate WebhookDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    WebhookDB --> AdminSys : Trả về danh sách nhật ký (hoặc rỗng)
+    deactivate WebhookDB
+    AdminSys --> UI : Trả về danh sách và thông tin phân trang
+    UI --> Admin : Hiển thị bảng nhật ký (hoặc thông báo trống)
+end
+deactivate AdminSys
+
+== Lọc và sắp xếp ==
+
+opt Lọc hoặc thay đổi sắp xếp
+    Admin -> UI : Nhập bộ lọc, khoảng ngày nhận hoặc sắp xếp
+    alt Khoảng ngày nhận không hợp lệ
+        UI --> Admin : Hiển thị lỗi khoảng thời gian nhận ngay dưới bộ lọc
+    else Khoảng ngày nhận hợp lệ
+        UI -> AdminSys : Yêu cầu tải lại danh sách theo điều kiện (trang 1)
+        activate AdminSys
+        AdminSys -> WebhookDB : Truy vấn nhật ký theo bộ lọc
+        activate WebhookDB
+        WebhookDB --> AdminSys : Trả về kết quả lọc
+        deactivate WebhookDB
+        AdminSys --> UI : Trả về danh sách cập nhật
+        deactivate AdminSys
+        UI --> Admin : Cập nhật bảng nhật ký (hoặc thông báo trống)
+    end
+end
+
+== Xem chi tiết và Payload ==
+
+opt Xem chi tiết nhật ký webhook
+    Admin -> UI : Chọn "Xem payload" tại một nhật ký
+    UI -> AdminSys : Yêu cầu chi tiết nhật ký webhook
+    activate AdminSys
+    AdminSys -> WebhookDB : Truy vấn chi tiết và Raw JSON Payload
+    activate WebhookDB
+    alt Lỗi kết nối hoặc lỗi xử lý
+        WebhookDB --> AdminSys : Không thể truy vấn chi tiết
+        deactivate WebhookDB
+        AdminSys --> UI : Báo lỗi tải chi tiết nhật ký
+        UI --> Admin : Hiển thị lỗi trong hộp thoại
+    else Tải thành công
+        WebhookDB --> AdminSys : Trả về chi tiết và Raw JSON Payload
+        deactivate WebhookDB
+        AdminSys --> UI : Trả về dữ liệu chi tiết nhật ký
+        UI --> Admin : Mở hộp thoại chi tiết webhook
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml
