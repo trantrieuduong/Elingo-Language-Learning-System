@@ -1,0 +1,61 @@
+@startuml delete-user-deck
+title Sơ đồ tuần tự - Xóa vĩnh viễn bộ từ người dùng vi phạm
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý / Chi tiết Bộ từ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bộ từ" as DeckDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang xem danh sách hoặc chi tiết bộ từ người dùng.
+
+Admin -> UI : Nhấn nút Xóa vi phạm chính sách
+activate UI
+UI --> Admin : Mở hộp thoại xác nhận xóa cứng bộ từ
+
+Admin -> UI : Nhập lý do vi phạm và xác nhận xóa vĩnh viễn
+note right of UI
+    Nút Xác nhận bị vô hiệu hóa
+    nếu lý do vi phạm để trống.
+end note
+
+UI -> AdminSys : Gửi yêu cầu xóa vĩnh viễn kèm lý do
+activate AdminSys
+AdminSys -> DeckDB : Kiểm tra sự tồn tại và loại sở hữu bộ từ
+activate DeckDB
+DeckDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate DeckDB
+
+note right of AdminSys
+    **BR-16:** Chỉ cho phép xóa bộ từ do người dùng tạo,
+    không thể xóa bộ từ hệ thống.
+end note
+
+alt Bộ từ không tồn tại hoặc là bộ từ hệ thống
+    AdminSys --> UI : Từ chối xóa và báo lỗi
+    UI --> Admin : Hiển thị lỗi cụ thể trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý khi xóa
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để xóa (bộ từ của người dùng)
+    AdminSys -> DeckDB : Xóa vĩnh viễn bộ từ khỏi hệ thống
+    activate DeckDB
+    DeckDB --> AdminSys : Xác nhận đã xóa bộ từ
+    deactivate DeckDB
+    AdminSys -> AdminSys : Ghi nhật ký quản trị kèm lý do vi phạm
+    AdminSys --> UI : Xác nhận xóa thành công
+    UI --> Admin : Đóng hộp thoại và tải lại/chuyển về trang Quản lý
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml
