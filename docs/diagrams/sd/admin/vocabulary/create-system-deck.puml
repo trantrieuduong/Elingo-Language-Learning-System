@@ -23,16 +23,16 @@ Admin -> UI : Nhấn nút Tạo bộ từ hệ thống
 activate UI
 UI --> Admin : Mở hộp thoại Tạo bộ từ hệ thống
 
-opt Tải lên, đổi hoặc gỡ ảnh bìa (tùy chọn)
-    Admin -> UI : Chọn tệp ảnh bìa hoặc nhấn Gỡ ảnh
-    UI -> UI : Kiểm tra định dạng và dung lượng
+opt Tải lên hoặc đổi ảnh bìa (tùy chọn)
+    Admin -> UI : Chọn tệp ảnh bìa
+    UI -> UI : Kiểm tra định dạng và dung lượng (JPG/PNG/WEBP <= 5MB)
 
     alt Định dạng không hợp lệ hoặc vượt quá 5MB
         UI --> Admin : Hiển thị lỗi định dạng/dung lượng trong hộp thoại
     else Ảnh hợp lệ (tải lên hệ thống)
         UI -> AdminSys : Tải tệp ảnh bìa lên hệ thống
         activate AdminSys
-        AdminSys -> Storage : Lưu tệp ảnh bìa
+        AdminSys -> Storage : Lưu tệp ảnh bìa tạm
         activate Storage
         Storage --> AdminSys : Trả về kết quả tải ảnh
         deactivate Storage
@@ -46,6 +46,11 @@ opt Tải lên, đổi hoặc gỡ ảnh bìa (tùy chọn)
         end
         deactivate AdminSys
     end
+end
+
+opt Gỡ ảnh bìa đã chọn
+    Admin -> UI : Nhấn nút Gỡ ảnh
+    UI --> Admin : Xóa ảnh xem trước trên biểu mẫu
 end
 
 Admin -> UI : Nhập thông tin bộ từ và nhấn Tạo mới
@@ -72,6 +77,14 @@ else Hợp lệ để tạo
     activate DeckDB
     DeckDB --> AdminSys : Xác nhận đã tạo bộ từ
     deactivate DeckDB
+
+    opt Có đính kèm ảnh bìa
+        AdminSys -> Storage : Lưu trữ chính thức ảnh bìa
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã lưu ảnh bìa
+        deactivate Storage
+    end
+
     AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
     AdminSys --> UI : Trả về thông tin bộ từ mới
     UI --> Admin : Đóng hộp thoại và tải lại danh sách bộ từ

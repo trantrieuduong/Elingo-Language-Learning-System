@@ -27,7 +27,7 @@ opt Tải lên ảnh biểu tượng (tùy chọn)
     Admin -> UI : Chọn tệp ảnh biểu tượng (PNG, JPG, WebP, SVG)
     UI -> AdminSys : Gửi yêu cầu tải ảnh biểu tượng
     activate AdminSys
-    AdminSys -> Storage : Lưu tệp ảnh biểu tượng
+    AdminSys -> Storage : Lưu tệp ảnh biểu tượng tạm
     activate Storage
     Storage --> AdminSys : Trả về kết quả tải ảnh
     deactivate Storage
@@ -40,6 +40,11 @@ opt Tải lên ảnh biểu tượng (tùy chọn)
         UI --> Admin : Hiển thị ảnh xem trước trong biểu mẫu
     end
     deactivate AdminSys
+end
+
+opt Xóa ảnh biểu tượng đã chọn
+    Admin -> UI : Nhấn nút Xóa ảnh
+    UI --> Admin : Gỡ ảnh xem trước khỏi biểu mẫu
 end
 
 Admin -> UI : Nhập mã, tên, điều kiện, ngưỡng và nhấn "Tạo huy hiệu"
@@ -62,6 +67,14 @@ else Hợp lệ để tạo
     activate BadgeDB
     BadgeDB --> AdminSys : Xác nhận đã lưu
     deactivate BadgeDB
+
+    opt Có đính kèm ảnh biểu tượng
+        AdminSys -> Storage : Lưu trữ chính thức ảnh biểu tượng
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã lưu ảnh biểu tượng
+        deactivate Storage
+    end
+
     AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
     AdminSys --> UI : Thông báo tạo huy hiệu thành công
     UI --> Admin : Đóng hộp thoại, cập nhật bảng và báo thành công

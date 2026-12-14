@@ -27,7 +27,7 @@ opt Tải lên ảnh biểu tượng mới (tùy chọn)
     Admin -> UI : Chọn tệp ảnh biểu tượng mới
     UI -> AdminSys : Gửi yêu cầu tải ảnh biểu tượng
     activate AdminSys
-    AdminSys -> Storage : Lưu tệp ảnh biểu tượng mới
+    AdminSys -> Storage : Lưu tệp ảnh biểu tượng mới tạm
     activate Storage
     Storage --> AdminSys : Trả về kết quả tải ảnh
     deactivate Storage
@@ -40,6 +40,11 @@ opt Tải lên ảnh biểu tượng mới (tùy chọn)
         UI --> Admin : Hiển thị ảnh xem trước mới trong biểu mẫu
     end
     deactivate AdminSys
+end
+
+opt Xóa ảnh biểu tượng hiện tại
+    Admin -> UI : Nhấn nút Xóa ảnh
+    UI --> Admin : Gỡ ảnh biểu tượng khỏi biểu mẫu
 end
 
 Admin -> UI : Chỉnh sửa thông tin và nhấn "Lưu thay đổi"
@@ -63,10 +68,10 @@ else Hợp lệ để cập nhật
     BadgeDB --> AdminSys : Xác nhận đã cập nhật
     deactivate BadgeDB
 
-    opt Có thay đổi hoặc xóa ảnh biểu tượng cũ
-        AdminSys -> Storage : Xóa tệp ảnh biểu tượng cũ
+    opt Có thay đổi hoặc xóa ảnh biểu tượng
+        AdminSys -> Storage : Lưu trữ chính thức ảnh mới và xóa ảnh cũ
         activate Storage
-        Storage --> AdminSys : Xác nhận đã dọn dẹp ảnh cũ
+        Storage --> AdminSys : Xác nhận đã xử lý ảnh biểu tượng
         deactivate Storage
     end
 

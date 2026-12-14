@@ -23,8 +23,8 @@ Admin -> UI : Nhấn nút Sửa thẻ từ vựng tại dòng cần sửa
 activate UI
 UI --> Admin : Mở hộp thoại điền sẵn thông tin hiện tại của thẻ
 
-opt Tải lên, đổi, nghe thử hoặc gỡ hình ảnh/âm thanh
-    Admin -> UI : Chọn tệp hình ảnh/âm thanh mới hoặc gỡ tệp
+opt Tải lên hoặc đổi hình ảnh/âm thanh (tùy chọn)
+    Admin -> UI : Chọn tệp hình ảnh hoặc âm thanh mới (en-UK / en-US)
     UI -> AdminSys : Tải tệp media mới lên hệ thống
     activate AdminSys
     AdminSys -> Storage : Lưu tệp media mới tạm
@@ -40,6 +40,11 @@ opt Tải lên, đổi, nghe thử hoặc gỡ hình ảnh/âm thanh
         UI --> Admin : Hiển thị xem trước hoặc nút nghe thử mới
     end
     deactivate AdminSys
+end
+
+opt Nghe thử âm thanh hoặc gỡ tệp hiện tại
+    Admin -> UI : Nhấn Nghe thử âm thanh hoặc Gỡ tệp
+    UI --> Admin : Phát âm thanh mẫu hoặc gỡ tệp khỏi biểu mẫu
 end
 
 Admin -> UI : Chỉnh sửa thông tin và nhấn Lưu thay đổi

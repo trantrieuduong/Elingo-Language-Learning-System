@@ -23,7 +23,7 @@ Admin -> UI : Nhấn nút Thêm thẻ từ vựng
 activate UI
 UI --> Admin : Mở hộp thoại Thêm thẻ từ vựng (mặc định Từ loại: noun)
 
-opt Tải lên, đổi, nghe thử hoặc gỡ hình ảnh/âm thanh
+opt Tải lên hoặc đổi hình ảnh/âm thanh (tùy chọn)
     Admin -> UI : Chọn tệp hình ảnh hoặc âm thanh (en-UK / en-US)
     UI -> AdminSys : Tải tệp media lên hệ thống
     activate AdminSys
@@ -40,6 +40,11 @@ opt Tải lên, đổi, nghe thử hoặc gỡ hình ảnh/âm thanh
         UI --> Admin : Hiển thị xem trước hoặc nút nghe thử và gỡ tệp
     end
     deactivate AdminSys
+end
+
+opt Nghe thử âm thanh hoặc gỡ tệp đã chọn
+    Admin -> UI : Nhấn Nghe thử âm thanh hoặc Gỡ tệp
+    UI --> Admin : Phát âm thanh mẫu hoặc gỡ tệp khỏi biểu mẫu
 end
 
 Admin -> UI : Nhập thông tin thẻ và nhấn Tạo mới

@@ -23,16 +23,16 @@ Admin -> UI : Nhấn nút Chỉnh sửa thông tin bộ từ
 activate UI
 UI --> Admin : Mở hộp thoại và điền sẵn dữ liệu hiện tại
 
-opt Đổi hoặc gỡ ảnh bìa (tùy chọn)
-    Admin -> UI : Chọn tệp ảnh mới hoặc nhấn Gỡ ảnh
-    UI -> UI : Kiểm tra định dạng và dung lượng
+opt Tải lên hoặc đổi ảnh bìa (tùy chọn)
+    Admin -> UI : Chọn tệp ảnh mới
+    UI -> UI : Kiểm tra định dạng và dung lượng (JPG/PNG/WEBP <= 5MB)
 
     alt Định dạng không hợp lệ hoặc vượt quá 5MB
         UI --> Admin : Hiển thị lỗi định dạng/dung lượng trong hộp thoại
     else Ảnh hợp lệ (tải lên hệ thống)
         UI -> AdminSys : Tải tệp ảnh bìa mới lên hệ thống
         activate AdminSys
-        AdminSys -> Storage : Lưu tệp ảnh bìa mới
+        AdminSys -> Storage : Lưu tệp ảnh bìa mới tạm
         activate Storage
         Storage --> AdminSys : Trả về kết quả tải ảnh
         deactivate Storage
@@ -46,6 +46,11 @@ opt Đổi hoặc gỡ ảnh bìa (tùy chọn)
         end
         deactivate AdminSys
     end
+end
+
+opt Gỡ ảnh bìa hiện tại
+    Admin -> UI : Nhấn nút Gỡ ảnh
+    UI --> Admin : Xóa ảnh xem trước trên biểu mẫu
 end
 
 Admin -> UI : Chỉnh sửa thông tin và nhấn Lưu thay đổi
@@ -74,7 +79,7 @@ else Hợp lệ để cập nhật
     deactivate DeckDB
 
     opt Có thay đổi hoặc gỡ ảnh bìa
-        AdminSys -> Storage : Xác nhận ảnh mới và xóa ảnh bìa cũ
+        AdminSys -> Storage : Lưu trữ chính thức ảnh mới và xóa ảnh bìa cũ
         activate Storage
         Storage --> AdminSys : Xác nhận đã xử lý ảnh bìa
         deactivate Storage
