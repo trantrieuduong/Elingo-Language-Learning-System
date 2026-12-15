@@ -29,6 +29,8 @@ import DeckFormModal from './components/DeckFormModal';
 import OrphanedCardsTab from './components/OrphanedCardsTab';
 import styles from './DeckListPage.module.css';
 
+const KEYWORD_MAX_LENGTH = 255;
+
 const DECK_QUERY_SCHEMA = {
   tab: { defaultValue: 'decks', allowedValues: ['decks', 'orphanedCards'] },
   ownerType: { defaultValue: 'SYSTEM', allowedValues: ['SYSTEM', 'USER'] },
@@ -596,6 +598,7 @@ export default function DeckListPage({ onNavigate }) {
               <SearchIcon size={15} className={styles.searchIcon} />
               <input
                 type="text"
+                maxLength={KEYWORD_MAX_LENGTH}
                 className={styles.searchInput}
                 placeholder={t('content.decks.searchPlaceholder')}
                 value={keyword}

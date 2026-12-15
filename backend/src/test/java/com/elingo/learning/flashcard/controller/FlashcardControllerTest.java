@@ -6,7 +6,7 @@ import com.elingo.common.dto.PageResponse;
 import com.elingo.learning.flashcard.dto.request.SrsReviewRequest;
 import com.elingo.vocabulary.dto.response.CardResponse;
 import com.elingo.learning.flashcard.service.CardStateService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 

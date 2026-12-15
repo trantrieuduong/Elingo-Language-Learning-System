@@ -13,7 +13,7 @@ import com.elingo.learning.lesson.dto.request.LessonRequest;
 import com.elingo.learning.lesson.dto.response.AdminLessonResponse;
 import com.elingo.learning.lesson.dto.response.AdminLessonSegmentResponse;
 import com.elingo.learning.lesson.entity.LessonStatus;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

@@ -57,7 +57,7 @@ public class AdminCommunityModerationController {
     )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "400",
-            description = "Bad Request - INVALID_REQUEST, INVALID_KEYWORD, INVALID_DATE_RANGE, or INVALID_SORT",
+            description = "Bad Request - INVALID_REQUEST, KEYWORD_INVALID, INVALID_DATE_RANGE, or INVALID_SORT",
             content = @Content(schema = @Schema(implementation = ApiResponse.class))
     )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(

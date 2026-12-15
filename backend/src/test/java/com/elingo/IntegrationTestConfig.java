@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 @TestConfiguration
-public class TestRedisConfig {
+public class IntegrationTestConfig {
 
     @Bean
     @Primary
