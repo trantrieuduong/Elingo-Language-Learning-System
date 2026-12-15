@@ -86,23 +86,59 @@ public class AdminUserController {
             )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
                     responseCode = "400",
-                    description = "Bad Request - Invalid query parameters or date range",
+                    description = "Bad Request - Invalid query parameters (KEYWORD_INVALID, INVALID_DATE_RANGE, or INVALID_SORT)",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = ApiResponse.class),
-                            examples = @ExampleObject(
-                                    name = "InvalidDateRangeResponse",
-                                    summary = "Invalid date range error",
-                                    value = """
-                                            {
-                                              "success": false,
-                                              "error": {
-                                                "code": "INVALID_DATE_RANGE",
-                                                "message": "Invalid date range or exceeds maximum allowed limit"
-                                              }
-                                            }
-                                            """
-                            )
+                            examples = {
+                                    @ExampleObject(
+                                            name = "KeywordInvalidResponse",
+                                            summary = "Keyword exceeds max length",
+                                            value = """
+                                                    {
+                                                      "success": false,
+                                                      "errors": [
+                                                        {
+                                                          "field": "keyword",
+                                                          "code": "KEYWORD_INVALID",
+                                                          "message": "Invalid search keyword"
+                                                        }
+                                                      ]
+                                                    }
+                                                    """
+                                    ),
+                                    @ExampleObject(
+                                            name = "InvalidDateRangeResponse",
+                                            summary = "Invalid date range error",
+                                            value = """
+                                                    {
+                                                      "success": false,
+                                                      "errors": [
+                                                        {
+                                                          "field": "validDateRange",
+                                                          "code": "INVALID_DATE_RANGE",
+                                                          "message": "Invalid date range or exceeds maximum allowed limit"
+                                                        }
+                                                      ]
+                                                    }
+                                                    """
+                                    ),
+                                    @ExampleObject(
+                                            name = "InvalidSortResponse",
+                                            summary = "Invalid sort field error",
+                                            value = """
+                                                    {
+                                                      "success": false,
+                                                      "errors": [
+                                                        {
+                                                          "code": "INVALID_SORT",
+                                                          "message": "Invalid sort field"
+                                                        }
+                                                      ]
+                                                    }
+                                                    """
+                                    )
+                            }
                     )
             )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(

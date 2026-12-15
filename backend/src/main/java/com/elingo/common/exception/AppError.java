@@ -101,7 +101,7 @@ public enum AppError {
     CEFR_LEVEL_CODE_EXISTED("CEFR_LEVEL_CODE_EXISTED", "CEFR level code already exists", HttpStatus.BAD_REQUEST),
     CEFR_LEVEL_CODE_INVALID("CEFR_LEVEL_CODE_INVALID", "CEFR level code must not exceed 10 characters", HttpStatus.BAD_REQUEST),
     IMPORT_VOCABULARY_FAILED("IMPORT_VOCABULARY_FAILED", "Failed to import vocabulary from file", HttpStatus.BAD_REQUEST),
-    KEYWORD_INVALID("KEYWORD_INVALID", "Keyword must not exceed 255 characters", HttpStatus.BAD_REQUEST),
+    KEYWORD_INVALID("KEYWORD_INVALID", "Invalid search keyword", HttpStatus.BAD_REQUEST),
     PAGE_INDEX_INVALID("PAGE_INDEX_INVALID", "Page index must be 1 or greater", HttpStatus.BAD_REQUEST),
 
     // ==========================================
