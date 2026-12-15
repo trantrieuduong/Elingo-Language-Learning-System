@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import UserCardItem from '@/modules/vocabulary/components/UserCardItem/UserCardItem'
-import { MOCK_CARD, MOCK_STARRED_CARD } from '../../utils/mockData'
-import { tr } from '../../utils/i18n'
+import { MOCK_CARD, MOCK_STARRED_CARD } from '../../../utils/mockData'
+import { tr } from '../../../utils/i18n'
 
 describe('UserCardItem', () => {
   describe('Render', () => {

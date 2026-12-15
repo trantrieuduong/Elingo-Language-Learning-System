@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import UserCardFormModal from '@/modules/vocabulary/components/UserCardFormModal/UserCardFormModal'
-import { MOCK_CARD } from '../../utils/mockData'
-import { tr } from '../../utils/i18n'
+import { MOCK_CARD } from '../../../utils/mockData'
+import { tr } from '../../../utils/i18n'
 
 describe('UserCardFormModal', () => {
   it('returns null when isOpen is false', () => {

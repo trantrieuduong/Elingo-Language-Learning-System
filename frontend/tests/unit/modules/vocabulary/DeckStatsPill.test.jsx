@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import DeckStatsPill from '@/modules/vocabulary/components/DeckStatsPill/DeckStatsPill'
-import { LANGS, tr, useLang } from '../../utils/i18n'
+import { LANGS, tr, useLang } from '../../../utils/i18n'
 
 describe('DeckStatsPill', () => {
   it('renders with default topicCount and cardCount (0, 0)', () => {

@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import TopicFormModal from '@/modules/vocabulary/components/TopicFormModal/TopicFormModal'
-import { tr } from '../../utils/i18n'
-import { MOCK_TOPIC } from '../../utils/mockData'
+import { tr } from '../../../utils/i18n'
+import { MOCK_TOPIC } from '../../../utils/mockData'
 
 describe('TopicFormModal', () => {
   it('returns null when isOpen is false', () => {

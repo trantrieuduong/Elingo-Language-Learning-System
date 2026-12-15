@@ -12,13 +12,13 @@ function useCommunityPostDelete({ onDeleted, onError }) {
         response = await deletePostApi(postId);
       } catch (error) {
         onError?.(
-          error?.response?.data?.message || t('community:postCard.deleteFailed')
+          error?.response?.data?.message || t('api:common.UNKNOWN_ERROR')
         );
         return false;
       }
 
       if (response?.success === false) {
-        onError?.(response.message || t('community:postCard.deleteFailed'));
+        onError?.(response.message || t('api:common.UNKNOWN_ERROR'));
         return false;
       }
 

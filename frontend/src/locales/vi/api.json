@@ -157,7 +157,7 @@
     "POST_GROUP_NOT_FOUND": "Nhóm bài viết không tồn tại.",
     "POST_NOT_FOUND": "Bài viết không tồn tại.",
     "POST_ACCESS_DENIED": "Bạn không có quyền chỉnh sửa hoặc xóa bài viết này.",
-    "POST_NOT_PUBLISHED": "Bài viết hiện chưa được xuất bản hoặc đã bị ẩn.",
+    "POST_NOT_PUBLISHED": "Bài viết hiện chưa được công khai.",
     "POST_ALREADY_MODERATED": "Bài viết đã được kiểm duyệt trước đó.",
     "COMMENT_NOT_FOUND": "Bình luận không tồn tại.",
     "COMMENT_ACCESS_DENIED": "Bạn không có quyền chỉnh sửa hoặc xóa bình luận này.",

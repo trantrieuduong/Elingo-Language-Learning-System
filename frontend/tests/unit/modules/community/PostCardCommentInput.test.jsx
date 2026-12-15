@@ -32,7 +32,7 @@ describe('PostCardCommentInput', () => {
     fireEvent.change(input, {
       target: { files: [new File(['x'], 'note.txt', { type: 'text/plain' })] },
     });
-    expect(screen.getByRole('alert')).toHaveTextContent(tr('community:postCard.imageTypeError'));
+    expect(screen.getByRole('alert')).toHaveTextContent(tr('api:error.INVALID_FILE_TYPE'));
 
     const image = new File(['x'], 'image.png', { type: 'image/png' });
     fireEvent.change(input, { target: { files: [image] } });
