@@ -1,0 +1,59 @@
+@startuml admin-premium
+' Module: admin-premium
+' Spec nguồn: docs/usecases/specs/admin/premium/
+' Map UC -> spec:
+'   UC1 = view-plans.md
+'   UC2 = create-plan.md
+'   UC3 = update-plan.md
+'   UC4 = enable-plan.md
+'   UC5 = disable-plan.md
+'   UC6 = view-transactions.md
+'   UC7 = confirm-transaction.md
+'   UC8 = refund-transaction.md
+'   UC9 = view-webhook-logs.md
+' Actors:
+'   Admin ("Quản trị viên") | Primary | Xuất hiện ở cả 9 file spec
+' Relationships (mẫu Xem -> thao tác):
+'   UC1 là Base UC hoàn chỉnh (xem danh sách và chi tiết các gói premium trên trang Quản lý Gói thuê bao Premium):
+'     UC2 ..> UC1 : <<extend>> | Extension point: chọn "Tạo gói mới" trên trang Quản lý Gói thuê bao Premium (create-plan.md)
+'     UC3 ..> UC1 : <<extend>> | Extension point: chọn "Chỉnh sửa" tại dòng gói thuê bao trong bảng (update-plan.md)
+'     UC4 ..> UC1 : <<extend>> | Extension point: chọn "Kích hoạt" tại dòng gói đang tạm ngưng trong bảng (enable-plan.md)
+'     UC5 ..> UC1 : <<extend>> | Extension point: chọn "Tạm ngưng" tại dòng gói đang mở bán trong bảng (disable-plan.md)
+'   UC6 là Base UC hoàn chỉnh (xem danh sách, lọc và xem chi tiết giao dịch thanh toán):
+'     UC7 ..> UC6 : <<extend>> | Extension point: chọn "Xác nhận thủ công" tại giao dịch Chờ thanh toán trên bảng hoặc hộp thoại chi tiết (confirm-transaction.md)
+'     UC8 ..> UC6 : <<extend>> | Extension point: chọn "Hoàn tiền" tại giao dịch Thành công trên bảng hoặc hộp thoại chi tiết (refund-transaction.md)
+'   UC9 là UC độc lập (xem danh sách, lọc và xem chi tiết nhật ký webhook thanh toán)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Quản trị viên" as Admin
+
+rectangle "Quản lý Premium" {
+  package "Quản lý Gói thuê bao Premium" {
+    usecase "Xem danh sách và chi tiết\ngói premium" as UC1
+    usecase "Tạo gói premium mới" as UC2
+    usecase "Chỉnh sửa gói premium" as UC3
+    usecase "Kích hoạt gói premium" as UC4
+    usecase "Vô hiệu hóa gói premium" as UC5
+  }
+
+  package "Quản lý Giao dịch và Webhook" {
+    usecase "Xem danh sách, lọc và xem\nchi tiết giao dịch thanh toán" as UC6
+    usecase "Xác nhận thủ công\ngiao dịch đang chờ" as UC7
+    usecase "Hoàn tiền giao dịch" as UC8
+    usecase "Xem danh sách, lọc và xem chi tiết\nnhật ký webhook thanh toán" as UC9
+  }
+}
+
+Admin --> UC1
+Admin --> UC6
+Admin --> UC9
+
+UC1 <.. UC2 : <<extend>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
+UC1 <.. UC5 : <<extend>>
+
+UC6 <.. UC7 : <<extend>>
+UC6 <.. UC8 : <<extend>>
+@enduml
