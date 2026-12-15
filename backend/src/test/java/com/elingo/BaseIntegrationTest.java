@@ -12,6 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @Tag("integration")
 @ActiveProfiles("test")
-@Import(TestRedisConfig.class)
+@Import(IntegrationTestConfig.class)
 public abstract class BaseIntegrationTest {
 }
