@@ -1,0 +1,37 @@
+@startuml battle
+' Module: battle
+' Spec nguồn: docs/usecases/specs/battle/
+' Map UC -> spec:
+'   UC1 = random-match.md
+'   UC2 = create-room.md
+'   UC3 = join-room.md
+'   UC4 = play-battle.md
+'   UC5 = history.md
+' Actors:
+'   User ("Người dùng") | Primary | Xuất hiện ở cả 5 file spec
+' Relationships (Actor chỉ nối tới 4 UC gốc khởi từ sảnh; không nối tới UC4):
+'   UC4 ..> UC1 : <<extend>> | Ghép trận ngẫu nhiên có thể dừng do hủy hoặc hết 60s không tìm thấy đối thủ; chỉ diễn ra Thi đấu khi ghép cặp thành công | Extension point: tìm thấy đối thủ phù hợp trong hàng đợi (random-match.md)
+'   UC4 ..> UC2 : <<extend>> | Tạo phòng thi đấu riêng có thể dừng do chủ phòng hủy phòng hoặc mất kết nối khi chờ; chỉ diễn ra Thi đấu khi có đối thủ vào phòng | Extension point: có đối thủ tham gia phòng bằng mã 6 ký tự (create-room.md)
+'   UC3 ..> UC4 : <<include>> | Tham gia phòng thi đấu riêng không có bước chờ hay hủy; khi mã phòng hợp lệ hệ thống ghép cặp và bắt buộc chuyển thẳng vào màn hình Thi đấu (join-room.md, play-battle.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Người dùng" as User
+
+rectangle "Đấu trường từ vựng" {
+  usecase "Ghép trận\nngẫu nhiên" as UC1
+  usecase "Tạo phòng\nthi đấu riêng" as UC2
+  usecase "Tham gia phòng\nthi đấu riêng" as UC3
+  usecase "Thi đấu" as UC4
+  usecase "Xem lịch sử và\nthống kê thi đấu" as UC5
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC5
+
+UC1 <.. UC4 : <<extend>>
+UC2 <.. UC4 : <<extend>>
+UC3 ..> UC4 : <<include>>
+@enduml
