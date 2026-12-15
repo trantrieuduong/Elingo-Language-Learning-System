@@ -7,7 +7,7 @@ import com.elingo.auth.service.AuthService;
 import com.elingo.common.service.RateLimiterService;
 import com.elingo.user.dto.response.UserMeResponse;
 import com.elingo.user.entity.Role;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

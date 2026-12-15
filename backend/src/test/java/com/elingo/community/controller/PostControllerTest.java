@@ -16,7 +16,7 @@ import com.elingo.community.dto.response.PostResponse;
 import com.elingo.community.entity.PostStatus;
 import com.elingo.community.service.CommentService;
 import com.elingo.community.service.PostService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

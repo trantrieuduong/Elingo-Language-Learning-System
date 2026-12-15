@@ -12,7 +12,7 @@ import com.elingo.community.dto.request.UpdateCommentRequest;
 import com.elingo.community.dto.response.AuthorResponse;
 import com.elingo.community.dto.response.CommentResponse;
 import com.elingo.community.service.CommentService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
