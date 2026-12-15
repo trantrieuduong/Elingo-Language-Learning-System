@@ -26,8 +26,7 @@ docs/
     ├── specs/
     │   ├── admin/
     │   │   ├── community/  gamification/  lessons/  premium/
-    │   │   ├── system-config/  tag/  users/  vocabulary/
-    │   │   └── dashboard.md
+    │   │   └── system/  tag/  users/  vocabulary/
     │   ├── auth/  battle/  community/  learning/
     │   └── premium/  speaking/  user/  vocabulary/
     └── diagrams/            ← đầu ra ({module}.puml)
@@ -36,8 +35,7 @@ docs/
 | Nguồn spec | Tên module (= tên file đầu ra) |
 |---|---|
 | `specs/{module}/` (`auth`, `battle`, `community`, `learning`, `premium`, `speaking`, `user`, `vocabulary`) | `{module}` -> `docs/usecases/diagrams/auth.puml`, ... |
-| `specs/admin/{sub}/` (`community`, `gamification`, `lessons`, `premium`, `system-config`, `tag`, `users`, `vocabulary`) | `admin-{sub}` -> `docs/usecases/diagrams/admin-users.puml`, ... |
-| `specs/admin/dashboard.md` (file lẻ) | `admin-dashboard` -> `docs/usecases/diagrams/admin-dashboard.puml` |
+| `specs/admin/{sub}/` (`community`, `gamification`, `lessons`, `premium`, `system`, `tag`, `users`, `vocabulary`) | `admin-{sub}` -> `docs/usecases/diagrams/admin-users.puml`, ... |
 
 Module `admin` không vẽ gộp 1 diagram: mỗi sub-module một diagram riêng.
 
@@ -77,19 +75,19 @@ Mermaid **không có cú pháp use-case-diagram gốc**, không gom use case th�
 ## Inputs
 
 ```text
-/usecase-diagram --module <tên>    # vd: auth, learning, admin-users, admin-dashboard; tự vào update mode nếu {module}.puml đã có
+/usecase-diagram --module <tên>    # vd: auth, learning, admin-users, admin-system; tự vào update mode nếu {module}.puml đã có
 /usecase-diagram --module admin    # hỏi vẽ sub-module nào, hoặc vẽ từng sub-module riêng
 /usecase-diagram                   # auto-detect theo ngữ cảnh, mơ hồ thì hỏi
 ```
 
 ## Approach
 
-1. **Resolve module** — lấy từ `--module` nếu có; nếu không thì auto-detect hoặc hỏi lại. Map tên module sang nguồn spec theo bảng quy ước (`admin-{sub}` -> `docs/usecases/specs/admin/{sub}/`, `admin-dashboard` -> `docs/usecases/specs/admin/dashboard.md`).
+1. **Resolve module** — lấy từ `--module` nếu có; nếu không thì auto-detect hoặc hỏi lại. Map tên module sang nguồn spec theo bảng quy ước (`admin-{sub}` -> `docs/usecases/specs/admin/{sub}/`).
    - **Module KHÔNG tồn tại HOẶC không có file spec nào** -> từ chối tường minh và hướng dẫn chạy `usecase-specs-writer` trước. KHÔNG tự tạo spec.
    - **Có >= 1 file spec** -> tiếp tục.
 2. **Validate existing** — nếu `docs/usecases/diagrams/{module}.puml` đã tồn tại -> tự chuyển sang update mode, đối chiếu spec hiện tại (UC mới/đổi tên/bị xóa, actor đổi) và báo người dùng biết đang cập nhật. Nếu `.puml` cũ dùng `include` (thao tác → xem) hoặc nối Actor thẳng vào thao tác, chuyển sang mẫu Xem → thao tác (`extend` + Actor nối UC xem).
 3. **Đọc usecase specs của module** (chỉ trong phạm vi module):
-   - Liệt kê toàn bộ file `.md` trong thư mục spec của module (hoặc file lẻ với `admin-dashboard`).
+   - Liệt kê toàn bộ file `.md` trong thư mục spec của module.
    - Trích xuất: **title UC**, **actor chính / actor phụ**, mục tiêu, luồng chính, luồng thay thế/ngoại lệ, điều kiện kích hoạt, **điểm khởi đầu** (thao tác bắt đầu từ màn hình/UC xem nào, hay độc lập).
    - Gom thành bảng nháp: `UCn | Tên UC | Actor | Khởi từ (UC xem nào / độc lập) | File spec`.
 4. **Classify actors**:
@@ -108,7 +106,7 @@ Mermaid **không có cú pháp use-case-diagram gốc**, không gom use case th�
    - Chia `package` bên trong boundary chỉ khi có domain con thật (tối đa 1 tầng package). Đặt mỗi UC xem cùng các thao tác `extend` nó vào chung 1 `package` để hạn chế mũi tên `<<extend>>` cắt chéo giữa các package.
 7. **L1 plan preview** — trình bày gọn cho người dùng duyệt trước khi tạo/sửa file: đường dẫn `docs/usecases/diagrams/{module}.puml`, số actors, bảng UC, boundary/package, relationships dự kiến (UC xem nào là base của những thao tác nào).
 8. **Write** `docs/usecases/diagrams/{module}.puml` (theo công thức PlantUML bên dưới), rà soát cú pháp và xuất báo cáo tóm tắt.
-9. **Module `admin` chọn "tất cả"** — lặp các bước trên cho từng sub-module (kèm `admin-dashboard`).
+9. **Module `admin` chọn "tất cả"** — lặp các bước trên cho từng sub-module.
 
 ## PlantUML syntax reference (native use case diagram)
 
@@ -174,7 +172,7 @@ Sau khi ghi file `.puml`, báo ngắn gọn cho người dùng:
 ## Gotchas
 
 - **Module/spec hoàn toàn không tồn tại** — từ chối và hướng dẫn dùng `usecase-specs-writer`; KHÔNG tự tạo spec, KHÔNG bịa actor/use case.
-- **Tên file theo module** — đặt đúng `{module}.puml` theo bảng quy ước (`admin-{sub}.puml`, `admin-dashboard.puml`) để lần gọi sau nhận diện đúng update mode.
+- **Tên file theo module** — đặt đúng `{module}.puml` theo bảng quy ước (`admin-{sub}.puml`) để lần gọi sau nhận diện đúng update mode.
 - **Lệch giữa spec và diagram** — khi spec đổi (thêm/đổi tên/xóa UC), gọi lại `/usecase-diagram --module <tên>` để cập nhật `.puml`.
 - **Include ngược nghĩa cho thao tác → xem** — "Tạo/Sửa/Xóa include Xem" nghĩa là mọi thao tác đều bao gồm bước xem, và kéo theo Actor nối thẳng vào thao tác. Đúng ngữ nghĩa là thao tác `extend` UC xem, Actor nối UC xem.
 - **Extend sai chỗ** — chỉ dùng cho thao tác thật sự khởi từ màn hình xem theo spec. Không có UC xem trong spec thì Actor nối thẳng thao tác, không bịa UC xem để có chỗ extend.
