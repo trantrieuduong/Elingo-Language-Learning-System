@@ -141,8 +141,8 @@ function PostDetailPage({ postId, canGoBack, onNavigate }) {
   };
 
   const handlePostDeleted = useCallback(() => {
-    if (onNavigate) onNavigate('/community');
-  }, [onNavigate]);
+    if (onNavigate) onNavigate(canGoBack ? -1 : '/community');
+  }, [canGoBack, onNavigate]);
   const handlePostDeleteError = useCallback(
     (message) => setToast({ message, variant: 'error' }),
     []
