@@ -15,8 +15,8 @@ import {
   updateUserCardApi,
   deleteUserCardApi,
 } from '@/modules/vocabulary/vocabularyApi'
-import { MOCK_AUTH_CONTEXT_LOGGED_IN, MOCK_CARD, MOCK_DECK, MOCK_TOPIC } from '../../utils/mockData'
-import { tr } from '../../utils/i18n'
+import { MOCK_AUTH_CONTEXT_LOGGED_IN, MOCK_CARD, MOCK_DECK, MOCK_TOPIC } from '../../../utils/mockData'
+import { tr } from '../../../utils/i18n'
 
 const OWNED_MOCK_DECK = { ...MOCK_DECK, ownerType: 'USER' }
 

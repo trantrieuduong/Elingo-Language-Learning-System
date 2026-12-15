@@ -18,8 +18,8 @@ import {
   MOCK_AUTH_CONTEXT_LOGGED_IN,
   MOCK_DECK,
   MOCK_PUBLISHED_DECK,
-} from '../../utils/mockData';
-import { tr } from '../../utils/i18n';
+} from '../../../utils/mockData';
+import { tr } from '../../../utils/i18n';
 
 vi.mock('@/context/AuthContext');
 vi.mock('@/modules/vocabulary/vocabularyApi', () => ({
