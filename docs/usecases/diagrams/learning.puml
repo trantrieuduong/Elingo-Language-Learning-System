@@ -1,0 +1,50 @@
+@startuml learning
+' Module: learning
+' Spec nguồn: docs/usecases/specs/learning/
+' Map UC -> spec:
+'   UC1 = lesson-list.md
+'   UC2 = dictation.md
+'   UC3 = shadowing.md
+'   UC4 = my-flashcards.md
+'   UC5 = study-flashcard.md
+'   UC6 = mark-flashcard-learned.md
+'   UC7 = star-flashcard.md
+' Actors:
+'   Guest ("Khách vãng lai") | Primary | Xuất hiện ở lesson-list.md
+'   User ("Người dùng") | Primary | Kế thừa quyền xem danh sách bài học từ Guest và thực hiện các chức năng học tập, quản lý flashcard (cả 7 file spec)
+' Relationships:
+'   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem và tìm kiếm danh sách bài học của Khách vãng lai (lesson-list.md)
+'   UC6 ..> UC5 : <<extend>> | Đánh dấu đã thuộc là thao tác tùy chọn trong quá trình học flashcard | Extension point: nhấn nút "Đánh dấu đã thuộc" trên thẻ hiện tại (mark-flashcard-learned.md)
+'   UC7 ..> UC5 : <<extend>> | Đánh dấu sao / bỏ đánh dấu sao là thao tác tùy chọn trong quá trình học flashcard | Extension point: nhấn nút "Đánh dấu sao" hoặc "Bỏ đánh dấu sao" trên thẻ hiện tại (star-flashcard.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách vãng lai" as Guest
+actor "Người dùng" as User
+
+User --|> Guest
+
+rectangle "Học tập và Luyện tập" {
+  package "Luyện nghe - nói theo bài học" {
+    usecase "Xem và tìm kiếm\ndanh sách bài học" as UC1
+    usecase "Học Dictation" as UC2
+    usecase "Học Shadowing" as UC3
+  }
+
+  package "Học Flashcard" {
+    usecase "Quản lý flashcard\ncủa tôi" as UC4
+    usecase "Học flashcard" as UC5
+    usecase "Đánh dấu đã thuộc\nflashcard" as UC6
+    usecase "Đánh dấu sao\nflashcard" as UC7
+  }
+}
+
+Guest --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+
+UC5 <.. UC6 : <<extend>>
+UC5 <.. UC7 : <<extend>>
+@enduml
