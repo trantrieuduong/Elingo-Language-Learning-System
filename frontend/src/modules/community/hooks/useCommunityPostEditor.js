@@ -59,12 +59,6 @@ function useCommunityPostEditor({
       if (response?.success === false) return response;
 
       const post = response?.data;
-      if (!post?.id) {
-        return {
-          success: false,
-          message: t('community:postForm.errors.updateFailed'),
-        };
-      }
 
       if (editingPost) {
         onPostUpdated?.(post);
