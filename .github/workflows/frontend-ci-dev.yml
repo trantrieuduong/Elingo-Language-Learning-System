@@ -79,10 +79,10 @@ jobs:
         run: npm run build
 
   # ---------------------------------------------------------------------------
-  # 3. TEST (+ coverage)
+  # 3a. TEST - UNIT (+ coverage, cùng lệnh với main để dev và main kiểm ngưỡng giống nhau)
   # ---------------------------------------------------------------------------
-  test:
-    name: 3. Test (+ coverage)
+  test-unit:
+    name: 3a. Test - Unit (+ coverage)
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -99,8 +99,33 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Test Coverage
-        run: npm run test:coverage
+      - name: Run Unit Test Coverage
+        run: npm run test:unit:coverage
+
+  # ---------------------------------------------------------------------------
+  # 3b. TEST - INTEGRATION (không tính coverage)
+  # Chạy ở cả push dev và PR vào dev
+  # ---------------------------------------------------------------------------
+  test-integration:
+    name: 3b. Test - Integration
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Integration Test
+        run: npm run test:integration
 
   # ---------------------------------------------------------------------------
   # 4. SECURITY / DEPENDENCY SCANNING

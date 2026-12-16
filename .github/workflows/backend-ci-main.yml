@@ -56,10 +56,11 @@ jobs:
         run: ./mvnw -B compile
 
   # ---------------------------------------------------------------------------
-  # 2. TEST
+  # 2a. TEST - UNIT (+ JaCoCo coverage) -> nguồn coverage duy nhất gửi lên SonarCloud
+  #     Loại test gắn @Tag("integration") (kế thừa BaseIntegrationTest)
   # ---------------------------------------------------------------------------
-  test:
-    name: 2. Test (+ JaCoCo coverage)
+  test-unit:
+    name: 2a. Test - Unit (+ JaCoCo coverage)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -78,8 +79,8 @@ jobs:
       - name: Make mvnw executable
         run: chmod +x mvnw
 
-      - name: Run unit + integration tests
-        run: ./mvnw -B verify
+      - name: Run unit tests
+        run: ./mvnw -B verify -DexcludedGroups=integration
         env:
           SPRING_PROFILES_ACTIVE: test
 
@@ -87,7 +88,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: surefire-reports
+          name: surefire-reports-unit
           path: backend/target/surefire-reports
           retention-days: 7
           if-no-files-found: ignore
@@ -102,11 +103,50 @@ jobs:
           if-no-files-found: warn
 
   # ---------------------------------------------------------------------------
-  # 3. SONARQUBE (SonarCloud)
+  # 2b. TEST - INTEGRATION (không tính coverage)
+  # Chỉ chạy khi mở/cập nhật PR vào main; lúc merge (push main) bỏ qua
+  # ---------------------------------------------------------------------------
+  test-integration:
+    name: 2b. Test - Integration
+    needs: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Make mvnw executable
+        run: chmod +x mvnw
+
+      - name: Run integration tests
+        run: ./mvnw -B test -Dgroups=integration -Djacoco.skip=true
+        env:
+          SPRING_PROFILES_ACTIVE: test
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports-integration
+          path: backend/target/surefire-reports
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 3. SONARQUBE (SonarCloud) - coverage chỉ từ unit test
   # ---------------------------------------------------------------------------
   sonar:
     name: 3. SonarQube (SonarCloud)
-    needs: test
+    needs: test-unit
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -134,7 +174,7 @@ jobs:
       - name: SonarCloud scan
         if: ${{ env.SONAR_TOKEN != '' }}
         run: >
-          ./mvnw -B -ntp verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          ./mvnw -B -ntp verify -DexcludedGroups=integration org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.projectKey=elingo_backend
           -Dsonar.organization=elingo
@@ -212,7 +252,7 @@ jobs:
   # ---------------------------------------------------------------------------
   package:
     name: 5. Packaging (Docker Build & Push)
-    needs: [test, sonar, security]
+    needs: [test-unit, sonar, security]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
