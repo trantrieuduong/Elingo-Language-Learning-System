@@ -178,7 +178,6 @@
     "deleteConfirm": "Xóa chủ đề",
     "deleteModalMsg": "Bạn có chắc chắn muốn xóa chủ đề \"{{name}}\"? Thao tác này sẽ xóa kèm các thẻ flashcard bên trong (nếu có) của chủ đề này và không thể hoàn tác.",
     "deleteModalTitle": "Xác nhận xóa chủ đề",
-    "deleteError": "Không thể xóa chủ đề này. Vui lòng thử lại.",
     "deleteSuccess": "Đã xóa chủ đề thành công!",
     "deleteTopic": "Xóa chủ đề",
     "editSubtitle": "Cập nhật thông tin chủ đề.",
@@ -193,7 +192,6 @@
     "placeholderName": "Ví dụ: Động vật & Thiên nhiên",
     "selectTopicFor": "Chọn chủ đề {{name}}",
     "submitCreate": "Tạo chủ đề",
-    "submitError": "Đã có lỗi xảy ra. Vui lòng thử lại.",
     "updateSuccess": "Cập nhật chủ đề thành công!"
   },
   "userCards": {
@@ -211,7 +209,6 @@
     "deleteCard": "Xóa thẻ {{term}}",
     "deleteModalMessage": "Bạn có chắc muốn xóa thẻ \"{{term}}\"? Hành động này không thể hoàn tác.",
     "deleteModalTitle": "Xác nhận xóa thẻ",
-    "deleteError": "Không thể xóa thẻ từ này. Vui lòng thử lại.",
     "deleteSuccess": "Xóa thẻ từ thành công!",
     "editCard": "Chỉnh sửa thẻ {{term}}",
     "editTitle": "Chỉnh sửa thẻ từ",

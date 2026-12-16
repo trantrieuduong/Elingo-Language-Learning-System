@@ -553,10 +553,10 @@ function TopicListPage({ deckId, onNavigate }) {
         setDeletingTopic(null);
         setRefreshTrigger((prev) => prev + 1);
       } else {
-        showToast(getApiErrorMessage(res, t('topic.deleteError'), t), 'error');
+        showToast(getApiErrorMessage(res, t('api:common.UNKNOWN_ERROR'), t), 'error');
       }
     } catch (err) {
-      showToast(getApiErrorMessage(err, t('topic.deleteError'), t), 'error');
+      showToast(getApiErrorMessage(err, t('api:common.UNKNOWN_ERROR'), t), 'error');
     } finally {
       setIsDeletingTopic(false);
     }
@@ -657,10 +657,10 @@ function TopicListPage({ deckId, onNavigate }) {
         refreshTopicCards();
         setRefreshTrigger((prev) => prev + 1);
       } else {
-        showToast(getApiErrorMessage(res, t('userCards.deleteError'), t), 'error');
+        showToast(getApiErrorMessage(res, t('api:common.UNKNOWN_ERROR'), t), 'error');
       }
     } catch (err) {
-      showToast(getApiErrorMessage(err, t('userCards.deleteError'), t), 'error');
+      showToast(getApiErrorMessage(err, t('api:common.UNKNOWN_ERROR'), t), 'error');
     } finally {
       setIsDeletingCard(false);
     }
