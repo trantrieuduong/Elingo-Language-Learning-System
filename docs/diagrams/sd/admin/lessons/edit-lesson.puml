@@ -68,7 +68,7 @@ Admin -> UI : Nhấn nút Lưu
 UI -> AdminSys : Gửi yêu cầu cập nhật bài học
 activate AdminSys
 
-alt Tiêu đề trống, bài học không tồn tại hoặc lỗi khi lưu
+alt Tiêu đề trống hoặc lỗi khi lưu
     AdminSys --> UI : Từ chối cập nhật và báo lỗi
     UI --> Admin : Giữ hộp thoại và hiển thị thông báo lỗi
 

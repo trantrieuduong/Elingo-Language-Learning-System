@@ -27,7 +27,7 @@ activate LessonDB
 LessonDB --> AdminSys : Trả về kết quả truy vấn
 deactivate LessonDB
 
-alt Bài học không tồn tại hoặc lỗi tải dữ liệu
+alt Lỗi kết nối khi tải dữ liệu
     AdminSys --> UI : Báo lỗi không thể tải dữ liệu
     UI --> Admin : Hiển thị lỗi kèm nút Thử lại và Quay lại
 

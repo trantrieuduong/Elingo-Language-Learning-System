@@ -37,7 +37,7 @@ else Dữ liệu nhập hợp lệ
     SegmentDB --> AdminSys : Trả về kết quả cập nhật
     deactivate SegmentDB
 
-    alt Đoạn không còn tồn tại hoặc lỗi khi lưu
+    alt Lỗi hệ thống khi lưu phân đoạn
         AdminSys --> UI : Báo lỗi cập nhật phân đoạn
         UI --> Admin : Giữ biểu mẫu và hiển thị thông báo lỗi
 

@@ -38,7 +38,7 @@ alt Chưa có đoạn phụ đề khi chọn Đã xuất bản
     AdminSys --> UI : Từ chối xuất bản và báo lỗi
     UI --> Admin : Hiển thị lỗi ngay trong hộp thoại
 
-else Bài học không tồn tại hoặc lỗi hệ thống
+else Lỗi hệ thống khi cập nhật trạng thái
     AdminSys --> UI : Báo lỗi cập nhật trạng thái
     UI --> Admin : Giữ hộp thoại và hiển thị thông báo lỗi
 

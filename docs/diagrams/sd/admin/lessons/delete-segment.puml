@@ -38,7 +38,7 @@ alt Vi phạm BR-20 (bài đã xuất bản không còn đoạn nào)
     AdminSys --> UI : Từ chối xóa và báo lỗi ràng buộc
     UI --> Admin : Hiển thị lỗi ngay trong hộp thoại xác nhận
 
-else Đoạn không tồn tại hoặc lỗi hệ thống
+else Lỗi hệ thống khi xóa phân đoạn
     AdminSys --> UI : Báo lỗi xóa phân đoạn
     UI --> Admin : Giữ hộp thoại xác nhận và hiển thị thông báo lỗi
 
