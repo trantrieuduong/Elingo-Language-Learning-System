@@ -72,7 +72,18 @@ export default function PostModerationDetailModal({
 
   if (!isOpen) return null;
 
-  const canModerate = detail && (detail.status === 'PENDING' || detail.status === 'NEEDS_REVIEW');
+  const canApprove = Boolean(
+    detail &&
+      (detail.status === 'PENDING' ||
+        detail.status === 'NEEDS_REVIEW' ||
+        detail.status === 'REJECTED')
+  );
+  const canReject = Boolean(
+    detail &&
+      (detail.status === 'PENDING' ||
+        detail.status === 'NEEDS_REVIEW' ||
+        detail.status === 'PUBLISHED')
+  );
 
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true">
@@ -198,23 +209,23 @@ export default function PostModerationDetailModal({
           <button type="button" className={styles.cancelBtn} onClick={onClose}>
             {t('postModeration.detail.close')}
           </button>
-          {canModerate && (
-            <>
-              <button
-                type="button"
-                className={styles.rejectBtn}
-                onClick={() => onOpenDecision('reject', detail)}
-              >
-                {t('postModeration.actions.reject')}
-              </button>
-              <button
-                type="button"
-                className={styles.approveBtn}
-                onClick={() => onOpenDecision('approve', detail)}
-              >
-                {t('postModeration.actions.approve')}
-              </button>
-            </>
+          {canReject && (
+            <button
+              type="button"
+              className={styles.rejectBtn}
+              onClick={() => onOpenDecision('reject', detail)}
+            >
+              {t('postModeration.actions.reject')}
+            </button>
+          )}
+          {canApprove && (
+            <button
+              type="button"
+              className={styles.approveBtn}
+              onClick={() => onOpenDecision('approve', detail)}
+            >
+              {t('postModeration.actions.approve')}
+            </button>
           )}
         </div>
       </div>
