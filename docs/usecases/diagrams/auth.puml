@@ -1,0 +1,33 @@
+@startuml auth
+' Module: auth
+' Spec nguồn: docs/usecases/specs/auth/
+' Map UC -> spec:
+'   UC1 = login.md
+'   UC2 = signup.md
+'   UC3 = account-verification.md
+'   UC4 = reset-password.md
+' Actors:
+'   Guest ("Khách vãng lai") | Primary | Xuất hiện ở cả 4 file spec
+' Relationships (Actor chỉ nối tới UC1 và UC2; không nối tới UC3 và UC4):
+'   UC2 ..> UC3 : <<include>> | Sau khi đăng ký tài khoản mới, bắt buộc phải xác thực tài khoản qua mã OTP để kích hoạt tài khoản (signup.md, account-verification.md)
+'   UC3 ..> UC1 : <<extend>> | Xác thực tài khoản được kích hoạt tùy chọn khi đăng nhập bằng tài khoản chưa xác thực | Extension point: tài khoản tồn tại, đang hoạt động nhưng chưa xác thực (login.md, Exception Flow 4d)
+'   UC4 ..> UC1 : <<extend>> | Đặt lại mật khẩu là hành vi tùy chọn khởi từ màn hình đăng nhập khi quên mật khẩu | Extension point: chọn đặt lại mật khẩu từ trang đăng nhập (login.md, reset-password.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách vãng lai" as Guest
+
+rectangle "Xác thực tài khoản" {
+  usecase "Đăng nhập" as UC1
+  usecase "Đăng ký" as UC2
+  usecase "Xác thực tài khoản" as UC3
+  usecase "Đặt lại mật khẩu" as UC4
+}
+
+Guest --> UC1
+Guest --> UC2
+
+UC2 ..> UC3 : <<include>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
+@enduml
