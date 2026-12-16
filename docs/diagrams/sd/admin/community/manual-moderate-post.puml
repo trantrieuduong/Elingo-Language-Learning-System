@@ -16,7 +16,7 @@ box "Hệ thống Elingo" #F0F8FF
     entity "Dữ liệu Bài viết & Nhật ký" as PostDB
 end box
 
-' Assumption: Quản trị viên đã đăng nhập; bài viết ở trạng thái "Chờ quét AI" hoặc "Cần duyệt tay".
+' Assumption: Quản trị viên đã đăng nhập; bài viết chưa bị xóa và hợp lệ với thao tác (duyệt: Chờ quét AI / Cần duyệt tay / Đã từ chối; từ chối: Chờ quét AI / Cần duyệt tay / Đã xuất bản).
 
 Admin -> UI : Chọn "Duyệt bài" hoặc "Từ chối" tại bài viết
 activate UI
@@ -26,16 +26,16 @@ Admin -> UI : Nhập ghi chú kiểm duyệt và xác nhận
 
 alt Từ chối nhưng thiếu lý do (trống / khoảng trắng)
     UI --> Admin : Hiển thị lỗi nhập lý do trong hộp thoại
-else Bài viết đã được kiểm duyệt trước đó
+else Bài viết không tồn tại, đã xóa hoặc đã ở trạng thái đích
     UI -> AdminSys : Gửi yêu cầu kiểm duyệt bài viết
     activate AdminSys
     AdminSys -> PostDB : Kiểm tra trạng thái hiện tại của bài viết
     activate PostDB
-    PostDB --> AdminSys : Trả về trạng thái không còn chờ duyệt
+    PostDB --> AdminSys : Trả về không tồn tại, đã xóa hoặc không hợp lệ
     deactivate PostDB
-    AdminSys --> UI : Từ chối vì bài viết đã được kiểm duyệt
+    AdminSys --> UI : Từ chối thao tác kiểm duyệt
     deactivate AdminSys
-    UI --> Admin : Hiển thị lỗi trong hộp thoại
+    UI --> Admin : Hiển thị lỗi tương ứng trong hộp thoại
 else Lỗi kết nối hoặc lỗi hệ thống
     UI -> AdminSys : Gửi yêu cầu kiểm duyệt bài viết
     activate AdminSys
