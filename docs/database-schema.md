@@ -77,7 +77,8 @@ CREATE TABLE decks (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL,
-  INDEX idx_deck_owner (owner_type, owner_id)
+  INDEX idx_deck_owner (owner_type, owner_id),
+  INDEX idx_deck_status_published (status, published_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- User deck xoá cứng, card của deck đó thành mồ côi, state không bị ảnh hưởng. Card mồ côi không có state nào bị job định kỳ xoá, kèm sự kiện xoá file image_url
 
@@ -108,7 +109,8 @@ CREATE TABLE topics (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (deck_id) REFERENCES decks(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_topic_slug_per_deck (deck_id, slug)
+  UNIQUE KEY uk_topic_slug_per_deck (deck_id, slug),
+  INDEX idx_topic_deck_order (deck_id, `order`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE cards (
@@ -127,7 +129,9 @@ CREATE TABLE cards (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (deck_id) REFERENCES decks(id) ON DELETE SET NULL,
-  FOREIGN KEY (topic_id) REFERENCES topics(id) ON DELETE SET NULL
+  FOREIGN KEY (topic_id) REFERENCES topics(id) ON DELETE SET NULL,
+  INDEX idx_card_topic_order (topic_id, `order`),
+  INDEX idx_card_deck (deck_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Tách mảng nhúng phonetics[] thành bảng con
@@ -137,6 +141,8 @@ CREATE TABLE card_phonetics (
   text VARCHAR(255) NOT NULL,
   audio_url VARCHAR(500),
   locale VARCHAR(10) NOT NULL DEFAULT 'en-US',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -154,7 +160,7 @@ CREATE TABLE user_card_states (
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE CASCADE, -- chủ đích xoá cứng card là xoá state.
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_user_card (user_id, card_id),
+  UNIQUE KEY uk_user_card (user_id, card_id),
   INDEX idx_due_review (user_id, flags_hidden, srs_next_review_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
@@ -223,7 +229,7 @@ CREATE TABLE user_lesson_progress (
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_user_lesson (user_id, lesson_id)
+  UNIQUE KEY uk_user_lesson (user_id, lesson_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE user_segment_progress (
@@ -242,7 +248,7 @@ CREATE TABLE user_segment_progress (
   FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE,
   FOREIGN KEY (segment_id) REFERENCES lesson_segments(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_user_segment (user_id, segment_id)
+  UNIQUE KEY uk_user_segment (user_id, segment_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE segment_word_accuracy (
@@ -250,6 +256,8 @@ CREATE TABLE segment_word_accuracy (
   user_segment_progress_id BIGINT UNSIGNED NOT NULL,
   word VARCHAR(100) NOT NULL,
   accuracy DECIMAL(5,2) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_segment_progress_id) REFERENCES user_segment_progress(id) ON DELETE CASCADE,
   INDEX idx_word (user_segment_progress_id, word)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -282,10 +290,12 @@ CREATE TABLE battle_participants (
   user_id BIGINT UNSIGNED NOT NULL,
   score INT UNSIGNED NOT NULL DEFAULT 0,
   correct_count INT UNSIGNED NOT NULL DEFAULT 0,
-  is_winner BOOLEAN NOT NULL,
+  is_winner BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (match_id) REFERENCES battle_matches(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_match_user (match_id, user_id)
+  UNIQUE KEY uk_match_user (match_id, user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Tách questions[] nhúng thành bảng con
@@ -298,9 +308,10 @@ CREATE TABLE battle_questions (
   correct_answer VARCHAR(255) NOT NULL,
   time_limit_ms INT UNSIGNED NOT NULL DEFAULT 15000,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (match_id) REFERENCES battle_matches(id) ON DELETE CASCADE,
   FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE SET NULL,
-  UNIQUE KEY uq_match_round (match_id, round_no)
+  UNIQUE KEY uk_match_round (match_id, round_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Mới: tách options[] của câu hỏi trắc nghiệm thành bảng riêng thay vì JSON string[]
@@ -309,6 +320,8 @@ CREATE TABLE battle_question_options (
   question_id BIGINT UNSIGNED NOT NULL,
   option_text VARCHAR(255) NOT NULL,
   is_correct BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (question_id) REFERENCES battle_questions(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -322,17 +335,14 @@ CREATE TABLE battle_answers (
   is_correct BOOLEAN NOT NULL,
   response_time_ms INT UNSIGNED NOT NULL,
   answered_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (question_id) REFERENCES battle_questions(id) ON DELETE CASCADE,
   FOREIGN KEY (participant_id) REFERENCES battle_participants(id) ON DELETE CASCADE,
   FOREIGN KEY (selected_option_id) REFERENCES battle_question_options(id) ON DELETE SET NULL,
-  UNIQUE KEY uq_question_participant (question_id, participant_id)
+  UNIQUE KEY uk_question_participant (question_id, participant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
-
-**Tóm tắt tối ưu battle:**
-- `card_id` trên `battle_questions` giúp thống kê "từ vựng nào hay bị sai nhất trong battle" — dữ liệu hữu ích cho gợi ý ôn tập.
-- `battle_answers` là bảng **mới hoàn toàn**, cho phép replay trận đấu, chấm điểm minh bạch, và làm nguồn sự kiện chi tiết cho `gamification` (thay vì chỉ nghe sự kiện "thắng/thua" chung chung, có thể cộng thêm XP nhỏ cho mỗi câu trả lời đúng).
-- `final_rank` thay cho việc chỉ có `winnerId` ở cấp match — hỗ trợ mở rộng lên trận nhiều người (>2) sau này mà không phải đổi schema.
 
 ---
 
@@ -366,6 +376,7 @@ CREATE TABLE xp_events (
   ref_id BIGINT UNSIGNED,
   amount INT NOT NULL,       -- cho phép âm nếu admin trừ XP
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_xp_user_time (user_id, created_at),
   INDEX idx_xp_created_source_user (created_at, source, user_id)
@@ -389,8 +400,9 @@ CREATE TABLE daily_checkins (
   streak_day_no INT UNSIGNED NOT NULL,
   xp_rewarded INT UNSIGNED NOT NULL DEFAULT 0,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_user_checkin_date (user_id, checkin_date)
+  UNIQUE KEY uk_user_checkin_date (user_id, checkin_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Mới: hệ thống huy hiệu/thành tựu (chưa có ở thiết kế cũ)
@@ -402,7 +414,8 @@ CREATE TABLE badges (
   icon_url VARCHAR(500),
   condition_type ENUM('STREAK_DAYS','TOTAL_XP','BATTLE_WINS','SEGMENT_COMPLETED', 'WORDS_LEARNED') NOT NULL,
   condition_value INT UNSIGNED NOT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE user_badges (
@@ -410,9 +423,11 @@ CREATE TABLE user_badges (
   user_id BIGINT UNSIGNED NOT NULL,
   badge_id BIGINT UNSIGNED NOT NULL,
   earned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (badge_id) REFERENCES badges(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_user_badge (user_id, badge_id)
+  UNIQUE KEY uk_user_badge (user_id, badge_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Mới: cache bảng xếp hạng theo chu kỳ, tránh tính lại từ xp_events mỗi lần xem
@@ -424,8 +439,10 @@ CREATE TABLE leaderboard_snapshots (
   `rank` INT UNSIGNED NOT NULL,
   total_xp INT UNSIGNED NOT NULL,
   generated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_period_user (period_type, period_key, user_id),
+  UNIQUE KEY uk_period_user (period_type, period_key, user_id),
   INDEX idx_period_rank (period_type, period_key, `rank`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
@@ -479,6 +496,7 @@ CREATE TABLE post_moderation_logs (
   ai_score DECIMAL(5,4) NULL,                 -- độ tin cậy AI trả về (chỉ có khi actor_type = AI)
   note VARCHAR(500) NULL,                     -- ghi chú của admin khi duyệt tay
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
   FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL,
   INDEX idx_log_post (post_id, created_at)
@@ -562,6 +580,8 @@ CREATE TABLE report_images (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   report_id BIGINT UNSIGNED NOT NULL,
   image_url VARCHAR(500) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (report_id) REFERENCES reports(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
@@ -576,7 +596,8 @@ CREATE TABLE payment_providers (
   code VARCHAR(50) NOT NULL UNIQUE,     -- 'SEPAY', 'GPMPAY', 'VNPAY', 'MOMO'...
   name VARCHAR(150) NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE premium_plans (
@@ -641,6 +662,8 @@ CREATE TABLE payment_webhook_logs (
   status ENUM('RECEIVED','PROCESSED','IGNORED','FAILED') NOT NULL DEFAULT 'RECEIVED',
   received_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   processed_at DATETIME NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (provider_id) REFERENCES payment_providers(id),
   FOREIGN KEY (transaction_id) REFERENCES payment_transactions(id) ON DELETE SET NULL,
   UNIQUE KEY uk_webhook_log_provider_event (provider_id, event_id),
@@ -678,6 +701,7 @@ CREATE TABLE speaking_participants (
   joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   left_at DATETIME NULL,
   kicked_at DATETIME NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (room_id) REFERENCES speaking_rooms(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
