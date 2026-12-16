@@ -58,26 +58,26 @@ describe('ReportModal component', () => {
       expect(screen.getByRole('button', { name: tr('common:cancel') })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: tr('report:submit') })).toBeInTheDocument();
 
-      // Submit button is disabled initially because description is under 10 chars
-      expect(screen.getByRole('button', { name: tr('report:submit') })).toBeDisabled();
+      expect(screen.getByRole('button', { name: tr('report:submit') })).toBeEnabled();
     });
   });
 
   describe('Form validation and submission', () => {
-    it('enables submit button only when description length >= 10 chars', async () => {
+    it('shows validation errors when description is empty or under 10 chars', async () => {
       const user = userEvent.setup();
       render(<ReportModal isOpen={true} onClose={mockOnClose} targetType="POST" targetId={10} />);
 
       const textarea = screen.getByLabelText(trRx('report:descriptionLabel'));
       const submitBtn = screen.getByRole('button', { name: tr('report:submit') });
 
-      expect(submitBtn).toBeDisabled();
+      await user.click(submitBtn);
+      expect(screen.getByText(tr('report:errors.descriptionRequired'))).toBeInTheDocument();
+      expect(createReportApi).not.toHaveBeenCalled();
 
       await user.type(textarea, 'Short');
-      expect(submitBtn).toBeDisabled();
-
-      await user.type(textarea, ' text more than 10');
-      expect(submitBtn).toBeEnabled();
+      await user.click(submitBtn);
+      expect(screen.getByText(tr('report:errors.descriptionMin'))).toBeInTheDocument();
+      expect(createReportApi).not.toHaveBeenCalled();
     });
 
     it('submits successfully without images and triggers onSuccess and onClose', async () => {
@@ -220,7 +220,7 @@ describe('ReportModal component', () => {
       await user.click(submitBtn);
 
       await waitFor(() => {
-        expect(screen.getByText('Tải ảnh lên thất bại')).toBeInTheDocument();
+        expect(screen.getByText(tr('api:common.UNKNOWN_ERROR'))).toBeInTheDocument();
       });
       expect(createReportApi).not.toHaveBeenCalled();
     });
