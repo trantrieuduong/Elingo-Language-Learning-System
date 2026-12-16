@@ -1,0 +1,82 @@
+%%{init: {"theme": "base", "er": {"layoutDirection": "LR"}, "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 2. Phân hệ từ vựng (Vocabulary)
+%% Nguồn: docs/database-tables-description.md (Mục 2: tags, cefr_levels, decks, deck_tags, deck_cefr_levels, topics, cards, card_phonetics, user_card_states)
+erDiagram
+direction LR
+    USER {
+        id id PK
+        string username UK
+        string full_name
+    }
+
+    TAG {
+        id id PK
+        string label UK
+    }
+
+    CEFR_LEVEL {
+        id id PK
+        string label
+    }
+
+    DECK {
+        id id PK
+        string title
+        string slug UK
+        text description
+        boolean is_premium
+        string cover_image_url
+        enum status
+        enum owner_type
+        int topic_count
+        int card_count
+        datetime published_at
+    }
+
+    TOPIC {
+        id id PK
+        string name
+        string slug
+        int order
+        int card_count
+    }
+
+    CARD {
+        id id PK
+        int order
+        string term
+        string pos
+        string translation
+        text explanation_vi
+        text explanation_en
+        text examples_vi
+        text examples_en
+        string image_url
+    }
+
+    CARD_PHONETIC {
+        id id PK
+        string text
+        string audio_url
+        string locale
+    }
+
+    USER_CARD_STATE {
+        id id PK
+        decimal srs_ease_factor
+        int srs_interval
+        int srs_last_grade
+        datetime srs_next_review_at
+        boolean flags_starred
+        boolean flags_hidden
+    }
+
+    USER |o--o{ DECK : "sở hữu"
+    DECK }o--o{ TAG : "gắn"
+    DECK }o--o{ CEFR_LEVEL : "thuộc"
+    DECK ||--o{ TOPIC : "chứa"
+    DECK |o--o{ CARD : "bao gồm"
+    TOPIC |o--o{ CARD : "chứa"
+    CARD ||--o{ CARD_PHONETIC : "có"
+    USER ||--o{ USER_CARD_STATE : "lưu"
+    USER_CARD_STATE }o--|| CARD : "theo dõi"

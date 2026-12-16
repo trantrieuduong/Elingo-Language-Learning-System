@@ -1,0 +1,66 @@
+%%{init: {"theme": "base", "er": {"layoutDirection": "LR"}, "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 4. Phân hệ Battle (Battle)
+%% Nguồn: docs/database-tables-description.md (Mục 4: battle_matches, battle_participants, battle_questions, battle_question_options, battle_answers)
+erDiagram
+direction LR
+    USER {
+        id id PK
+        string username UK
+        string full_name
+    }
+
+    CARD {
+        id id PK
+        string term
+        string translation
+    }
+
+    BATTLE_MATCH {
+        id id PK
+        enum mode
+        enum match_type
+        string room_code UK
+        enum status
+        int total_rounds
+        datetime started_at
+        datetime finished_at
+    }
+
+    BATTLE_PARTICIPANT {
+        id id PK
+        int score
+        int correct_count
+        boolean is_winner
+    }
+
+    BATTLE_QUESTION {
+        id id PK
+        int round_no
+        string term
+        string correct_answer
+        int time_limit_ms
+    }
+
+    BATTLE_QUESTION_OPTION {
+        id id PK
+        string option_text
+        boolean is_correct
+    }
+
+    BATTLE_ANSWER {
+        id id PK
+        string typed_answer
+        boolean is_correct
+        int response_time_ms
+        datetime answered_at
+    }
+
+    USER |o--o{ BATTLE_MATCH : "thắng"
+    USER ||--o{ BATTLE_PARTICIPANT : "thực hiện"
+    BATTLE_PARTICIPANT }o--|| BATTLE_MATCH : "tham gia"
+    BATTLE_MATCH ||--o{ BATTLE_QUESTION : "chứa"
+    CARD |o--o{ BATTLE_QUESTION : "tạo"
+    BATTLE_QUESTION ||--o{ BATTLE_QUESTION_OPTION : "có"
+    BATTLE_QUESTION ||--o{ BATTLE_ANSWER : "nhận"
+    BATTLE_PARTICIPANT ||--o{ BATTLE_ANSWER : "gửi"
+    BATTLE_ANSWER }o--o| BATTLE_QUESTION_OPTION : "chọn"

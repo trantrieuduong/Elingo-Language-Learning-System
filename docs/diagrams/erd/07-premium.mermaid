@@ -1,0 +1,62 @@
+%%{init: {"theme": "base", "er": {"layoutDirection": "LR"}, "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 7. Phân hệ Premium (Premium & Payment)
+%% Nguồn: docs/database-tables-description.md (Mục 8: payment_providers, premium_plans, user_subscriptions, payment_transactions, payment_webhook_logs)
+erDiagram
+direction LR
+    USER {
+        id id PK
+        string username UK
+        string full_name
+    }
+
+    PAYMENT_PROVIDER {
+        id id PK
+        string code UK
+        string name
+        boolean is_active
+    }
+
+    PREMIUM_PLAN {
+        id id PK
+        string name
+        decimal price
+        string currency
+        int duration_days
+        boolean is_active
+    }
+
+    USER_SUBSCRIPTION {
+        id id PK
+        enum status
+        datetime start_at
+        datetime end_at
+    }
+
+    PAYMENT_TRANSACTION {
+        id id PK
+        decimal amount
+        string currency
+        string provider_ref_code UK
+        json metadata
+        enum status
+        datetime paid_at
+    }
+
+    PAYMENT_WEBHOOK_LOG {
+        id id PK
+        string event_id
+        json payload
+        boolean signature_valid
+        enum status
+        datetime received_at
+        datetime processed_at
+    }
+
+    USER ||--o{ USER_SUBSCRIPTION : "đăng ký"
+    USER_SUBSCRIPTION }o--|| PREMIUM_PLAN : "sử dụng"
+    USER ||--o{ PAYMENT_TRANSACTION : "thực hiện"
+    PAYMENT_TRANSACTION }o--|| PREMIUM_PLAN : "thanh toán"
+    PAYMENT_TRANSACTION }o--o| USER_SUBSCRIPTION : "kích hoạt"
+    PAYMENT_PROVIDER |o--o{ PAYMENT_TRANSACTION : "xử lý"
+    PAYMENT_PROVIDER ||--o{ PAYMENT_WEBHOOK_LOG : "gửi"
+    PAYMENT_WEBHOOK_LOG }o--o| PAYMENT_TRANSACTION : "đối soát"
