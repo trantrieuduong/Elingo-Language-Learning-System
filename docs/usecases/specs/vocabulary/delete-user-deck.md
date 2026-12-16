@@ -9,4 +9,3 @@
 | **Main Flow** | 1. Tác nhân mở “Tùy chọn bộ từ” trên một bộ từ vựng cá nhân và chọn “Xóa bộ từ”.<br>2. Hệ thống hiển thị hộp thoại xác nhận<br>3. Tác nhân nhấn nút “Xóa bộ từ” để xác nhận<br>4. Hệ thống kiểm tra sự tồn tại của bộ từ vựng<br>5. Hệ thống xóa vĩnh viễn bộ từ vựng, đóng hộp thoại xác nhận, làm mới danh sách “Bộ từ của tôi” và hiển thị thông báo “Đã xóa bộ từ vựng thành công!” |
 | **Alternative Flow** | Không có. |
 | **Exception Flow** | **4a.** Bộ từ vựng không còn tồn tại => hệ thống hiển thị thông báo lỗi “Bộ từ vựng không tồn tại.”. *Use Case dừng lại.*<br>**4b.** Hệ thống gặp sự cố hoặc mất kết nối khi xóa bộ từ vựng => hệ thống hiển thị thông báo lỗi “Đã xảy ra lỗi. Vui lòng thử lại sau.”, hộp thoại xác nhận vẫn mở với nút “Xóa bộ từ” cho phép thử lại. *Quay lại bước 3.* |
-| **Business Rule(s)** | Không có. |

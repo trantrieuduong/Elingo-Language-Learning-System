@@ -24,6 +24,7 @@
 | BR-18 | Xóa thẻ chủ đề (Tag) | Trạng thái sử dụng | Không thể xóa khi thẻ đang được gán cho bộ từ hoặc bài học |
 | BR-19 | Xuất bản bài học | Số lượng đoạn phụ đề | Phải có ít nhất 1 đoạn phụ đề mới được chuyển sang trạng thái Đã xuất bản |
 | BR-20 | Xóa phân đoạn của bài học đã xuất bản | Số lượng đoạn còn lại | Bài học đang ở trạng thái Đã xuất bản phải giữ lại ít nhất 1 đoạn phụ đề (phải chuyển về Bản nháp trước khi xóa hết) |
+| BR-21 | Tạo thẻ từ vựng trong chủ đề cá nhân | Chủ đề | Tối đa 50 thẻ |
 | BR-22 | Đổi username | UserId | 1 lần / 30 ngày |
 | BR-23 | Tạo mật khẩu lần đầu | Trạng thái mật khẩu của tài khoản | Chỉ áp dụng khi tài khoản chưa được thiết lập mật khẩu trước đó |
 | BR-24 | Tạo bộ từ vựng cá nhân | UserId | Tối đa 5 bộ từ |
@@ -31,4 +32,3 @@
 | BR-26 | Đính kèm tệp vào bài viết | Bài viết | Tối đa 5 tệp ảnh/video (ảnh tối đa 5 MB, video tối đa 100 MB) |
 | BR-27 | Tạo / chỉnh sửa bài viết | Trạng thái bài viết | Bài viết sau khi tạo hoặc chỉnh sửa được đặt về trạng thái Chờ duyệt trước khi công khai |
 | BR-28 | Tạo chủ đề trong bộ từ vựng cá nhân | Bộ từ vựng cá nhân | Tối đa 15 chủ đề |
-| BR-29 | Tạo thẻ từ vựng trong chủ đề cá nhân | Chủ đề | Tối đa 50 thẻ |

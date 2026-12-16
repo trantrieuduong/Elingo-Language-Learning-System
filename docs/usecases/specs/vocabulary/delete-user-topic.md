@@ -9,4 +9,3 @@
 | **Main Flow** | 1. Tác nhân nhấn nút “Xóa chủ đề” trên một chủ đề trong danh sách.<br>2. Hệ thống hiển thị hộp thoại “Xác nhận xóa chủ đề”.<br>3. Tác nhân nhấn nút “Xóa chủ đề” để xác nhận.<br>4. Hệ thống kiểm tra sự tồn tại của chủ đề.<br>5. Hệ thống xóa vĩnh viễn chủ đề cùng các thẻ bên trong, đóng hộp thoại xác nhận, cập nhật lại danh sách chủ đề và hiển thị thông báo “Đã xóa chủ đề thành công!”. |
 | **Alternative Flow** | Không có. |
 | **Exception Flow** | **4a.** Chủ đề không còn tồn tại => hệ thống hiển thị thông báo lỗi “Chủ đề không tồn tại.”. *Use Case dừng lại.*<br>**4b.** Hệ thống gặp sự cố khi xóa chủ đề => hệ thống hiển thị thông báo lỗi “Đã xảy ra lỗi. Vui lòng thử lại sau.”, hộp thoại xác nhận vẫn mở với nút “Xóa chủ đề” cho phép thử lại. *Quay lại bước 3.* |
-| **Business Rule(s)** | |
