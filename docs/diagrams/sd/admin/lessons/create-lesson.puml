@@ -58,6 +58,11 @@ else Video hợp lệ và đã có thời lượng
         deactivate AdminSys
     end
 
+    opt Xóa ảnh đại diện đã chọn
+        Admin -> UI : Nhấn nút Xóa ảnh
+        UI --> Admin : Gỡ ảnh xem trước khỏi biểu mẫu
+    end
+
     Admin -> UI : Nhấn nút Tạo mới
     UI -> AdminSys : Gửi yêu cầu tạo bài học mới
     activate AdminSys

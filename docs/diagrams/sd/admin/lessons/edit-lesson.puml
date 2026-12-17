@@ -62,6 +62,11 @@ opt Tải lên hoặc đổi ảnh đại diện (tùy chọn)
     deactivate AdminSys
 end
 
+opt Xóa ảnh đại diện hiện tại
+    Admin -> UI : Nhấn nút Xóa ảnh
+    UI --> Admin : Gỡ ảnh đại diện khỏi biểu mẫu
+end
+
 Admin -> UI : Nhấn nút Lưu
 UI -> AdminSys : Gửi yêu cầu cập nhật bài học
 activate AdminSys
