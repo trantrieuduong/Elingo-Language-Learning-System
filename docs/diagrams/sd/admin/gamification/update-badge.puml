@@ -53,6 +53,7 @@ activate AdminSys
 
 AdminSys -> BadgeDB : Kiểm tra tồn tại và tính duy nhất của mã
 activate BadgeDB
+note right of AdminSys : **BR-12:** Mã huy hiệu không được trùng lặp\n(chuẩn hóa chữ thường).
 BadgeDB --> AdminSys : Trả về kết quả kiểm tra
 deactivate BadgeDB
 

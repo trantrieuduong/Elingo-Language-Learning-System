@@ -28,11 +28,11 @@ activate AdminSys
 
 AdminSys -> GamificationDB : Kiểm tra người dùng và số dư XP hiện tại
 activate GamificationDB
-note right of AdminSys : **BR-13b:** Tổng XP sau điều chỉnh >= 0;\nXP điều chỉnh khác 0 (-100.000 đến 100.000).
+note right of AdminSys : **BR-13:** Tổng XP sau điều chỉnh >= 0;\nXP điều chỉnh khác 0 (-100.000 đến 100.000).
 GamificationDB --> AdminSys : Trả về thông tin XP hiện tại
 deactivate GamificationDB
 
-alt Dữ liệu không hợp lệ hoặc trừ vượt tổng XP [BR-13b]
+alt Dữ liệu không hợp lệ hoặc trừ vượt tổng XP [BR-13]
     AdminSys --> UI : Từ chối điều chỉnh và báo lỗi
     UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
 else Lỗi kết nối hoặc lỗi xử lý

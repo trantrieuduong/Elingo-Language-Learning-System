@@ -26,7 +26,7 @@ Admin -> UI : Nhập lý do thực hiện và nhấn "Xác nhận thành công"
 UI -> AdminSys : Gửi yêu cầu xác nhận thủ công kèm lý do
 activate AdminSys
 
-AdminSys -> TxDB : Kiểm tra lý do, tồn tại và trạng thái giao dịch
+AdminSys -> TxDB : Kiểm tra lý do và trạng thái giao dịch
 activate TxDB
 TxDB --> AdminSys : Trả về thông tin và trạng thái giao dịch
 deactivate TxDB
@@ -34,7 +34,7 @@ deactivate TxDB
 alt Lý do không hợp lệ (trống hoặc > 500 ký tự)
     AdminSys --> UI : Từ chối xác nhận và báo lỗi nhập liệu
     UI --> Admin : Hiển thị lỗi trong hộp thoại
-else Giao dịch không tồn tại hoặc đã xử lý trước đó
+else Giao dịch đã được xử lý trước đó
     AdminSys --> UI : Từ chối xác nhận và báo lỗi trạng thái
     UI --> Admin : Hiển thị lỗi trong hộp thoại
 else Lỗi kết nối hoặc lỗi xử lý

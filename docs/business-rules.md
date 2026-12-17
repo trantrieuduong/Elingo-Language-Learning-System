@@ -16,7 +16,8 @@
 | BR-10b | Chỉnh sửa / xóa cấp độ mặc định (Cấp 1) | Quyền thao tác | Không thể chỉnh sửa hoặc xóa |
 | BR-10c | Xóa mốc cấp độ (Level) | Điều kiện xóa | Chỉ xóa được cấp độ cao nhất và chưa có người dùng đạt tới |
 | BR-11 | Xóa huy hiệu (Badge) | Trạng thái sử dụng | Không thể xóa khi đã có người dùng đạt được |
-| BR-13b | Trừ XP thủ công cho người dùng | Tổng XP hiện có | Không được làm tổng XP âm (< 0) |
+| BR-12 | Tạo / chỉnh sửa huy hiệu (Badge) | Tính duy nhất | Mã huy hiệu không được trùng lặp (chuẩn hóa chữ thường) |
+| BR-13 | Trừ XP thủ công cho người dùng | Tổng XP hiện có | Không được làm tổng XP âm (< 0) |
 | BR-14 | Xóa nhóm học tập | Trạng thái sử dụng | Không thể xóa khi vẫn còn bài viết thuộc nhóm |
 | BR-15 | Xuất bản bộ từ hệ thống | Số lượng thẻ từ vựng | Phải có ít nhất 1 thẻ từ vựng mới được chuyển sang trạng thái Đã xuất bản |
 | BR-16 | Xóa bộ từ phía quản trị | Loại sở hữu | Chỉ cho phép xóa bộ từ do người dùng tạo nếu vi phạm, không thể xóa bộ từ hệ thống |
