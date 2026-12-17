@@ -60,4 +60,54 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
             @Param("from") LocalDateTime from,
             @Param("to") LocalDateTime to
     );
+
+    @Query(value = """
+            SELECT c FROM Comment c
+            JOIN FETCH c.user u
+            JOIN FETCH c.post p
+            LEFT JOIN FETCH c.parentComment pc
+            WHERE (:postId IS NULL OR p.id = :postId)
+              AND (:userId IS NULL OR u.id = :userId)
+              AND (:parentCommentId IS NULL OR pc.id = :parentCommentId)
+              AND (:keyword IS NULL OR LOWER(c.content) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            """,
+            countQuery = """
+            SELECT COUNT(c) FROM Comment c
+            WHERE (:postId IS NULL OR c.post.id = :postId)
+              AND (:userId IS NULL OR c.user.id = :userId)
+              AND (:parentCommentId IS NULL OR c.parentComment.id = :parentCommentId)
+              AND (:keyword IS NULL OR LOWER(c.content) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            """)
+    Page<Comment> searchForAdmin(
+            @Param("postId") Long postId,
+            @Param("userId") Long userId,
+            @Param("parentCommentId") Long parentCommentId,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
+
+    @Query("""
+            SELECT c FROM Comment c
+            JOIN FETCH c.user
+            JOIN FETCH c.post p
+            JOIN FETCH p.user
+            JOIN FETCH p.group
+            LEFT JOIN FETCH c.parentComment pc
+            LEFT JOIN FETCH pc.user
+            WHERE c.id = :commentId
+            """)
+    Optional<Comment> findByIdWithDetailsForAdmin(@Param("commentId") Long commentId);
+
+    @Query(value = """
+            SELECT c FROM Comment c
+            JOIN FETCH c.user
+            JOIN FETCH c.post
+            JOIN FETCH c.parentComment
+            WHERE c.parentComment.id = :parentCommentId
+            """,
+            countQuery = """
+            SELECT COUNT(c) FROM Comment c
+            WHERE c.parentComment.id = :parentCommentId
+            """)
+    Page<Comment> findByParentCommentIdForAdmin(@Param("parentCommentId") Long parentCommentId, Pageable pageable);
 }

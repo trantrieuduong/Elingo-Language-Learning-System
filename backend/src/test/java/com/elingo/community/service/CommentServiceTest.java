@@ -6,17 +6,25 @@ import com.elingo.common.event.FileDeletedEvent;
 import com.elingo.common.event.NotificationEvent;
 import com.elingo.common.exception.AppError;
 import com.elingo.common.exception.AppException;
+import com.elingo.community.dto.request.AdminCommentSearchRequest;
 import com.elingo.community.dto.request.CreateCommentRequest;
 import com.elingo.community.dto.request.UpdateCommentRequest;
+import com.elingo.community.dto.response.AdminCommentDetailResponse;
+import com.elingo.community.dto.response.AdminCommentResponse;
 import com.elingo.community.dto.response.AuthorResponse;
 import com.elingo.community.dto.response.CommentResponse;
+import com.elingo.community.dto.response.PostMediaResponse;
 import com.elingo.community.entity.Comment;
 import com.elingo.community.entity.CommentLike;
+import com.elingo.community.entity.MediaType;
 import com.elingo.community.entity.Post;
+import com.elingo.community.entity.PostGroup;
+import com.elingo.community.entity.PostMedia;
 import com.elingo.community.entity.PostStatus;
 import com.elingo.community.mapper.PostMapper;
 import com.elingo.community.repository.CommentLikeRepository;
 import com.elingo.community.repository.CommentRepository;
+import com.elingo.community.repository.PostMediaRepository;
 import com.elingo.community.repository.PostRepository;
 import com.elingo.community.service.impl.CommentServiceImpl;
 import com.elingo.notification.entity.NotificationType;
@@ -48,7 +56,6 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -65,6 +72,9 @@ class CommentServiceTest {
 
     @Mock
     private PostRepository postRepository;
+
+    @Mock
+    private PostMediaRepository postMediaRepository;
 
     @Mock
     private UserRepository userRepository;
@@ -824,6 +834,236 @@ class CommentServiceTest {
                     .isInstanceOf(AppException.class)
                     .satisfies(ex -> assertThat(((AppException) ex).getAppError())
                             .isEqualTo(AppError.COMMENT_NOT_LIKED));
+        }
+    }
+
+    // ========================================================================
+    // Admin comment management
+    // ========================================================================
+    @Nested
+    @DisplayName("searchCommentsForAdmin")
+    class SearchCommentsForAdminTests {
+
+        private AdminCommentResponse buildAdminCommentResponse(Comment comment, int replyCount) {
+            return new AdminCommentResponse(
+                    comment.getId(),
+                    comment.getPost().getId(),
+                    comment.getPost().getTitle(),
+                    comment.getPost().getStatus(),
+                    comment.getParentComment() != null ? comment.getParentComment().getId() : null,
+                    comment.getContent(),
+                    comment.getImageUrl(),
+                    comment.getLikeCount(),
+                    replyCount,
+                    new AuthorResponse(comment.getUser().getId(), comment.getUser().getUsername(), "Name", null),
+                    LocalDateTime.now(),
+                    LocalDateTime.now()
+            );
+        }
+
+        @Test
+        @DisplayName("should return mapped comments with reply counts and trimmed keyword")
+        void shouldReturnMappedComments_whenResultsExist() {
+            AdminCommentSearchRequest filter = new AdminCommentSearchRequest(POST_ID, USER_ID, null, "  sample  ");
+            Pageable pageable = PageRequest.of(0, 20);
+            Page<Comment> page = new PageImpl<>(List.of(testComment), pageable, 1);
+            List<Object[]> replyCounts = new ArrayList<>();
+            replyCounts.add(new Object[]{COMMENT_ID, 2L});
+
+            when(commentRepository.searchForAdmin(POST_ID, USER_ID, null, "sample", pageable)).thenReturn(page);
+            when(commentRepository.countRepliesByParentCommentIds(List.of(COMMENT_ID))).thenReturn(replyCounts);
+            when(postMapper.toAdminCommentResponse(testComment, 2))
+                    .thenReturn(buildAdminCommentResponse(testComment, 2));
+
+            PageResponse<AdminCommentResponse> result = commentService.searchCommentsForAdmin(filter, pageable);
+
+            assertThat(result.content()).hasSize(1);
+            assertThat(result.content().get(0).id()).isEqualTo(COMMENT_ID);
+            assertThat(result.content().get(0).replyCount()).isEqualTo(2);
+            verify(commentRepository).searchForAdmin(POST_ID, USER_ID, null, "sample", pageable);
+        }
+
+        @Test
+        @DisplayName("should pass null keyword when keyword is blank")
+        void shouldPassNullKeyword_whenKeywordIsBlank() {
+            AdminCommentSearchRequest filter = new AdminCommentSearchRequest(null, null, null, "   ");
+            Pageable pageable = PageRequest.of(0, 20);
+            Page<Comment> emptyPage = new PageImpl<>(List.of(), pageable, 0);
+
+            when(commentRepository.searchForAdmin(null, null, null, null, pageable)).thenReturn(emptyPage);
+
+            PageResponse<AdminCommentResponse> result = commentService.searchCommentsForAdmin(filter, pageable);
+
+            assertThat(result.content()).isEmpty();
+            verify(commentRepository).searchForAdmin(null, null, null, null, pageable);
+            verify(commentRepository, never()).countRepliesByParentCommentIds(any());
+        }
+
+        @Test
+        @DisplayName("should pass null keyword when keyword is null")
+        void shouldPassNullKeyword_whenKeywordIsNull() {
+            AdminCommentSearchRequest filter = new AdminCommentSearchRequest(null, null, PARENT_COMMENT_ID, null);
+            Pageable pageable = PageRequest.of(0, 20);
+            Page<Comment> emptyPage = new PageImpl<>(List.of(), pageable, 0);
+
+            when(commentRepository.searchForAdmin(null, null, PARENT_COMMENT_ID, null, pageable)).thenReturn(emptyPage);
+
+            PageResponse<AdminCommentResponse> result = commentService.searchCommentsForAdmin(filter, pageable);
+
+            assertThat(result.content()).isEmpty();
+            verify(commentRepository).searchForAdmin(null, null, PARENT_COMMENT_ID, null, pageable);
+        }
+    }
+
+    @Nested
+    @DisplayName("getCommentDetailForAdmin")
+    class GetCommentDetailForAdminTests {
+
+        @Test
+        @DisplayName("should return comment detail with parent post context and medias")
+        void shouldReturnDetail_whenCommentExists() {
+            PostGroup group = PostGroup.builder().id(3L).groupName("Grammar").build();
+            testPost.setGroup(group);
+            PostMedia media = PostMedia.builder().id(1L).post(testPost).mediaType(MediaType.IMAGE).mediaUrl("uploads/p.png").order(0).build();
+            PostMediaResponse mediaResponse = new PostMediaResponse(0, MediaType.IMAGE, "uploads/p.png");
+
+            AdminCommentDetailResponse expected = new AdminCommentDetailResponse(
+                    COMMENT_ID,
+                    null,
+                    testComment.getContent(),
+                    testComment.getImageUrl(),
+                    0,
+                    1,
+                    new AuthorResponse(USER_ID, "commenter", "Name", null),
+                    null,
+                    new AdminCommentDetailResponse.PostContext(
+                            POST_ID, 3L, "Grammar", "Post Title", "Post Content",
+                            PostStatus.PUBLISHED, 0, 0,
+                            new AuthorResponse(OTHER_USER_ID, "post_author", "Name", null),
+                            List.of(mediaResponse),
+                            LocalDateTime.now(), LocalDateTime.now()
+                    ),
+                    LocalDateTime.now(),
+                    LocalDateTime.now()
+            );
+
+            when(commentRepository.findByIdWithDetailsForAdmin(COMMENT_ID)).thenReturn(Optional.of(testComment));
+            when(commentRepository.countByParentCommentId(COMMENT_ID)).thenReturn(1L);
+            when(postMediaRepository.findByPostIdOrderByOrderAsc(POST_ID)).thenReturn(List.of(media));
+            when(postMapper.toPostMediaResponse(media)).thenReturn(mediaResponse);
+            when(postMapper.toAdminCommentDetailResponse(testComment, 1, List.of(mediaResponse))).thenReturn(expected);
+
+            AdminCommentDetailResponse result = commentService.getCommentDetailForAdmin(COMMENT_ID);
+
+            assertThat(result).isEqualTo(expected);
+            assertThat(result.post().title()).isEqualTo("Post Title");
+            assertThat(result.post().medias()).hasSize(1);
+        }
+
+        @Test
+        @DisplayName("should throw COMMENT_NOT_FOUND when comment does not exist")
+        void shouldThrowNotFound_whenCommentDoesNotExist() {
+            when(commentRepository.findByIdWithDetailsForAdmin(COMMENT_ID)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> commentService.getCommentDetailForAdmin(COMMENT_ID))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.COMMENT_NOT_FOUND));
+            verify(postMediaRepository, never()).findByPostIdOrderByOrderAsc(anyLong());
+        }
+    }
+
+    @Nested
+    @DisplayName("getCommentRepliesForAdmin")
+    class GetCommentRepliesForAdminTests {
+
+        @Test
+        @DisplayName("should return paginated replies when parent comment exists")
+        void shouldReturnReplies_whenParentExists() {
+            Pageable pageable = PageRequest.of(0, 20);
+            Page<Comment> repliesPage = new PageImpl<>(List.of(testComment), pageable, 1);
+            AdminCommentResponse mapped = new AdminCommentResponse(
+                    COMMENT_ID, POST_ID, "Post Title", PostStatus.PUBLISHED, PARENT_COMMENT_ID,
+                    testComment.getContent(), testComment.getImageUrl(), 0, 0,
+                    new AuthorResponse(USER_ID, "commenter", "Name", null),
+                    LocalDateTime.now(), LocalDateTime.now()
+            );
+
+            when(commentRepository.existsById(PARENT_COMMENT_ID)).thenReturn(true);
+            when(commentRepository.findByParentCommentIdForAdmin(PARENT_COMMENT_ID, pageable)).thenReturn(repliesPage);
+            when(postMapper.toAdminCommentResponse(testComment, 0)).thenReturn(mapped);
+
+            PageResponse<AdminCommentResponse> result = commentService.getCommentRepliesForAdmin(PARENT_COMMENT_ID, pageable);
+
+            assertThat(result.content()).hasSize(1);
+            assertThat(result.content().get(0).replyCount()).isZero();
+        }
+
+        @Test
+        @DisplayName("should throw COMMENT_NOT_FOUND when parent comment does not exist")
+        void shouldThrowNotFound_whenParentDoesNotExist() {
+            Pageable pageable = PageRequest.of(0, 20);
+            when(commentRepository.existsById(PARENT_COMMENT_ID)).thenReturn(false);
+
+            assertThatThrownBy(() -> commentService.getCommentRepliesForAdmin(PARENT_COMMENT_ID, pageable))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.COMMENT_NOT_FOUND));
+            verify(commentRepository, never()).findByParentCommentIdForAdmin(anyLong(), any());
+        }
+    }
+
+    @Nested
+    @DisplayName("deleteCommentByAdmin")
+    class DeleteCommentByAdminTests {
+
+        private static final Long ADMIN_ID = 99L;
+
+        @Test
+        @DisplayName("should hard delete comment, update post count, and publish FileDeletedEvent when images exist")
+        void shouldDeleteCommentAndPublishEvent_whenImagesExist() {
+            when(commentRepository.findById(COMMENT_ID)).thenReturn(Optional.of(testComment));
+            when(commentRepository.countByCommentOrReplies(COMMENT_ID)).thenReturn(3L);
+            when(commentRepository.findImageUrlsByCommentOrReplies(COMMENT_ID))
+                    .thenReturn(List.of("uploads/1/old_image.png", "uploads/2/reply_img.png"));
+
+            commentService.deleteCommentByAdmin(ADMIN_ID, COMMENT_ID);
+
+            verify(commentRepository).delete(testComment);
+            verify(postRepository).updateCommentCount(POST_ID, -3);
+
+            ArgumentCaptor<FileDeletedEvent> eventCaptor = ArgumentCaptor.forClass(FileDeletedEvent.class);
+            verify(publisher).publishEvent(eventCaptor.capture());
+            assertThat(eventCaptor.getValue().fileKeys())
+                    .containsExactly("uploads/1/old_image.png", "uploads/2/reply_img.png");
+        }
+
+        @Test
+        @DisplayName("should hard delete comment without publishing FileDeletedEvent when no images exist")
+        void shouldDeleteCommentWithoutEvent_whenNoImagesExist() {
+            when(commentRepository.findById(COMMENT_ID)).thenReturn(Optional.of(testComment));
+            when(commentRepository.countByCommentOrReplies(COMMENT_ID)).thenReturn(1L);
+            when(commentRepository.findImageUrlsByCommentOrReplies(COMMENT_ID)).thenReturn(List.of());
+
+            commentService.deleteCommentByAdmin(ADMIN_ID, COMMENT_ID);
+
+            verify(commentRepository).delete(testComment);
+            verify(postRepository).updateCommentCount(POST_ID, -1);
+            verify(publisher, never()).publishEvent(any());
+        }
+
+        @Test
+        @DisplayName("should throw COMMENT_NOT_FOUND when comment does not exist")
+        void shouldThrowNotFound_whenCommentDoesNotExist() {
+            when(commentRepository.findById(COMMENT_ID)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> commentService.deleteCommentByAdmin(ADMIN_ID, COMMENT_ID))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.COMMENT_NOT_FOUND));
+            verify(commentRepository, never()).delete(any());
+            verify(postRepository, never()).updateCommentCount(anyLong(), anyInt());
+            verify(publisher, never()).publishEvent(any());
         }
     }
 }

@@ -31,7 +31,8 @@ import java.util.List;
         name = "comments",
         indexes = {
                 @Index(name = "idx_comment_post_parent_time", columnList = "post_id, parent_comment_id, created_at"),
-                @Index(name = "idx_comment_parent_time", columnList = "parent_comment_id, created_at")
+                @Index(name = "idx_comment_parent_time", columnList = "parent_comment_id, created_at"),
+                @Index(name = "idx_comment_created_at", columnList = "created_at")
         }
 )
 @Data
