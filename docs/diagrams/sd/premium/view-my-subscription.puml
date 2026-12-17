@@ -47,7 +47,7 @@ opt Chưa có gói và muốn khám phá
 end
 
 opt Chuyển trang lịch sử thanh toán
-    User -> UI : Chọn trang lịch sử thanh toán
+    User -> UI : Chọn trang cần chuyển trên thanh phân trang
     activate UI
     UI -> System : Yêu cầu danh sách giao dịch theo trang
     activate System
