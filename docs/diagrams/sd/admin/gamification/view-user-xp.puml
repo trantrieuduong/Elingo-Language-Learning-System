@@ -66,7 +66,7 @@ activate GamificationDB
 GamificationDB --> AdminSys : Trả về kết quả truy vấn
 deactivate GamificationDB
 
-alt Người dùng không tồn tại hoặc lỗi tải dữ liệu
+alt Lỗi kết nối hoặc lỗi tải dữ liệu
     AdminSys --> DetailUI : Báo lỗi tải hồ sơ hoặc lịch sử XP
     DetailUI --> Admin : Hiển thị lỗi kèm nút Thử lại
 else Tải thành công

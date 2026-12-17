@@ -66,7 +66,7 @@ activate DeckDB
 DeckDB --> AdminSys : Trả về kết quả kiểm tra
 deactivate DeckDB
 
-alt Dữ liệu không hợp lệ hoặc CEFR/Tag không tồn tại
+alt Dữ liệu không hợp lệ hoặc Tag không tồn tại
     AdminSys --> UI : Từ chối tạo và báo lỗi dữ liệu
     UI --> Admin : Hiển thị lỗi cụ thể trong hộp thoại
 else Lỗi kết nối hoặc lỗi xử lý khi lưu

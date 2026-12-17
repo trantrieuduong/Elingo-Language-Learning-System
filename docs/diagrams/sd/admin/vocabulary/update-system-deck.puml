@@ -61,7 +61,7 @@ end note
 
 UI -> AdminSys : Gửi yêu cầu cập nhật bộ từ hệ thống
 activate AdminSys
-AdminSys -> DeckDB : Kiểm tra bộ từ, quyền hệ thống, CEFR và Tag
+AdminSys -> DeckDB : Kiểm tra dữ liệu đầu vào và thẻ chủ đề được chọn
 activate DeckDB
 DeckDB --> AdminSys : Trả về kết quả kiểm tra
 deactivate DeckDB

@@ -38,7 +38,7 @@ end note
 alt Chưa có thẻ từ vựng khi chọn Đã xuất bản
     AdminSys --> UI : Từ chối xuất bản và báo lỗi
     UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
-else Bộ từ không hợp lệ hoặc lỗi hệ thống
+else Lỗi kết nối hoặc lỗi hệ thống
     AdminSys --> UI : Báo lỗi cập nhật trạng thái
     UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
 else Đủ điều kiện cập nhật

@@ -72,7 +72,7 @@ activate AdminSys
 AdminSys -> ReportDB : Truy vấn chi tiết, ảnh bằng chứng và kết quả xử lý
 activate ReportDB
 
-alt Báo cáo không tồn tại hoặc lỗi hệ thống
+alt Lỗi kết nối hoặc lỗi hệ thống
     ReportDB --> AdminSys : Không thể tải chi tiết báo cáo
     deactivate ReportDB
     AdminSys --> UI : Báo lỗi tải chi tiết báo cáo
