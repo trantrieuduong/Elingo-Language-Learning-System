@@ -9,6 +9,7 @@ import { getPostGroupsApi, getUserPostsApi } from '../../../community/communityA
 import useCommunityPostActions from '../../../community/hooks/useCommunityPostActions';
 import useCommunityPostDelete from '../../../community/hooks/useCommunityPostDelete';
 import useCommunityPostEditor from '../../../community/hooks/useCommunityPostEditor';
+import useInfiniteScroll from '../../../community/hooks/useInfiniteScroll';
 import { mapPost } from '../../../community/utils/mapPost';
 import { readQueryParams, useQuerySync } from '../../../../hooks/useQuerySync';
 import './ProfilePosts.css';
@@ -37,6 +38,8 @@ function ProfilePosts({ userId, onNavigate, isOwnProfile = false }) {
   const [initialQuery] = useState(() => readQueryParams(filterSchema));
   const [posts, setPosts] = useState([]);
   const [groups, setGroups] = useState([]);
+  const [cursor, setCursor] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState(() =>
     normalizeProfileFilter(initialQuery.filter, isOwnProfile)
   );
@@ -47,33 +50,83 @@ function ProfilePosts({ userId, onNavigate, isOwnProfile = false }) {
     onPopState: (next) => setSelectedFilter(normalizeProfileFilter(next.filter, isOwnProfile)),
   });
   const [loading, setLoading] = useState(true);
+  const [isAutoFetching, setIsAutoFetching] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState({ message: '', variant: 'success' });
   const sectionRef = useRef(null);
+  const requestGenerationRef = useRef(0);
+  const isAutoFetchingRef = useRef(false);
   const tRef = useRef(t);
 
   useEffect(() => {
     tRef.current = t;
   }, [t]);
 
+  const fetchNextPage = useCallback(
+    async (nextCursor) => {
+      const response = await getUserPostsApi(userId, { cursor: nextCursor, limit: 20 });
+      if (!response?.success) {
+        throw new Error(response?.message || tRef.current('common:loadError'));
+      }
+      return response.data || {};
+    },
+    [userId]
+  );
+
+  const handlePageLoaded = useCallback((pageData) => {
+    const items = pageData?.items || [];
+    setPosts((previousPosts) => {
+      const existingIds = new Set(previousPosts.map((post) => post.id));
+      const nextItems = items.filter((post) => !existingIds.has(post.id));
+      return [...previousPosts, ...nextItems];
+    });
+    const nextCursor = pageData?.nextCursor || null;
+    setCursor(nextCursor);
+    setHasMore(Boolean(pageData?.hasMore && nextCursor));
+  }, []);
+
+  const { isLoadingMore, resetLoadingMore, sentinelRef } = useInfiniteScroll({
+    cursor,
+    fetchPage: fetchNextPage,
+    hasMore,
+    isLoadingFirstPage: loading || isAutoFetching,
+    onPageLoaded: handlePageLoaded,
+    requestGenerationRef,
+  });
+
   const loadPosts = useCallback(async () => {
     if (!userId) return;
+    const generation = ++requestGenerationRef.current;
+    resetLoadingMore();
+    isAutoFetchingRef.current = false;
+    setIsAutoFetching(false);
     setLoading(true);
     setError('');
+    setPosts([]);
+    setCursor(null);
+    setHasMore(false);
     try {
       const [postsResponse, groupsResponse] = await Promise.all([
         getUserPostsApi(userId, { limit: 20 }),
         getPostGroupsApi().catch(() => null),
       ]);
+      if (generation !== requestGenerationRef.current) return;
       if (!postsResponse?.success) throw new Error(postsResponse?.message);
-      setPosts(postsResponse.data?.items || []);
+      const pageData = postsResponse.data || {};
+      const nextCursor = pageData.nextCursor || null;
+      setPosts(pageData.items || []);
+      setCursor(nextCursor);
+      setHasMore(Boolean(pageData.hasMore && nextCursor));
       setGroups(groupsResponse?.data || []);
-    } catch (requestError) {
-      setError(requestError?.message || tRef.current('common:loadError'));
+    } catch {
+      if (generation !== requestGenerationRef.current) return;
+      setError(tRef.current('common:loadError'));
     } finally {
-      setLoading(false);
+      if (generation === requestGenerationRef.current) {
+        setLoading(false);
+      }
     }
-  }, [userId]);
+  }, [resetLoadingMore, userId]);
 
   useEffect(() => {
     void loadPosts();
@@ -183,6 +236,48 @@ function ProfilePosts({ userId, onNavigate, isOwnProfile = false }) {
     return posts.filter((post) => post.groupId === selectedFilter);
   }, [isOwnProfile, posts, selectedFilter]);
 
+  useEffect(() => {
+    if (loading || error || isAutoFetchingRef.current || isLoadingMore) return;
+    if (filteredPosts.length > 0 || !hasMore || !cursor) return;
+
+    const generation = requestGenerationRef.current;
+    isAutoFetchingRef.current = true;
+
+    Promise.resolve()
+      .then(() => {
+        if (generation !== requestGenerationRef.current) return null;
+        setIsAutoFetching(true);
+        return fetchNextPage(cursor);
+      })
+      .then((pageData) => {
+        if (!pageData || generation !== requestGenerationRef.current) return;
+        if (pageData.nextCursor === cursor) {
+          setHasMore(false);
+          return;
+        }
+        handlePageLoaded(pageData);
+      })
+      .catch((requestError) => {
+        if (generation !== requestGenerationRef.current) return;
+        setError(requestError?.message || tRef.current('common:loadError'));
+      })
+      .finally(() => {
+        if (generation === requestGenerationRef.current) {
+          isAutoFetchingRef.current = false;
+          setIsAutoFetching(false);
+        }
+      });
+  }, [
+    cursor,
+    error,
+    fetchNextPage,
+    filteredPosts.length,
+    handlePageLoaded,
+    hasMore,
+    isLoadingMore,
+    loading,
+  ]);
+
   const handleFilterChange = (value) => {
     if (value === selectedFilter) return;
     setSelectedFilter(value);
@@ -197,66 +292,75 @@ function ProfilePosts({ userId, onNavigate, isOwnProfile = false }) {
 
   const groupOptions = groups.map((g) => ({ value: g.id.toString(), label: g.groupName }));
 
-  const postsContent = loading ? (
-    <div className="glass-card profile-posts__loading">
-      <div className="app-loading-spinner" />
-    </div>
-  ) : error ? (
-    <EmptyState
-      icon="error"
-      isError
-      description={error}
-      actionLabel={t('common:retry')}
-      onAction={loadPosts}
-    />
-  ) : filteredPosts.length === 0 ? (
-    isOwnProfile ? (
+  const postsContent =
+    loading || (filteredPosts.length === 0 && hasMore && !error) ? (
+      <div className="glass-card profile-posts__loading">
+        <div className="app-loading-spinner" />
+      </div>
+    ) : error ? (
       <EmptyState
-        icon="inbox"
-        title={t('community:feed.emptyTitle')}
-        description={t('community:feed.emptyMyFeed')}
-        onAction={handleOpenCreatePostForm}
-        actionVariant="primary"
+        icon="error"
+        isError
+        description={error}
+        actionLabel={t('common:retry')}
+        onAction={loadPosts}
       />
+    ) : filteredPosts.length === 0 ? (
+      isOwnProfile ? (
+        <EmptyState
+          icon="inbox"
+          title={t('community:feed.emptyTitle')}
+          description={t('community:feed.emptyMyFeed')}
+          onAction={handleOpenCreatePostForm}
+          actionVariant="primary"
+        />
+      ) : (
+        <EmptyState
+          icon="inbox"
+          title={t('community:feed.emptyTitle')}
+          description={t('community:feed.emptyGroup')}
+        />
+      )
     ) : (
-      <EmptyState
-        icon="inbox"
-        title={t('community:feed.emptyTitle')}
-        description={t('community:feed.emptyGroup')}
-      />
-    )
-  ) : (
-    <div className="profile-posts__list">
-      {filteredPosts.map((post) => {
-        const mapped = mapPost(post, groups);
-        return (
-          <PostCard
-            key={post.id}
-            postId={post.id}
-            author={mapped.author}
-            group={mapped.groupName}
-            createdAt={post.createdAt}
-            status={post.status}
-            title={post.title}
-            content={post.content}
-            media={mapped.medias}
-            likeCount={post.likeCount}
-            commentCount={post.commentCount}
-            likedByMe={post.likedByMe}
-            onLike={(nextLiked) => handleLikePost(post.id, nextLiked)}
-            onCommentCreated={handleCommentCreated}
-            onCommentError={handleCommentError}
-            onCommentDeleted={handleCommentDeleted}
-            onCommentDeleteSuccess={handleCommentDeleteSuccess}
-            onEdit={handleOpenEditPostForm}
-            onDelete={handleDeletePost}
-            onOpenPost={() => onNavigate?.(`/community/posts/${post.id}`)}
-            onNavigate={onNavigate}
-          />
-        );
-      })}
-    </div>
-  );
+      <>
+        <div className="profile-posts__list">
+          {filteredPosts.map((post) => {
+            const mapped = mapPost(post, groups);
+            return (
+              <PostCard
+                key={post.id}
+                postId={post.id}
+                author={mapped.author}
+                group={mapped.groupName}
+                createdAt={post.createdAt}
+                status={post.status}
+                title={post.title}
+                content={post.content}
+                media={mapped.medias}
+                likeCount={post.likeCount}
+                commentCount={post.commentCount}
+                likedByMe={post.likedByMe}
+                onLike={(nextLiked) => handleLikePost(post.id, nextLiked)}
+                onCommentCreated={handleCommentCreated}
+                onCommentError={handleCommentError}
+                onCommentDeleted={handleCommentDeleted}
+                onCommentDeleteSuccess={handleCommentDeleteSuccess}
+                onEdit={handleOpenEditPostForm}
+                onDelete={handleDeletePost}
+                onOpenPost={() => onNavigate?.(`/community/posts/${post.id}`)}
+                onNavigate={onNavigate}
+              />
+            );
+          })}
+        </div>
+        <div ref={sentinelRef} className="profile-posts__sentinel" />
+        {isLoadingMore && (
+          <div className="profile-posts__loading-more">
+            <div className="app-loading-spinner" />
+          </div>
+        )}
+      </>
+    );
 
   return (
     <section ref={sectionRef} className="profile-posts" aria-labelledby="profile-posts-title">
