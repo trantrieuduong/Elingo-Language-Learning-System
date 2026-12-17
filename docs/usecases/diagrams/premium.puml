@@ -2,11 +2,11 @@
 ' Module: premium
 ' Spec nguồn: docs/usecases/specs/premium/
 ' Map UC -> spec:
-'   UC1 = subscribe-premium.md (phần truy cập trang gói Premium và xem danh sách gói - Khách & Người dùng)
-'   UC2 = subscribe-premium.md (phần chọn thời hạn, thanh toán và kích hoạt gói Premium - chỉ Người dùng)
+'   UC1 = view-premium-plans.md
+'   UC2 = subscribe-premium.md
 '   UC3 = view-my-subscription.md
 ' Actors:
-'   Guest ("Khách vãng lai") | Primary | Xem danh sách các gói Premium công khai tại /premium (subscribe-premium.md, GET /premium/plans)
+'   Guest ("Khách vãng lai") | Primary | Xem danh sách các gói Premium công khai (view-premium-plans.md)
 '   User ("Người dùng") | Primary | Kế thừa quyền xem danh sách gói từ Guest; đăng ký gói Premium và xem gói Premium của tôi (cả 2 file spec)
 ' Relationships:
 '   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem danh sách gói Premium của Khách vãng lai
