@@ -66,9 +66,10 @@ const NAV_ITEMS = [
     key: 'community',
     labelKey: 'sidebar.communityAndPosts',
     Icon: MessageSquareIcon,
-    matchPrefixes: ['/admin/posts', '/admin/reports', '/admin/groups'],
+    matchPrefixes: ['/admin/posts', '/admin/comments', '/admin/reports', '/admin/groups'],
     items: [
       { path: '/admin/posts', labelKey: 'sidebar.posts', matchPrefix: '/admin/posts' },
+      { path: '/admin/comments', labelKey: 'sidebar.comments', matchPrefix: '/admin/comments' },
       { path: '/admin/reports', labelKey: 'sidebar.reports', matchPrefix: '/admin/reports' },
       { path: '/admin/groups', labelKey: 'sidebar.groups', matchPrefix: '/admin/groups' },
     ],

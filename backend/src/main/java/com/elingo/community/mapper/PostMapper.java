@@ -1,5 +1,7 @@
 package com.elingo.community.mapper;
 
+import com.elingo.community.dto.response.AdminCommentDetailResponse;
+import com.elingo.community.dto.response.AdminCommentResponse;
 import com.elingo.community.dto.response.AdminPostModerationDetailResponse;
 import com.elingo.community.dto.response.AdminPostModerationResponse;
 import com.elingo.community.dto.response.AuthorResponse;
@@ -66,5 +68,42 @@ public interface PostMapper {
     AdminPostModerationDetailResponse toAdminModerationDetailResponse(
             Post post,
             List<PostModerationLogResponse> moderationLogs
+    );
+
+    @Mapping(target = "postId", source = "comment.post.id")
+    @Mapping(target = "postTitle", source = "comment.post.title")
+    @Mapping(target = "postStatus", source = "comment.post.status")
+    @Mapping(target = "parentCommentId", source = "comment.parentComment.id")
+    @Mapping(target = "author", source = "comment.user")
+    @Mapping(target = "replyCount", source = "replyCount")
+    AdminCommentResponse toAdminCommentResponse(Comment comment, Integer replyCount);
+
+    @Mapping(target = "id", source = "comment.id")
+    @Mapping(target = "parentCommentId", source = "comment.parentComment.id")
+    @Mapping(target = "content", source = "comment.content")
+    @Mapping(target = "imageUrl", source = "comment.imageUrl")
+    @Mapping(target = "likeCount", source = "comment.likeCount")
+    @Mapping(target = "replyCount", source = "replyCount")
+    @Mapping(target = "author", source = "comment.user")
+    @Mapping(target = "parentComment", source = "comment.parentComment")
+    @Mapping(target = "post", expression = "java(comment != null ? toAdminCommentPostContext(comment.getPost(), postMedias) : null)")
+    @Mapping(target = "createdAt", source = "comment.createdAt")
+    @Mapping(target = "updatedAt", source = "comment.updatedAt")
+    AdminCommentDetailResponse toAdminCommentDetailResponse(
+            Comment comment,
+            Integer replyCount,
+            List<PostMediaResponse> postMedias
+    );
+
+    @Mapping(target = "author", source = "user")
+    AdminCommentDetailResponse.ParentCommentContext toParentCommentContext(Comment parentComment);
+
+    @Mapping(target = "groupId", source = "post.group.id")
+    @Mapping(target = "groupName", source = "post.group.groupName")
+    @Mapping(target = "author", source = "post.user")
+    @Mapping(target = "medias", source = "medias")
+    AdminCommentDetailResponse.PostContext toAdminCommentPostContext(
+            Post post,
+            List<PostMediaResponse> medias
     );
 }
