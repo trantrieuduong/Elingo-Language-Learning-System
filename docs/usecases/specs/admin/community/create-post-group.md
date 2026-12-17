@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạo một nhóm học tập mới để phân loại các bài viết thảo luận trong cộng đồng. |
+| **Description** | Cho phép quản trị viên tạo một nhóm học tập mới để phân loại các bài viết thảo luận trong cộng đồng. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Nhóm học tập”. |
 | **Post-Condition(s)** | Nhóm học tập mới được lưu vào hệ thống và hành động tạo nhóm được ghi nhận vào nhật ký hoạt động quản trị. |

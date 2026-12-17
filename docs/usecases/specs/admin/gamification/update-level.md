@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân chỉnh sửa mốc XP yêu cầu và danh hiệu của một cấp độ hiện có trên hệ thống. |
+| **Description** | Cho phép quản trị viên chỉnh sửa mốc XP yêu cầu và danh hiệu của một cấp độ hiện có trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang “Quản lý Cấp độ (Level)” và cấp độ cần chỉnh sửa không phải là cấp độ mặc định (Cấp 1). |
 | **Post-Condition(s)** | Thông tin mốc XP yêu cầu và danh hiệu của cấp độ được cập nhật và hành động cập nhật được ghi nhận vào nhật ký hoạt động quản trị. |

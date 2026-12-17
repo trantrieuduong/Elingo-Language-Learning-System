@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm, lọc, sắp xếp, phân trang và kiểm tra thông tin chi tiết các giao dịch thanh toán trên hệ thống. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm, lọc, sắp xếp, phân trang và kiểm tra thông tin chi tiết các giao dịch thanh toán trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách giao dịch thanh toán hoặc thông tin chi tiết của giao dịch được hiển thị đúng theo điều kiện tra cứu hiện tại của tác nhân. |

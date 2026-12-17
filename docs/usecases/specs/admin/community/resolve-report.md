@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xử lý hoặc từ chối báo cáo vi phạm đang ở trạng thái chờ xử lý. |
+| **Description** | Cho phép quản trị viên xử lý hoặc từ chối báo cáo vi phạm đang ở trạng thái chờ xử lý. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên.<br>• Báo cáo vi phạm mục tiêu đang ở trạng thái “Chờ xử lý”. |
 | **Post-Condition(s)** | Báo cáo được cập nhật sang trạng thái “Đã xử lý” hoặc “Đã từ chối”, thông tin người xử lý, thời gian và ghi chú xử lý được lưu lại, nhật ký hoạt động quản trị được ghi nhận và thông báo kết quả xử lý được gửi đến người báo cáo (khi chọn xử lý). |

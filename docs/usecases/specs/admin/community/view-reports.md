@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm, lọc và xem chi tiết thông tin, ảnh bằng chứng cùng kết quả xử lý của các báo cáo vi phạm từ cộng đồng. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm, lọc và xem chi tiết thông tin, ảnh bằng chứng cùng kết quả xử lý của các báo cáo vi phạm từ cộng đồng. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách báo cáo vi phạm hoặc thông tin chi tiết báo cáo được hiển thị chính xác theo bộ lọc và lựa chọn của tác nhân. |

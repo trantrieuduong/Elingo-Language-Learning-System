@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xóa vĩnh viễn một bộ từ do người dùng tạo khi phát hiện vi phạm quy định cộng đồng. |
+| **Description** | Cho phép quản trị viên xóa vĩnh viễn một bộ từ do người dùng tạo khi phát hiện vi phạm quy định cộng đồng. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Bộ từ” (mục “Người dùng”) hoặc trang chi tiết của một bộ từ người dùng. |
 | **Post-Condition(s)** | Bộ từ người dùng bị xóa vĩnh viễn khỏi hệ thống và hành động xóa kèm lý do vi phạm được ghi nhận vào nhật ký hoạt động quản trị. |

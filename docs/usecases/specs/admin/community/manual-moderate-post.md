@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân duyệt hoặc từ chối thủ công bài viết cộng đồng đang chờ xử lý hoặc cần điều chỉnh lại kết quả kiểm duyệt trước đó. |
+| **Description** | Cho phép quản trị viên duyệt hoặc từ chối thủ công bài viết cộng đồng đang chờ xử lý hoặc cần điều chỉnh lại kết quả kiểm duyệt trước đó. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên.<br>• Bài viết mục tiêu chưa bị tác giả xóa (không ở trạng thái “Đã xóa”) và đang ở trạng thái “Chờ quét AI”, “Cần duyệt tay” hoặc “Đã từ chối” (khi duyệt) / “Chờ quét AI”, “Cần duyệt tay” hoặc “Đã xuất bản” (khi từ chối). |
 | **Post-Condition(s)** | Trạng thái bài viết được cập nhật thành “Đã xuất bản” (khi duyệt) hoặc “Đã từ chối” (khi từ chối), nhật ký kiểm duyệt và nhật ký hoạt động quản trị được lưu lại, đồng thời sự kiện kết quả kiểm duyệt được phát đi. |

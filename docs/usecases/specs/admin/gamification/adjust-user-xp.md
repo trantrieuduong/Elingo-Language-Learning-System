@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân cộng hoặc trừ thủ công điểm kinh nghiệm (XP) của một người dùng kèm lý do điều chỉnh. |
+| **Description** | Cho phép quản trị viên cộng hoặc trừ thủ công điểm kinh nghiệm (XP) của một người dùng kèm lý do điều chỉnh. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở màn hình chi tiết XP của người dùng cần điều chỉnh. |
 | **Post-Condition(s)** | Tổng XP của người dùng được cập nhật (không âm), cấp độ được tính lại tương ứng, sự kiện biến động XP nguồn “Admin điều chỉnh” được ghi nhận, huy hiệu theo tổng XP được xét thưởng (nếu cộng XP), thông báo lên cấp được phát (nếu tăng cấp) và thao tác được ghi vào nhật ký hoạt động quản trị. |

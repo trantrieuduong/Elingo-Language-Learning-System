@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạo một thẻ chủ đề (Tag) mới trong hệ thống. |
+| **Description** | Cho phép quản trị viên tạo một thẻ chủ đề (Tag) mới trong hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý chủ đề (Tag)”. |
 | **Post-Condition(s)** | Thẻ chủ đề mới được lưu vào hệ thống và hành động tạo được ghi nhận vào nhật ký hoạt động quản trị. |

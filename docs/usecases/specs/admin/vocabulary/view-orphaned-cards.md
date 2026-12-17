@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem số liệu thống kê và danh sách các thẻ từ vựng mồ côi (không thuộc bất kì bộ từ và chủ đề nào) trong khu vực quản trị. |
+| **Description** | Cho phép quản trị viên xem số liệu thống kê và danh sách các thẻ từ vựng mồ côi (không thuộc bất kì bộ từ và chủ đề nào) trong khu vực quản trị. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Bộ từ”. |
 | **Post-Condition(s)** | Số liệu thống kê tổng quan và danh sách thẻ mồ côi được hiển thị chính xác theo trang hiện tại. |

@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm, lọc bài viết cần kiểm duyệt, xem chi tiết bài viết và tra cứu nhật ký lịch sử kiểm duyệt của hệ thống AI và quản trị viên. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm, lọc bài viết cần kiểm duyệt, xem chi tiết bài viết và tra cứu nhật ký lịch sử kiểm duyệt của hệ thống AI và quản trị viên. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách bài viết, thông tin chi tiết bài viết hoặc danh sách nhật ký lịch sử kiểm duyệt được hiển thị chính xác theo thẻ, bộ lọc và lựa chọn của tác nhân. |

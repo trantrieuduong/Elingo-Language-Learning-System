@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạm ngưng mở bán một gói premium đang hoạt động trên hệ thống. |
+| **Description** | Cho phép quản trị viên tạm ngưng mở bán một gói premium đang hoạt động trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang “Quản lý Gói thuê bao Premium” và gói thuê bao được chọn đang ở trạng thái “Đang mở bán”. |
 | **Post-Condition(s)** | Gói thuê bao chuyển sang trạng thái “Tạm ngưng” và ngừng hiển thị để mua mới (các giao dịch chờ thanh toán đã tạo trước đó vẫn không bị hủy); hành động tạm ngưng được ghi nhận vào nhật ký hoạt động quản trị. |

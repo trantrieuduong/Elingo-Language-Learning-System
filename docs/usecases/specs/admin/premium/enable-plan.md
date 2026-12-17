@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân kích hoạt lại một gói thuê bao đang tạm ngưng để mở bán cho người dùng. |
+| **Description** | Cho phép quản trị viên kích hoạt lại một gói thuê bao đang tạm ngưng để mở bán cho người dùng. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang “Quản lý Gói thuê bao Premium” và gói thuê bao được chọn đang ở trạng thái “Tạm ngưng”. |
 | **Post-Condition(s)** | Gói thuê bao chuyển sang trạng thái “Đang mở bán” và hiển thị trên trang nâng cấp gói của học viên; hành động kích hoạt được ghi nhận vào nhật ký hoạt động quản trị. |

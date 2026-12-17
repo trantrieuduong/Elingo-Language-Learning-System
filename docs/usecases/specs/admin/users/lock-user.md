@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân khóa tài khoản người dùng kèm lý do bắt buộc để vô hiệu hóa quyền truy cập hệ thống của tài khoản đó. |
+| **Description** | Cho phép quản trị viên khóa tài khoản người dùng kèm lý do bắt buộc để vô hiệu hóa quyền truy cập hệ thống của tài khoản đó. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên.<br>• Tài khoản người dùng mục tiêu đang ở trạng thái hoạt động, không phải tài khoản của chính tác nhân và không có vai trò Quản trị viên. |
 | **Post-Condition(s)** | Tài khoản người dùng được chuyển sang trạng thái bị khóa, lý do khóa được lưu lại, phiên đăng nhập hiện tại của người dùng bị vô hiệu hóa và thao tác được ghi nhận vào nhật ký hoạt động quản trị. |

@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân cập nhật thông tin của một thẻ từ vựng hiện có trong chủ đề thuộc bộ từ hệ thống. |
+| **Description** | Cho phép quản trị viên cập nhật thông tin của một thẻ từ vựng hiện có trong chủ đề thuộc bộ từ hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang chi tiết chủ đề thuộc một bộ từ hệ thống và chủ đề có ít nhất 1 thẻ từ vựng. |
 | **Post-Condition(s)** | Thông tin thẻ từ vựng được cập nhật trên hệ thống, các tệp hình ảnh/âm thanh mới được lưu trữ chính thức, các tệp âm thanh hoặc hình ảnh cũ không còn sử dụng bị xóa khỏi hệ thống và hành động chỉnh sửa được ghi nhận vào nhật ký hoạt động quản trị. |

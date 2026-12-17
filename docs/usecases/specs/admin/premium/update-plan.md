@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân cập nhật tên và giá cước của một gói premium hiện có trên hệ thống. |
+| **Description** | Cho phép quản trị viên cập nhật tên và giá cước của một gói premium hiện có trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang “Quản lý Gói thuê bao Premium” và danh sách có ít nhất một gói thuê bao. |
 | **Post-Condition(s)** | Tên và giá cước của gói thuê bao được cập nhật (giá mới chỉ áp dụng cho các giao dịch mới, không ảnh hưởng đến gói đang hoạt động của học viên); hành động cập nhật được ghi nhận vào nhật ký hoạt động quản trị. |

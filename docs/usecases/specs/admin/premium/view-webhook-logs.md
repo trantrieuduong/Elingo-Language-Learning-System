@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, lọc, sắp xếp, phân trang và kiểm tra nội dung chi tiết nhật ký webhook từ các cổng thanh toán. |
+| **Description** | Cho phép quản trị viên xem danh sách, lọc, sắp xếp, phân trang và kiểm tra nội dung chi tiết nhật ký webhook từ các cổng thanh toán. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách nhật ký webhook thanh toán hoặc thông tin chi tiết cùng nội dung dữ liệu gốc của nhật ký được hiển thị đúng theo điều kiện tra cứu hiện tại của tác nhân. |

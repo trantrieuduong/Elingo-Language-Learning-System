@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm, sắp xếp và theo dõi thông tin chi tiết các nhóm học tập trên hệ thống. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm, sắp xếp và theo dõi thông tin chi tiết các nhóm học tập trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách nhóm học tập và thông tin chi tiết của từng nhóm được hiển thị chính xác theo từ khóa tìm kiếm, thứ tự sắp xếp và trang hiện tại của tác nhân. |

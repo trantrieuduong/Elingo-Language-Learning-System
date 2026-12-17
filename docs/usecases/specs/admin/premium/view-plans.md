@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm, lọc và theo dõi thông tin chi tiết các gói premium trên hệ thống. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm, lọc và theo dõi thông tin chi tiết các gói premium trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách gói thuê bao và các thông tin chi tiết của từng gói được hiển thị đúng theo điều kiện tra cứu hiện tại của tác nhân. |

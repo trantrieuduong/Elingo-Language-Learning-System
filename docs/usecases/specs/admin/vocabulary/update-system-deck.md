@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân chỉnh sửa thông tin mô tả, ảnh bìa, phân hạng, trình độ CEFR và thẻ chủ đề của một bộ từ hệ thống hiện có. |
+| **Description** | Cho phép quản trị viên chỉnh sửa thông tin mô tả, ảnh bìa, phân hạng, trình độ CEFR và thẻ chủ đề của một bộ từ hệ thống hiện có. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Bộ từ” hoặc trang chi tiết của một bộ từ hệ thống. |
 | **Post-Condition(s)** | Thông tin bộ từ hệ thống được cập nhật vào hệ thống và hành động chỉnh sửa được ghi nhận vào nhật ký hoạt động quản trị. |

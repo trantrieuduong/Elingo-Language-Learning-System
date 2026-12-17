@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạo mật khẩu tạm thời mới cho tài khoản người dùng đang hoạt động và gửi qua email đã đăng ký kèm lý do bắt buộc. |
+| **Description** | Cho phép quản trị viên tạo mật khẩu tạm thời mới cho tài khoản người dùng đang hoạt động và gửi qua email đã đăng ký kèm lý do bắt buộc. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên.<br>• Tài khoản người dùng mục tiêu đang ở trạng thái hoạt động, không phải tài khoản của chính tác nhân và không có vai trò Quản trị viên. |
 | **Post-Condition(s)** | Mật khẩu của tài khoản người dùng được thay thế bằng mật khẩu tạm thời mới, email chứa mật khẩu tạm thời được gửi đến người dùng và thao tác được ghi nhận vào nhật ký hoạt động quản trị. |

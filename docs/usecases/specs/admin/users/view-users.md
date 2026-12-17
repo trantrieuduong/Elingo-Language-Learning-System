@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm, lọc, phân trang và kiểm tra thông tin chi tiết tài khoản người dùng trên hệ thống. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm, lọc, phân trang và kiểm tra thông tin chi tiết tài khoản người dùng trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách người dùng hoặc thông tin chi tiết của người dùng được hiển thị đúng theo điều kiện tra cứu hiện tại của tác nhân. |

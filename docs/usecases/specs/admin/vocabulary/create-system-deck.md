@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạo một bộ từ vựng mới thuộc sở hữu của hệ thống. |
+| **Description** | Cho phép quản trị viên tạo một bộ từ vựng mới thuộc sở hữu của hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Bộ từ”. |
 | **Post-Condition(s)** | Bộ từ hệ thống mới được tạo với trạng thái mặc định “Bản nháp”, lưu vào hệ thống và hành động tạo được ghi nhận vào nhật ký hoạt động quản trị. |

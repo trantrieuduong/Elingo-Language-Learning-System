@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân đổi tên một chủ đề (Topic) hiện có bên trong bộ từ vựng hệ thống. |
+| **Description** | Cho phép quản trị viên đổi tên một chủ đề (Topic) hiện có bên trong bộ từ vựng hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang chi tiết của một bộ từ hệ thống và bộ từ có ít nhất 1 chủ đề. |
 | **Post-Condition(s)** | Tên chủ đề được cập nhật trên hệ thống (giữ nguyên mã định danh đường dẫn ban đầu) và hành động chỉnh sửa được ghi nhận vào nhật ký hoạt động quản trị. |

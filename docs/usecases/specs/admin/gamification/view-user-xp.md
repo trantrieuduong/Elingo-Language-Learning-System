@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tra cứu người dùng, xem thông tin XP, cấp độ hiện tại, chuỗi ngày học, huy hiệu đã đạt và lịch sử biến động XP của người dùng đó. |
+| **Description** | Cho phép quản trị viên tra cứu người dùng, xem thông tin XP, cấp độ hiện tại, chuỗi ngày học, huy hiệu đã đạt và lịch sử biến động XP của người dùng đó. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Hồ sơ gamification và danh sách lịch sử biến động XP của người dùng được chọn hiển thị đúng theo điều kiện lọc và phân trang hiện tại. |

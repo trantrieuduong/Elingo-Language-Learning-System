@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạo một gói premium mới trên hệ thống ở trạng thái tạm ngưng để kiểm tra trước khi mở bán. |
+| **Description** | Cho phép quản trị viên tạo một gói premium mới trên hệ thống ở trạng thái tạm ngưng để kiểm tra trước khi mở bán. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Gói thuê bao Premium”. |
 | **Post-Condition(s)** | Gói premium mới được lưu vào hệ thống với trạng thái mặc định là “Tạm ngưng”; hành động tạo gói được ghi nhận vào nhật ký hoạt động quản trị. |

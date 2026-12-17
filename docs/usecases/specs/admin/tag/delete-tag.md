@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xóa một thẻ chủ đề (Tag) không còn được sử dụng khỏi hệ thống. |
+| **Description** | Cho phép quản trị viên xóa một thẻ chủ đề (Tag) không còn được sử dụng khỏi hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang “Quản lý chủ đề (Tag)” và có ít nhất 1 thẻ chủ đề trong danh sách. |
 | **Post-Condition(s)** | Thẻ chủ đề bị xóa khỏi hệ thống và hành động xóa được ghi nhận vào nhật ký hoạt động quản trị. |

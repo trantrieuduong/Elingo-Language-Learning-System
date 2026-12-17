@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xóa vĩnh viễn một nhóm học tập chưa có bài viết nào khỏi hệ thống. |
+| **Description** | Cho phép quản trị viên xóa vĩnh viễn một nhóm học tập chưa có bài viết nào khỏi hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Nhóm học tập”. |
 | **Post-Condition(s)** | Nhóm học tập bị xóa vĩnh viễn khỏi hệ thống và hành động xóa được ghi nhận vào nhật ký hoạt động quản trị. |

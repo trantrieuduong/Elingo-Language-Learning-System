@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xóa vĩnh viễn hàng loạt các thẻ từ vựng mồ côi chưa có lịch sử học của học viên cùng các tệp phương tiện đính kèm. |
+| **Description** | Cho phép quản trị viên xóa vĩnh viễn hàng loạt các thẻ từ vựng mồ côi chưa có lịch sử học của học viên cùng các tệp phương tiện đính kèm. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở mục “Card mồ côi” trên trang “Quản lý Bộ từ” và có ít nhất 1 thẻ mồ côi ở trạng thái “An toàn để xóa”. |
 | **Post-Condition(s)** | Các thẻ mồ côi chưa có lịch sử học cùng các tệp hình ảnh và âm thanh đính kèm bị xóa vĩnh viễn khỏi hệ thống; các thẻ đang có tiến độ học của học viên được giữ lại; số liệu thống kê và danh sách thẻ mồ côi được cập nhật lại; hành động dọn dẹp được ghi nhận vào nhật ký hoạt động quản trị. |

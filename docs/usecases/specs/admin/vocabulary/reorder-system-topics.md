@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân thay đổi thứ tự hiển thị của các chủ đề (Topic) bên trong một bộ từ hệ thống. |
+| **Description** | Cho phép quản trị viên thay đổi thứ tự hiển thị của các chủ đề (Topic) bên trong một bộ từ hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang chi tiết của một bộ từ hệ thống và bộ từ có ít nhất 2 chủ đề. |
 | **Post-Condition(s)** | Thứ tự hiển thị của các chủ đề trong bộ từ hệ thống được cập nhật liên tiếp theo vị trí mới và hành động sắp xếp được ghi nhận vào nhật ký hoạt động quản trị. |

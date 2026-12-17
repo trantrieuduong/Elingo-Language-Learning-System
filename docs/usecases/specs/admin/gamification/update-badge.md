@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân chỉnh sửa thông tin, biểu tượng và điều kiện mở khóa của một huy hiệu hiện có trên hệ thống. |
+| **Description** | Cho phép quản trị viên chỉnh sửa thông tin, biểu tượng và điều kiện mở khóa của một huy hiệu hiện có trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Huy hiệu (Badge)”. |
 | **Post-Condition(s)** | Thông tin huy hiệu được cập nhật trên hệ thống và hành động cập nhật được ghi nhận vào nhật ký hoạt động quản trị. |

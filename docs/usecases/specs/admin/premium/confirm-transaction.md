@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xác nhận thủ công một giao dịch đang chờ thanh toán thành thành công và kích hoạt hoặc gia hạn gói thuê bao cho người dùng. |
+| **Description** | Cho phép quản trị viên xác nhận thủ công một giao dịch đang chờ thanh toán thành thành công và kích hoạt hoặc gia hạn gói thuê bao cho người dùng. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang xem danh sách hoặc chi tiết giao dịch thanh toán và giao dịch được chọn đang ở trạng thái “Chờ thanh toán”. |
 | **Post-Condition(s)** | Giao dịch chuyển sang trạng thái “Thành công” kèm thông tin đối soát thủ công; gói thuê bao của người dùng được kích hoạt mới hoặc gia hạn; thông báo kích hoạt được gửi đến người dùng và hành động xác nhận được ghi nhận vào nhật ký hoạt động quản trị. |

@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân thay đổi trạng thái phát hành của một bộ từ hệ thống sang Đã xuất bản hoặc Lưu trữ. |
+| **Description** | Cho phép quản trị viên thay đổi trạng thái phát hành của một bộ từ hệ thống sang Đã xuất bản hoặc Lưu trữ. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Bộ từ” hoặc trang chi tiết của một bộ từ hệ thống. |
 | **Post-Condition(s)** | Trạng thái phát hành của bộ từ hệ thống được cập nhật và hành động được ghi nhận vào nhật ký hoạt động quản trị. |

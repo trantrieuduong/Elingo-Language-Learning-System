@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân thay đổi thứ tự hiển thị của các thẻ từ vựng bên trong một chủ đề thuộc bộ từ hệ thống. |
+| **Description** | Cho phép quản trị viên thay đổi thứ tự hiển thị của các thẻ từ vựng bên trong một chủ đề thuộc bộ từ hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang chi tiết chủ đề thuộc một bộ từ hệ thống và chủ đề có ít nhất 2 thẻ từ vựng. |
 | **Post-Condition(s)** | Thứ tự hiển thị của các thẻ từ vựng trong chủ đề được cập nhật liên tiếp theo vị trí mới và hành động sắp xếp được ghi nhận vào nhật ký hoạt động quản trị. |

@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạo một mốc cấp độ mới với số thứ tự tự động tăng tiếp theo cấp độ cao nhất hiện tại. |
+| **Description** | Cho phép quản trị viên tạo một mốc cấp độ mới với số thứ tự tự động tăng tiếp theo cấp độ cao nhất hiện tại. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Cấp độ (Level)”. |
 | **Post-Condition(s)** | Mốc cấp độ mới được lưu vào hệ thống với số thứ tự kế tiếp và hành động tạo cấp độ được ghi nhận vào nhật ký hoạt động quản trị. |

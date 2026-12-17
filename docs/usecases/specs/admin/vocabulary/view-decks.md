@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm, lọc và xem thông tin chi tiết các bộ từ vựng (của hệ thống và của người dùng) trong khu vực quản trị. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm, lọc và xem thông tin chi tiết các bộ từ vựng (của hệ thống và của người dùng) trong khu vực quản trị. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách bộ từ hoặc thông tin chi tiết của bộ từ được chọn cùng danh sách chủ đề thuộc bộ từ đó được hiển thị chính xác. |

@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạo một thẻ từ vựng mới bên trong chủ đề của bộ từ hệ thống. |
+| **Description** | Cho phép quản trị viên tạo một thẻ từ vựng mới bên trong chủ đề của bộ từ hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang chi tiết chủ đề thuộc một bộ từ hệ thống. |
 | **Post-Condition(s)** | Thẻ từ vựng mới được tạo ở vị trí cuối cùng trong chủ đề, các tệp hình ảnh/âm thanh đính kèm (nếu có) được lưu trữ chính thức, số lượng từ vựng của chủ đề và bộ từ tăng thêm 1, và hành động tạo được ghi nhận vào nhật ký hoạt động quản trị. |

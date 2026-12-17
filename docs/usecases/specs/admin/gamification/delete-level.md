@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xóa vĩnh viễn mốc cấp độ cao nhất hiện tại khi chưa có người dùng nào đạt cấp độ đó. |
+| **Description** | Cho phép quản trị viên xóa vĩnh viễn mốc cấp độ cao nhất hiện tại khi chưa có người dùng nào đạt cấp độ đó. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang “Quản lý Cấp độ (Level)”, cấp độ cần xóa là cấp độ cao nhất hiện tại và không phải cấp độ mặc định (Cấp 1). |
 | **Post-Condition(s)** | Mốc cấp độ bị xóa vĩnh viễn khỏi hệ thống và hành động xóa được ghi nhận vào nhật ký hoạt động quản trị. |

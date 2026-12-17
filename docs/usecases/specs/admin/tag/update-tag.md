@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân cập nhật tên của một thẻ chủ đề (Tag) hiện có trong hệ thống. |
+| **Description** | Cho phép quản trị viên cập nhật tên của một thẻ chủ đề (Tag) hiện có trong hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang “Quản lý chủ đề (Tag)” và có ít nhất 1 thẻ chủ đề trong danh sách. |
 | **Post-Condition(s)** | Tên thẻ chủ đề được cập nhật trên hệ thống và hành động chỉnh sửa được ghi nhận vào nhật ký hoạt động quản trị. |

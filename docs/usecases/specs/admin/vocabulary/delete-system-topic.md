@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xóa một chủ đề (Topic) khỏi bộ từ vựng hệ thống. |
+| **Description** | Cho phép quản trị viên xóa một chủ đề (Topic) khỏi bộ từ vựng hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang chi tiết của một bộ từ hệ thống và bộ từ có ít nhất 1 chủ đề. |
 | **Post-Condition(s)** | Chủ đề bị xóa khỏi bộ từ; các thẻ từ vựng thuộc chủ đề này (nếu có) được tách khỏi bộ từ và chủ đề sang trạng thái thẻ mồ côi; số lượng chủ đề và số lượng từ vựng của bộ từ được cập nhật giảm tương ứng; hành động xóa được ghi nhận vào nhật ký hoạt động quản trị. |

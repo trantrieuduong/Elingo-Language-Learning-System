@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm và xem thông tin các thẻ chủ đề (Tag) dùng để phân loại bộ từ và bài học trong khu vực quản trị. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm và xem thông tin các thẻ chủ đề (Tag) dùng để phân loại bộ từ và bài học trong khu vực quản trị. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách thẻ chủ đề hoặc kết quả tìm kiếm phù hợp được hiển thị chính xác trên màn hình. |

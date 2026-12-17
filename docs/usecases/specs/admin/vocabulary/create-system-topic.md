@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạo một chủ đề (Topic) mới bên trong một bộ từ vựng hệ thống. |
+| **Description** | Cho phép quản trị viên tạo một chủ đề (Topic) mới bên trong một bộ từ vựng hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang chi tiết của một bộ từ hệ thống. |
 | **Post-Condition(s)** | Chủ đề mới được tạo ở vị trí cuối cùng trong bộ từ, số lượng chủ đề của bộ từ tăng thêm 1 và hành động tạo được ghi nhận vào nhật ký hoạt động quản trị. |

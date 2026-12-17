@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xóa vĩnh viễn một huy hiệu chưa có người dùng nào đạt được khỏi hệ thống. |
+| **Description** | Cho phép quản trị viên xóa vĩnh viễn một huy hiệu chưa có người dùng nào đạt được khỏi hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Huy hiệu (Badge)”. |
 | **Post-Condition(s)** | Huy hiệu và tệp ảnh biểu tượng gắn kèm (nếu có) bị xóa khỏi hệ thống và hành động xóa được ghi nhận vào nhật ký hoạt động quản trị. |

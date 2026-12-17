@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân đánh dấu hoàn tiền cho một giao dịch đã thanh toán thành công và thu hồi phần thời gian sử dụng gói thuê bao chưa dùng của người dùng. |
+| **Description** | Cho phép quản trị viên đánh dấu hoàn tiền cho một giao dịch đã thanh toán thành công và thu hồi phần thời gian sử dụng gói thuê bao chưa dùng của người dùng. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang xem danh sách hoặc chi tiết giao dịch thanh toán và giao dịch được chọn đang ở trạng thái “Thành công”. |
 | **Post-Condition(s)** | Giao dịch chuyển sang trạng thái “Đã hoàn tiền” kèm thông tin lý do hoàn tiền; phần thời gian sử dụng chưa dùng của gói thuê bao liên kết được thu hồi; hành động hoàn tiền được ghi nhận vào nhật ký hoạt động quản trị. |

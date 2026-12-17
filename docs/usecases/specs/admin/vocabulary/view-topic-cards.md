@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách các thẻ từ vựng bên trong một chủ đề (của hệ thống hoặc của người dùng) trong khu vực quản trị. |
+| **Description** | Cho phép quản trị viên xem danh sách các thẻ từ vựng bên trong một chủ đề (của hệ thống hoặc của người dùng) trong khu vực quản trị. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang chi tiết của một bộ từ. |
 | **Post-Condition(s)** | Thông tin tổng quan của chủ đề và danh sách thẻ từ vựng thuộc chủ đề đó được hiển thị chính xác theo thứ tự hiện tại. |

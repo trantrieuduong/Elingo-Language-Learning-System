@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm, lọc theo loại điều kiện mở khóa và theo dõi thông tin chi tiết các huy hiệu (Badge) trên hệ thống. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm, lọc theo loại điều kiện mở khóa và theo dõi thông tin chi tiết các huy hiệu (Badge) trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách huy hiệu và thông tin chi tiết của từng huy hiệu được hiển thị đúng theo bộ lọc và từ khóa tìm kiếm hiện tại của tác nhân. |

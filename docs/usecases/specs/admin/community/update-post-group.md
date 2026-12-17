@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân chỉnh sửa tên và mô tả của một nhóm học tập hiện có trên hệ thống. |
+| **Description** | Cho phép quản trị viên chỉnh sửa tên và mô tả của một nhóm học tập hiện có trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Nhóm học tập”. |
 | **Post-Condition(s)** | Thông tin tên và mô tả của nhóm học tập được cập nhật trên hệ thống và hành động chỉnh sửa được ghi nhận vào nhật ký hoạt động quản trị. |

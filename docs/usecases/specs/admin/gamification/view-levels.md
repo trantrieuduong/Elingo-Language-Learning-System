@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xem danh sách, tìm kiếm và theo dõi thông tin chi tiết các mốc cấp độ (Level) trên hệ thống. |
+| **Description** | Cho phép quản trị viên xem danh sách, tìm kiếm và theo dõi thông tin chi tiết các mốc cấp độ (Level) trên hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên. |
 | **Post-Condition(s)** | Danh sách các mốc cấp độ và thông số chi tiết của từng cấp độ được hiển thị đúng theo điều kiện tra cứu hiện tại của tác nhân. |

@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân xóa vĩnh viễn một thẻ từ vựng khỏi chủ đề của bộ từ hệ thống. |
+| **Description** | Cho phép quản trị viên xóa vĩnh viễn một thẻ từ vựng khỏi chủ đề của bộ từ hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên, đang ở trang chi tiết chủ đề thuộc một bộ từ hệ thống và chủ đề có ít nhất 1 thẻ từ vựng. |
 | **Post-Condition(s)** | Thẻ từ vựng cùng các tệp hình ảnh và âm thanh đính kèm (nếu có) bị xóa vĩnh viễn khỏi hệ thống, số lượng từ vựng của chủ đề và bộ từ giảm đi 1, và hành động xóa được ghi nhận vào nhật ký hoạt động quản trị. |

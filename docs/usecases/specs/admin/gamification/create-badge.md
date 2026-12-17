@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân tạo một huy hiệu thành tích mới kèm mã định danh, điều kiện mở khóa và biểu tượng tùy chọn. |
+| **Description** | Cho phép quản trị viên tạo một huy hiệu thành tích mới kèm mã định danh, điều kiện mở khóa và biểu tượng tùy chọn. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên và đang ở trang “Quản lý Huy hiệu (Badge)”. |
 | **Post-Condition(s)** | Huy hiệu mới được lưu vào hệ thống (với mã huy hiệu chuẩn hóa chữ thường) và hành động tạo huy hiệu được ghi nhận vào nhật ký hoạt động quản trị. |

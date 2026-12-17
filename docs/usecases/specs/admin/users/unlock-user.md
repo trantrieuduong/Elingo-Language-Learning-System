@@ -2,7 +2,7 @@
 
 | Thành phần | Nội dung |
 | :--- | :--- |
-| **Description** | Cho phép tác nhân mở khóa tài khoản người dùng đang bị khóa để khôi phục quyền truy cập hệ thống. |
+| **Description** | Cho phép quản trị viên mở khóa tài khoản người dùng đang bị khóa để khôi phục quyền truy cập hệ thống. |
 | **Actor(s)** | Quản trị viên |
 | **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống với vai trò Quản trị viên.<br>• Tài khoản người dùng mục tiêu đang ở trạng thái bị khóa, không phải tài khoản của chính tác nhân và không có vai trò Quản trị viên. |
 | **Post-Condition(s)** | Tài khoản người dùng được chuyển sang trạng thái hoạt động bình thường, lý do khóa được xóa và thao tác được ghi nhận vào nhật ký hoạt động quản trị. |
