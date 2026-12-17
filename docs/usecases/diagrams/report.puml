@@ -1,0 +1,27 @@
+@startuml report
+' Module: report
+' Spec nguồn: docs/usecases/specs/report/
+' Map UC -> spec:
+'   UC1 = create-report.md
+'   UC2 = view-my-reports.md
+'   UC3 = view-report-detail.md
+' Actors:
+'   User ("Người dùng") | Primary | Xuất hiện ở cả 3 file spec
+' Relationships (mẫu Xem -> thao tác: UC2 là base của UC3, Actor nối UC1 và UC2):
+'   UC3 ..> UC2 : <<extend>> | Xem chi tiết báo cáo là thao tác tùy chọn từ danh sách báo cáo của tôi | Extension point: nhấn biểu tượng xem chi tiết tại một báo cáo trong danh sách (view-report-detail.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Người dùng" as User
+
+rectangle "Báo cáo vi phạm" {
+  usecase "Gửi báo cáo vi phạm" as UC1
+  usecase "Xem danh sách\nbáo cáo của tôi" as UC2
+  usecase "Xem chi tiết báo cáo" as UC3
+}
+
+User --> UC1
+User --> UC2
+
+UC2 <.. UC3 : <<extend>>
+@enduml
