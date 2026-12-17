@@ -1,0 +1,53 @@
+@startuml community
+' Module: community
+' Spec nguồn: docs/usecases/specs/community/
+' Map UC -> spec:
+'   UC1 = view-posts.md
+'   UC2 = create-post.md
+'   UC3 = edit-post.md
+'   UC4 = delete-post.md
+'   UC5 = like-post-comment.md
+'   UC6 = create-comment.md
+'   UC7 = edit-comment.md
+'   UC8 = delete-comment.md
+' Actors:
+'   Guest ("Khách vãng lai") | Primary | Xem bảng tin công khai và chi tiết bài viết (view-posts.md)
+'   User ("Người dùng") | Primary | Kế thừa quyền xem từ Guest và thực hiện các thao tác đăng, sửa, xóa, thích, bình luận (cả 8 file spec)
+' Relationships:
+'   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem bảng tin và chi tiết bài viết công khai của Khách vãng lai (view-posts.md)
+'   UC2 ..> UC1 : <<extend>> | Đăng bài viết là thao tác tùy chọn khởi từ trang cộng đồng | Extension point: nhấn nút "Tạo bài viết" (create-post.md)
+'   UC3 ..> UC1 : <<extend>> | Sửa bài viết là thao tác tùy chọn trên bài viết của mình khi đang xem bảng tin/chi tiết | Extension point: mở "Tùy chọn bài viết" và chọn "Chỉnh sửa bài viết" (edit-post.md)
+'   UC4 ..> UC1 : <<extend>> | Xóa bài viết là thao tác tùy chọn trên bài viết của mình khi đang xem bảng tin/chi tiết | Extension point: mở "Tùy chọn bài viết" và chọn "Xóa bài viết" (delete-post.md)
+'   UC5 ..> UC1 : <<extend>> | Thích/bỏ thích là thao tác tùy chọn trên bài viết hoặc bình luận đang xem | Extension point: nhấn nút "Thích" trên bài viết hoặc bình luận (like-post-comment.md)
+'   UC6 ..> UC1 : <<extend>> | Thêm bình luận là thao tác tùy chọn khi đang xem bài viết | Extension point: mở khu vực bình luận của bài viết (create-comment.md)
+'   UC7 ..> UC1 : <<extend>> | Sửa bình luận là thao tác tùy chọn khi đang xem danh sách bình luận của bài viết | Extension point: mở "Tùy chọn bình luận" và chọn "Chỉnh sửa bình luận" (edit-comment.md)
+'   UC8 ..> UC1 : <<extend>> | Xóa bình luận là thao tác tùy chọn khi đang xem danh sách bình luận của bài viết | Extension point: mở "Tùy chọn bình luận" và chọn "Xóa bình luận" (delete-comment.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách vãng lai" as Guest
+actor "Người dùng" as User
+
+User --|> Guest
+
+rectangle "Cộng đồng" {
+  usecase "Xem bảng tin và\nchi tiết bài viết" as UC1
+  usecase "Đăng bài viết" as UC2
+  usecase "Sửa bài viết" as UC3
+  usecase "Xóa bài viết" as UC4
+  usecase "Thích và bỏ thích\nbài viết, bình luận" as UC5
+  usecase "Thêm bình luận" as UC6
+  usecase "Sửa bình luận" as UC7
+  usecase "Xóa bình luận" as UC8
+}
+
+Guest --> UC1
+
+UC1 <.. UC2 : <<extend>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
+UC1 <.. UC5 : <<extend>>
+UC1 <.. UC6 : <<extend>>
+UC1 <.. UC7 : <<extend>>
+UC1 <.. UC8 : <<extend>>
+@enduml
