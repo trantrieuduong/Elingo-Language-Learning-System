@@ -527,7 +527,6 @@
       "editTag": "Edit Tag",
       "deleteTag": "Delete Tag",
       "deleteTagConfirm": "Are you sure you want to delete this tag?",
-      "tagInUseError": "Cannot delete tag because it is currently referenced by decks or lessons.",
       "tagCreateSuccess": "Tag created successfully",
       "tagUpdateSuccess": "Tag updated successfully",
       "tagDeleteSuccess": "Tag deleted successfully"
@@ -736,11 +735,6 @@
       "error": "Failed to reset password. Please try again."
     },
     "errors": {
-      "cannotModifySelf": "You cannot perform this action on your own account",
-      "cannotModifyAdmin": "Cannot perform administrative actions on another administrator",
-      "userInactive": "User account is currently inactive",
-      "userAlreadyActive": "User account is already active",
-      "userNotFound": "User not found in system",
       "invalidDateRange": "Invalid registration date range"
     }
   },
@@ -819,9 +813,6 @@
       "cancel": "Cancel"
     },
     "errors": {
-      "notFound": "Premium plan not found",
-      "alreadyActive": "Premium plan is already active",
-      "alreadyInactive": "Premium plan is already inactive",
       "generic": "Unable to complete the operation. Please try again."
     }
   },
@@ -921,9 +912,6 @@
       "cancel": "Cancel"
     },
     "errors": {
-      "notFound": "Payment transaction not found",
-      "alreadyProcessed": "Payment transaction has already been completed or processed",
-      "notRefundable": "Only successful payment transactions can be refunded",
       "invalidDateRange": "Invalid date range (max 366 days and From <= To)",
       "invalidSort": "Invalid sort field",
       "generic": "Unable to complete the operation. Please try again."
@@ -993,7 +981,6 @@
       "close": "Close"
     },
     "errors": {
-      "notFound": "Payment webhook log not found",
       "invalidDateRange": "Invalid received date range (max 366 days and From <= To)",
       "invalidSort": "Invalid sort field",
       "generic": "Unable to load webhook logs."
@@ -1226,10 +1213,6 @@
       "submitting": "Deleting...",
       "confirm": "Delete Group",
       "cancel": "Cancel"
-    },
-    "errors": {
-      "alreadyExists": "A study group with this name already exists",
-      "inUse": "Cannot delete group because it still contains posts"
     },
     "toast": {
       "created": "Study group created successfully",
@@ -1484,10 +1467,6 @@
         "reasonMaxLength": "Reason cannot exceed 500 characters"
       },
       "errors": {
-        "INSUFFICIENT_XP": "User does not have enough XP to deduct this amount",
-        "INVALID_XP_AMOUNT": "XP adjustment amount is invalid or zero",
-        "INVALID_XP_ADJUST_REASON": "Adjustment reason is invalid or exceeds 500 characters",
-        "USER_NOT_FOUND": "User not found",
         "fallback": "Unable to adjust XP. Please try again."
       }
     },

@@ -19,6 +19,7 @@ import {
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import ConfigEditModal from './components/ConfigEditModal';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './SystemConfigPage.module.css';
 
 const SYSTEM_CONFIG_QUERY_SCHEMA = {
@@ -87,7 +88,7 @@ export default function SystemConfigPage({ onNavigate: _onNavigate }) {
         const data = await fetchSystemConfigs(selectedModule);
         setConfigs(data || []);
       } catch (err) {
-        setError(err.message || t('feedback.errorDesc'));
+        setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
       } finally {
         setLoading(false);
         setRefreshing(false);

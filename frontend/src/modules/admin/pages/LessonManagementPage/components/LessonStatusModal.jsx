@@ -7,6 +7,7 @@ import {
   unpublishAdminLesson,
   archiveAdminLesson,
 } from '../../../services/adminContentApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './LessonStatusModal.module.css';
 
 const ACTIONS = {
@@ -43,7 +44,7 @@ export default function LessonStatusModal({ isOpen, lesson, onClose, onSuccess }
       const updated = await ACTIONS[status](lesson.id);
       onSuccess(updated);
     } catch (err) {
-      setError(err?.response?.data?.message || err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setSubmitting(false);
     }

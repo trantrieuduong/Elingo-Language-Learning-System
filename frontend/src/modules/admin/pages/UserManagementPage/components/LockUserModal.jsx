@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import AdminModal from '../../../components/AdminModal/AdminModal';
 import { AlertTriangleIcon, LockIcon } from '../../../components/icons/AdminIcons';
 import { lockUser } from '../../../services/adminUserApi';
-import { mapUserActionError } from '../../../utils/userActionError';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './LockUserModal.module.css';
 
 export default function LockUserModal({ user, onClose, onSuccess }) {
@@ -34,7 +34,7 @@ export default function LockUserModal({ user, onClose, onSuccess }) {
       const updatedUser = await lockUser(user.id, trimmedReason);
       onSuccess(updatedUser);
     } catch (err) {
-      setError(mapUserActionError(err, t, 'users.lockModal.error'));
+      setError(getAdminErrorMessage(err, t('users.lockModal.error')));
     } finally {
       setSubmitting(false);
     }

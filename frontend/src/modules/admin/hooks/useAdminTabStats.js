@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { getAdminErrorMessage } from '../utils/adminError';
 
 /**
  * Hook tải dữ liệu thống kê cho các tab Dashboard Admin, tự động xử lý hủy khi unmount.
@@ -33,7 +34,7 @@ export default function useAdminTabStats(fetcher, deps, errorFallback) {
         if (isMounted) {
           setState({
             loading: false,
-            error: err?.message || errorFallback,
+            error: getAdminErrorMessage(err, errorFallback),
             data: null,
           });
         }

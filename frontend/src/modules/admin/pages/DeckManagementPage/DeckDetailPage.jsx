@@ -29,6 +29,7 @@ import {
   fetchCefrLevels,
 } from '../../services/adminContentApi';
 import DeckFormModal from './components/DeckFormModal';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './DeckDetailPage.module.css';
 
 export default function DeckDetailPage({ deckId, onNavigate }) {
@@ -118,7 +119,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setDeck(deckData);
       setTopics(topicsData || []);
     } catch (err) {
-      setError(err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setLoading(false);
     }
@@ -154,7 +155,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setStatusModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -182,7 +183,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setDeleteDeckModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -229,7 +230,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setTopicModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -254,7 +255,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setDeleteTopicModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -307,7 +308,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       });
     } catch (err) {
       setToast({
-        message: err?.response?.data?.message || err?.message || t('content.topics.reorderError'),
+        message: getAdminErrorMessage(err, t('content.topics.reorderError')),
         variant: 'error',
       });
     } finally {

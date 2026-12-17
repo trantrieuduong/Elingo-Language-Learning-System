@@ -25,6 +25,7 @@ import {
   deleteSystemCard,
 } from '../../services/adminContentApi';
 import { uploadFileForVerification } from '../../../../services/uploadFile';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './TopicDetailPage.module.css';
 
 const isUkLocale = (loc) => {
@@ -110,7 +111,7 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
       setTopic(currentTopic || { id: topicId, name: `Topic #${topicId}` });
       setCards(cardsData || []);
     } catch (err) {
-      setError(err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setLoading(false);
     }
@@ -213,7 +214,7 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
     } catch (err) {
       setCardModal((prev) => ({
         ...prev,
-        error: err?.message || t('content.cards.uploadImageError'),
+        error: getAdminErrorMessage(err, t('content.cards.uploadImageError')),
       }));
     } finally {
       setUploadingImage(false);
@@ -246,7 +247,7 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
     } catch (err) {
       setCardModal((prev) => ({
         ...prev,
-        error: err?.message || t('content.cards.uploadAudioError'),
+        error: getAdminErrorMessage(err, t('content.cards.uploadAudioError')),
       }));
     } finally {
       setUploadingAudioUk(false);
@@ -279,7 +280,7 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
     } catch (err) {
       setCardModal((prev) => ({
         ...prev,
-        error: err?.message || t('content.cards.uploadAudioError'),
+        error: getAdminErrorMessage(err, t('content.cards.uploadAudioError')),
       }));
     } finally {
       setUploadingAudioUs(false);
@@ -356,7 +357,7 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
       setCardModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -382,7 +383,7 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
       setDeleteCardModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -435,7 +436,7 @@ export default function TopicDetailPage({ deckId, topicId, onNavigate }) {
       });
     } catch (err) {
       setToast({
-        message: err?.response?.data?.message || err?.message || t('content.cards.reorderCardsError'),
+        message: getAdminErrorMessage(err, t('content.cards.reorderCardsError')),
         variant: 'error',
       });
     } finally {
