@@ -17,6 +17,7 @@ import {
   TrashIcon,
 } from '../../components/icons/AdminIcons';
 import { searchPostGroups } from '../../services/adminCommunityApi';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import PostGroupFormModal from './components/PostGroupFormModal';
@@ -274,7 +275,10 @@ export default function PostGroupManagementPage() {
       </AdminFilterBar>
 
       {error ? (
-        <AdminErrorState onRetry={() => fetchGroups()} />
+        <AdminErrorState
+          message={getAdminErrorMessage(error, t('feedback.errorDesc'))}
+          onRetry={() => fetchGroups()}
+        />
       ) : (
         <div className={styles.tableSection}>
           <DataTable

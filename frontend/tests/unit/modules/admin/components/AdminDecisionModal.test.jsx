@@ -65,8 +65,8 @@ describe('AdminDecisionModal component', () => {
     const user = userEvent.setup();
     const onConfirm = vi
       .fn()
-      .mockRejectedValueOnce({ response: { data: { error: { message: 'Server rejected' } } } })
-      .mockRejectedValueOnce(new Error('Unknown'));
+      .mockRejectedValueOnce({ response: { data: { message: 'Server rejected' } } })
+      .mockRejectedValueOnce({});
 
     render(<AdminDecisionModal {...defaultProps} onConfirm={onConfirm} />);
 

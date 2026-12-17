@@ -99,7 +99,7 @@ public class AdminLessonController {
                                               "success": false,
                                               "error": {
                                                 "code": "KEYWORD_INVALID",
-                                                "message": "Keyword must not exceed 255 characters"
+                                                "message": "Invalid search keyword"
                                               }
                                             }
                                             """

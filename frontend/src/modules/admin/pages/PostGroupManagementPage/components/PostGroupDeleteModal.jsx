@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import AdminModal from '../../../components/AdminModal/AdminModal';
 import { TrashIcon } from '../../../components/icons/AdminIcons';
 import { deletePostGroup } from '../../../services/adminCommunityApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import modalStyles from '../../../components/AdminModal/AdminModal.module.css';
 import styles from '../../PostModerationPage/components/CommunityModal.module.css';
 
@@ -38,7 +39,7 @@ export default function PostGroupDeleteModal({
       if (code === 'POST_GROUP_IN_USE') {
         setError(t('postGroups.errors.inUse'));
       } else {
-        setError(err?.response?.data?.error?.message || t('postGroups.delete.submitError'));
+        setError(getAdminErrorMessage(err, t('postGroups.delete.submitError')));
       }
     } finally {
       setSubmitting(false);

@@ -157,13 +157,7 @@ describe('BadgeFormModal', () => {
       await user.upload(fileInput, file);
 
       await waitFor(() => {
-        expect(
-          screen.getByText(
-            lng === 'vi'
-              ? 'Tải ảnh biểu tượng lên thất bại. Vui lòng thử lại.'
-              : 'Failed to upload icon image. Please try again.'
-          )
-        ).toBeInTheDocument();
+        expect(screen.getByText('Upload error')).toBeInTheDocument();
       });
     });
   });

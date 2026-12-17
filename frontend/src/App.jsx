@@ -184,11 +184,14 @@ function App() {
 
   const renderContent = () => {
     if (postDetailMatch) {
+      const prevPath = window.history.state?.previousPath;
+      const canReturn =
+        prevPath === '/community' || prevPath === '/profile' || prevPath?.startsWith('/profile/');
       return (
         <PostDetailPage
           key={currentPath}
           postId={postDetailMatch[1]}
-          canGoBack={window.history.state?.previousPath === '/community'}
+          canGoBack={canReturn}
           onNavigate={navigate}
         />
       );

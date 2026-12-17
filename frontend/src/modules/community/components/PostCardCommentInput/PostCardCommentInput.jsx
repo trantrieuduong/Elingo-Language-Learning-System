@@ -43,7 +43,7 @@ function PostCardCommentInput({
 
     if (!selectedFile) return;
     if (!ALLOWED_IMAGE_TYPES.includes(selectedFile.type)) {
-      setImageError(t('community:postCard.imageTypeError'));
+      setImageError(t('api:error.INVALID_FILE_TYPE'));
       return;
     }
     if (selectedFile.size > MAX_IMAGE_SIZE_BYTES) {

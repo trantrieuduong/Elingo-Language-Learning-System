@@ -157,13 +157,23 @@ describe('DeckDetailPage component', () => {
         expect(screen.getByText('Topic 1: Meetings')).toBeInTheDocument();
       });
 
-      // Click move down on first topic
+      // Enter reorder mode, move first topic down, then save
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Sắp xếp thứ tự' : 'Reorder' })
+      );
+
       const moveDownBtn = screen.getByRole('button', {
         name: /Di chuyển xuống Topic 1: Meetings|Move Down Topic 1: Meetings/i,
       });
       await user.click(moveDownBtn);
+      expect(adminContentApi.reorderDeckTopics).not.toHaveBeenCalled();
+
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      );
 
       await waitFor(() => {
+        expect(adminContentApi.reorderDeckTopics).toHaveBeenCalledTimes(1);
         expect(adminContentApi.reorderDeckTopics).toHaveBeenCalledWith('1', [11, 10]);
       });
     });
@@ -364,13 +374,35 @@ describe('DeckDetailPage component', () => {
         expect(screen.getByText('Topic 2: Negotiations')).toBeInTheDocument();
       });
 
-      // Click move up on second topic
-      const moveUpBtn = screen.getByRole('button', {
-        name: /Di chuyển lên Topic 2: Negotiations|Move Up Topic 2: Negotiations/i,
-      });
-      await user.click(moveUpBtn);
+      // Enter reorder mode, move second topic up, move it back down, then up again, and save
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Sắp xếp thứ tự' : 'Reorder' })
+      );
+
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển lên Topic 2: Negotiations|Move Up Topic 2: Negotiations/i,
+        })
+      );
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển xuống Topic 2: Negotiations|Move Down Topic 2: Negotiations/i,
+        })
+      );
+      await user.click(
+        screen.getByRole('button', {
+          name: /Di chuyển lên Topic 2: Negotiations|Move Up Topic 2: Negotiations/i,
+        })
+      );
+
+      expect(adminContentApi.reorderDeckTopics).not.toHaveBeenCalled();
+
+      await user.click(
+        screen.getByRole('button', { name: lng === 'vi' ? 'Lưu thứ tự' : 'Save Order' })
+      );
 
       await waitFor(() => {
+        expect(adminContentApi.reorderDeckTopics).toHaveBeenCalledTimes(1);
         expect(adminContentApi.reorderDeckTopics).toHaveBeenCalledWith('1', [11, 10]);
       });
     });

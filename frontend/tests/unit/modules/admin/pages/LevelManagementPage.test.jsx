@@ -57,6 +57,11 @@ describe('LevelManagementPage', () => {
 
       expect(screen.getByText('Novice Explorer')).toBeInTheDocument();
       expect(screen.getByText('Achiever')).toBeInTheDocument();
+      const editPrefix = lng === 'vi' ? 'Chỉnh sửa' : 'Edit';
+      expect(screen.getByRole('button', { name: `${editPrefix} 1` })).toBeDisabled();
+      expect(screen.getByRole('button', { name: `${editPrefix} 2` })).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: `${editPrefix} 3` })).not.toBeDisabled();
+
       const deletePrefix = lng === 'vi' ? 'Xóa' : 'Delete';
       expect(screen.getByRole('button', { name: `${deletePrefix} 1` })).toBeDisabled();
       expect(screen.getByRole('button', { name: `${deletePrefix} 2` })).toBeDisabled();

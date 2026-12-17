@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import AdminModal from '../../../components/AdminModal/AdminModal';
 import { TrendingUpIcon } from '../../../components/icons/AdminIcons';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './AdjustXpModal.module.css';
 
 export default function AdjustXpModal({
@@ -66,8 +67,7 @@ export default function AdjustXpModal({
     } catch (err) {
       const errorCode = err?.response?.data?.error?.code;
       const mappedError = errorCode ? t(`userXp.adjustModal.errors.${errorCode}`, { defaultValue: '' }) : '';
-      const apiMsg = err?.response?.data?.error?.message;
-      setError(mappedError || apiMsg || t('userXp.adjustModal.errors.fallback'));
+      setError(mappedError || getAdminErrorMessage(err, t('userXp.adjustModal.errors.fallback')));
     } finally {
       setSubmitting(false);
     }

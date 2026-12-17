@@ -225,9 +225,18 @@ describe('apiClient', () => {
 
     try {
       await apiClient.get('/test-network-error')
+      throw new Error('request should have failed')
     } catch (err) {
-      expect(err.message).toBeDefined()
+      expect(err.message).toBe(tr('api:common.NETWORK_ERROR'))
     }
+  })
+
+  it('should translate timeout error to TIMEOUT_ERROR', async () => {
+    const rejectedHandler = apiClient.interceptors.response.handlers[0].rejected
+    const expectedMsg = tr('api:common.TIMEOUT_ERROR')
+    await expect(rejectedHandler({ code: 'ECONNABORTED', config: {} })).rejects.toMatchObject({
+      message: expectedMsg,
+    })
   })
 
   it('should map firstError code/message to root if data.code and data.message are missing', async () => {

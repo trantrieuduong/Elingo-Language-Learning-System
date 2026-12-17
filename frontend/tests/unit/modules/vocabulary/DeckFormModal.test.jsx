@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import DeckFormModal from '@/modules/vocabulary/components/DeckFormModal/DeckFormModal'
-import { tr } from '../../utils/i18n'
-import { MOCK_DECK } from '../../utils/mockData'
+import { tr } from '../../../utils/i18n'
+import { MOCK_DECK } from '../../../utils/mockData'
 
 describe('DeckFormModal', () => {
   it('returns null when isOpen is false', () => {

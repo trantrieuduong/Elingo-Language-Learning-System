@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import AdminModal from '../../../components/AdminModal/AdminModal';
 import { CheckCircleIcon, ArrowDownRightIcon } from '../../../components/icons/AdminIcons';
 import { confirmTransaction, refundTransaction } from '../../../services/adminPremiumApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import modalStyles from '../../../components/AdminModal/AdminModal.module.css';
 import styles from './TransactionModal.module.css';
 
@@ -59,7 +60,7 @@ export default function TransactionReasonModal({
       } else if (code === 'PAYMENT_TRANSACTION_NOT_FOUND') {
         setErrorMsg(t('premiumTransactions.errors.notFound'));
       } else {
-        setErrorMsg(err?.response?.data?.error?.message || t('premiumTransactions.errors.generic'));
+        setErrorMsg(getAdminErrorMessage(err, t('premiumTransactions.errors.generic')));
       }
     } finally {
       setSubmitting(false);

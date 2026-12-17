@@ -1073,20 +1073,17 @@ class DeckServiceTest {
         }
 
         @Test
-        @DisplayName("Update status to DRAFT successfully: clears publishedAt")
-        void updateDeckStatus_Draft_Success() {
+        @DisplayName("Update status to DRAFT failed: invalid target status")
+        void updateDeckStatus_Draft_Fail_InvalidRequest() {
             Deck deck = systemDeck("System Deck");
             deck.setStatus(DeckStatus.PUBLISHED);
-            deck.setPublishedAt(LocalDateTime.now());
             UpdateDeckStatusRequest request = new UpdateDeckStatusRequest(DeckStatus.DRAFT);
 
             when(deckRepository.findById(DECK_ID)).thenReturn(Optional.of(deck));
-            when(deckMapper.toDeckResponse(deck)).thenReturn(buildDeckResponse("System Deck"));
 
-            deckService.updateDeckStatus(DECK_ID, request);
-
-            assertThat(deck.getStatus()).isEqualTo(DeckStatus.DRAFT);
-            assertThat(deck.getPublishedAt()).isNull();
+            assertThatThrownBy(() -> deckService.updateDeckStatus(DECK_ID, request))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError()).isEqualTo(AppError.INVALID_REQUEST));
         }
 
         @Test

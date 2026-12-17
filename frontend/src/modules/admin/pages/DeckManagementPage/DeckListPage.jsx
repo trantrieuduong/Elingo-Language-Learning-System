@@ -29,6 +29,8 @@ import DeckFormModal from './components/DeckFormModal';
 import OrphanedCardsTab from './components/OrphanedCardsTab';
 import styles from './DeckListPage.module.css';
 
+const KEYWORD_MAX_LENGTH = 255;
+
 const DECK_QUERY_SCHEMA = {
   tab: { defaultValue: 'decks', allowedValues: ['decks', 'orphanedCards'] },
   ownerType: { defaultValue: 'SYSTEM', allowedValues: ['SYSTEM', 'USER'] },
@@ -241,10 +243,12 @@ export default function DeckListPage({ onNavigate }) {
 
   // Status Change Modal
   const handleOpenStatusModal = (deck) => {
+    const initialStatus =
+      deck.status === 'PUBLISHED' || deck.status === 'ARCHIVED' ? deck.status : 'PUBLISHED';
     setStatusModal({
       isOpen: true,
       deck,
-      status: deck.status || 'PUBLISHED',
+      status: initialStatus,
       submitting: false,
       error: null,
     });
@@ -594,6 +598,7 @@ export default function DeckListPage({ onNavigate }) {
               <SearchIcon size={15} className={styles.searchIcon} />
               <input
                 type="text"
+                maxLength={KEYWORD_MAX_LENGTH}
                 className={styles.searchInput}
                 placeholder={t('content.decks.searchPlaceholder')}
                 value={keyword}
@@ -776,7 +781,6 @@ export default function DeckListPage({ onNavigate }) {
                       setStatusModal((prev) => ({ ...prev, status: e.target.value }))
                     }
                   >
-                    <option value="DRAFT">{t('content.decks.statusDraft')}</option>
                     <option value="PUBLISHED">{t('content.decks.statusPublished')}</option>
                     <option value="ARCHIVED">{t('content.decks.statusArchived')}</option>
                   </select>

@@ -27,12 +27,11 @@
     "copyError": "Could not copy. Please try again.",
     "statusPending": "Waiting for payment confirmation...",
     "statusSuccess": "Payment successful! Your Premium plan is now active.",
-    "statusFailed": "Transaction failed or was cancelled.",
+    "statusFailed": "Transaction failed.",
     "statusRefunded": "Transaction has been refunded.",
     "statusTimeout": "Payment session timed out (10 minutes).",
     "waitingHint": "Please transfer the exact amount and description. If any error occurs, please contact support email: support@elingo.pro",
     "qrFallback": "Could not load QR code. Please make a manual bank transfer.",
-    "createError": "Unable to initialize checkout. Please try again later.",
     "transactionId": "Transaction ID",
     "successCta": "View subscription"
   },

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { CloseIcon, ShieldCheckIcon } from '../../../components/icons/AdminIcons';
 import { getModerationPostDetail } from '../../../services/adminCommunityApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './CommunityModal.module.css';
 
 const STATUS_BADGE_MAP = {
@@ -57,8 +58,8 @@ export default function PostModerationDetailModal({
       .then((data) => {
         if (!cancelled) setDetail(data);
       })
-      .catch(() => {
-        if (!cancelled) setError(t('postModeration.detail.loadError'));
+      .catch((err) => {
+        if (!cancelled) setError(getAdminErrorMessage(err, t('postModeration.detail.loadError')));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -71,7 +72,18 @@ export default function PostModerationDetailModal({
 
   if (!isOpen) return null;
 
-  const canModerate = detail && (detail.status === 'PENDING' || detail.status === 'NEEDS_REVIEW');
+  const canApprove = Boolean(
+    detail &&
+      (detail.status === 'PENDING' ||
+        detail.status === 'NEEDS_REVIEW' ||
+        detail.status === 'REJECTED')
+  );
+  const canReject = Boolean(
+    detail &&
+      (detail.status === 'PENDING' ||
+        detail.status === 'NEEDS_REVIEW' ||
+        detail.status === 'PUBLISHED')
+  );
 
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true">
@@ -197,23 +209,23 @@ export default function PostModerationDetailModal({
           <button type="button" className={styles.cancelBtn} onClick={onClose}>
             {t('postModeration.detail.close')}
           </button>
-          {canModerate && (
-            <>
-              <button
-                type="button"
-                className={styles.rejectBtn}
-                onClick={() => onOpenDecision('reject', detail)}
-              >
-                {t('postModeration.actions.reject')}
-              </button>
-              <button
-                type="button"
-                className={styles.approveBtn}
-                onClick={() => onOpenDecision('approve', detail)}
-              >
-                {t('postModeration.actions.approve')}
-              </button>
-            </>
+          {canReject && (
+            <button
+              type="button"
+              className={styles.rejectBtn}
+              onClick={() => onOpenDecision('reject', detail)}
+            >
+              {t('postModeration.actions.reject')}
+            </button>
+          )}
+          {canApprove && (
+            <button
+              type="button"
+              className={styles.approveBtn}
+              onClick={() => onOpenDecision('approve', detail)}
+            >
+              {t('postModeration.actions.approve')}
+            </button>
           )}
         </div>
       </div>

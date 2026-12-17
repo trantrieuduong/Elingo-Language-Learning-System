@@ -1,3 +1,5 @@
+import { getAdminErrorMessage } from './adminError';
+
 /**
  * Chuẩn hóa thông báo lỗi khi khóa/mở khóa tài khoản người dùng.
  * @param {Error} err
@@ -6,7 +8,7 @@
  * @returns {string}
  */
 export function mapUserActionError(err, t, fallbackKey) {
-  const errCode = err?.response?.data?.error?.code;
+  const errCode = err?.response?.data?.error?.code || err?.response?.data?.code;
   const codeToKey = {
     CANNOT_MODIFY_SELF: 'users.errors.cannotModifySelf',
     CANNOT_MODIFY_ADMIN: 'users.errors.cannotModifyAdmin',
@@ -14,5 +16,8 @@ export function mapUserActionError(err, t, fallbackKey) {
     USER_INACTIVE: 'users.errors.userInactive',
     USER_NOT_FOUND: 'users.errors.userNotFound',
   };
-  return t(codeToKey[errCode] || fallbackKey);
+  if (errCode && codeToKey[errCode]) {
+    return t(codeToKey[errCode]);
+  }
+  return getAdminErrorMessage(err, t(fallbackKey));
 }

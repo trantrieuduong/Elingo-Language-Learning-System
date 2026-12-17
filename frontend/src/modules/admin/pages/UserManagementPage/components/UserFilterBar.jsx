@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { SearchIcon, RefreshIcon } from '../../../components/icons/AdminIcons';
 import styles from './UserFilterBar.module.css';
 
+const KEYWORD_MAX_LENGTH = 100;
+
 export default function UserFilterBar({
   keyword,
   onKeywordChange,
@@ -38,6 +40,7 @@ export default function UserFilterBar({
             <input
               id="user-filter-keyword"
               type="text"
+              maxLength={KEYWORD_MAX_LENGTH}
               className={styles.searchInput}
               placeholder={t('users.filters.searchPlaceholder')}
               value={keyword}

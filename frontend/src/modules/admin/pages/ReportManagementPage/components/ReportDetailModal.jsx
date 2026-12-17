@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangleIcon, CloseIcon, ExternalLinkIcon } from '../../../components/icons/AdminIcons';
 import { getReportById } from '../../../services/adminCommunityApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from '../../PostModerationPage/components/CommunityModal.module.css';
 
 const getTargetUrl = (targetType, targetId) => {
@@ -14,6 +15,8 @@ const getTargetUrl = (targetType, targetId) => {
       return `/admin/decks/${targetId}`;
     case 'USER':
       return `/profile/${targetId}`;
+    case 'LESSON':
+      return `/admin/lessons/${targetId}`;
     default:
       return null;
   }
@@ -61,8 +64,8 @@ export default function ReportDetailModal({
       .then((data) => {
         if (!cancelled) setDetail(data);
       })
-      .catch(() => {
-        if (!cancelled) setError(t('reports.detail.loadError'));
+      .catch((err) => {
+        if (!cancelled) setError(getAdminErrorMessage(err, t('reports.detail.loadError')));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

@@ -56,10 +56,11 @@ jobs:
         run: ./mvnw -B compile
 
   # ---------------------------------------------------------------------------
-  # 2. TEST
+  # 2a. TEST - UNIT (+ JaCoCo coverage) -> nguồn coverage duy nhất gửi lên SonarCloud
+  #     Loại test gắn @Tag("integration") (kế thừa BaseIntegrationTest)
   # ---------------------------------------------------------------------------
-  test:
-    name: 2. Test (+ JaCoCo coverage)
+  test-unit:
+    name: 2a. Test - Unit (+ JaCoCo coverage)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -78,8 +79,8 @@ jobs:
       - name: Make mvnw executable
         run: chmod +x mvnw
 
-      - name: Run unit + integration tests
-        run: ./mvnw -B verify
+      - name: Run unit tests
+        run: ./mvnw -B verify -DexcludedGroups=integration
         env:
           SPRING_PROFILES_ACTIVE: test
 
@@ -87,7 +88,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: surefire-reports
+          name: surefire-reports-unit
           path: backend/target/surefire-reports
           retention-days: 7
           if-no-files-found: ignore
@@ -102,11 +103,50 @@ jobs:
           if-no-files-found: warn
 
   # ---------------------------------------------------------------------------
-  # 3. SONARQUBE (SonarCloud)
+  # 2b. TEST - INTEGRATION (không tính coverage)
+  # Chỉ chạy khi mở/cập nhật PR vào main; lúc merge (push main) bỏ qua
+  # ---------------------------------------------------------------------------
+  test-integration:
+    name: 2b. Test - Integration
+    needs: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Make mvnw executable
+        run: chmod +x mvnw
+
+      - name: Run integration tests
+        run: ./mvnw -B test -Dgroups=integration -Djacoco.skip=true
+        env:
+          SPRING_PROFILES_ACTIVE: test
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports-integration
+          path: backend/target/surefire-reports
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 3. SONARQUBE (SonarCloud) - coverage chỉ từ unit test
   # ---------------------------------------------------------------------------
   sonar:
     name: 3. SonarQube (SonarCloud)
-    needs: test
+    needs: test-unit
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -134,7 +174,7 @@ jobs:
       - name: SonarCloud scan
         if: ${{ env.SONAR_TOKEN != '' }}
         run: >
-          ./mvnw -B -ntp verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          ./mvnw -B -ntp verify -DexcludedGroups=integration org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.projectKey=elingo_backend
           -Dsonar.organization=elingo
@@ -158,6 +198,9 @@ jobs:
       contents: read
       pull-requests: read
       security-events: write
+    env:
+      TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
+      TRIVY_SKIP_VERSION_CHECK: 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -171,6 +214,18 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # ---- 4b. Dependency / source scanning (Trivy) -----------------------
+      - name: Trivy - print findings (table)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: backend
+          scanners: vuln,misconfig,secret
+          trivyignores: backend/.trivyignore
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+
       - name: Trivy - scan filesystem (source, dependency, config)
         uses: aquasecurity/trivy-action@0.35.0
         with:
@@ -182,24 +237,22 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           format: sarif
-          output: trivy-fs.sarif
-        env:
-          TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db
+          output: trivy-be.sarif
 
       - name: Upload Trivy filesystem SARIF
-        if: always() && hashFiles('backend/trivy-fs.sarif') != ''
+        if: always() && hashFiles('trivy-be.sarif') != ''
         continue-on-error: true   # repo private không có GHAS thì upload SARIF sẽ lỗi, không chặn pipeline
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: backend/trivy-fs.sarif
-          category: trivy-filesystem
+          sarif_file: trivy-be.sarif
+          category: trivy-backend
 
   # ---------------------------------------------------------------------------
   # 5. PACKAGING (Docker Build & Push)
   # ---------------------------------------------------------------------------
   package:
     name: 5. Packaging (Docker Build & Push)
-    needs: [test, sonar, security]
+    needs: [test-unit, sonar, security]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

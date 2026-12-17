@@ -24,7 +24,7 @@ public record AdminPostModerationSearchRequest(
         Long userId,
 
         @Schema(description = "Keyword to search in post title", example = "grammar", maxLength = 100)
-        @Size(max = 100, message = "INVALID_KEYWORD")
+        @Size(max = 100, message = "KEYWORD_INVALID")
         String keyword,
 
         @Schema(description = "Filter posts created on or after this date (ISO format: YYYY-MM-DD)", example = "2026-01-01")

@@ -182,10 +182,10 @@ async function deleteDeck({ deckId, t, onSuccess, showToast }) {
       onSuccess();
       showToast(t('userDeck.deleteSuccess'));
     } else {
-      showToast(res?.message || t('userDeck.deleteError'), 'error');
+      showToast(res?.message || t('api:common.UNKNOWN_ERROR'), 'error');
     }
   } catch (err) {
-    const errorMessage = err.response?.data?.message || err.message || t('userDeck.deleteError');
+    const errorMessage = err.response?.data?.message || t('api:common.UNKNOWN_ERROR');
     showToast(errorMessage, 'error');
   }
 }
@@ -198,11 +198,11 @@ async function toggleDeckStatus({ deck, t, onSuccess, showToast }) {
       showToast(t('userDeck.statusChanged'));
       onSuccess();
     } else {
-      showToast(res?.message || t('userDeck.statusChangeError'), 'error');
+      showToast(res?.message || t('api:common.UNKNOWN_ERROR'), 'error');
     }
   } catch (err) {
     console.error('Lỗi khi cập nhật trạng thái:', err);
-    const errorMsg = err.response?.data?.message || err.message || t('userDeck.statusChangeError');
+    const errorMsg = err.response?.data?.message || t('api:common.UNKNOWN_ERROR');
     showToast(errorMsg, 'error');
   }
 }
@@ -650,7 +650,7 @@ function MyDecksSection({
 }
 
 function DeckListPage({ onNavigate }) {
-  const { t } = useTranslation(['learning', 'common', 'report']);
+  const { t } = useTranslation(['learning', 'api', 'common', 'report']);
   const translationRef = useRef(t);
   useEffect(() => {
     translationRef.current = t;

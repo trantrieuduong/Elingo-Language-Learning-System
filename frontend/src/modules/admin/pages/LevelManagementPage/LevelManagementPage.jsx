@@ -16,6 +16,7 @@ import {
   AwardIcon,
 } from '../../components/icons/AdminIcons';
 import { getAllLevels } from '../../services/adminGamificationApi';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import LevelFormModal from './components/LevelFormModal';
@@ -190,6 +191,9 @@ export default function LevelManagementPage({ onNavigate: _onNavigate }) {
           const isDefault = Number(record.levelNo) === 1;
           const isHighest = Number(record.levelNo) === summary.highestLevel;
           const cannotDelete = isDefault || !isHighest;
+          const editTooltip = isDefault
+            ? t('levels.actions.cannotEditDefault')
+            : t('levels.actions.edit');
           let deleteTooltip = t('levels.actions.delete');
           if (isDefault) {
             deleteTooltip = t('levels.actions.cannotDeleteDefault');
@@ -202,7 +206,8 @@ export default function LevelManagementPage({ onNavigate: _onNavigate }) {
                 type="button"
                 className={styles.iconBtn}
                 onClick={() => setFormModal({ isOpen: true, level: record })}
-                title={t('levels.actions.edit')}
+                disabled={isDefault}
+                title={editTooltip}
                 aria-label={`${t('levels.actions.edit')} ${record.levelNo}`}
               >
                 <EditIcon size={15} />
@@ -303,7 +308,7 @@ export default function LevelManagementPage({ onNavigate: _onNavigate }) {
 
       {error ? (
         <AdminErrorState
-          message={error?.response?.data?.error?.message || error?.message}
+          message={getAdminErrorMessage(error, t('feedback.errorDesc'))}
           onRetry={() => loadLevels(false)}
         />
       ) : (

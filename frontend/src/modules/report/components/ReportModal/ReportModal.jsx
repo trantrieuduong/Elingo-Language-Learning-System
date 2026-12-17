@@ -3,7 +3,11 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
 import { uploadFileForVerification } from '../../../../services/uploadFile';
-import { ALLOWED_IMAGE_ACCEPT } from '../../../../constants/fileTypes';
+import {
+  ALLOWED_IMAGE_ACCEPT,
+  ALLOWED_IMAGE_TYPES,
+  MAX_IMAGE_FILE_SIZE,
+} from '../../../../constants/fileTypes';
 import { createReportApi } from '../../reportApi';
 import '../../../../components/Input/Input.css';
 import '../../../../components/ModalBase/ModalBase.css';
@@ -24,7 +28,7 @@ function ReportModal({
   targetLabel = '',
   onSuccess,
 }) {
-  const { t } = useTranslation(['report', 'common']);
+  const { t } = useTranslation(['report', 'common', 'api']);
   const fileInputRef = useRef(null);
 
   const [description, setDescription] = useState('');
@@ -93,15 +97,38 @@ function ReportModal({
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
 
+    let hasInvalidType = false;
+    let hasTooLargeFile = false;
+
+    const validFiles = files.filter((file) => {
+      const normalizedType = file.type?.split(';')[0]?.trim().toLowerCase();
+      if (!ALLOWED_IMAGE_TYPES.includes(normalizedType)) {
+        hasInvalidType = true;
+        return false;
+      }
+      if (file.size > MAX_IMAGE_FILE_SIZE) {
+        hasTooLargeFile = true;
+        return false;
+      }
+      return true;
+    });
+
     const remainingSlots = MAX_IMAGES - selectedFiles.length;
-    const acceptedFiles = files.slice(0, remainingSlots);
+    const acceptedFiles = validFiles.slice(0, remainingSlots);
     const newItems = acceptedFiles.map((file) => ({
       file,
       previewUrl: URL.createObjectURL(file),
     }));
 
-    setSelectedFiles((prev) => [...prev, ...newItems]);
-    if (files.length > remainingSlots) {
+    if (newItems.length > 0) {
+      setSelectedFiles((prev) => [...prev, ...newItems]);
+    }
+
+    if (hasInvalidType) {
+      setErrorAlert(t('api:error.INVALID_FILE_TYPE'));
+    } else if (hasTooLargeFile) {
+      setErrorAlert(t('api:error.FILE_TOO_LARGE'));
+    } else if (validFiles.length > remainingSlots) {
       setErrorAlert(t('common:firstFilesSelected', { slots: remainingSlots }));
     } else {
       setErrorAlert('');
@@ -126,6 +153,10 @@ function ReportModal({
     const trimmedDesc = description.trim();
     if (!trimmedDesc) {
       setDescriptionError(t('report:errors.descriptionRequired'));
+      return;
+    }
+    if (trimmedDesc.length < DESCRIPTION_MIN_LENGTH) {
+      setDescriptionError(t('report:errors.descriptionMin'));
       return;
     }
     if (trimmedDesc.length > DESCRIPTION_MAX_LENGTH) {
@@ -157,7 +188,7 @@ function ReportModal({
       onSuccess?.();
       handleClose();
     } catch (err) {
-      setErrorAlert(err?.response?.data?.message || err?.message || t('report:errors.submitFailed'));
+      setErrorAlert(err?.response?.data?.message || t('api:common.UNKNOWN_ERROR'));
     } finally {
       setIsSubmitting(false);
     }
@@ -290,7 +321,7 @@ function ReportModal({
             <button
               type="submit"
               className="btn-primary"
-              disabled={isSubmitting || description.trim().length < DESCRIPTION_MIN_LENGTH}
+              disabled={isSubmitting}
             >
               {isSubmitting ? t('report:submitting') : t('report:submit')}
             </button>

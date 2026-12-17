@@ -177,13 +177,7 @@ describe('TagListPage component', () => {
       await user.click(confirmBtn);
 
       await waitFor(() => {
-        expect(
-          screen.getByText(
-            lng === 'vi'
-              ? /Không thể xóa/i
-              : /Cannot delete tag/i
-          )
-        ).toBeInTheDocument();
+        expect(screen.getByText('Tag is in use')).toBeInTheDocument();
       });
     });
   });

@@ -122,11 +122,7 @@ describe('ReportDetailModal', () => {
       );
 
       await waitFor(() => {
-        expect(
-          screen.getByText(
-            lng === 'vi' ? 'Không thể tải chi tiết báo cáo.' : 'Unable to load report details.'
-          )
-        ).toBeInTheDocument();
+        expect(screen.getByText('Load failed')).toBeInTheDocument();
       });
     });
   });

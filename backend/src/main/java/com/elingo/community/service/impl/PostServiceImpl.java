@@ -50,6 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -60,6 +61,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j(topic = "POST-SERVICE")
 public class PostServiceImpl implements PostService {
+
+    private static final Set<PostStatus> ALLOWED_APPROVE_SOURCE_STATUSES = Set.of(
+            PostStatus.PENDING, PostStatus.NEEDS_REVIEW, PostStatus.REJECTED);
+    private static final Set<PostStatus> ALLOWED_REJECT_SOURCE_STATUSES = Set.of(
+            PostStatus.PENDING, PostStatus.NEEDS_REVIEW, PostStatus.PUBLISHED);
 
     private final PostRepository postRepository;
     private final PostGroupRepository postGroupRepository;
@@ -441,13 +447,15 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional
     public AdminPostModerationResponse approvePostByAdmin(Long adminId, Long postId, String note) {
-        return moderatePostByAdmin(adminId, postId, PostStatus.PUBLISHED, ModerationAction.MANUAL_APPROVE, note);
+        return moderatePostByAdmin(
+                adminId, postId, PostStatus.PUBLISHED, ModerationAction.MANUAL_APPROVE, ALLOWED_APPROVE_SOURCE_STATUSES, note);
     }
 
     @Override
     @Transactional
     public AdminPostModerationResponse rejectPostByAdmin(Long adminId, Long postId, String note) {
-        return moderatePostByAdmin(adminId, postId, PostStatus.REJECTED, ModerationAction.MANUAL_REJECT, note);
+        return moderatePostByAdmin(
+                adminId, postId, PostStatus.REJECTED, ModerationAction.MANUAL_REJECT, ALLOWED_REJECT_SOURCE_STATUSES, note);
     }
 
     private AdminPostModerationResponse moderatePostByAdmin(
@@ -455,12 +463,13 @@ public class PostServiceImpl implements PostService {
             Long postId,
             PostStatus targetStatus,
             ModerationAction action,
+            Collection<PostStatus> allowedSourceStatuses,
             String note) {
-        int updated = postRepository.updateStatusForManualModeration(postId, targetStatus);
+        int updated = postRepository.updateStatusForManualModeration(postId, targetStatus, allowedSourceStatuses);
         if (updated == 0) {
-            if (!postRepository.existsById(postId)) {
-                throw new AppException(AppError.POST_NOT_FOUND);
-            }
+            postRepository.findStatusById(postId)
+                    .filter(status -> status != PostStatus.DELETED)
+                    .orElseThrow(() -> new AppException(AppError.POST_NOT_FOUND));
             throw new AppException(AppError.POST_ALREADY_MODERATED);
         }
 

@@ -66,6 +66,7 @@ public enum AppError {
     GOOGLE_TOKEN_INVALID("GOOGLE_TOKEN_INVALID", "Google authentication token is invalid or expired", HttpStatus.BAD_REQUEST),
     GOOGLE_TOKEN_VERIFICATION_FAILED("GOOGLE_TOKEN_VERIFICATION_FAILED", "Failed to verify Google token", HttpStatus.INTERNAL_SERVER_ERROR),
     PASSWORD_ALREADY_SET("PASSWORD_ALREADY_SET", "Password is already set for this account, use change password instead", HttpStatus.BAD_REQUEST),
+    PASSWORD_NOT_SET("PASSWORD_NOT_SET", "Please set a password before updating email", HttpStatus.BAD_REQUEST),
 
     // ==========================================
     // 3. Vocabulary (Bộ từ vựng, Chủ đề, Thẻ từ)
@@ -100,7 +101,7 @@ public enum AppError {
     CEFR_LEVEL_CODE_EXISTED("CEFR_LEVEL_CODE_EXISTED", "CEFR level code already exists", HttpStatus.BAD_REQUEST),
     CEFR_LEVEL_CODE_INVALID("CEFR_LEVEL_CODE_INVALID", "CEFR level code must not exceed 10 characters", HttpStatus.BAD_REQUEST),
     IMPORT_VOCABULARY_FAILED("IMPORT_VOCABULARY_FAILED", "Failed to import vocabulary from file", HttpStatus.BAD_REQUEST),
-    KEYWORD_INVALID("KEYWORD_INVALID", "Keyword must not exceed 255 characters", HttpStatus.BAD_REQUEST),
+    KEYWORD_INVALID("KEYWORD_INVALID", "Invalid search keyword", HttpStatus.BAD_REQUEST),
     PAGE_INDEX_INVALID("PAGE_INDEX_INVALID", "Page index must be 1 or greater", HttpStatus.BAD_REQUEST),
 
     // ==========================================

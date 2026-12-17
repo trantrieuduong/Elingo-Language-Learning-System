@@ -9,6 +9,7 @@ import {
   ExternalLinkIcon,
 } from '../../../components/icons/AdminIcons';
 import { getTransactionById } from '../../../services/adminPremiumApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './TransactionModal.module.css';
 
 const formatAmount = (amount, currency = 'VND', locale = 'vi-VN') => {
@@ -77,7 +78,7 @@ export default function TransactionDetailModal({
           setErrorMsg(
             err?.response?.data?.error?.code === 'PAYMENT_TRANSACTION_NOT_FOUND'
               ? t('premiumTransactions.errors.notFound')
-              : t('premiumTransactions.errors.generic')
+              : getAdminErrorMessage(err, t('premiumTransactions.errors.generic'))
           );
         }
       })

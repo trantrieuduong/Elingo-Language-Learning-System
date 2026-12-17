@@ -89,7 +89,7 @@ function TopicFormModal({
         const msg =
           (errorCode && t(`api:error.${errorCode}`, { defaultValue: '' })) ||
           res.message ||
-          t('topic.submitError');
+          t('api:common.UNKNOWN_ERROR');
         setGeneralError(msg);
       }
     } catch (err) {
@@ -98,7 +98,7 @@ function TopicFormModal({
       const msg =
         (errorCode && t(`api:error.${errorCode}`, { defaultValue: '' })) ||
         responseData?.message ||
-        t('topic.submitError');
+        t('api:common.UNKNOWN_ERROR');
       setGeneralError(msg);
     }
   };

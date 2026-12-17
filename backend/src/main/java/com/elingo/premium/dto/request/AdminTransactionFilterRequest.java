@@ -17,7 +17,7 @@ public record AdminTransactionFilterRequest(
                 example = "ELGO",
                 maxLength = 100
         )
-        @Size(max = 100, message = "INVALID_KEYWORD")
+        @Size(max = 100, message = "KEYWORD_INVALID")
         String keyword,
 
         @Schema(description = "Filter by transaction status", example = "PENDING")

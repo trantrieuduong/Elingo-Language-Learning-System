@@ -19,6 +19,7 @@ import {
   getAllBadges,
   getBadgeConditionTypes,
 } from '../../services/adminGamificationApi';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
 import BadgeFormModal from './components/BadgeFormModal';
@@ -330,7 +331,7 @@ export default function BadgeManagementPage({ onNavigate: _onNavigate }) {
 
       {error ? (
         <AdminErrorState
-          message={error?.response?.data?.error?.message || error?.message}
+          message={getAdminErrorMessage(error, t('feedback.errorDesc'))}
           onRetry={() => loadBadges(false)}
         />
       ) : (

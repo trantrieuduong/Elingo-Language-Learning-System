@@ -6,6 +6,7 @@ import modalStyles from '../../../components/AdminModal/AdminModal.module.css';
 import { AwardIcon, ImageIcon } from '../../../components/icons/AdminIcons';
 import { createBadge, updateBadge } from '../../../services/adminGamificationApi';
 import { uploadFileForVerification } from '../../../../../services/uploadFile';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from '../BadgeManagementPage.module.css';
 
 export default function BadgeFormModal({
@@ -69,7 +70,7 @@ export default function BadgeFormModal({
       setIconUrl(verifiedKey);
     } catch (err) {
       setErrorMsg(
-        err?.response?.data?.error?.message || t('badges.form.validation.iconUploadFailed')
+        getAdminErrorMessage(err, t('badges.form.validation.iconUploadFailed'))
       );
       setIconPreview(badge?.iconUrl || '');
       setIconUrl(badge?.iconUrl || '');

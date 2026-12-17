@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { CheckCircleIcon, XCircleIcon } from '../icons/AdminIcons';
 import AdminModal from './AdminModal';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './AdminModal.module.css';
 
 /**
@@ -50,8 +51,7 @@ export default function AdminDecisionModal({
     try {
       await onConfirm(note);
     } catch (err) {
-      const apiMsg = err?.response?.data?.error?.message;
-      setError(apiMsg || submitErrorFallback);
+      setError(getAdminErrorMessage(err, submitErrorFallback));
     } finally {
       setSubmitting(false);
     }

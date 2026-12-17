@@ -19,6 +19,7 @@ import {
 } from '../../services/adminContentApi';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { readAdminQueryParams, useAdminQuerySync } from '../../hooks/useAdminQuerySync';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './TagListPage.module.css';
 
 const TAG_QUERY_SCHEMA = {
@@ -162,11 +163,10 @@ export default function TagListPage({ onNavigate }) {
       setTags((prev) => prev.filter((t) => t.id !== deleteModal.tag.id));
       handleCloseDelete();
     } catch (err) {
-      const serverMessage = err?.response?.data?.message;
       setDeleteModal((prev) => ({
         ...prev,
         submitting: false,
-        error: serverMessage || t('content.tags.tagInUseError'),
+        error: getAdminErrorMessage(err, t('content.tags.tagInUseError')),
       }));
     }
   };

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import AdminModal from '../../../components/AdminModal/AdminModal';
 import { CheckCircleIcon, XCircleIcon } from '../../../components/icons/AdminIcons';
 import { enablePlan, disablePlan } from '../../../services/adminPremiumApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import modalStyles from '../../../components/AdminModal/AdminModal.module.css';
 import styles from './PlanModal.module.css';
 
@@ -44,7 +45,7 @@ export default function PlanStatusModal({
       } else if (code === 'PREMIUM_PLAN_NOT_FOUND') {
         setErrorMsg(t('premiumPlans.errors.notFound'));
       } else {
-        setErrorMsg(err?.response?.data?.error?.message || t('premiumPlans.errors.generic'));
+        setErrorMsg(getAdminErrorMessage(err, t('premiumPlans.errors.generic')));
       }
     } finally {
       setSubmitting(false);

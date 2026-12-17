@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import TopicCard from '@/modules/vocabulary/components/TopicCard/TopicCard'
-import { MOCK_TOPIC } from '../../utils/mockData'
-import { tr } from '../../utils/i18n'
+import { MOCK_TOPIC } from '../../../utils/mockData'
+import { tr } from '../../../utils/i18n'
 
 describe('TopicCard', () => {
   describe('Basic rendering', () => {

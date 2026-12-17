@@ -34,7 +34,7 @@ public record AdminUserSearchRequest(
                 example = "john",
                 maxLength = 100
         )
-        @Size(max = 100, message = "INVALID_KEYWORD")
+        @Size(max = 100, message = "KEYWORD_INVALID")
         String keyword,
 
         @Schema(

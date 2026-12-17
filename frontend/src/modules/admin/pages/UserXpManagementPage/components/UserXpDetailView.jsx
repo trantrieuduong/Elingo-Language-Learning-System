@@ -28,6 +28,7 @@ import {
   getUserXpEvents,
 } from '../../../services/adminGamificationApi';
 import { EMPTY_PAGE_RESPONSE } from '../../../utils/adminApiUtils';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import AdjustXpModal from './AdjustXpModal';
 import styles from '../UserXpManagementPage.module.css';
 
@@ -119,7 +120,7 @@ export default function UserXpDetailView({ userId, onNavigate }) {
       setProfile(gamificationProfile);
       setSelectedUserInfo(userSummary);
     } catch (err) {
-      setProfileError(err?.response?.data?.error?.message || t('feedback.errorDesc'));
+      setProfileError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setProfileLoading(false);
     }
@@ -155,7 +156,7 @@ export default function UserXpDetailView({ userId, onNavigate }) {
       });
       setEventsData(res);
     } catch (err) {
-      setEventsError(err?.response?.data?.error?.message || t('feedback.errorDesc'));
+      setEventsError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setEventsLoading(false);
     }

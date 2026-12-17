@@ -164,6 +164,21 @@ describe('TransactionDetailModal', () => {
       );
 
       await waitFor(() => {
+        expect(screen.getByText('Network error')).toBeInTheDocument();
+      });
+
+      adminPremiumApi.getTransactionById.mockRejectedValueOnce({});
+      rerender(
+        <TransactionDetailModal
+          isOpen
+          transactionId={1001}
+          onClose={vi.fn()}
+          onOpenAction={vi.fn()}
+          onViewWebhooks={vi.fn()}
+        />
+      );
+
+      await waitFor(() => {
         expect(
           screen.getByText(
             lng === 'vi'

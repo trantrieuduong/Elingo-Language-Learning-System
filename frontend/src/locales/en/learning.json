@@ -178,7 +178,6 @@
     "deleteConfirm": "Delete topic",
     "deleteModalMsg": "Are you sure you want to delete topic \"{{name}}\"? This action will delete all flashcards inside this topic (if any) and cannot be undone.",
     "deleteModalTitle": "Confirm Delete Topic",
-    "deleteError": "Unable to delete this topic. Please try again.",
     "deleteSuccess": "Topic deleted successfully!",
     "deleteTopic": "Delete topic",
     "editSubtitle": "Update the topic information.",
@@ -193,7 +192,6 @@
     "placeholderName": "e.g. Animals & Nature",
     "selectTopicFor": "Select topic {{name}}",
     "submitCreate": "Create topic",
-    "submitError": "Something went wrong. Please try again.",
     "updateSuccess": "Topic updated successfully!"
   },
   "userCards": {
@@ -211,7 +209,6 @@
     "deleteCard": "Delete {{term}} card",
     "deleteModalMessage": "Are you sure you want to delete \"{{term}}\"? This action cannot be undone.",
     "deleteModalTitle": "Confirm card deletion",
-    "deleteError": "Unable to delete this card. Please try again.",
     "deleteSuccess": "Card deleted successfully!",
     "editCard": "Edit {{term}} card",
     "editTitle": "Edit vocabulary card",
@@ -297,7 +294,6 @@
     "publishDeck": "Publish deck",
     "statusAll": "All",
     "statusArchived": "Archived",
-    "statusChangeError": "Could not update deck status",
     "statusChanged": "Vocabulary deck status updated!",
     "statusDraft": "Draft",
     "statusPublished": "Published",
