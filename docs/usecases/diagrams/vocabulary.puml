@@ -1,0 +1,61 @@
+@startuml vocabulary
+' Module: vocabulary
+' Spec nguồn: docs/usecases/specs/vocabulary/
+' Map UC -> spec:
+'   UC1 = view-decks.md
+'   UC2 = create-user-deck.md
+'   UC3 = edit-user-deck.md
+'   UC4 = delete-user-deck.md
+'   UC5 = publish-user-deck.md
+'   UC6 = create-user-topic.md
+'   UC7 = edit-user-topic.md
+'   UC8 = delete-user-topic.md
+'   UC9 = create-user-card.md
+'   UC10 = edit-user-card.md
+'   UC11 = delete-user-card.md
+' Actors:
+'   Guest ("Khách vãng lai") | Primary | Xem, tìm kiếm và lọc danh sách bộ từ vựng công khai (view-decks.md)
+'   User ("Người dùng") | Primary | Kế thừa quyền xem từ Guest và quản lý bộ từ, chủ đề, thẻ từ vựng cá nhân (cả 11 file spec)
+' Relationships:
+'   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem, tìm kiếm và lọc danh sách bộ từ vựng của Khách vãng lai (view-decks.md)
+'   UC2..UC5 nối trực tiếp từ User (không extend UC1 của Guest để tránh hiểu nhầm Khách có quyền thêm, sửa, xóa hoặc công khai bộ từ vựng cá nhân)
+'   UC6..UC11: Spec chưa có UC xem chủ đề/thẻ riêng nên User nối trực tiếp tới các UC quản lý chủ đề và thẻ từ vựng
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách vãng lai" as Guest
+actor "Người dùng" as User
+
+User --|> Guest
+
+rectangle "Quản lý từ vựng" {
+  package "Bộ từ vựng" {
+    usecase "Xem, tìm kiếm và lọc\ndanh sách bộ từ vựng" as UC1
+    usecase "Thêm bộ từ vựng\ncá nhân" as UC2
+    usecase "Sửa bộ từ vựng\ncá nhân" as UC3
+    usecase "Xóa bộ từ vựng\ncá nhân" as UC4
+    usecase "Công khai bộ từ\nvựng cá nhân" as UC5
+  }
+
+  package "Chủ đề và Thẻ từ vựng cá nhân" {
+    usecase "Thêm chủ đề\ntừ vựng cá nhân" as UC6
+    usecase "Sửa chủ đề\ntừ vựng cá nhân" as UC7
+    usecase "Xóa chủ đề\ntừ vựng cá nhân" as UC8
+    usecase "Thêm thẻ\ntừ vựng cá nhân" as UC9
+    usecase "Sửa thẻ\ntừ vựng cá nhân" as UC10
+    usecase "Xóa thẻ\ntừ vựng cá nhân" as UC11
+  }
+}
+
+Guest --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+User --> UC8
+User --> UC9
+User --> UC10
+User --> UC11
+@enduml
