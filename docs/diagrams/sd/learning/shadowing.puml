@@ -92,9 +92,9 @@ else Đủ điều kiện học
                         Đạt >= 55 điểm lần đầu được cộng XP.
                     end note
 
-                    alt Lỗi tải tệp hoặc không thể lưu kết quả
-                        LearnSys --> UI : Báo lỗi tải tệp hoặc lưu kết quả
-                        UI --> User : Hiển thị lỗi và cho phép thử lại
+                    alt Mất kết nối mạng, lỗi tải tệp hoặc không thể lưu kết quả
+                        LearnSys --> UI : Báo lỗi kết nối, tải tệp hoặc lưu kết quả
+                        UI --> User : Hiển thị thông báo lỗi tương ứng và cho phép thử lại
 
                     else Chấm điểm và lưu thành công
                         LearnSys -> LearnDB : Lưu bản ghi âm, độ chính xác từng từ và tiến độ
