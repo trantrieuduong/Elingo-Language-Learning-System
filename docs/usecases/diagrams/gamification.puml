@@ -1,0 +1,30 @@
+@startuml gamification
+' Module: gamification (gộp thêm progress theo yêu cầu)
+' Spec nguồn: docs/usecases/specs/gamification/, docs/usecases/specs/progress/
+' Map UC -> spec:
+'   UC1 = gamification/view-gamification.md
+'   UC2 = gamification/view-leaderboard.md
+'   UC3 = progress/view-progress.md
+' Actors:
+'   Guest ("Khách vãng lai") | Primary | Xem bảng xếp hạng công khai (view-leaderboard.md)
+'   User ("Người dùng") | Primary | Kế thừa quyền xem bảng xếp hạng từ Guest; xem thành tựu, cấp độ và tiến độ học tập cá nhân (cả 3 file spec)
+' Relationships:
+'   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem bảng xếp hạng từ Khách vãng lai (view-leaderboard.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách vãng lai" as Guest
+actor "Người dùng" as User
+
+User --|> Guest
+
+rectangle "Thành tích, Tiến độ và Xếp hạng" {
+  usecase "Xem thành tựu\nvà cấp độ" as UC1
+  usecase "Xem bảng xếp hạng" as UC2
+  usecase "Xem tiến độ học tập" as UC3
+}
+
+User --> UC1
+Guest --> UC2
+User --> UC3
+@enduml
