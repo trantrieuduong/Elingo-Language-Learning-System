@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Description** | Cho phép người dùng thích hoặc bỏ thích một bài viết công khai hoặc bình luận trong cộng đồng. |
 | **Actor(s)** | Người dùng |
-| **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống.<br>• Tác nhân đang xem bảng tin cộng đồng, trang chi tiết bài viết hoặc danh sách bài viết trên trang cá nhân, và bài viết đang ở trạng thái công khai. |
+| **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống.<br>• Tác nhân đang xem bảng tin cộng đồng, trang chi tiết bài viết hoặc danh sách bài viết trên trang cá nhân. |
 | **Post-Condition(s)** | Trạng thái thích của tác nhân và tổng số lượt thích của bài viết hoặc bình luận được cập nhật tương ứng. |
 | **Main Flow** | 1. Tác nhân nhấn nút “Thích” trên một bài viết công khai (hoặc trên một bình luận/phản hồi).<br>2. Hệ thống kiểm tra trạng thái công khai của bài viết và sự tồn tại của đối tượng được thích.<br>3. Hệ thống ghi nhận lượt thích của tác nhân, tăng tổng số lượt thích lên 1 và chuyển nút sang trạng thái “Đã thích”. |
 | **Alternative Flow** | **A. Bỏ thích bài viết hoặc bình luận:**<br>**A.1.** Tại bước 1, tác nhân nhấn nút “Đã thích” trên bài viết hoặc bình luận đã thích trước đó.<br>**A.2.** Hệ thống xóa lượt thích của tác nhân, giảm tổng số lượt thích xuống 1 và chuyển nút về trạng thái “Thích”. *Use Case dừng lại.* |

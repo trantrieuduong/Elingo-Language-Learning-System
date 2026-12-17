@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Description** | Cho phép người dùng chỉnh sửa nội dung và hình ảnh đính kèm của bình luận thuộc quyền sở hữu của mình. |
 | **Actor(s)** | Người dùng |
-| **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống.<br>• Tác nhân đang xem danh sách bình luận của một bài viết công khai và là chủ sở hữu của bình luận. |
+| **Pre-Condition(s)** | • Tác nhân đã đăng nhập vào hệ thống.<br>• Tác nhân đang xem danh sách bình luận của một bài viết và là chủ sở hữu của bình luận. |
 | **Post-Condition(s)** | Nội dung và hình ảnh đính kèm (nếu có) của bình luận được cập nhật và hiển thị ngay trên giao diện; ảnh cũ bị thay thế hoặc gỡ bỏ được xóa khỏi lưu trữ. |
 | **Main Flow** | 1. Tác nhân mở “Tùy chọn bình luận” trên bình luận của mình và chọn “Chỉnh sửa bình luận”.<br>2. Hệ thống hiển thị ô chỉnh sửa với nội dung và hình ảnh đính kèm hiện tại (nếu có).<br>3. Tác nhân chỉnh sửa nội dung bình luận (bắt buộc, tối đa 1.000 ký tự) và có thể thay đổi hoặc gỡ bỏ hình ảnh đính kèm (tối đa 5 MB).<br>4. Tác nhân nhấn nút “Lưu”.<br>5. Hệ thống kiểm tra trạng thái bình luận, trạng thái bài viết, tính hợp lệ của nội dung và tải lên hình ảnh mới (nếu có).<br>6. Hệ thống cập nhật bình luận, đóng ô chỉnh sửa, hiển thị nội dung mới và thông báo “Cập nhật bình luận thành công.”. |
 | **Alternative Flow** | **A. Gỡ hình ảnh đính kèm hiện có:**<br>**A.1.** Tại bước 3, tác nhân nhấn nút xóa trên hình ảnh xem trước.<br>**A.2.** Hệ thống gỡ hình ảnh khỏi ô chỉnh sửa. *Tiếp tục bước 3.*<br>**B. Hủy chỉnh sửa bình luận:**<br>**B.1.** Tại bước 3, tác nhân nhấn nút “Hủy”.<br>**B.2.** Hệ thống đóng ô chỉnh sửa và giữ nguyên nội dung bình luận ban đầu. *Use Case dừng lại.* |
