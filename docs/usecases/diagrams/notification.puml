@@ -1,0 +1,24 @@
+@startuml notification
+' Module: notification
+' Spec nguồn: docs/usecases/specs/notification/
+' Map UC -> spec:
+'   UC1 = view-notifications.md
+'   UC2 = mark-notification-read.md
+' Actors:
+'   User ("Người dùng") | Primary | Xuất hiện ở cả 2 file spec
+' Relationships (mẫu Xem -> thao tác: UC1 là base, Actor chỉ nối UC1):
+'   UC2 ..> UC1 : <<extend>> | Đánh dấu thông báo đã đọc là thao tác tùy chọn trên bảng thông báo đang mở | Extension point: nhấn "Đánh dấu đã đọc" trên thông báo chưa đọc hoặc "Đánh dấu tất cả đã đọc" (mark-notification-read.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Người dùng" as User
+
+rectangle "Thông báo" {
+  usecase "Xem thông báo" as UC1
+  usecase "Đánh dấu thông báo\nđã đọc" as UC2
+}
+
+User --> UC1
+
+UC1 <.. UC2 : <<extend>>
+@enduml
