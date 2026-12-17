@@ -23,6 +23,7 @@ import {
 import LessonFilterBar from './components/LessonFilterBar';
 import LessonStatusModal from './components/LessonStatusModal';
 import LessonFormModal from './components/LessonFormModal';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './LessonListPage.module.css';
 
 const PAGE_SIZE = 8;
@@ -116,7 +117,7 @@ export default function LessonListPage({ onNavigate }) {
 
         setLessonData(res || emptyPageData);
       } catch (err) {
-        setError(err?.response?.data?.message || err?.message || t('feedback.errorDesc'));
+        setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
       } finally {
         setLoading(false);
         setRefreshing(false);

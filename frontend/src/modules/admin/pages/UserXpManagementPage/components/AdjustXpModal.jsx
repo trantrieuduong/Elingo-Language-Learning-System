@@ -65,9 +65,7 @@ export default function AdjustXpModal({
     try {
       await onConfirm({ amount: parsedAmount, reason: trimmedReason });
     } catch (err) {
-      const errorCode = err?.response?.data?.error?.code;
-      const mappedError = errorCode ? t(`userXp.adjustModal.errors.${errorCode}`, { defaultValue: '' }) : '';
-      setError(mappedError || getAdminErrorMessage(err, t('userXp.adjustModal.errors.fallback')));
+      setError(getAdminErrorMessage(err, t('userXp.adjustModal.errors.fallback')));
     } finally {
       setSubmitting(false);
     }

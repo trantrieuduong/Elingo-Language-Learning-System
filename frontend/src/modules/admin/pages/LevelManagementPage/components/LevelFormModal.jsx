@@ -5,6 +5,7 @@ import AdminModal from '../../../components/AdminModal/AdminModal';
 import modalStyles from '../../../components/AdminModal/AdminModal.module.css';
 import { TrendingUpIcon } from '../../../components/icons/AdminIcons';
 import { createLevel, updateLevel } from '../../../services/adminGamificationApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from '../LevelManagementPage.module.css';
 
 export default function LevelFormModal({ isOpen, level, levels = [], onClose, onSaved }) {
@@ -92,12 +93,7 @@ export default function LevelFormModal({ isOpen, level, levels = [], onClose, on
       onSaved(saved, isEdit);
       onClose();
     } catch (err) {
-      setErrorMsg(
-        err?.response?.data?.message ||
-          err?.response?.data?.error?.message ||
-          err?.message ||
-          t('levels.form.submitError')
-      );
+      setErrorMsg(getAdminErrorMessage(err, t('levels.form.submitError')));
     } finally {
       setSubmitting(false);
     }

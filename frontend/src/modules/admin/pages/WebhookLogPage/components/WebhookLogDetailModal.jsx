@@ -52,11 +52,7 @@ export default function WebhookLogDetailModal({ isOpen, logId, onClose }) {
       })
       .catch((err) => {
         if (!cancelled) {
-          setErrorMsg(
-            err?.response?.data?.error?.code === 'PAYMENT_WEBHOOK_LOG_NOT_FOUND'
-              ? t('premiumWebhookLogs.errors.notFound')
-              : getAdminErrorMessage(err, t('premiumWebhookLogs.errors.generic'))
-          );
+          setErrorMsg(getAdminErrorMessage(err, t('premiumWebhookLogs.errors.generic')));
         }
       })
       .finally(() => {

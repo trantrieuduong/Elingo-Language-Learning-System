@@ -140,12 +140,7 @@ export default function BadgeFormModal({
       onSaved(saved, isEdit);
       onClose();
     } catch (err) {
-      setErrorMsg(
-        err?.response?.data?.message ||
-          err?.response?.data?.error?.message ||
-          err?.message ||
-          t('badges.form.submitError')
-      );
+      setErrorMsg(getAdminErrorMessage(err, t('badges.form.submitError')));
     } finally {
       setSubmitting(false);
     }

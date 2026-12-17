@@ -28,6 +28,7 @@ import SegmentList from './components/SegmentList';
 import SegmentForm from './components/SegmentForm';
 import LessonFormModal from './components/LessonFormModal';
 import LessonStatusModal from './components/LessonStatusModal';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './LessonDetailPage.module.css';
 
 export default function LessonDetailPage({ lessonId, onNavigate }) {
@@ -82,7 +83,7 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
       setLesson(lessonRes || null);
       setSegments(segmentRes || []);
     } catch (err) {
-      setError(err?.response?.data?.message || err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setLoading(false);
     }
@@ -210,7 +211,7 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
       setIsFormDirty(false);
       setToastMessage(t('content.lessons.segmentSaveSuccess'));
     } catch (err) {
-      setSegmentError(err?.response?.data?.message || err?.message || t('feedback.errorDesc'));
+      setSegmentError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setSavingSegment(false);
     }
@@ -230,7 +231,7 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
       setDeleteModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -251,7 +252,7 @@ export default function LessonDetailPage({ lessonId, onNavigate }) {
       setBulkDeleteModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };

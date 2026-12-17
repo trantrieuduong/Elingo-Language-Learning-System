@@ -5,6 +5,7 @@ import AdminModal from '../../../components/AdminModal/AdminModal';
 import modalStyles from '../../../components/AdminModal/AdminModal.module.css';
 import { AlertTriangleIcon } from '../../../components/icons/AdminIcons';
 import { deleteBadge } from '../../../services/adminGamificationApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from '../BadgeManagementPage.module.css';
 
 export default function BadgeDeleteModal({ isOpen, badge, onClose, onDeleted }) {
@@ -28,12 +29,7 @@ export default function BadgeDeleteModal({ isOpen, badge, onClose, onDeleted }) 
       onDeleted(badge);
       onClose();
     } catch (err) {
-      setErrorMsg(
-        err?.response?.data?.message ||
-          err?.response?.data?.error?.message ||
-          err?.message ||
-          t('badges.delete.submitError')
-      );
+      setErrorMsg(getAdminErrorMessage(err, t('badges.delete.submitError')));
     } finally {
       setSubmitting(false);
     }

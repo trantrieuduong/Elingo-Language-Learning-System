@@ -75,11 +75,7 @@ export default function TransactionDetailModal({
       })
       .catch((err) => {
         if (!cancelled) {
-          setErrorMsg(
-            err?.response?.data?.error?.code === 'PAYMENT_TRANSACTION_NOT_FOUND'
-              ? t('premiumTransactions.errors.notFound')
-              : getAdminErrorMessage(err, t('premiumTransactions.errors.generic'))
-          );
+          setErrorMsg(getAdminErrorMessage(err, t('premiumTransactions.errors.generic')));
         }
       })
       .finally(() => {

@@ -24,6 +24,7 @@ import UserDetailModal from './components/UserDetailModal';
 import LockUserModal from './components/LockUserModal';
 import UnlockUserModal from './components/UnlockUserModal';
 import ResetUserPasswordModal from './components/ResetUserPasswordModal';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './UserManagementPage.module.css';
 
 const USER_QUERY_SCHEMA = {
@@ -116,7 +117,7 @@ export default function UserManagementPage({ onNavigate: _onNavigate }) {
           }
         );
       } catch (err) {
-        setError(err.message || t('feedback.errorDesc'));
+        setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
       } finally {
         setLoading(false);
         setRefreshing(false);

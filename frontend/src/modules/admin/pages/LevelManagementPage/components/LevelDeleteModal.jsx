@@ -5,6 +5,7 @@ import AdminModal from '../../../components/AdminModal/AdminModal';
 import modalStyles from '../../../components/AdminModal/AdminModal.module.css';
 import { AlertTriangleIcon } from '../../../components/icons/AdminIcons';
 import { deleteLevel } from '../../../services/adminGamificationApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from '../LevelManagementPage.module.css';
 
 export default function LevelDeleteModal({ isOpen, level, onClose, onDeleted }) {
@@ -29,12 +30,7 @@ export default function LevelDeleteModal({ isOpen, level, onClose, onDeleted }) 
       onDeleted(level.levelNo);
       onClose();
     } catch (err) {
-      setErrorMsg(
-        err?.response?.data?.message ||
-          err?.response?.data?.error?.message ||
-          err?.message ||
-          t('levels.delete.submitError')
-      );
+      setErrorMsg(getAdminErrorMessage(err, t('levels.delete.submitError')));
     } finally {
       setSubmitting(false);
     }
