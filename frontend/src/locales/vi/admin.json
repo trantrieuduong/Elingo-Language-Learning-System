@@ -1473,5 +1473,76 @@
     "toast": {
       "adjusted": "Đã điều chỉnh {{amount}} XP (Tổng mới: {{totalXp}} XP, Cấp {{level}})"
     }
+  },
+  "comments": {
+    "title": "Quản lý Bình luận cộng đồng",
+    "subtitle": "Tra cứu bình luận theo bài viết hoặc người dùng, kiểm tra ngữ cảnh và xóa nội dung vi phạm",
+    "refresh": "Làm mới",
+    "commentsCountSuffix": "bình luận",
+    "emptyList": "Không có bình luận nào phù hợp",
+    "filter": {
+      "keywordPlaceholder": "Tìm theo nội dung bình luận...",
+      "postIdPlaceholder": "ID bài viết",
+      "userIdPlaceholder": "ID tác giả",
+      "parentCommentIdPlaceholder": "ID bình luận cha",
+      "sortLabel": "Sắp xếp",
+      "sortCreatedDesc": "Mới nhất trước",
+      "sortCreatedAsc": "Cũ nhất trước",
+      "sortIdDesc": "ID giảm dần",
+      "sortIdAsc": "ID tăng dần"
+    },
+    "columns": {
+      "comment": "Nội dung bình luận",
+      "author": "Tác giả",
+      "post": "Bài viết gốc",
+      "engagement": "Tương tác",
+      "createdAt": "Ngày tạo",
+      "actions": "Thao tác"
+    },
+    "badges": {
+      "replyOf": "Trả lời #{{id}}",
+      "hasImage": "Có ảnh",
+      "likes": "{{count}} thích",
+      "replies": "{{count}} phản hồi"
+    },
+    "actions": {
+      "view": "Xem chi tiết",
+      "delete": "Xóa bình luận",
+      "openPostInModeration": "Mở ở Kiểm duyệt bài viết"
+    },
+    "detail": {
+      "title": "Chi tiết bình luận",
+      "subtitle": "Nội dung bình luận, bình luận cha và toàn bộ ngữ cảnh bài viết gốc",
+      "close": "Đóng",
+      "loadError": "Không thể tải chi tiết bình luận.",
+      "commentSection": "Bình luận được kiểm tra",
+      "imageAlt": "Ảnh đính kèm bình luận",
+      "updatedAt": "Cập nhật lần cuối",
+      "parentCommentSection": "Bình luận cha đang được trả lời",
+      "postSection": "Ngữ cảnh bài viết gốc",
+      "postGroup": "Nhóm học tập",
+      "postAuthor": "Tác giả bài viết",
+      "postStatus": "Trạng thái bài viết",
+      "postEngagement": "Tương tác bài viết",
+      "postMediaSection": "Tệp đính kèm bài viết",
+      "repliesSection": "Các phản hồi trực tiếp",
+      "repliesCountSuffix": "phản hồi",
+      "noReplies": "Bình luận này chưa có phản hồi nào",
+      "repliesLoadError": "Không thể tải danh sách phản hồi."
+    },
+    "delete": {
+      "title": "Xóa bình luận vi phạm",
+      "subtitle": "Hành động này sẽ xóa vĩnh viễn bình luận #{{id}} cùng các phản hồi và ảnh đính kèm",
+      "reasonLabel": "Lý do xóa",
+      "reasonPlaceholder": "Nhập lý do vi phạm (bắt buộc, tối đa 500 ký tự)...",
+      "reasonRequired": "Vui lòng nhập lý do xóa bình luận",
+      "submitError": "Không thể xóa bình luận. Vui lòng thử lại.",
+      "confirm": "Xác nhận xóa",
+      "submitting": "Đang xóa...",
+      "cancel": "Hủy"
+    },
+    "toast": {
+      "deleted": "Đã xóa bình luận vi phạm thành công"
+    }
   }
 }

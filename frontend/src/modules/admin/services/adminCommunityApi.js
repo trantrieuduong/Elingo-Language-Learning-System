@@ -150,3 +150,40 @@ export const deletePostGroup = async (groupId) => {
   const res = await apiClient.delete(`/admin/community/groups/${groupId}`);
   return res.data?.data;
 };
+
+/**
+ * Tìm kiếm và lọc danh sách bình luận cộng đồng phía admin (phân trang 1-indexed)
+ */
+export const searchComments = (params = {}) =>
+  fetchPagedAdminResource('/admin/community/comments', params, {
+    postId: 'value',
+    userId: 'value',
+    parentCommentId: 'value',
+    keyword: 'string',
+  });
+
+/**
+ * Lấy chi tiết bình luận kèm ngữ cảnh bình luận cha và bài viết gốc
+ */
+export const getCommentDetail = async (commentId) => {
+  const res = await apiClient.get(`/admin/community/comments/${commentId}`);
+  return res.data?.data;
+};
+
+/**
+ * Lấy danh sách phản hồi trực tiếp của một bình luận cha (phân trang 1-indexed)
+ */
+export const getCommentReplies = (commentId, params = {}) =>
+  fetchPagedAdminResource(`/admin/community/comments/${commentId}/replies`, params);
+
+/**
+ * Xóa bình luận vi phạm bởi admin kèm lý do bắt buộc
+ */
+export const deleteAdminComment = async (commentId, reason) => {
+  const res = await apiClient.delete(`/admin/community/comments/${commentId}`, {
+    params: {
+      reason: reason ? reason.trim() : '',
+    },
+  });
+  return res.data?.data;
+};

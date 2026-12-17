@@ -56,6 +56,8 @@ const getTargetUrl = (targetType, targetId) => {
   switch (targetType) {
     case 'POST':
       return `/community/posts/${targetId}`;
+    case 'COMMENT':
+      return `/admin/comments?commentId=${targetId}`;
     case 'DECK':
       return `/admin/decks/${targetId}`;
     case 'USER':
