@@ -527,7 +527,8 @@ CREATE TABLE comments (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (parent_comment_id) REFERENCES comments(id) ON DELETE CASCADE,
   INDEX idx_comment_post_parent_time (post_id, parent_comment_id, created_at),
-  INDEX idx_comment_parent_time (parent_comment_id, created_at)
+  INDEX idx_comment_parent_time (parent_comment_id, created_at),
+  INDEX idx_comment_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- Bình luận áp dụng xóa cứng (hard delete). Khi xóa bình luận, tệp đính kèm trên R2 sẽ bị xóa theo.
 
@@ -765,7 +766,7 @@ CREATE TABLE admin_audit_logs (
 - **AdminAuditAction**:
   - Người dùng: `USER_LOCK`, `USER_UNLOCK`, `USER_ROLE_CHANGE`, `USER_PASSWORD_RESET`
   - Nội dung học tập: `SYSTEM_DECK_PUBLISH`, `SYSTEM_DECK_ARCHIVE`, `SYSTEM_DECK_CREATE`, `SYSTEM_DECK_UPDATE`, `USER_DECK_DELETE`, `TOPIC_CREATE`, `TOPIC_UPDATE`, `TOPIC_DELETE`, `CARD_CREATE`, `CARD_UPDATE`, `CARD_DELETE`, `TAG_CREATE`, `TAG_UPDATE`, `TAG_DELETE`, `ORPHANED_CARDS_CLEANUP`, `LESSON_CREATE`, `LESSON_UPDATE`, `LESSON_DELETE`, `LESSON_PUBLISH`, `LESSON_UNPUBLISH`, `LESSON_ARCHIVE`, `SEGMENT_CREATE`, `SEGMENT_UPDATE`, `SEGMENT_DELETE`
-  - Cộng đồng: `POST_APPROVE`, `POST_REJECT`, `POST_GROUP_CREATE`, `POST_GROUP_UPDATE`, `POST_GROUP_DELETE`
+  - Cộng đồng: `POST_APPROVE`, `POST_REJECT`, `POST_GROUP_CREATE`, `POST_GROUP_UPDATE`, `POST_GROUP_DELETE`, `COMMENT_DELETE`
   - Báo cáo vi phạm: `REPORT_RESOLVE`, `REPORT_REJECT`
   - Gói & Thanh toán: `PLAN_CREATE`, `PLAN_UPDATE`, `PLAN_DISABLE`, `PLAN_ENABLE`, `TRANSACTION_MANUAL_CONFIRM`, `TRANSACTION_REFUND`, `SUBSCRIPTION_GRANT`, `SUBSCRIPTION_REVOKE`
   - Cấu hình hệ thống: `SYSTEM_CONFIG_UPDATE`
