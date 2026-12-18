@@ -1,0 +1,61 @@
+@startuml delete-comment
+title Sơ đồ tuần tự - Chức năng Xóa bình luận
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Bài viết" as UI
+    control "Hệ thống Cộng đồng" as CommunitySys
+    control "Dịch vụ Lưu trữ" as StorageSys
+    entity "Dữ liệu Bình luận" as CommentDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và là chủ sở hữu của bình luận cần xóa.
+
+User -> UI : Chọn "Xóa bình luận" trên bình luận của mình
+activate UI
+UI --> User : Hiển thị hộp thoại xác nhận xóa vĩnh viễn
+User -> UI : Xác nhận xóa bình luận
+
+UI -> CommunitySys : Gửi yêu cầu xóa bình luận
+activate CommunitySys
+
+CommunitySys -> CommentDB : Kiểm tra tồn tại bình luận
+activate CommentDB
+CommentDB --> CommunitySys : Trả về kết quả kiểm tra
+deactivate CommentDB
+
+alt Bình luận không tồn tại
+    CommunitySys --> UI : Báo bình luận không tồn tại
+    UI --> User : Hiển thị lỗi
+
+else Bình luận hợp lệ
+    CommunitySys -> CommentDB : Xóa vĩnh viễn bình luận, phản hồi và cập nhật số lượng
+    activate CommentDB
+    CommentDB --> CommunitySys : Trả về kết quả xóa
+    deactivate CommentDB
+
+    alt Hệ thống gặp sự cố khi xóa
+        CommunitySys --> UI : Báo lỗi xóa bình luận
+        UI --> User : Hiển thị lỗi
+
+    else Xóa thành công
+        opt Bình luận có hình ảnh đính kèm
+            CommunitySys ->> StorageSys : Xóa hình ảnh đính kèm liên quan
+        end
+
+        CommunitySys --> UI : Xác nhận đã xóa bình luận
+        UI --> User : Xóa khỏi danh sách và báo thành công
+    end
+end
+
+deactivate CommunitySys
+deactivate UI
+@enduml

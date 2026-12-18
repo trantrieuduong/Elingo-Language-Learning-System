@@ -1,0 +1,53 @@
+@startuml like-post-comment
+title Sơ đồ tuần tự - Chức năng Thích và Bỏ thích bài viết, bình luận
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Giao diện Cộng đồng" as UI
+    control "Hệ thống Cộng đồng" as CommunitySys
+    entity "Dữ liệu Tương tác" as InteractionDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và đang xem bài viết ở trạng thái Công khai.
+
+User -> UI : Nhấn nút "Thích" hoặc "Đã thích" trên bài viết/bình luận
+activate UI
+UI -> CommunitySys : Gửi yêu cầu cập nhật trạng thái thích
+activate CommunitySys
+
+CommunitySys -> InteractionDB : Kiểm tra bài viết công khai và đối tượng tồn tại
+activate InteractionDB
+InteractionDB --> CommunitySys : Trả về kết quả kiểm tra
+deactivate InteractionDB
+
+alt Bài viết chưa công khai hoặc đã bị ẩn
+    CommunitySys --> UI : Từ chối thao tác tương tác
+    UI --> User : Giữ nguyên trạng thái hiển thị
+
+else Hợp lệ để thích hoặc bỏ thích
+    CommunitySys -> InteractionDB : Ghi nhận/xóa lượt thích và cập nhật tổng số
+    activate InteractionDB
+    InteractionDB --> CommunitySys : Trả về kết quả cập nhật
+    deactivate InteractionDB
+
+    alt Cập nhật thất bại
+        CommunitySys --> UI : Báo lỗi cập nhật lượt thích
+        UI --> User : Khôi phục trạng thái cũ và báo lỗi thử lại
+
+    else Cập nhật thành công
+        CommunitySys --> UI : Trả về trạng thái thích và tổng lượt thích mới
+        UI --> User : Cập nhật nút và số lượt thích hiển thị
+    end
+end
+
+deactivate CommunitySys
+deactivate UI
+@enduml

@@ -1,0 +1,82 @@
+@startuml create-post
+title Sơ đồ tuần tự - Chức năng Đăng bài viết
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Cộng đồng" as UI
+    control "Hệ thống Cộng đồng" as CommunitySys
+    control "Dịch vụ Lưu trữ" as StorageSys
+    entity "Dữ liệu Bài viết" as PostDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và đang ở trang cộng đồng hoặc hồ sơ cá nhân.
+
+== Giai đoạn 1: Khởi tạo và nhập bài viết ==
+User -> UI : Chọn "Tạo bài viết"
+activate UI
+UI --> User : Hiển thị hộp thoại tạo bài viết
+
+User -> UI : Chọn nhóm, nhập nội dung, đính kèm tệp và nhấn đăng
+UI -> UI : Kiểm tra định dạng và số lượng tệp
+note right of UI
+    **BR-26:** Tối đa 5 tệp ảnh/video (ảnh tối đa 5 MB, video tối đa 100 MB).
+end note
+
+alt Tệp đính kèm sai định dạng hoặc vượt quá 5 tệp
+    UI --> User : Cảnh báo tệp không hợp lệ / chỉ giữ 5 tệp đầu
+
+else Sẵn sàng gửi bài viết
+    == Giai đoạn 2: Xác thực và lưu bài viết ==
+    UI -> CommunitySys : Gửi yêu cầu đăng bài viết
+    activate CommunitySys
+
+    CommunitySys -> CommunitySys : Kiểm tra tần suất, dữ liệu và nhóm bài viết
+    note right of CommunitySys
+        **BR-07:** Tối đa 5 bài viết / 1 giờ.
+        **BR-27:** Bài mới đặt trạng thái Chờ duyệt.
+    end note
+
+    alt Vượt giới hạn tần suất
+        CommunitySys --> UI : Từ chối do quá nhiều yêu cầu
+        UI --> User : Hiển thị thông báo thử lại sau
+
+    else Dữ liệu hoặc tệp không hợp lệ
+        CommunitySys --> UI : Trả về lỗi dữ liệu / tệp
+        UI --> User : Hiển thị lỗi tại trường tương ứng
+
+    else Dữ liệu hợp lệ
+        opt Có tệp ảnh hoặc video đính kèm
+            CommunitySys -> StorageSys : Tải lên các tệp đính kèm
+            activate StorageSys
+            StorageSys --> CommunitySys : Trả về kết quả tải tệp
+            deactivate StorageSys
+        end
+
+        alt Tải tệp hoặc lưu bài viết thất bại
+            CommunitySys --> UI : Báo lỗi xử lý hệ thống
+            UI --> User : Hiển thị thông báo lỗi, cho phép thử lại
+
+        else Lưu bài viết thành công
+            CommunitySys -> PostDB : Lưu bài viết ở trạng thái "Chờ duyệt"
+            activate PostDB
+            PostDB --> CommunitySys : Xác nhận đã tạo bài viết
+            deactivate PostDB
+
+            CommunitySys --> UI : Xác nhận đăng bài thành công
+            UI --> User : Đóng hộp thoại và báo đăng bài thành công
+        end
+    end
+
+    deactivate CommunitySys
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,86 @@
+@startuml create-comment
+title Sơ đồ tuần tự - Chức năng Thêm bình luận
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Bài viết" as UI
+    control "Hệ thống Cộng đồng" as CommunitySys
+    control "Dịch vụ Lưu trữ" as StorageSys
+    entity "Dữ liệu Bài viết & Bình luận" as PostDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và đang xem một bài viết ở trạng thái Công khai.
+
+User -> UI : Chọn bình luận/trả lời, nhập nội dung (kèm ảnh) và gửi
+activate UI
+UI -> UI : Kiểm tra tệp ảnh
+
+alt Tệp ảnh không hợp lệ
+    UI --> User : Bỏ qua tệp và hiển thị lỗi ảnh
+
+else Dữ liệu sẵn sàng gửi
+    UI -> CommunitySys : Gửi yêu cầu thêm bình luận
+    activate CommunitySys
+
+    CommunitySys -> CommunitySys : Kiểm tra giới hạn tần suất và nội dung
+    note right of CommunitySys
+        **BR-06:** Tối đa 10 lần bình luận
+        hoặc trả lời trong 10 phút.
+    end note
+
+    alt Vượt giới hạn tần suất
+        CommunitySys --> UI : Từ chối do quá nhiều yêu cầu
+        UI --> User : Hiển thị thông báo thử lại sau
+
+    else Nội dung hoặc tệp ảnh không hợp lệ
+        CommunitySys --> UI : Báo lỗi độ dài (> 1.000 ký tự) / tệp không khớp
+        UI --> User : Hiển thị lỗi nhập liệu
+
+    else Tần suất và định dạng hợp lệ
+        CommunitySys -> PostDB : Kiểm tra bài viết công khai và bình luận cha
+        activate PostDB
+        PostDB --> CommunitySys : Trả về trạng thái hợp lệ / không tồn tại
+        deactivate PostDB
+
+        alt Bài viết chưa công khai / không tồn tại hoặc bình luận cha không còn tồn tại 
+            CommunitySys --> UI : Báo không tồn tại hoặc chưa công khai
+            UI --> User : Hiển thị thông báo lỗi
+
+        else Đủ điều kiện bình luận
+            opt Có đính kèm hình ảnh
+                CommunitySys -> StorageSys : Tải lên hình ảnh bình luận
+                activate StorageSys
+                StorageSys --> CommunitySys : Trả về kết quả tải ảnh
+                deactivate StorageSys
+            end
+
+            alt Tải ảnh hoặc lưu bình luận thất bại
+                CommunitySys --> UI : Báo lỗi hệ thống
+                UI --> User : Hiển thị lỗi và giữ nguyên nội dung
+
+            else Lưu thành công
+                CommunitySys -> PostDB : Lưu bình luận và tăng số lượng bình luận
+                activate PostDB
+                PostDB --> CommunitySys : Xác nhận đã lưu
+                deactivate PostDB
+
+                CommunitySys ->> CommunitySys : Gửi thông báo đến tác giả liên quan
+                CommunitySys --> UI : Trả về bình luận mới tạo
+                UI --> User : Hiển thị bình luận mới và báo thành công
+            end
+        end
+    end
+
+    deactivate CommunitySys
+end
+
+deactivate UI
+@enduml
