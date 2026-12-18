@@ -34,7 +34,7 @@ else Lý do hợp lệ
     AccountDB --> AdminSys : Trả về trạng thái và vai trò tài khoản
     deactivate AccountDB
 
-    alt Vi phạm quy tắc khóa (chính mình / Admin khác / đã bị khóa)
+    alt Vi phạm quy tắc khóa (Admin khác / đã bị khóa)
         AdminSys --> UI : Từ chối yêu cầu khóa tài khoản
         UI --> Admin : Hiển thị lỗi quy tắc khóa trong hộp thoại
     else Lỗi kết nối hoặc lỗi hệ thống
