@@ -1,0 +1,59 @@
+@startuml delete-comment
+title Sơ đồ tuần tự - Xóa bình luận người dùng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Bình luận" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bình luận & Bài viết" as CommentDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang thao tác trên bảng danh sách hoặc hộp thoại chi tiết bình luận.
+
+Admin -> UI : Chọn "Xóa bình luận"
+activate UI
+UI --> Admin : Mở hộp thoại "Xóa bình luận vi phạm"
+
+Admin -> UI : Nhập lý do xóa và nhấn "Xác nhận xóa"
+
+alt Lý do xóa để trống hoặc chỉ chứa khoảng trắng
+    UI --> Admin : Hiển thị lỗi yêu cầu nhập lý do xóa
+else Lý do vượt giới hạn (> 500 ký tự) hoặc bình luận không tồn tại
+    UI -> AdminSys : Gửi yêu cầu xóa bình luận kèm lý do
+    activate AdminSys
+    AdminSys -> CommentDB : Kiểm tra hợp lệ và tồn tại bình luận
+    activate CommentDB
+    CommentDB --> AdminSys : Trả về không hợp lệ hoặc không tìm thấy
+    deactivate CommentDB
+    AdminSys --> UI : Từ chối xóa và báo lỗi
+    deactivate AdminSys
+    UI --> Admin : Hiển thị lỗi tương ứng trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    UI -> AdminSys : Gửi yêu cầu xóa bình luận kèm lý do
+    activate AdminSys
+    AdminSys --> UI : Báo lỗi xóa bình luận
+    deactivate AdminSys
+    UI --> Admin : Hiển thị lỗi và cho phép thử lại
+else Hợp lệ để xóa
+    UI -> AdminSys : Gửi yêu cầu xóa bình luận kèm lý do
+    activate AdminSys
+    AdminSys -> CommentDB : Xóa vĩnh viễn bình luận, phản hồi và giảm số bình luận bài viết
+    activate CommentDB
+    CommentDB --> AdminSys : Xác nhận đã xóa và cập nhật
+    deactivate CommentDB
+    AdminSys -> AdminSys : Xóa ảnh đính kèm (nếu có) và ghi nhật ký quản trị
+    AdminSys --> UI : Thông báo xóa bình luận thành công
+    deactivate AdminSys
+    UI --> Admin : Đóng hộp thoại, làm mới dữ liệu và báo thành công
+end
+
+deactivate UI
+@enduml
