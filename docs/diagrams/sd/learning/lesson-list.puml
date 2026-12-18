@@ -66,20 +66,14 @@ else Tải dữ liệu thành công
         end
     end
 
-    == Giai đoạn 2: Chọn chế độ học hoặc báo cáo bài học ==
+    == Giai đoạn 2: Chọn chế độ học ==
 
-    alt Chọn một bài học để luyện tập
-        User -> UI : Nhấn vào một thẻ bài học
-        UI --> User : Hiển thị hộp thoại Chọn chế độ (Dictation / Shadowing)
+    User -> UI : Nhấn vào một thẻ bài học
+    UI --> User : Hiển thị hộp thoại Chọn chế độ (Dictation / Shadowing)
 
-        opt Chọn chế độ luyện tập
-            User -> UI : Chọn Dictation hoặc Shadowing
-            UI --> User : Chuyển sang trang học tương ứng
-        end
-
-    else Báo cáo bài học (khi đã đăng nhập)
-        User -> UI : Chọn Báo cáo trên thẻ bài học
-        UI --> User : Mở hộp thoại báo cáo nội dung bài học
+    opt Chọn chế độ luyện tập
+        User -> UI : Chọn Dictation hoặc Shadowing
+        UI --> User : Chuyển sang trang học tương ứng
     end
 end
 
