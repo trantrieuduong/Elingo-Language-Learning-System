@@ -9,13 +9,16 @@
 '   UC5 = study-flashcard.md
 '   UC6 = mark-flashcard-learned.md
 '   UC7 = star-flashcard.md
+'   UC8 = review-flashcard.md
 ' Actors:
 '   Guest ("Khách vãng lai") | Primary | Xuất hiện ở lesson-list.md
-'   User ("Người dùng") | Primary | Kế thừa quyền xem danh sách bài học từ Guest và thực hiện các chức năng học tập, quản lý flashcard (cả 7 file spec)
+'   User ("Người dùng") | Primary | Kế thừa quyền xem danh sách bài học từ Guest và thực hiện các chức năng học tập, ôn tập và quản lý flashcard (cả 8 file spec)
 ' Relationships:
 '   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem và tìm kiếm danh sách bài học của Khách vãng lai (lesson-list.md)
 '   UC6 ..> UC5 : <<extend>> | Đánh dấu đã thuộc là thao tác tùy chọn trong quá trình học flashcard | Extension point: nhấn nút "Đánh dấu đã thuộc" trên thẻ hiện tại (mark-flashcard-learned.md)
+'   UC6 ..> UC8 : <<extend>> | Đánh dấu đã thuộc là thao tác tùy chọn trong quá trình ôn tập flashcard đến hạn | Extension point: nhấn nút "Đánh dấu đã thuộc" trên thẻ hiện tại (mark-flashcard-learned.md)
 '   UC7 ..> UC5 : <<extend>> | Đánh dấu sao / bỏ đánh dấu sao là thao tác tùy chọn trong quá trình học flashcard | Extension point: nhấn nút "Đánh dấu sao" hoặc "Bỏ đánh dấu sao" trên thẻ hiện tại (star-flashcard.md)
+'   UC7 ..> UC8 : <<extend>> | Đánh dấu sao / bỏ đánh dấu sao là thao tác tùy chọn trong quá trình ôn tập flashcard đến hạn | Extension point: nhấn nút "Đánh dấu sao" hoặc "Bỏ đánh dấu sao" trên thẻ hiện tại (star-flashcard.md)
 left to right direction
 skinparam packageStyle rectangle
 
@@ -34,6 +37,7 @@ rectangle "Học tập và Luyện tập" {
   package "Học Flashcard" {
     usecase "Quản lý flashcard\ncủa tôi" as UC4
     usecase "Học flashcard" as UC5
+    usecase "Ôn tập flashcard\nđến hạn" as UC8
     usecase "Đánh dấu đã thuộc\nflashcard" as UC6
     usecase "Đánh dấu sao\nflashcard" as UC7
   }
@@ -44,7 +48,10 @@ User --> UC2
 User --> UC3
 User --> UC4
 User --> UC5
+User --> UC8
 
 UC5 <.. UC6 : <<extend>>
+UC8 <.. UC6 : <<extend>>
 UC5 <.. UC7 : <<extend>>
+UC8 <.. UC7 : <<extend>>
 @enduml
