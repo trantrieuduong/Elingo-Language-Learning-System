@@ -12,6 +12,7 @@ actor "Người dùng" as User
 box "Hệ thống Elingo" #F0F8FF
     boundary "Hộp thoại Gửi báo cáo" as UI
     control "Hệ thống Báo cáo" as System
+    control "Dịch vụ Lưu trữ Ảnh" as StorageSys
     entity "Báo cáo vi phạm" as ReportDB
 end box
 
@@ -38,6 +39,13 @@ activate System
 System -> System : Kiểm tra dữ liệu, sự tồn tại đối tượng và trùng lặp báo cáo
 
 alt Dữ liệu và điều kiện hợp lệ
+    opt Có đính kèm ảnh minh chứng
+        System -> StorageSys : Tải lên ảnh minh chứng
+        activate StorageSys
+        StorageSys --> System : Trả về kết quả tải ảnh
+        deactivate StorageSys
+    end
+
     System -> ReportDB : Lưu báo cáo trạng thái chờ xử lý
     activate ReportDB
     ReportDB --> System : Xác nhận đã lưu báo cáo
