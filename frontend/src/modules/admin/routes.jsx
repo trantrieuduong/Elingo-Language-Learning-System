@@ -17,6 +17,7 @@ import PlanManagementPage from './pages/PlanManagementPage/PlanManagementPage';
 import TransactionManagementPage from './pages/TransactionManagementPage/TransactionManagementPage';
 import WebhookLogPage from './pages/WebhookLogPage/WebhookLogPage';
 import PostModerationPage from './pages/PostModerationPage/PostModerationPage';
+import CommentManagementPage from './pages/CommentManagementPage/CommentManagementPage';
 import ReportManagementPage from './pages/ReportManagementPage/ReportManagementPage';
 import PostGroupManagementPage from './pages/PostGroupManagementPage/PostGroupManagementPage';
 import LevelManagementPage from './pages/LevelManagementPage/LevelManagementPage';
@@ -115,7 +116,12 @@ export default function AdminRoutes({ currentPath, onNavigate }) {
           />
         );
       case '/admin/comments':
-        return <PlaceholderAdminPage title={t('routes.comments')} onNavigate={onNavigate} />;
+        return (
+          <CommentManagementPage
+            initialCommentId={searchParams.get('commentId') || ''}
+            onNavigate={onNavigate}
+          />
+        );
       case '/admin/groups':
         return <PostGroupManagementPage onNavigate={onNavigate} />;
 

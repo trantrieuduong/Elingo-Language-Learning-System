@@ -527,7 +527,6 @@
       "editTag": "Sửa thẻ",
       "deleteTag": "Xóa thẻ",
       "deleteTagConfirm": "Bạn có chắc chắn muốn xóa thẻ này?",
-      "tagInUseError": "Không thể xóa thẻ do đang được sử dụng trong các bộ từ hoặc bài học.",
       "tagCreateSuccess": "Tạo thẻ chủ đề thành công",
       "tagUpdateSuccess": "Cập nhật thẻ chủ đề thành công",
       "tagDeleteSuccess": "Đã xóa thẻ chủ đề"
@@ -736,11 +735,6 @@
       "error": "Không thể đặt lại mật khẩu. Vui lòng thử lại."
     },
     "errors": {
-      "cannotModifySelf": "Bạn không thể thực hiện thao tác này trên tài khoản của chính mình",
-      "cannotModifyAdmin": "Không thể thực hiện thao tác quản trị trên một quản trị viên khác",
-      "userInactive": "Tài khoản người dùng này hiện tại đang bị khóa",
-      "userAlreadyActive": "Tài khoản người dùng này hiện tại đang hoạt động",
-      "userNotFound": "Không tìm thấy người dùng trong hệ thống",
       "invalidDateRange": "Khoảng thời gian đăng ký không hợp lệ"
     }
   },
@@ -819,9 +813,6 @@
       "cancel": "Hủy bỏ"
     },
     "errors": {
-      "notFound": "Không tìm thấy gói thuê bao trong hệ thống",
-      "alreadyActive": "Gói thuê bao này hiện đã ở trạng thái hoạt động",
-      "alreadyInactive": "Gói thuê bao này hiện đã ở trạng thái tạm ngưng",
       "generic": "Không thể thực hiện thao tác. Vui lòng thử lại."
     }
   },
@@ -921,9 +912,6 @@
       "cancel": "Hủy bỏ"
     },
     "errors": {
-      "notFound": "Không tìm thấy giao dịch thanh toán",
-      "alreadyProcessed": "Giao dịch này đã được xử lý trước đó, không thể xác nhận thủ công",
-      "notRefundable": "Chỉ có thể hoàn tiền cho giao dịch ở trạng thái Thành công (SUCCESS)",
       "invalidDateRange": "Khoảng thời gian không hợp lệ (tối đa 366 ngày và Từ ngày <= Đến ngày)",
       "invalidSort": "Trường sắp xếp không được hỗ trợ",
       "generic": "Không thể thực hiện thao tác. Vui lòng thử lại."
@@ -993,7 +981,6 @@
       "close": "Đóng"
     },
     "errors": {
-      "notFound": "Không tìm thấy nhật ký webhook",
       "invalidDateRange": "Khoảng thời gian nhận không hợp lệ (tối đa 366 ngày và Từ ngày <= Đến ngày)",
       "invalidSort": "Trường sắp xếp không được hỗ trợ",
       "generic": "Không thể tải dữ liệu nhật ký webhook."
@@ -1226,10 +1213,6 @@
       "submitting": "Đang xóa...",
       "confirm": "Xác nhận xóa",
       "cancel": "Hủy"
-    },
-    "errors": {
-      "alreadyExists": "Tên nhóm học tập đã tồn tại trong hệ thống",
-      "inUse": "Không thể xóa vì nhóm vẫn còn bài viết thuộc nhóm này"
     },
     "toast": {
       "created": "Đã tạo nhóm học tập mới thành công",
@@ -1484,15 +1467,82 @@
         "reasonMaxLength": "Lý do không được vượt quá 500 ký tự"
       },
       "errors": {
-        "INSUFFICIENT_XP": "Người dùng không đủ XP để trừ theo mức yêu cầu",
-        "INVALID_XP_AMOUNT": "Số XP điều chỉnh không hợp lệ hoặc bằng 0",
-        "INVALID_XP_ADJUST_REASON": "Lý do điều chỉnh không hợp lệ hoặc vượt quá 500 ký tự",
-        "USER_NOT_FOUND": "Không tìm thấy người dùng",
         "fallback": "Không thể điều chỉnh XP. Vui lòng thử lại."
       }
     },
     "toast": {
       "adjusted": "Đã điều chỉnh {{amount}} XP (Tổng mới: {{totalXp}} XP, Cấp {{level}})"
+    }
+  },
+  "comments": {
+    "title": "Quản lý Bình luận cộng đồng",
+    "subtitle": "Tra cứu bình luận theo bài viết hoặc người dùng, kiểm tra ngữ cảnh và xóa nội dung vi phạm",
+    "refresh": "Làm mới",
+    "commentsCountSuffix": "bình luận",
+    "emptyList": "Không có bình luận nào phù hợp",
+    "filter": {
+      "keywordPlaceholder": "Tìm theo nội dung bình luận...",
+      "postIdPlaceholder": "ID bài viết",
+      "userIdPlaceholder": "ID tác giả",
+      "parentCommentIdPlaceholder": "ID bình luận cha",
+      "sortLabel": "Sắp xếp",
+      "sortCreatedDesc": "Mới nhất trước",
+      "sortCreatedAsc": "Cũ nhất trước",
+      "sortIdDesc": "ID giảm dần",
+      "sortIdAsc": "ID tăng dần"
+    },
+    "columns": {
+      "comment": "Nội dung bình luận",
+      "author": "Tác giả",
+      "post": "Bài viết gốc",
+      "engagement": "Tương tác",
+      "createdAt": "Ngày tạo",
+      "actions": "Thao tác"
+    },
+    "badges": {
+      "replyOf": "Trả lời #{{id}}",
+      "hasImage": "Có ảnh",
+      "likes": "{{count}} thích",
+      "replies": "{{count}} phản hồi"
+    },
+    "actions": {
+      "view": "Xem chi tiết",
+      "delete": "Xóa bình luận",
+      "openPostInModeration": "Mở ở Kiểm duyệt bài viết"
+    },
+    "detail": {
+      "title": "Chi tiết bình luận",
+      "subtitle": "Nội dung bình luận, bình luận cha và toàn bộ ngữ cảnh bài viết gốc",
+      "close": "Đóng",
+      "loadError": "Không thể tải chi tiết bình luận.",
+      "commentSection": "Bình luận được kiểm tra",
+      "imageAlt": "Ảnh đính kèm bình luận",
+      "updatedAt": "Cập nhật lần cuối",
+      "parentCommentSection": "Bình luận cha đang được trả lời",
+      "postSection": "Ngữ cảnh bài viết gốc",
+      "postGroup": "Nhóm học tập",
+      "postAuthor": "Tác giả bài viết",
+      "postStatus": "Trạng thái bài viết",
+      "postEngagement": "Tương tác bài viết",
+      "postMediaSection": "Tệp đính kèm bài viết",
+      "repliesSection": "Các phản hồi trực tiếp",
+      "repliesCountSuffix": "phản hồi",
+      "noReplies": "Bình luận này chưa có phản hồi nào",
+      "repliesLoadError": "Không thể tải danh sách phản hồi."
+    },
+    "delete": {
+      "title": "Xóa bình luận vi phạm",
+      "subtitle": "Hành động này sẽ xóa vĩnh viễn bình luận #{{id}} cùng các phản hồi và ảnh đính kèm",
+      "reasonLabel": "Lý do xóa",
+      "reasonPlaceholder": "Nhập lý do vi phạm (bắt buộc, tối đa 500 ký tự)...",
+      "reasonRequired": "Vui lòng nhập lý do xóa bình luận",
+      "submitError": "Không thể xóa bình luận. Vui lòng thử lại.",
+      "confirm": "Xác nhận xóa",
+      "submitting": "Đang xóa...",
+      "cancel": "Hủy"
+    },
+    "toast": {
+      "deleted": "Đã xóa bình luận vi phạm thành công"
     }
   }
 }

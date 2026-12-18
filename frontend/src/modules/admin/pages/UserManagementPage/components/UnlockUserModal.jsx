@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import AdminModal from '../../../components/AdminModal/AdminModal';
 import { UnlockIcon } from '../../../components/icons/AdminIcons';
 import { unlockUser } from '../../../services/adminUserApi';
-import { mapUserActionError } from '../../../utils/userActionError';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './UnlockUserModal.module.css';
 
 export default function UnlockUserModal({ user, onClose, onSuccess }) {
@@ -21,7 +21,7 @@ export default function UnlockUserModal({ user, onClose, onSuccess }) {
       const updatedUser = await unlockUser(user.id);
       onSuccess(updatedUser);
     } catch (err) {
-      setError(mapUserActionError(err, t, 'users.unlockModal.error'));
+      setError(getAdminErrorMessage(err, t('users.unlockModal.error')));
     } finally {
       setSubmitting(false);
     }

@@ -130,8 +130,10 @@ describe('TransactionDetailModal', () => {
     });
 
     it('displays specific error message when transaction is not found or generic error', async () => {
+      const apiMsg =
+        lng === 'vi' ? 'Giao dịch thanh toán không tồn tại.' : 'Payment transaction not found.';
       adminPremiumApi.getTransactionById.mockRejectedValueOnce({
-        response: { data: { error: { code: 'PAYMENT_TRANSACTION_NOT_FOUND' } } },
+        response: { data: { code: 'PAYMENT_TRANSACTION_NOT_FOUND', message: apiMsg } },
       });
 
       const { rerender } = render(
@@ -145,11 +147,7 @@ describe('TransactionDetailModal', () => {
       );
 
       await waitFor(() => {
-        expect(
-          screen.getByText(
-            lng === 'vi' ? 'Không tìm thấy giao dịch thanh toán' : 'Payment transaction not found'
-          )
-        ).toBeInTheDocument();
+        expect(screen.getByText(apiMsg)).toBeInTheDocument();
       });
 
       adminPremiumApi.getTransactionById.mockRejectedValueOnce(new Error('Network error'));

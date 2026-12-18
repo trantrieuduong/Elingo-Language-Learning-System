@@ -23,6 +23,7 @@ import {
   fetchOrphanedCards,
   cleanupOrphanedCards,
 } from '../../../services/adminContentApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './OrphanedCardsTab.module.css';
 
 const PAGE_SIZE = 20;
@@ -70,7 +71,7 @@ export default function OrphanedCardsTab({ page: controlledPage, onPageChange })
         });
       }
     } catch (err) {
-      setError(err?.response?.data?.message || err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setStatsLoading(false);
     }
@@ -90,7 +91,7 @@ export default function OrphanedCardsTab({ page: controlledPage, onPageChange })
           setCardsData(data);
         }
       } catch (err) {
-        setError(err?.response?.data?.message || err?.message || t('feedback.errorDesc'));
+        setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
       } finally {
         setCardsLoading(false);
       }
@@ -143,7 +144,7 @@ export default function OrphanedCardsTab({ page: controlledPage, onPageChange })
       setCleanupModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };

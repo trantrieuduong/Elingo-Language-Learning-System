@@ -37,16 +37,7 @@ export default function PlanStatusModal({
       onToggled(updated, targetAction);
       onClose();
     } catch (err) {
-      const code = err?.response?.data?.error?.code;
-      if (code === 'PREMIUM_PLAN_ALREADY_ACTIVE') {
-        setErrorMsg(t('premiumPlans.errors.alreadyActive'));
-      } else if (code === 'PREMIUM_PLAN_ALREADY_INACTIVE') {
-        setErrorMsg(t('premiumPlans.errors.alreadyInactive'));
-      } else if (code === 'PREMIUM_PLAN_NOT_FOUND') {
-        setErrorMsg(t('premiumPlans.errors.notFound'));
-      } else {
-        setErrorMsg(getAdminErrorMessage(err, t('premiumPlans.errors.generic')));
-      }
+      setErrorMsg(getAdminErrorMessage(err, t('premiumPlans.errors.generic')));
     } finally {
       setSubmitting(false);
     }

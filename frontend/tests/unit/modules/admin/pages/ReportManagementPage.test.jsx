@@ -117,6 +117,28 @@ describe('ReportManagementPage component', () => {
       expect(targetLink).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
+    it('renders comment target link pointing to /admin/comments?commentId=...', async () => {
+      adminCommunityApi.searchReports.mockResolvedValueOnce({
+        ...sampleReports,
+        content: [
+          {
+            ...sampleReports.content[0],
+            id: 43,
+            targetType: 'COMMENT',
+            targetId: 310,
+            description: 'Offensive comment',
+          },
+        ],
+      });
+
+      render(<ReportManagementPage />);
+
+      await screen.findByText('Offensive comment');
+      const targetLink = screen.getByRole('link', { name: '#310' });
+      expect(targetLink).toHaveAttribute('href', '/admin/comments?commentId=310');
+      expect(targetLink).toHaveAttribute('target', '_blank');
+    });
+
     it('resolves a pending report', async () => {
       const user = userEvent.setup();
       render(<ReportManagementPage />);

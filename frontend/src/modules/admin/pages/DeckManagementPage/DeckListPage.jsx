@@ -27,6 +27,7 @@ import {
 } from '../../services/adminContentApi';
 import DeckFormModal from './components/DeckFormModal';
 import OrphanedCardsTab from './components/OrphanedCardsTab';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './DeckListPage.module.css';
 
 const KEYWORD_MAX_LENGTH = 255;
@@ -144,7 +145,7 @@ export default function DeckListPage({ onNavigate }) {
         setDeckData(res);
       }
     } catch (err) {
-      setError(err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setLoading(false);
     }
@@ -270,7 +271,7 @@ export default function DeckListPage({ onNavigate }) {
       setStatusModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -311,7 +312,7 @@ export default function DeckListPage({ onNavigate }) {
       setDeleteModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };

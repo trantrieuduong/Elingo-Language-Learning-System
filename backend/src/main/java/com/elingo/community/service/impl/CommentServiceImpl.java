@@ -7,9 +7,13 @@ import com.elingo.common.event.FileDeletedEvent;
 import com.elingo.common.event.NotificationEvent;
 import com.elingo.common.exception.AppError;
 import com.elingo.common.exception.AppException;
+import com.elingo.community.dto.request.AdminCommentSearchRequest;
 import com.elingo.community.dto.request.CreateCommentRequest;
 import com.elingo.community.dto.request.UpdateCommentRequest;
+import com.elingo.community.dto.response.AdminCommentDetailResponse;
+import com.elingo.community.dto.response.AdminCommentResponse;
 import com.elingo.community.dto.response.CommentResponse;
+import com.elingo.community.dto.response.PostMediaResponse;
 import com.elingo.community.entity.Comment;
 import com.elingo.community.entity.CommentLike;
 import com.elingo.community.entity.CommentLikeId;
@@ -18,6 +22,7 @@ import com.elingo.community.entity.PostStatus;
 import com.elingo.community.mapper.PostMapper;
 import com.elingo.community.repository.CommentLikeRepository;
 import com.elingo.community.repository.CommentRepository;
+import com.elingo.community.repository.PostMediaRepository;
 import com.elingo.community.repository.PostRepository;
 import com.elingo.community.service.CommentService;
 import com.elingo.file.util.FileKey;
@@ -43,6 +48,7 @@ public class CommentServiceImpl implements CommentService {
 
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
+    private final PostMediaRepository postMediaRepository;
     private final UserRepository userRepository;
     private final CommentLikeRepository commentLikeRepository;
     private final PostMapper postMapper;
@@ -140,10 +146,7 @@ public class CommentServiceImpl implements CommentService {
         }
 
         List<Long> commentIds = commentPage.getContent().stream().map(Comment::getId).toList();
-
-        List<Object[]> replyCounts = commentRepository.countRepliesByParentCommentIds(commentIds);
-        Map<Long, Integer> replyCountMap = replyCounts.stream()
-                .collect(Collectors.toMap(r -> (Long) r[0], r -> ((Long) r[1]).intValue()));
+        Map<Long, Integer> replyCountMap = loadReplyCountMap(commentIds);
 
         Set<Long> likedCommentIds = (currentUserId != null)
                 ? commentLikeRepository.findLikedCommentIds(currentUserId, commentIds)
@@ -229,17 +232,92 @@ public class CommentServiceImpl implements CommentService {
             throw new AppException(AppError.COMMENT_ACCESS_DENIED);
         }
 
+        long countToDelete = executeHardDeleteComment(comment);
+
+        log.info("Comment deleted commentId={} postId={} deletedCount={}", commentId, comment.getPost().getId(), countToDelete);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<AdminCommentResponse> searchCommentsForAdmin(AdminCommentSearchRequest filter, Pageable pageable) {
+        String keyword = (filter.keyword() != null && !filter.keyword().isBlank()) ? filter.keyword().trim() : null;
+        Page<Comment> page = commentRepository.searchForAdmin(
+                filter.postId(),
+                filter.userId(),
+                filter.parentCommentId(),
+                keyword,
+                pageable
+        );
+        if (page.isEmpty()) {
+            return PageResponse.of(page.map(c -> postMapper.toAdminCommentResponse(c, 0)));
+        }
+
+        List<Long> commentIds = page.getContent().stream().map(Comment::getId).toList();
+        Map<Long, Integer> replyCountMap = loadReplyCountMap(commentIds);
+
+        Page<AdminCommentResponse> responsePage = page.map(c ->
+                postMapper.toAdminCommentResponse(c, replyCountMap.getOrDefault(c.getId(), 0))
+        );
+        return PageResponse.of(responsePage);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AdminCommentDetailResponse getCommentDetailForAdmin(Long commentId) {
+        Comment comment = commentRepository.findByIdWithDetailsForAdmin(commentId)
+                .orElseThrow(() -> new AppException(AppError.COMMENT_NOT_FOUND));
+
+        int replyCount = (int) commentRepository.countByParentCommentId(commentId);
+        List<PostMediaResponse> postMedias = postMediaRepository.findByPostIdOrderByOrderAsc(comment.getPost().getId())
+                .stream()
+                .map(postMapper::toPostMediaResponse)
+                .toList();
+
+        return postMapper.toAdminCommentDetailResponse(comment, replyCount, postMedias);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<AdminCommentResponse> getCommentRepliesForAdmin(Long commentId, Pageable pageable) {
+        if (!commentRepository.existsById(commentId)) {
+            throw new AppException(AppError.COMMENT_NOT_FOUND);
+        }
+
+        Page<Comment> repliesPage = commentRepository.findByParentCommentIdForAdmin(commentId, pageable);
+        return PageResponse.of(repliesPage.map(c -> postMapper.toAdminCommentResponse(c, 0)));
+    }
+
+    @Override
+    @Transactional
+    public void deleteCommentByAdmin(Long adminId, Long commentId) {
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new AppException(AppError.COMMENT_NOT_FOUND));
+
+        Long postId = comment.getPost().getId();
+        long countToDelete = executeHardDeleteComment(comment);
+
+        log.info("Comment deleted by admin commentId={} postId={} deletedCount={} byAdminId={}",
+                commentId, postId, countToDelete, adminId);
+    }
+
+    private long executeHardDeleteComment(Comment comment) {
+        Long commentId = comment.getId();
+        Long postId = comment.getPost().getId();
         long countToDelete = commentRepository.countByCommentOrReplies(commentId);
         List<String> imagesToDelete = commentRepository.findImageUrlsByCommentOrReplies(commentId);
 
         commentRepository.delete(comment);
-        postRepository.updateCommentCount(comment.getPost().getId(), (int) -countToDelete);
+        postRepository.updateCommentCount(postId, (int) -countToDelete);
 
         if (!imagesToDelete.isEmpty()) {
             publisher.publishEvent(new FileDeletedEvent(imagesToDelete));
         }
+        return countToDelete;
+    }
 
-        log.info("Comment deleted commentId={} postId={} deletedCount={}", commentId, comment.getPost().getId(), countToDelete);
+    private Map<Long, Integer> loadReplyCountMap(List<Long> commentIds) {
+        return commentRepository.countRepliesByParentCommentIds(commentIds).stream()
+                .collect(Collectors.toMap(r -> (Long) r[0], r -> ((Long) r[1]).intValue()));
     }
 
     @Override

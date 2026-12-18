@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CloseIcon, PlusIcon } from '../../../components/icons/AdminIcons';
 import { createSystemDeck, updateSystemDeck } from '../../../services/adminContentApi';
 import { uploadFileForVerification } from '../../../../../services/uploadFile';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './DeckFormModal.module.css';
 
 export default function DeckFormModal({
@@ -92,7 +93,7 @@ export default function DeckFormModal({
       const verifiedKey = await uploadFileForVerification(file, file.type);
       setFormData((prev) => ({ ...prev, coverImageUrl: verifiedKey }));
     } catch (err) {
-      setError(err?.message || t('content.decks.uploadError'));
+      setError(getAdminErrorMessage(err, t('content.decks.uploadError')));
     } finally {
       setUploadingImage(false);
       if (fileInputRef.current) {
@@ -136,7 +137,7 @@ export default function DeckFormModal({
       if (onSuccess) onSuccess(result);
       if (onClose) onClose();
     } catch (err) {
-      setError(err?.response?.data?.message || err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setSubmitting(false);
     }

@@ -52,16 +52,7 @@ export default function TransactionReasonModal({
       onSuccess(updated, mode);
       onClose();
     } catch (err) {
-      const code = err?.response?.data?.error?.code;
-      if (code === 'PAYMENT_TRANSACTION_ALREADY_PROCESSED') {
-        setErrorMsg(t('premiumTransactions.errors.alreadyProcessed'));
-      } else if (code === 'PAYMENT_TRANSACTION_NOT_REFUNDABLE') {
-        setErrorMsg(t('premiumTransactions.errors.notRefundable'));
-      } else if (code === 'PAYMENT_TRANSACTION_NOT_FOUND') {
-        setErrorMsg(t('premiumTransactions.errors.notFound'));
-      } else {
-        setErrorMsg(getAdminErrorMessage(err, t('premiumTransactions.errors.generic')));
-      }
+      setErrorMsg(getAdminErrorMessage(err, t('premiumTransactions.errors.generic')));
     } finally {
       setSubmitting(false);
     }

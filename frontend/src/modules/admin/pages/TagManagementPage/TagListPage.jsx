@@ -69,7 +69,7 @@ export default function TagListPage({ onNavigate }) {
       const data = await fetchAdminTags();
       setTags(data || []);
     } catch (err) {
-      setError(err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setLoading(false);
     }
@@ -131,7 +131,7 @@ export default function TagListPage({ onNavigate }) {
       setModalState((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -166,7 +166,7 @@ export default function TagListPage({ onNavigate }) {
       setDeleteModal((prev) => ({
         ...prev,
         submitting: false,
-        error: getAdminErrorMessage(err, t('content.tags.tagInUseError')),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };

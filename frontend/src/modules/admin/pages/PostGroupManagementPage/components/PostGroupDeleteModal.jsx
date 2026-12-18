@@ -35,12 +35,7 @@ export default function PostGroupDeleteModal({
       await deletePostGroup(group.id);
       onSuccess();
     } catch (err) {
-      const code = err?.response?.data?.error?.code;
-      if (code === 'POST_GROUP_IN_USE') {
-        setError(t('postGroups.errors.inUse'));
-      } else {
-        setError(getAdminErrorMessage(err, t('postGroups.delete.submitError')));
-      }
+      setError(getAdminErrorMessage(err, t('postGroups.delete.submitError')));
     } finally {
       setSubmitting(false);
     }

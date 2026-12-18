@@ -125,5 +125,28 @@ describe('ReportDetailModal', () => {
         expect(screen.getByText('Load failed')).toBeInTheDocument();
       });
     });
+
+    it('renders comment target link pointing to /admin/comments?commentId=...', async () => {
+      adminCommunityApi.getReportById.mockResolvedValueOnce({
+        ...pendingReport,
+        targetType: 'COMMENT',
+        targetId: 310,
+        imageUrls: [],
+      });
+
+      render(
+        <ReportDetailModal
+          isOpen
+          reportId={12}
+          onClose={vi.fn()}
+          onOpenDecision={vi.fn()}
+        />
+      );
+
+      const openTargetLink = await screen.findByRole('link', {
+        name: lng === 'vi' ? 'Xem đối tượng' : 'Open target',
+      });
+      expect(openTargetLink).toHaveAttribute('href', '/admin/comments?commentId=310');
+    });
   });
 });
