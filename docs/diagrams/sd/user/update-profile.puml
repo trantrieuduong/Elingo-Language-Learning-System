@@ -1,0 +1,83 @@
+@startuml update-profile
+title Sơ đồ tuần tự - Chức năng Cập nhật thông tin cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Hồ sơ" as UI
+    control "Hệ thống Hồ sơ" as ProfileSys
+    control "Dịch vụ Lưu trữ Ảnh" as StorageSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và đang ở trang hồ sơ cá nhân.
+
+== Giai đoạn 1: Mở biểu mẫu chỉnh sửa ==
+User -> UI : Chọn "Chỉnh sửa hồ sơ"
+activate UI
+UI --> User : Hiển thị hộp thoại thông tin hiện tại
+
+== Giai đoạn 2: Cập nhật và lưu thông tin ==
+User -> UI : Chọn ảnh, nhập họ tên, username và lưu
+UI -> UI : Kiểm tra tệp ảnh
+
+alt Tệp ảnh không hợp lệ
+    UI --> User : Hiển thị lỗi tệp ảnh không hợp lệ
+
+else Ảnh hợp lệ hoặc không đổi ảnh
+    UI -> ProfileSys : Gửi yêu cầu cập nhật hồ sơ
+    activate ProfileSys
+
+    ProfileSys -> ProfileSys : Kiểm tra dữ liệu và điều kiện đổi username
+    note right of ProfileSys
+        **BR-22:** Chỉ được đổi username
+        1 lần mỗi 30 ngày.
+    end note
+
+    alt Dữ liệu không hợp lệ (trống / sai định dạng)
+        ProfileSys --> UI : Từ chối do dữ liệu không hợp lệ
+        UI --> User : Hiển thị lỗi dưới trường tương ứng
+
+    else Không thể đổi username (chưa đủ 30 ngày / đã tồn tại)
+        ProfileSys --> UI : Từ chối thay đổi username
+        UI --> User : Hiển thị lỗi không thể đổi username
+
+    else Dữ liệu và điều kiện hợp lệ
+        opt Có thay đổi ảnh đại diện
+            ProfileSys -> StorageSys : Tải lên ảnh đại diện mới
+            activate StorageSys
+            StorageSys --> ProfileSys : Trả về kết quả tải ảnh
+            deactivate StorageSys
+        end
+
+        alt Tải ảnh hoặc lưu thông tin thất bại
+            ProfileSys --> UI : Báo lỗi xử lý cập nhật
+            UI --> User : Hiển thị thông báo lỗi, yêu cầu thử lại
+
+        else Lưu thông tin thành công
+            ProfileSys -> AccountDB : Lưu thông tin hồ sơ mới
+            activate AccountDB
+            AccountDB --> ProfileSys : Xác nhận đã cập nhật
+            deactivate AccountDB
+
+            opt Đã thay ảnh đại diện mới
+                ProfileSys ->> StorageSys : Xóa ảnh đại diện cũ
+            end
+
+            ProfileSys --> UI : Thông báo cập nhật thành công
+            UI --> User : Cập nhật giao diện và báo thành công
+        end
+    end
+
+    deactivate ProfileSys
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,92 @@
+@startuml update-email
+title Sơ đồ tuần tự - Chức năng Cập nhật email
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Hồ sơ" as UI
+    control "Hệ thống Tài khoản" as AccountSys
+    control "Dịch vụ Thông báo" as NotifSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+end box
+
+' Assumption: Người dùng đã đăng nhập, đang ở trang hồ sơ và đã thiết lập mật khẩu.
+
+== Giai đoạn 1: Gửi mã OTP đến email mới ==
+User -> UI : Chọn "Cập nhật email"
+activate UI
+UI --> User : Hiển thị hộp thoại cập nhật email
+
+User -> UI : Nhập email mới và nhấn "Gửi mã OTP"
+UI -> AccountSys : Yêu cầu gửi OTP đến email mới
+activate AccountSys
+
+AccountSys -> AccountSys : Kiểm tra giới hạn tần suất và định dạng email
+note right of AccountSys
+    **BR-03:** Tối đa 5 lần / 10 phút theo Email / IP.
+end note
+
+alt Vượt giới hạn tần suất
+    AccountSys --> UI : Từ chối do quá nhiều yêu cầu
+    UI --> User : Hiển thị lỗi quá nhiều yêu cầu
+
+else Email mới trống hoặc sai định dạng
+    AccountSys --> UI : Báo email mới không hợp lệ
+    UI --> User : Hiển thị lỗi dưới trường email mới
+
+else Email mới đúng định dạng
+    AccountSys -> AccountDB : Kiểm tra email hiện tại và trùng lặp email người dùng khác
+    activate AccountDB
+    AccountDB --> AccountSys : Trả về kết quả kiểm tra email
+    deactivate AccountDB
+
+    alt Email mới đã tồn tại
+        AccountSys --> UI : Báo email đã tồn tại
+        UI --> User : Hiển thị lỗi dưới trường email mới
+
+    else Email mới hợp lệ
+        AccountSys ->> NotifSys : Tạo OTP 6 chữ số (15 phút) và gửi email
+        AccountSys --> UI : Báo gửi OTP thành công (đếm ngược 60s)
+        UI --> User : Thông báo gửi OTP thành công
+    end
+end
+deactivate AccountSys
+
+== Giai đoạn 2: Xác thực OTP và cập nhật email ==
+note over User, UI : Người dùng có thể nhấn Gửi lại mã OTP sau 60 giây chờ.
+User -> UI : Nhập mã OTP, mật khẩu xác nhận và lưu
+UI -> AccountSys : Gửi yêu cầu cập nhật email mới
+activate AccountSys
+
+AccountSys -> AccountSys : Kiểm tra giới hạn tần suất và thông tin xác thực
+note right of AccountSys
+    **BR-04:** Tối đa 5 lần / 10 phút theo Email / IP.
+end note
+
+alt Vượt giới hạn tần suất
+    AccountSys --> UI : Từ chối do quá nhiều yêu cầu
+    UI --> User : Hiển thị lỗi quá nhiều yêu cầu
+
+else Email, mật khẩu hoặc OTP không hợp lệ
+    AccountSys --> UI : Từ chối do thông tin xác thực không hợp lệ
+    UI --> User : Hiển thị lỗi tương ứng trên biểu mẫu
+
+else Xác thực thành công
+    AccountSys -> AccountDB : Cập nhật email, hủy liên kết Google, vô hiệu hóa OTP
+    activate AccountDB
+    AccountDB --> AccountSys : Xác nhận cập nhật thành công
+    deactivate AccountDB
+    AccountSys --> UI : Thông báo đổi email thành công
+    UI --> User : Đóng hộp thoại và báo thành công
+end
+
+deactivate AccountSys
+deactivate UI
+@enduml

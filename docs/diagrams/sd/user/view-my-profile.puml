@@ -1,0 +1,72 @@
+@startuml view-my-profile
+title Sơ đồ tuần tự - Chức năng Xem hồ sơ cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Hồ sơ" as UI
+    control "Hệ thống Hồ sơ" as ProfileSys
+    entity "Dữ liệu Người dùng" as UserDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống.
+
+== Giai đoạn 1: Tải hồ sơ cá nhân ==
+User -> UI : Truy cập trang hồ sơ cá nhân
+activate UI
+UI -> ProfileSys : Yêu cầu tải hồ sơ, thành tích và bài viết (20 bài/lần)
+activate ProfileSys
+ProfileSys -> UserDB : Truy vấn hồ sơ, thành tích và bài viết
+activate UserDB
+UserDB --> ProfileSys : Trả về dữ liệu hồ sơ
+
+deactivate UserDB
+
+alt Lỗi tải hồ sơ hoặc bài viết
+    ProfileSys --> UI : Báo lỗi tải dữ liệu
+    deactivate ProfileSys
+    UI --> User : Hiển thị lỗi kèm nút Thử lại
+
+else Tải dữ liệu thành công
+    ProfileSys --> UI : Trả về hồ sơ, thành tích và bài viết
+    deactivate ProfileSys
+    UI --> User : Hiển thị hồ sơ, thành tích và bài viết (hoặc chưa có bài viết)
+
+    == Giai đoạn 2: Lọc và tải thêm bài viết ==
+
+    opt Lọc bài viết theo trạng thái
+        User -> UI : Chọn trạng thái bài viết
+        UI -> ProfileSys : Yêu cầu tải bài viết theo trạng thái
+        activate ProfileSys
+        ProfileSys -> UserDB : Truy vấn bài viết theo trạng thái
+        activate UserDB
+        UserDB --> ProfileSys : Trả về danh sách bài viết
+        deactivate UserDB
+        ProfileSys --> UI : Trả về danh sách bài viết đã lọc
+        deactivate ProfileSys
+        UI --> User : Cập nhật danh sách bài viết (hoặc chưa có bài viết)
+    end
+
+    opt Tải thêm bài viết
+        User -> UI : Cuộn xuống cuối danh sách bài viết
+        UI -> ProfileSys : Yêu cầu tải thêm bài viết (20 bài/lần)
+        activate ProfileSys
+        ProfileSys -> UserDB : Truy vấn bài viết tiếp theo
+        activate UserDB
+        UserDB --> ProfileSys : Trả về danh sách bài viết
+        deactivate UserDB
+        ProfileSys --> UI : Trả về bài viết tiếp theo
+        deactivate ProfileSys
+        UI --> User : Nối thêm bài viết vào danh sách
+    end
+end
+
+deactivate UI
+@enduml
