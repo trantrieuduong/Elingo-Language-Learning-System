@@ -32,7 +32,7 @@ opt Tải lên ảnh biểu tượng (tùy chọn)
     Storage --> AdminSys : Trả về kết quả tải ảnh
     deactivate Storage
 
-    alt Tải ảnh thất bại (tệp không hợp lệ / lỗi kết nối)
+    alt Tải ảnh thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
         AdminSys --> UI : Báo lỗi tải ảnh biểu tượng
         UI --> Admin : Hiển thị lỗi và khôi phục ảnh trước đó
     else Tải ảnh thành công

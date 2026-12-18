@@ -32,7 +32,7 @@ opt Tải lên hoặc đổi hình ảnh/âm thanh (tùy chọn)
     Storage --> AdminSys : Trả về kết quả tải tệp
     deactivate Storage
 
-    alt Tải tệp thất bại (sai định dạng / lỗi kết nối)
+    alt Tải tệp thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
         AdminSys --> UI : Báo lỗi tải tệp media
         UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
     else Tải tệp thành công

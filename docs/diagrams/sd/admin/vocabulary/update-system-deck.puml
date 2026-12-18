@@ -25,27 +25,21 @@ UI --> Admin : Mở hộp thoại và điền sẵn dữ liệu hiện tại
 
 opt Tải lên hoặc đổi ảnh bìa (tùy chọn)
     Admin -> UI : Chọn tệp ảnh mới
-    UI -> UI : Kiểm tra định dạng và dung lượng (JPG/PNG/WEBP <= 5MB)
+    UI -> AdminSys : Tải tệp ảnh bìa mới lên hệ thống
+    activate AdminSys
+    AdminSys -> Storage : Lưu tệp ảnh bìa mới tạm
+    activate Storage
+    Storage --> AdminSys : Trả về kết quả tải ảnh
+    deactivate Storage
 
-    alt Định dạng không hợp lệ hoặc vượt quá 5MB
-        UI --> Admin : Hiển thị lỗi định dạng/dung lượng trong hộp thoại
-    else Ảnh hợp lệ (tải lên hệ thống)
-        UI -> AdminSys : Tải tệp ảnh bìa mới lên hệ thống
-        activate AdminSys
-        AdminSys -> Storage : Lưu tệp ảnh bìa mới tạm
-        activate Storage
-        Storage --> AdminSys : Trả về kết quả tải ảnh
-        deactivate Storage
-
-        alt Tải ảnh lên thất bại
-            AdminSys --> UI : Báo lỗi tải ảnh thất bại
-            UI --> Admin : Hiển thị thông báo lỗi tải ảnh
-        else Tải ảnh lên thành công
-            AdminSys --> UI : Trả về đường dẫn ảnh mới
-            UI --> Admin : Hiển thị ảnh xem trước mới
-        end
-        deactivate AdminSys
+    alt Tải ảnh thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
+        AdminSys --> UI : Báo lỗi tải ảnh lên
+        UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+    else Tải ảnh lên thành công
+        AdminSys --> UI : Trả về đường dẫn ảnh mới
+        UI --> Admin : Hiển thị ảnh xem trước mới
     end
+    deactivate AdminSys
 end
 
 opt Gỡ ảnh bìa hiện tại
