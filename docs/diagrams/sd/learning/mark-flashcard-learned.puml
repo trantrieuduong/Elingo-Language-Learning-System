@@ -1,0 +1,50 @@
+@startuml mark-flashcard-learned
+title Sơ đồ tuần tự - Chức năng Đánh dấu đã thuộc flashcard
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Giao diện học/ôn tập" as UI
+    control "Hệ thống Học tập" as System
+    entity "Trạng thái thẻ" as CardDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và đang ở màn hình học hoặc ôn tập một bộ từ hợp lệ.
+' Assumption: Khi đã có bản ghi trạng thái thẻ trước đó, hệ thống cập nhật trực tiếp mà không tạo mới bản ghi.
+
+User -> UI : Nhấn "Đánh dấu đã thuộc"
+activate UI
+UI -> System : Yêu cầu đánh dấu đã thuộc
+activate System
+
+System -> CardDB : Kiểm tra điều kiện và lưu trạng thái đã thuộc
+activate CardDB
+CardDB --> System : Trả về kết quả xử lý
+deactivate CardDB
+
+alt Bộ từ không còn công khai hoặc thiếu Premium
+    System --> UI : Báo lỗi quyền truy cập
+    UI --> User : Hiển thị lỗi và nút quay lại
+
+else Thẻ không tồn tại
+    System --> UI : Báo lỗi thẻ không tồn tại
+    UI --> User : Hiển thị lỗi không tìm thấy thẻ
+
+else Lỗi hệ thống
+    System --> UI : Báo lỗi hệ thống
+    UI --> User : Hiển thị lỗi, yêu cầu thử lại
+
+else Lưu thành công
+    System --> UI : Báo cập nhật thành công
+    UI --> User : Ẩn thẻ, cập nhật tiến độ, chuyển thẻ\n(Nếu đã hết thẻ trong phiên,\nhiển thị thông báo hoàn thành.)
+end
+
+deactivate System
+deactivate UI
+@enduml

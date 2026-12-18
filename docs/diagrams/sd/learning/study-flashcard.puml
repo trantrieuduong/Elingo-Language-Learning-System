@@ -1,0 +1,91 @@
+@startuml study-flashcard
+title Sơ đồ tuần tự - Chức năng Học flashcard
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Giao diện học flashcard" as UI
+    control "Hệ thống Học tập" as System
+    entity "Bộ từ & Tiến độ học" as StudyDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống.
+' Assumption: Việc chuyển sang chủ đề khác thực hiện kiểm tra quyền và tải thẻ tương tự giai đoạn tải ban đầu.
+
+== Giai đoạn 1: Tải bộ từ và chủ đề đầu tiên ==
+
+User -> UI : Chọn học một bộ từ vựng
+activate UI
+UI -> System : Yêu cầu tải chủ đề, tiến độ và thẻ chưa học
+activate System
+System -> System : Kiểm tra bộ từ công khai và quyền Premium
+
+alt Bộ từ không hợp lệ hoặc thiếu Premium
+    System --> UI : Báo lỗi truy cập bộ từ
+    deactivate System
+    UI --> User : Hiển thị thông báo lỗi không thể truy cập
+else Hợp lệ
+    System -> StudyDB : Truy vấn chủ đề, tiến độ và thẻ chưa học
+    activate StudyDB
+    alt Tải thành công
+        StudyDB --> System : Trả về chủ đề, tiến độ và danh sách thẻ
+        deactivate StudyDB
+        System --> UI : Trả về dữ liệu học tập
+        deactivate System
+        UI --> User : Hiển thị thẻ đầu tiên (hoặc báo hoàn thành)
+    else Lỗi tải dữ liệu
+        StudyDB --> System : Báo lỗi truy vấn
+        deactivate StudyDB
+        System --> UI : Báo lỗi không thể tải dữ liệu
+        deactivate System
+        UI --> User : Hiển thị lỗi kèm nút “Thử lại"
+    end
+end
+deactivate UI
+
+== Giai đoạn 2: Học và đánh giá thẻ ==
+
+loop Người dùng tiếp tục học trong bộ từ
+    opt Nghe phát âm từ vựng
+        User -> UI : Nhấn nút nghe phát âm
+        activate UI
+        UI --> User : Phát hoặc dừng âm thanh từ vựng
+        deactivate UI
+    end
+
+    User -> UI : Lật thẻ và chọn mức đánh giá ghi nhớ
+    activate UI
+    UI -> System : Gửi kết quả đánh giá thẻ
+    activate System
+    System -> System : Kiểm tra thẻ, bộ từ và quyền Premium
+
+    alt Thẻ / bộ từ không hợp lệ hoặc hết hạn Premium
+        System --> UI : Báo lỗi thẻ hoặc quyền truy cập
+        deactivate System
+        UI --> User : Hiển thị lỗi và nút quay lại danh sách bộ từ
+    else Hợp lệ
+        System -> StudyDB : Lưu đánh giá, cộng XP và cập nhật tiến độ
+        activate StudyDB
+        alt Lưu thành công
+            StudyDB --> System : Xác nhận đã lưu
+            deactivate StudyDB
+            System --> UI : Trả về tiến độ học mới
+            deactivate System
+            UI --> User : Chuyển thẻ tiếp theo (hoặc báo hoàn thành)
+        else Lỗi hệ thống
+            StudyDB --> System : Báo lỗi lưu dữ liệu
+            deactivate StudyDB
+            System --> UI : Báo lỗi hệ thống
+            deactivate System
+            UI --> User : Hiển thị lỗi, giữ nguyên thẻ để thử lại
+        end
+    end
+    deactivate UI
+end
+@enduml

@@ -1,0 +1,85 @@
+@startuml review-flashcard
+title Sơ đồ tuần tự - Chức năng Ôn tập flashcard đến hạn
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Giao diện ôn tập" as UI
+    control "Hệ thống Học tập" as System
+    entity "Dữ liệu thẻ & Tiến độ" as CardDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống.
+' Assumption: Các thao tác Đánh dấu sao và Đánh dấu đã thuộc trong lúc ôn tập được mô tả chi tiết ở các biểu đồ riêng (star-flashcard, mark-flashcard-learned).
+
+== Giai đoạn 1: Tải phiên ôn tập đến hạn ==
+
+User -> UI : Truy cập trang ôn tập flashcard đến hạn
+activate UI
+UI -> System : Yêu cầu danh sách thẻ đến hạn (tối đa 100 thẻ)
+activate System
+System -> CardDB : Truy vấn thẻ đến hạn
+activate CardDB
+
+alt Tải thành công
+    CardDB --> System : Trả về danh sách thẻ đến hạn (hoặc rỗng)
+    deactivate CardDB
+    System --> UI : Trả về dữ liệu phiên ôn tập
+    deactivate System
+    UI --> User : Hiển thị thẻ đầu tiên (hoặc báo đã hoàn thành)
+else Lỗi tải dữ liệu
+    CardDB --> System : Báo lỗi truy vấn
+    deactivate CardDB
+    System --> UI : Báo lỗi không thể tải dữ liệu
+    deactivate System
+    UI --> User : Hiển thị lỗi và nút quay lại danh sách bộ từ
+end
+deactivate UI
+
+== Giai đoạn 2: Ôn tập và đánh giá ghi nhớ ==
+
+loop Còn thẻ trong phiên ôn tập
+    opt Nghe phát âm từ vựng
+        User -> UI : Nhấn nút nghe phát âm
+        activate UI
+        UI --> User : Phát hoặc dừng âm thanh từ vựng
+        deactivate UI
+    end
+
+    User -> UI : Lật thẻ và chọn mức đánh giá ghi nhớ
+    activate UI
+    UI -> System : Gửi kết quả đánh giá thẻ
+    activate System
+    System -> System : Kiểm tra bộ từ công khai và tính lịch ôn tập
+
+    alt Bộ từ không công khai
+        System --> UI : Báo lỗi bộ từ không công khai
+        deactivate System
+        UI --> User : Hiển thị lỗi và nút quay lại danh sách bộ từ
+    else Hợp lệ
+        System -> CardDB : Lưu đánh giá và thời gian ôn tập tiếp theo
+        activate CardDB
+
+        alt Lưu thành công
+            CardDB --> System : Xác nhận đã lưu
+            deactivate CardDB
+            System --> UI : Trả về tiến độ phiên mới
+            deactivate System
+            UI --> User : Chuyển thẻ tiếp theo (hoặc báo hoàn thành phiên)
+        else Lỗi hệ thống
+            CardDB --> System : Báo lỗi lưu dữ liệu
+            deactivate CardDB
+            System --> UI : Báo lỗi hệ thống
+            deactivate System
+            UI --> User : Hiển thị lỗi, giữ nguyên thẻ để thử lại
+        end
+    end
+    deactivate UI
+end
+@enduml

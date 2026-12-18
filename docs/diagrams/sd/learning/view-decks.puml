@@ -1,0 +1,76 @@
+@startuml view-decks
+title Sơ đồ tuần tự - Chức năng Xem, tìm kiếm và lọc danh sách bộ từ vựng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Khách / Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Danh sách Bộ từ" as UI
+    control "Hệ thống Từ vựng" as Sys
+    entity "Bộ từ vựng" as DeckDB
+end box
+
+== Giai đoạn 1: Tải danh sách bộ từ mặc định ==
+
+User -> UI : Truy cập trang danh sách bộ từ vựng
+activate UI
+UI -> Sys : Yêu cầu tải bộ lọc và bộ từ (9 bộ/trang)
+activate Sys
+Sys -> DeckDB : Truy vấn cấp độ, chủ đề và bộ từ công khai
+activate DeckDB
+DeckDB --> Sys : Trả về danh sách bộ từ và tiêu chí lọc
+deactivate DeckDB
+
+alt Hệ thống gặp sự cố
+    Sys --> UI : Báo lỗi không thể tải dữ liệu
+    deactivate Sys
+    UI --> User : Hiển thị lỗi kèm nút Thử lại
+
+else Không có bộ từ nào
+    Sys --> UI : Trả về danh sách trống
+    deactivate Sys
+    UI --> User : Thông báo không có bộ từ nào
+
+else Tải dữ liệu thành công
+    Sys --> UI : Trả về danh sách bộ từ và bộ lọc
+    deactivate Sys
+    UI --> User : Hiển thị danh sách, thanh tìm kiếm, bộ lọc và phân trang
+
+    == Giai đoạn 2: Chuyển tab, tìm kiếm, lọc và chọn bộ từ ==
+
+    opt Chuyển tab, tìm kiếm, lọc hoặc chuyển trang
+        User -> UI : Chọn tab, nhập từ khóa, chọn bộ lọc hoặc chuyển trang
+        alt Chọn vượt quá 6 cấp độ hoặc 10 chủ đề
+            UI --> User : Báo lỗi giới hạn bộ lọc và chặn chọn thêm
+
+        else Điều kiện lọc hợp lệ
+            UI -> Sys : Yêu cầu tải lại danh sách theo điều kiện
+            activate Sys
+            Sys -> DeckDB : Truy vấn bộ từ phù hợp
+            activate DeckDB
+            DeckDB --> Sys : Trả về kết quả
+            deactivate DeckDB
+
+            alt Lỗi tải lại danh sách
+                Sys --> UI : Báo lỗi tải dữ liệu
+                UI --> User : Hiển thị lỗi kèm nút Thử lại
+
+            else Tải lại thành công
+                Sys --> UI : Trả về danh sách bộ từ mới
+                UI --> User : Cập nhật danh sách (hoặc trạng thái trống)
+            end
+            deactivate Sys
+        end
+    end
+
+    User -> UI : Chọn một bộ từ vựng
+    UI --> User : Mở trang học flashcard hoặc quản lý bộ từ
+end
+
+deactivate UI
+@enduml

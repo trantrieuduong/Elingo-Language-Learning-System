@@ -1,0 +1,51 @@
+@startuml star-flashcard
+title Sơ đồ tuần tự - Chức năng Đánh dấu sao flashcard
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Giao diện học/ôn tập" as UI
+    control "Hệ thống Học tập" as System
+    entity "Trạng thái thẻ" as CardDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và đang ở màn hình học hoặc ôn tập một thẻ flashcard.
+
+User -> UI : Nhấn “Đánh dấu sao" hoặc “Bỏ đánh dấu sao"
+activate UI
+UI -> System : Yêu cầu cập nhật trạng thái đánh dấu sao
+activate System
+
+System -> System : Kiểm tra thẻ, bộ từ và quyền Premium
+
+alt Không có quyền truy cập bộ từ / thiếu Premium
+    System --> UI : Báo lỗi quyền truy cập hoặc thiếu Premium
+    UI --> User : Hiển thị thông báo lỗi
+else Thẻ hoặc bộ từ không tồn tại
+    System --> UI : Báo lỗi thẻ hoặc bộ từ không tồn tại
+    UI --> User : Hiển thị thông báo lỗi
+else Hợp lệ
+    System -> CardDB : Lưu trạng thái đánh dấu sao mới
+    activate CardDB
+    alt Lưu thành công
+        CardDB --> System : Xác nhận đã lưu
+        deactivate CardDB
+        System --> UI : Báo cập nhật thành công
+        UI --> User : Cập nhật biểu tượng sao, giữ nguyên thẻ
+    else Lỗi hệ thống
+        CardDB --> System : Báo lỗi lưu dữ liệu
+        deactivate CardDB
+        System --> UI : Báo lỗi hệ thống
+        UI --> User : Hiển thị lỗi, cho phép thử lại
+    end
+end
+
+deactivate System
+deactivate UI
+@enduml
