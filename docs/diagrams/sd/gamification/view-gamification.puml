@@ -1,0 +1,70 @@
+@startuml view-gamification
+title Sơ đồ tuần tự - Chức năng Xem thành tựu và cấp độ
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Thành tích học tập" as UI
+    control "Hệ thống Gamification" as System
+    entity "Dữ liệu Gamification" as GamiDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống.
+' Assumption: Mặc định khi mở trang, hệ thống hiển thị tab "Tổng quan" với thứ hạng tính theo kỳ "Tuần".
+
+== Giai đoạn 1: Tải tổng quan thành tựu ==
+
+User -> UI : Chọn mục “Thành tích học tập"
+activate UI
+UI -> System : Yêu cầu dữ liệu tổng quan (theo Tuần)
+activate System
+System -> GamiDB : Truy vấn thứ hạng, cấp độ, streak, huy hiệu
+activate GamiDB
+
+alt Tải thành công
+    GamiDB --> System : Trả về dữ liệu thành tựu tổng quan
+    deactivate GamiDB
+    System --> UI : Trả về dữ liệu hiển thị
+    deactivate System
+    UI --> User : Hiển thị 4 khối thông tin thành tựu
+else Lỗi tải dữ liệu
+    GamiDB --> System : Báo lỗi truy vấn
+    deactivate GamiDB
+    System --> UI : Báo lỗi không thể tải dữ liệu
+    deactivate System
+    UI --> User : Hiển thị lỗi kèm nút “Thử lại"
+end
+deactivate UI
+
+== Giai đoạn 2: Xem chi tiết theo kỳ, tháng hoặc lộ trình cấp độ ==
+
+opt Đổi kỳ hạng, đổi tháng ở lịch streak hoặc chuyển tab cấp độ
+    User -> UI : Đổi kỳ hạng, đổi tháng ở lịch streak hoặc chọn tab “Cấp độ"
+    activate UI
+    UI -> System : Yêu cầu dữ liệu theo lựa chọn mới
+    activate System
+    System -> GamiDB : Truy vấn thứ hạng, lịch check-in hoặc lộ trình cấp độ
+    activate GamiDB
+
+    alt Tải thành công
+        GamiDB --> System : Trả về dữ liệu tương ứng
+        deactivate GamiDB
+        System --> UI : Trả về dữ liệu cập nhật
+        deactivate System
+        UI --> User : Cập nhật khối thông tin hoặc hiển thị tab “Cấp độ"
+    else Lỗi tải dữ liệu
+        GamiDB --> System : Báo lỗi truy vấn
+        deactivate GamiDB
+        System --> UI : Báo lỗi không thể tải dữ liệu
+        deactivate System
+        UI --> User : Hiển thị lỗi kèm nút “Thử lại"
+    end
+    deactivate UI
+end
+@enduml
