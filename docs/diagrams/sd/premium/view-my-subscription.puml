@@ -1,0 +1,69 @@
+@startuml view-my-subscription
+title Sơ đồ tuần tự - Chức năng Xem gói Premium của tôi
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Gói Premium của tôi" as UI
+    control "Hệ thống Gói Premium" as System
+    entity "Gói & Giao dịch" as DB
+end box
+
+== Giai đoạn 1: Tải thông tin gói và lịch sử thanh toán ==
+
+User -> UI : Truy cập trang Gói Premium của tôi
+activate UI
+UI -> System : Yêu cầu thông tin gói và lịch sử
+activate System
+System -> DB : Truy vấn gói hiện tại và giao dịch
+activate DB
+DB --> System : Kết quả gói và lịch sử giao dịch
+deactivate DB
+
+alt Tải dữ liệu thành công
+    System --> UI : Trả về thông tin gói và lịch sử
+    UI --> User : Hiển thị thông tin gói và lịch sử
+    note right of UI : Nếu chưa có gói hoặc giao dịch,\nhiển thị trạng thái trống tương ứng.
+else Lỗi tải dữ liệu
+    System --> UI : Báo lỗi không thể tải dữ liệu
+    UI --> User : Hiển thị lỗi kèm nút Thử lại
+end
+deactivate System
+deactivate UI
+
+== Giai đoạn 2: Thao tác trên trang ==
+
+opt Chưa có gói và muốn khám phá
+    User -> UI : Nhấn nút Khám phá các gói Premium
+    activate UI
+    UI --> User : Chuyển đến trang các gói Premium
+    deactivate UI
+end
+
+opt Chuyển trang lịch sử thanh toán
+    User -> UI : Chọn trang cần chuyển trên thanh phân trang
+    activate UI
+    UI -> System : Yêu cầu danh sách giao dịch theo trang
+    activate System
+    System -> DB : Truy vấn giao dịch trang tương ứng
+    activate DB
+    DB --> System : Kết quả danh sách giao dịch
+    deactivate DB
+
+    alt Tải trang thành công
+        System --> UI : Trả về danh sách giao dịch
+        UI --> User : Cập nhật bảng lịch sử thanh toán
+    else Lỗi tải trang
+        System --> UI : Báo lỗi không thể tải dữ liệu
+        UI --> User : Hiển thị lỗi kèm nút Thử lại
+    end
+    deactivate System
+    deactivate UI
+end
+@enduml

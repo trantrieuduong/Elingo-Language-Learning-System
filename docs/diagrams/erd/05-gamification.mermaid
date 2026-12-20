@@ -1,0 +1,74 @@
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 5. Phân hệ Gamification
+%% Nguồn: docs/database-tables-description.md (Mục 5: levels, user_xp, xp_events, learning_streaks, daily_checkins, badges, user_badges, leaderboard_snapshots)
+erDiagram
+direction LR
+    USER {
+        id id PK
+        string username UK
+        string full_name
+    }
+
+    LEVEL {
+        int level_no PK
+        int required_xp
+        string title
+    }
+
+    USER_XP {
+        int total_xp
+        datetime last_xp_at
+    }
+
+    XP_EVENT {
+        id id PK
+        enum source
+        id ref_id
+        int amount
+    }
+
+    LEARNING_STREAK {
+        int current_streak
+        int longest_streak
+        date last_active_date
+    }
+
+    DAILY_CHECKIN {
+        id id PK
+        date checkin_date
+        int streak_day_no
+        int xp_rewarded
+    }
+
+    BADGE {
+        id id PK
+        string code UK
+        string name
+        string description
+        string icon_url
+        enum condition_type
+        int condition_value
+    }
+
+    USER_BADGE {
+        id id PK
+        datetime earned_at
+    }
+
+    LEADERBOARD_SNAPSHOT {
+        id id PK
+        enum period_type
+        string period_key
+        int rank
+        int total_xp
+        datetime generated_at
+    }
+
+    USER ||--o| USER_XP : "sở hữu"
+    USER_XP }o--|| LEVEL : "đạt"
+    USER ||--o{ XP_EVENT : "phát sinh"
+    USER ||--o| LEARNING_STREAK : "duy trì"
+    USER ||--o{ DAILY_CHECKIN : "thực hiện"
+    USER ||--o{ USER_BADGE : "nhận"
+    BADGE ||--o{ USER_BADGE : "cấp"
+    LEADERBOARD_SNAPSHOT }o--|| USER : "xếp hạng"

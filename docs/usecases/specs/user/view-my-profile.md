@@ -1,0 +1,11 @@
+### Đặc tả chức năng xem hồ sơ cá nhân
+
+| Thành phần | Nội dung |
+| :--- | :--- |
+| **Description** | Cho phép người dùng xem thông tin hồ sơ, thành tích học tập, danh sách bài viết cá nhân và truy cập các tùy chọn quản lý tài khoản của chính mình. |
+| **Actor(s)** | Người dùng |
+| **Pre-Condition(s)** | Tác nhân đã đăng nhập vào hệ thống. |
+| **Post-Condition(s)** | Thông tin hồ sơ cá nhân, tổng quan thành tích học tập và danh sách bài viết của tác nhân được hiển thị trên giao diện. |
+| **Main Flow** | 1. Tác nhân truy cập trang hồ sơ cá nhân từ menu tài khoản trên thanh điều hướng.<br>2. Hệ thống tải và hiển thị thông tin hồ sơ cá nhân, tổng quan thành tích học tập (cấp độ, điểm kinh nghiệm, chuỗi ngày học, huy hiệu - hoặc trạng thái “Chưa có huy hiệu nào” nếu chưa đạt huy hiệu nào) và danh sách bài viết của tác nhân.<br>3. Tác nhân xem thông tin hồ sơ, thành tích và danh sách bài viết hoặc mở tùy chọn tài khoản (để chỉnh sửa hồ sơ, cập nhật email hoặc đổi mật khẩu). |
+| **Alternative Flow** | **A. Lọc bài viết theo trạng thái:**<br>**A.1.** Tại bước 3, tác nhân chọn lọc bài viết theo trạng thái “Tất cả trạng thái”, “Công khai”, “Chờ duyệt”, “Đang được xem xét” hoặc “Bị từ chối”.<br>**A.2.** Hệ thống lọc và hiển thị danh sách bài viết của tác nhân theo trạng thái đã chọn. *Tiếp tục bước 3.*<br>**B. Tải thêm bài viết cá nhân:**<br>**B.1.** Tại bước 3, tác nhân cuộn xuống cuối danh sách bài viết khi vẫn còn bài viết chưa hiển thị.<br>**B.2.** Hệ thống tải và hiển thị thêm các bài viết tiếp theo (tối đa 20 bài viết mỗi lần tải). *Tiếp tục bước 3.*<br>**C. Không có bài viết phù hợp:**<br>**C.1.** Tại bước 2 (hoặc A.2), nếu không có bài viết nào phù hợp, hệ thống hiển thị trạng thái trống với tiêu đề “Chưa có bài viết”. *Tiếp tục bước 3.* |
+| **Exception Flow** | **2a.** Hệ thống gặp sự cố khi tải thông tin hồ sơ => hệ thống hiển thị thông báo lỗi “Không thể tải dữ liệu. Vui lòng thử lại.” kèm nút “Thử lại”; khi tác nhân nhấn “Thử lại”, hệ thống tải lại trang hồ sơ. *Tiếp tục bước 3.*<br>**2b.** Hệ thống gặp sự cố khi tải danh sách bài viết cá nhân => hệ thống hiển thị thông báo lỗi “Không thể tải dữ liệu. Vui lòng thử lại.” kèm nút “Thử lại” tại khu vực bài viết; khi tác nhân nhấn “Thử lại”, hệ thống tải lại danh sách bài viết. *Tiếp tục bước 3.* |

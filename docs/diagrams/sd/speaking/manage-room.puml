@@ -1,0 +1,108 @@
+@startuml manage-room
+title Sơ đồ tuần tự - Chức năng Quản lý phòng speaking (Host)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Chủ phòng (Host)" as Host
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Giao diện Phòng Speaking" as UI
+    control "Hệ thống Quản lý Phòng" as ManageSys
+    entity "Phòng & Thành viên" as RoomDB
+end box
+
+' Assumption: Chủ phòng đã đăng nhập và đang ở trong phòng speaking với vai trò Host.
+
+== Giai đoạn 1: Điều phối thành viên và danh sách chặn ==
+
+Host -> UI : Chọn thao tác quản lý thành viên hoặc danh sách chặn
+activate UI
+
+alt Tắt mic của thành viên
+    UI -> ManageSys : Gửi yêu cầu tắt micro thành viên
+    activate ManageSys
+    ManageSys --> UI : Đồng bộ tắt mic và thông báo tới thành viên
+    deactivate ManageSys
+    UI --> Host : Cập nhật trạng thái micro thành viên
+
+else Mời thành viên ra khỏi phòng (kèm chặn)
+    UI --> Host : Hiển thị hộp thoại xác nhận mời ra
+    Host -> UI : Xác nhận mời thành viên ra khỏi phòng
+    UI -> ManageSys : Yêu cầu đưa thành viên ra và thêm vào danh sách chặn
+    activate ManageSys
+    ManageSys -> RoomDB : Cập nhật thành viên và danh sách chặn
+    activate RoomDB
+    RoomDB --> ManageSys : Trả về kết quả cập nhật
+    deactivate RoomDB
+
+    alt Lỗi xử lý hoặc mất kết nối
+        ManageSys --> UI : Báo lỗi xử lý
+        UI --> Host : Hiển thị lỗi ngay trong hộp thoại xác nhận
+
+    else Mời ra thành công
+        ManageSys --> UI : Ngắt kết nối thành viên và cập nhật số lượng chặn
+        UI --> Host : Thông báo đã mời thành viên ra khỏi phòng
+    end
+    deactivate ManageSys
+
+else Xem danh sách bị chặn và gỡ chặn
+    UI -> ManageSys : Yêu cầu tải danh sách người bị chặn
+    activate ManageSys
+    ManageSys -> RoomDB : Lấy danh sách người bị chặn
+    activate RoomDB
+    RoomDB --> ManageSys : Trả về danh sách người bị chặn
+    deactivate RoomDB
+
+    alt Lỗi kết nối hoặc không tải được danh sách
+        ManageSys --> UI : Báo lỗi tải danh sách
+        UI --> Host : Hiển thị lỗi kèm nút Thử lại
+
+    else Tải danh sách thành công
+        ManageSys --> UI : Trả về danh sách người bị chặn
+        UI --> Host : Hiển thị hộp thoại danh sách bị chặn
+
+        opt Chọn Cho vào lại một thành viên
+            Host -> UI : Nhấn nút Cho vào lại
+            UI -> ManageSys : Yêu cầu gỡ chặn thành viên
+            ManageSys -> RoomDB : Xóa thành viên khỏi danh sách chặn
+            activate RoomDB
+            RoomDB --> ManageSys : Trả về kết quả gỡ chặn
+            deactivate RoomDB
+            ManageSys --> UI : Cập nhật số lượng bị chặn (hoặc báo lỗi)
+            UI --> Host : Cập nhật giao diện danh sách bị chặn
+        end
+    end
+    deactivate ManageSys
+end
+
+== Giai đoạn 2: Chuyển quyền chủ phòng hoặc kết thúc phòng ==
+
+opt Host nhấn Rời phòng khi còn thành viên khác
+    Host -> UI : Nhấn nút Rời phòng
+    UI --> Host : Mở hộp thoại Bạn đang là host
+    Host -> UI : Chọn Chuyển host rồi rời hoặc Kết thúc phòng
+    UI -> ManageSys : Gửi yêu cầu chuyển host hoặc đóng phòng
+    activate ManageSys
+    ManageSys -> RoomDB : Cập nhật chủ phòng mới hoặc đóng phòng
+    activate RoomDB
+    RoomDB --> ManageSys : Trả về kết quả xử lý
+    deactivate RoomDB
+
+    alt Lỗi kết nối hoặc xử lý
+        ManageSys --> UI : Báo lỗi trong hộp thoại
+        UI --> Host : Hiển thị thông báo lỗi
+
+    else Thực thi thành công
+        ManageSys --> UI : Đồng bộ tới các thành viên và ghi nhận thời gian
+        UI --> Host : Hiển thị hộp thoại tóm tắt phiên nói chuyện
+    end
+    deactivate ManageSys
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,51 @@
+@startuml edit-user-deck
+title Sơ đồ tuần tự - Chức năng Sửa bộ từ vựng cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+  boundary "Trang Danh sách Bộ từ" as UI
+  control "Hệ thống Từ vựng" as Sys
+  entity "Bộ từ vựng" as DeckDB
+end box
+
+== Giai đoạn 1: Mở và chỉnh sửa thông tin bộ từ ==
+
+User -> UI : Chọn chỉnh sửa bộ từ vựng
+activate UI
+UI --> User : Hiển thị biểu mẫu với dữ liệu hiện tại
+
+User -> UI : Chỉnh sửa tên, mô tả và lưu thay đổi
+
+== Giai đoạn 2: Kiểm tra điều kiện và cập nhật bộ từ ==
+
+UI -> Sys : Gửi yêu cầu cập nhật bộ từ vựng
+activate Sys
+Sys -> Sys : Kiểm tra hợp lệ dữ liệu và tồn tại bộ từ
+
+alt Hợp lệ & bộ từ tồn tại
+  Sys -> DeckDB : Cập nhật tên và mô tả bộ từ vựng
+  activate DeckDB
+  DeckDB --> Sys : Xác nhận đã cập nhật
+  deactivate DeckDB
+  Sys --> UI : Trả về kết quả cập nhật thành công
+  UI --> User : Thông báo cập nhật bộ từ thành công
+else Dữ liệu nhập không hợp lệ (trống / quá dài)
+  Sys --> UI : Trả về lỗi kiểm tra dữ liệu
+  UI --> User : Hiển thị lỗi tại trường tương ứng
+else Bộ từ vựng không tồn tại
+  Sys --> UI : Từ chối do bộ từ không tồn tại
+  UI --> User : Thông báo bộ từ vựng không tồn tại
+else Hệ thống gặp sự cố
+  Sys --> UI : Báo lỗi xử lý hệ thống
+  UI --> User : Thông báo lỗi, giữ biểu mẫu để thử lại
+end
+deactivate Sys
+deactivate UI
+@enduml

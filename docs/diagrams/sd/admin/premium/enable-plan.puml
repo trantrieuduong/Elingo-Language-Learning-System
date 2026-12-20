@@ -1,0 +1,52 @@
+@startuml enable-plan
+title Sơ đồ tuần tự - Kích hoạt gói Premium
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Gói Premium" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Gói Premium" as PlanDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập, đang ở trang Quản lý Gói Premium và chọn gói đang "Tạm ngưng".
+
+Admin -> UI : Chọn "Kích hoạt" tại gói đang tạm ngưng
+activate UI
+UI --> Admin : Mở hộp thoại xác nhận kích hoạt gói
+
+Admin -> UI : Nhấn "Xác nhận kích hoạt"
+UI -> AdminSys : Gửi yêu cầu kích hoạt gói thuê bao
+activate AdminSys
+
+AdminSys -> PlanDB : Kiểm tra tồn tại và trạng thái gói
+activate PlanDB
+PlanDB --> AdminSys : Trả về trạng thái hiện tại của gói
+deactivate PlanDB
+
+alt Gói đã ở trạng thái hoạt động
+    AdminSys --> UI : Từ chối kích hoạt và báo lỗi trạng thái
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi hệ thống
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Hợp lệ (đang tạm ngưng)
+    AdminSys -> PlanDB : Chuyển trạng thái gói sang "Đang mở bán"
+    activate PlanDB
+    PlanDB --> AdminSys : Xác nhận đã kích hoạt gói
+    deactivate PlanDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Thông báo kích hoạt gói thành công
+    UI --> Admin : Đóng hộp thoại, cập nhật bảng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

@@ -1,0 +1,77 @@
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 6. Phân hệ cộng đồng (Community / Social & Report)
+%% Nguồn: docs/database-tables-description.md (Mục 6 & 7: post_groups, posts, post_moderation_logs, post_media, comments, comment_likes, post_likes, reports, report_images)
+erDiagram
+direction LR
+    USER {
+        id id PK
+        string username UK
+        string full_name
+    }
+
+    POST_GROUP {
+        id id PK
+        string group_name
+        string description
+    }
+
+    POST {
+        id id PK
+        string title
+        text content
+        enum status
+        int like_count
+        int comment_count
+    }
+
+    POST_MODERATION_LOG {
+        id id PK
+        enum actor_type
+        enum action
+        string ai_label
+        decimal ai_score
+        string note
+    }
+
+    POST_MEDIA {
+        id id PK
+        enum media_type
+        string media_url
+        int order
+    }
+
+    COMMENT {
+        id id PK
+        text content
+        string image_url
+        int like_count
+    }
+
+    REPORT {
+        id id PK
+        enum target_type
+        id target_id
+        string description
+        enum status
+        datetime resolved_at
+        string resolution_note
+    }
+
+    REPORT_IMAGE {
+        id id PK
+        string image_url
+    }
+
+    POST_GROUP ||--o{ POST : "chứa"
+    USER ||--o{ POST : "đăng"
+    POST ||--o{ POST_MODERATION_LOG : "có"
+    USER |o--o{ POST_MODERATION_LOG : "thực hiện"
+    POST ||--o{ POST_MEDIA : "đính kèm"
+    POST ||--o{ COMMENT : "có"
+    USER ||--o{ COMMENT : "viết"
+    COMMENT |o--o{ COMMENT : "trả lời"
+    USER }o--o{ POST : "thích"
+    USER }o--o{ COMMENT : "thích"
+    USER ||--o{ REPORT : "gửi"
+    USER |o--o{ REPORT : "xử lý"
+    REPORT ||--o{ REPORT_IMAGE : "đính kèm"

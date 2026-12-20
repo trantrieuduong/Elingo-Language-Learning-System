@@ -1,0 +1,79 @@
+@startuml system-config
+title Sơ đồ tuần tự - Cấu hình hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Cấu hình Hệ thống" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Cấu hình" as ConfigDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Cấu hình Hệ thống
+activate UI
+UI -> AdminSys : Yêu cầu danh sách cấu hình
+activate AdminSys
+AdminSys -> ConfigDB : Truy vấn cấu hình và thống kê
+activate ConfigDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    ConfigDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate ConfigDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    ConfigDB --> AdminSys : Trả về danh sách cấu hình
+    deactivate ConfigDB
+    AdminSys --> UI : Trả về danh sách (che giá trị bảo mật)
+    UI --> Admin : Hiển thị bảng cấu hình và thống kê
+end
+deactivate AdminSys
+
+opt Tìm kiếm, lọc theo phân hệ, xóa lọc hoặc làm mới
+    Admin -> UI : Nhập từ khóa, chọn phân hệ hoặc làm mới
+    UI -> AdminSys : Tải danh sách theo điều kiện lọc
+    activate AdminSys
+    AdminSys -> ConfigDB : Truy vấn cấu hình phù hợp
+    activate ConfigDB
+    ConfigDB --> AdminSys : Trả về danh sách (hoặc rỗng)
+    deactivate ConfigDB
+    AdminSys --> UI : Cập nhật danh sách cấu hình
+    deactivate AdminSys
+    UI --> Admin : Hiển thị kết quả hoặc thông báo trống
+end
+
+== Cập nhật cấu hình ==
+
+Admin -> UI : Chọn chỉnh sửa cấu hình
+UI --> Admin : Mở hộp thoại chỉnh sửa cấu hình
+
+Admin -> UI : Nhập giá trị, mô tả và lưu thay đổi
+UI -> AdminSys : Gửi yêu cầu cập nhật cấu hình
+activate AdminSys
+AdminSys -> AdminSys : Kiểm tra tính hợp lệ dữ liệu
+
+alt Dữ liệu không hợp lệ (trống / sai kiểu dữ liệu)
+    AdminSys --> UI : Từ chối cập nhật và báo lỗi
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Dữ liệu hợp lệ
+    AdminSys -> ConfigDB : Lưu cấu hình mới (mã hóa nếu bảo mật)
+    activate ConfigDB
+    ConfigDB --> AdminSys : Xác nhận đã lưu cấu hình
+    deactivate ConfigDB
+    AdminSys -> AdminSys : Áp dụng cấu hình mới và ghi nhật ký quản trị
+    AdminSys --> UI : Thông báo cập nhật thành công
+    UI --> Admin : Đóng hộp thoại và cập nhật bảng
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

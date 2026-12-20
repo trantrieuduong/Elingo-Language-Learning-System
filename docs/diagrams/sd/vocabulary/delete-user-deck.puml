@@ -1,0 +1,51 @@
+@startuml delete-user-deck
+title Sơ đồ tuần tự - Chức năng Xóa bộ từ vựng cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+  boundary "Trang Danh sách Bộ từ" as UI
+  control "Hệ thống Từ vựng" as Sys
+  entity "Bộ từ vựng" as DeckDB
+end box
+
+== Giai đoạn 1: Yêu cầu và xác nhận xóa bộ từ ==
+
+User -> UI : Chọn xóa bộ từ vựng cá nhân
+activate UI
+UI --> User : Hiển thị hộp thoại xác nhận xóa
+
+User -> UI : Xác nhận xóa bộ từ
+
+== Giai đoạn 2: Kiểm tra và xóa vĩnh viễn bộ từ ==
+
+UI -> Sys : Gửi yêu cầu xóa bộ từ vựng
+activate Sys
+Sys -> DeckDB : Kiểm tra sự tồn tại của bộ từ
+activate DeckDB
+DeckDB --> Sys : Trả về trạng thái tồn tại
+deactivate DeckDB
+
+alt Bộ từ vựng tồn tại & xóa thành công
+  Sys -> DeckDB : Xóa vĩnh viễn bộ từ, chủ đề và thẻ
+  activate DeckDB
+  DeckDB --> Sys : Xác nhận đã xóa
+  deactivate DeckDB
+  Sys --> UI : Trả về kết quả xóa thành công
+  UI --> User : Thông báo thành công và làm mới danh sách
+else Bộ từ vựng không tồn tại
+  Sys --> UI : Từ chối do bộ từ không tồn tại
+  UI --> User : Thông báo bộ từ vựng không tồn tại
+else Hệ thống gặp sự cố
+  Sys --> UI : Báo lỗi xử lý hệ thống
+  UI --> User : Thông báo lỗi, giữ hộp thoại để thử lại
+end
+deactivate Sys
+deactivate UI
+@enduml

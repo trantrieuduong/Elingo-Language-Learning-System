@@ -1,0 +1,79 @@
+@startuml admin-vocabulary
+' Module: admin-vocabulary
+' Spec nguồn: docs/usecases/specs/admin/vocabulary/
+' Map UC -> spec:
+'   UC1  = view-decks.md
+'   UC2  = create-system-deck.md
+'   UC3  = update-system-deck.md
+'   UC4  = change-deck-status.md
+'   UC5  = delete-user-deck.md
+'   UC6  = create-system-topic.md
+'   UC7  = update-system-topic.md
+'   UC8  = delete-system-topic.md
+'   UC9  = reorder-system-topics.md
+'   UC10 = view-topic-cards.md
+'   UC11 = create-system-card.md
+'   UC12 = update-system-card.md
+'   UC13 = delete-system-card.md
+'   UC14 = reorder-system-cards.md
+'   UC15 = view-orphaned-cards.md
+'   UC16 = cleanup-orphaned-cards.md
+' Actors:
+'   Admin ("Quản trị viên") | Primary | Xuất hiện ở cả 16 file spec
+' Relationships:
+'   UC1 là Base UC hoàn chỉnh (xem danh sách, tìm kiếm/lọc, xem chi tiết bộ từ); UC2..UC9 là tùy chọn từ màn hình đó:
+'     UC2..UC5 ..> UC1 : <<extend>> | Extension point "Thao tác bộ từ" trên trang Quản lý/Chi tiết Bộ từ
+'     UC6..UC9 ..> UC1 : <<extend>> | Extension point "Thao tác chủ đề" trên trang Chi tiết Bộ từ hệ thống
+'   UC10 là Base UC hoàn chỉnh (xem danh sách thẻ trong chủ đề); UC11..UC14 là tùy chọn từ trang Chi tiết Chủ đề:
+'     UC11..UC14 ..> UC10 : <<extend>> | Extension point "Thao tác thẻ từ vựng" trên trang Chi tiết Chủ đề hệ thống
+'   UC15 là Base UC hoàn chỉnh (xem thống kê và danh sách thẻ mồ côi); UC16 là tùy chọn khi có thẻ an toàn để xóa:
+'     UC16 ..> UC15 : <<extend>> | Extension point "Dọn dẹp thẻ mồ côi an toàn" tại mục Card mồ côi
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Quản trị viên" as Admin
+
+rectangle "Quản lý từ vựng" {
+  package "Quản lý Bộ từ và Chủ đề" {
+    usecase "Xem danh sách, tìm kiếm/lọc\nvà xem chi tiết bộ từ" as UC1
+    usecase "Tạo bộ từ hệ thống mới" as UC2
+    usecase "Chỉnh sửa thông tin\nbộ từ hệ thống" as UC3
+    usecase "Thay đổi trạng thái\nphát hành bộ từ hệ thống" as UC4
+    usecase "Xóa bộ từ người dùng" as UC5
+    usecase "Tạo chủ đề mới\ntrong bộ từ" as UC6
+    usecase "Chỉnh sửa chủ đề\ntrong bộ từ" as UC7
+    usecase "Xóa chủ đề\ntrong bộ từ" as UC8
+    usecase "Sắp xếp thứ tự các chủ đề\ntrong bộ từ hệ thống" as UC9
+  }
+
+  package "Quản lý Thẻ từ vựng" {
+    usecase "Xem danh sách thẻ\ntừ vựng trong chủ đề" as UC10
+    usecase "Tạo thẻ từ vựng mới" as UC11
+    usecase "Chỉnh sửa thẻ từ vựng" as UC12
+    usecase "Xóa thẻ từ vựng" as UC13
+    usecase "Sắp xếp thứ tự các thẻ\ntừ vựng trong chủ đề" as UC14
+    usecase "Xem thẻ mồ côi" as UC15
+    usecase "Dọn dẹp card mồ côi" as UC16
+  }
+}
+
+Admin --> UC1
+Admin --> UC10
+Admin --> UC15
+
+UC1 <.. UC2 : <<extend>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
+UC1 <.. UC5 : <<extend>>
+UC1 <.. UC6 : <<extend>>
+UC1 <.. UC7 : <<extend>>
+UC1 <.. UC8 : <<extend>>
+UC1 <.. UC9 : <<extend>>
+
+UC10 <.. UC11 : <<extend>>
+UC10 <.. UC12 : <<extend>>
+UC10 <.. UC13 : <<extend>>
+UC10 <.. UC14 : <<extend>>
+
+UC15 <.. UC16 : <<extend>>
+@enduml

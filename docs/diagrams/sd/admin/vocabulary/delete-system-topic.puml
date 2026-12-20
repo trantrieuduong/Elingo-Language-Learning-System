@@ -1,0 +1,51 @@
+@startuml delete-system-topic
+title Sơ đồ tuần tự - Xóa chủ đề khỏi bộ từ hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Bộ từ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Chủ đề & Thẻ từ" as TopicDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập, đang ở trang chi tiết bộ từ hệ thống có ít nhất 1 chủ đề.
+
+Admin -> UI : Nhấn nút Xóa chủ đề tại dòng cần xóa
+activate UI
+UI --> Admin : Mở hộp thoại xác nhận xóa chủ đề
+
+Admin -> UI : Nhấn xác nhận Xóa chủ đề
+UI -> AdminSys : Gửi yêu cầu xóa chủ đề
+activate AdminSys
+AdminSys -> TopicDB : Kiểm tra sự tồn tại và quyền sở hữu hệ thống
+activate TopicDB
+TopicDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate TopicDB
+
+alt Chủ đề không tồn tại hoặc không thuộc bộ từ hệ thống
+    AdminSys --> UI : Từ chối xóa và báo lỗi
+    UI --> Admin : Hiển thị lỗi cụ thể trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý khi xóa
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để xóa
+    AdminSys -> TopicDB : Chuyển thẻ sang mồ côi, xóa chủ đề và giảm bộ đếm
+    activate TopicDB
+    TopicDB --> AdminSys : Xác nhận đã xóa chủ đề và cập nhật bộ từ
+    deactivate TopicDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Xác nhận xóa chủ đề thành công
+    UI --> Admin : Đóng hộp thoại và loại bỏ chủ đề khỏi bảng
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

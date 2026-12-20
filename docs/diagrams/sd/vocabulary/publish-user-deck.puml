@@ -1,0 +1,60 @@
+@startuml publish-user-deck
+title Sơ đồ tuần tự - Chức năng Công khai bộ từ vựng cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+  boundary "Trang Danh sách Bộ từ" as UI
+  control "Hệ thống Từ vựng" as Sys
+  entity "Bộ từ vựng" as DeckDB
+end box
+
+== Giai đoạn 1: Chọn thao tác thay đổi trạng thái ==
+
+User -> UI : Chọn công khai hoặc chuyển về bản nháp
+activate UI
+UI -> Sys : Gửi yêu cầu cập nhật trạng thái bộ từ
+activate Sys
+
+== Giai đoạn 2: Kiểm tra điều kiện và cập nhật trạng thái ==
+
+Sys -> DeckDB : Kiểm tra tồn tại và số lượng thẻ
+activate DeckDB
+DeckDB --> Sys : Trả về thông tin bộ từ
+deactivate DeckDB
+note right of Sys : **BR-25:** Bộ từ phải có ít nhất\n1 thẻ từ vựng mới được công khai.
+
+alt Công khai & đủ điều kiện (>= 1 thẻ)
+  Sys -> DeckDB : Cập nhật trạng thái Đã công khai và thời điểm
+  activate DeckDB
+  DeckDB --> Sys : Xác nhận đã cập nhật
+  deactivate DeckDB
+  Sys --> UI : Trả về kết quả cập nhật thành công
+  UI --> User : Thông báo đã công khai bộ từ vựng
+else Thu hồi công khai (chuyển về Bản nháp)
+  Sys -> DeckDB : Cập nhật trạng thái về Bản nháp
+  activate DeckDB
+  DeckDB --> Sys : Xác nhận đã cập nhật
+  deactivate DeckDB
+  Sys --> UI : Trả về kết quả cập nhật thành công
+  UI --> User : Thông báo đã chuyển về bản nháp
+else Chưa có thẻ từ vựng
+  Sys --> UI : Từ chối công khai bộ từ rỗng
+  UI --> User : Thông báo cần ít nhất 1 thẻ từ vựng
+else Bộ từ vựng không tồn tại
+  Sys --> UI : Từ chối do bộ từ không tồn tại
+  UI --> User : Thông báo bộ từ vựng không tồn tại
+else Hệ thống gặp sự cố
+  Sys --> UI : Báo lỗi xử lý hệ thống
+  UI --> User : Thông báo lỗi, vui lòng thử lại sau
+end
+
+deactivate Sys
+deactivate UI
+@enduml

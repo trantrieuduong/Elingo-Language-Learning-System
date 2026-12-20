@@ -1,0 +1,86 @@
+@startuml update-badge
+title Sơ đồ tuần tự - Chỉnh sửa huy hiệu
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Huy hiệu" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Ảnh" as Storage
+    entity "Dữ liệu Huy hiệu" as BadgeDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý Huy hiệu.
+
+Admin -> UI : Chọn "Chỉnh sửa" tại một huy hiệu
+activate UI
+UI --> Admin : Mở hộp thoại kèm thông tin hiện tại của huy hiệu
+
+opt Tải lên ảnh biểu tượng mới (tùy chọn)
+    Admin -> UI : Chọn tệp ảnh biểu tượng mới
+    UI -> AdminSys : Gửi yêu cầu tải ảnh biểu tượng
+    activate AdminSys
+    AdminSys -> Storage : Lưu tệp ảnh biểu tượng mới tạm
+    activate Storage
+    Storage --> AdminSys : Trả về kết quả tải ảnh
+    deactivate Storage
+
+    alt Tải ảnh thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
+        AdminSys --> UI : Báo lỗi tải ảnh biểu tượng
+        UI --> Admin : Hiển thị lỗi và giữ lại ảnh trước đó
+    else Tải ảnh thành công
+        AdminSys --> UI : Trả về đường dẫn ảnh xem trước mới
+        UI --> Admin : Hiển thị ảnh xem trước mới trong biểu mẫu
+    end
+    deactivate AdminSys
+end
+
+opt Xóa ảnh biểu tượng hiện tại
+    Admin -> UI : Nhấn nút Xóa ảnh
+    UI --> Admin : Gỡ ảnh biểu tượng khỏi biểu mẫu
+end
+
+Admin -> UI : Chỉnh sửa thông tin và nhấn "Lưu thay đổi"
+UI -> AdminSys : Gửi yêu cầu cập nhật huy hiệu
+activate AdminSys
+
+AdminSys -> BadgeDB : Kiểm tra tồn tại và tính duy nhất của mã
+activate BadgeDB
+note right of AdminSys : **BR-12:** Mã huy hiệu không được trùng lặp\n(chuẩn hóa chữ thường).
+BadgeDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate BadgeDB
+
+alt Không hợp lệ (thiếu thông tin / không tồn tại / trùng mã)
+    AdminSys --> UI : Từ chối cập nhật và báo lỗi
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi lưu thay đổi
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để cập nhật
+    AdminSys -> BadgeDB : Lưu thông tin cập nhật huy hiệu
+    activate BadgeDB
+    BadgeDB --> AdminSys : Xác nhận đã cập nhật
+    deactivate BadgeDB
+
+    opt Có thay đổi hoặc xóa ảnh biểu tượng
+        AdminSys -> Storage : Lưu trữ chính thức ảnh mới và xóa ảnh cũ
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã xử lý ảnh biểu tượng
+        deactivate Storage
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Thông báo cập nhật huy hiệu thành công
+    UI --> Admin : Đóng hộp thoại, cập nhật bảng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

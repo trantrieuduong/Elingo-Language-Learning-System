@@ -1,0 +1,66 @@
+@startuml join-room
+title Sơ đồ tuần tự - Chức năng Tham gia phòng speaking
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Phòng luyện nói" as UI
+    control "Hệ thống Speaking" as SpeakSys
+    entity "Phòng Luyện nói" as RoomDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Chọn phòng và kiểm tra đầu vào ==
+
+User -> UI : Chọn vào phòng công khai, nhập mã 6 ký tự hoặc từ lịch sử
+activate UI
+
+alt Mã phòng nhập không đủ 6 ký tự hoặc không hợp lệ
+    UI --> User : Hiển thị lỗi: mã phòng phải gồm đúng 6 ký tự
+
+else Yêu cầu tham gia hợp lệ
+    UI -> SpeakSys : Gửi yêu cầu tham gia phòng
+    activate SpeakSys
+
+    == Giai đoạn 2: Kiểm tra điều kiện và vào phòng ==
+
+    alt Chưa kết nối máy chủ
+        SpeakSys --> UI : Báo chưa kết nối máy chủ
+        UI --> User : Thông báo mất kết nối và khóa thao tác vào phòng
+
+    else Đang ở trong phòng speaking khác
+        SpeakSys --> UI : Báo đang tham gia phòng khác
+        UI --> User : Hiển thị biểu ngữ Quay lại phòng và khóa các nút tham gia, nhập mã
+
+    else Đủ điều kiện kiểm tra phòng
+        SpeakSys -> RoomDB : Kiểm tra trạng thái phòng, chỗ trống và danh sách chặn
+        activate RoomDB
+        RoomDB --> SpeakSys : Trả về kết quả kiểm tra phòng
+        deactivate RoomDB
+
+        alt Phòng không tồn tại, đã đóng, đã đầy hoặc bị host chặn
+            SpeakSys --> UI : Từ chối vào phòng kèm lý do
+            UI --> User : Hiển thị thông báo lỗi tương ứng
+
+        else Phòng hợp lệ và còn chỗ
+            SpeakSys -> RoomDB : Thêm thành viên và cập nhật trạng thái hoạt động
+            activate RoomDB
+            RoomDB --> SpeakSys : Xác nhận đã thêm thành viên
+            deactivate RoomDB
+            SpeakSys --> UI : Xác nhận tham gia phòng thành công
+            UI --> User : Chuyển hướng vào giao diện phòng luyện nói
+        end
+    end
+    deactivate SpeakSys
+end
+
+deactivate UI
+@enduml

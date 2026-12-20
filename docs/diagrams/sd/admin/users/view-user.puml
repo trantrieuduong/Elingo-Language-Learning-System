@@ -1,0 +1,70 @@
+@startuml view-user
+title Sơ đồ tuần tự - Xem danh sách, tìm kiếm và chi tiết người dùng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Người dùng" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập vào hệ thống với vai trò hợp lệ.
+
+Admin -> UI : Truy cập trang Quản lý Người dùng
+activate UI
+UI -> AdminSys : Yêu cầu danh sách người dùng mặc định
+activate AdminSys
+AdminSys -> AccountDB : Truy vấn danh sách người dùng
+activate AccountDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    AccountDB --> AdminSys : Báo lỗi truy vấn dữ liệu
+    deactivate AccountDB
+    AdminSys --> UI : Thông báo không thể tải dữ liệu
+    UI --> Admin : Hiển thị lỗi và nút thử lại
+else Truy vấn thành công
+    AccountDB --> AdminSys : Trả về danh sách (hoặc rỗng)
+    deactivate AccountDB
+    AdminSys --> UI : Trả về dữ liệu danh sách người dùng
+    UI --> Admin : Hiển thị bảng danh sách (hoặc thông báo trống)
+end
+deactivate AdminSys
+
+opt Tìm kiếm, lọc, làm mới hoặc chuyển trang
+    Admin -> UI : Nhập từ khóa / chọn bộ lọc / chuyển trang
+    alt Khoảng ngày lọc không hợp lệ
+        UI --> Admin : Hiển thị lỗi khoảng ngày dưới bộ lọc
+    else Điều kiện tra cứu hợp lệ
+        UI -> AdminSys : Yêu cầu tải lại danh sách theo điều kiện
+        activate AdminSys
+        AdminSys -> AccountDB : Truy vấn người dùng theo điều kiện
+        activate AccountDB
+        AccountDB --> AdminSys : Trả về danh sách phù hợp
+        deactivate AccountDB
+        AdminSys --> UI : Trả về kết quả đã cập nhật
+        deactivate AdminSys
+        UI --> Admin : Hiển thị danh sách mới (hoặc thông báo trống)
+    end
+end
+
+== Xem chi tiết người dùng ==
+
+opt Kiểm tra thông tin chi tiết
+    Admin -> UI : Chọn "Xem chi tiết" tại một người dùng
+    UI --> Admin : Mở hộp thoại chi tiết tài khoản
+    note right of UI
+        Hiển thị thông tin định danh,
+        bảo mật & đăng nhập, và các mốc thời gian.
+    end note
+end
+
+deactivate UI
+@enduml

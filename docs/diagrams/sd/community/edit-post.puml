@@ -1,0 +1,97 @@
+@startuml edit-post
+title Sơ đồ tuần tự - Chức năng Sửa bài viết
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Cộng đồng" as UI
+    control "Hệ thống Cộng đồng" as CommunitySys
+    control "Dịch vụ Lưu trữ" as StorageSys
+    entity "Dữ liệu Bài viết" as PostDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và là chủ sở hữu của bài viết.
+
+User -> UI : Chọn "Chỉnh sửa bài viết"
+activate UI
+UI -> CommunitySys : Yêu cầu tải chi tiết bài viết
+activate CommunitySys
+
+CommunitySys -> PostDB : Truy vấn thông tin bài viết
+activate PostDB
+PostDB --> CommunitySys : Trả về dữ liệu bài viết / không tìm thấy
+deactivate PostDB
+
+alt Không thể tải thông tin bài viết
+    CommunitySys --> UI : Báo lỗi không thể tải bài viết
+    deactivate CommunitySys
+    UI --> User : Hiển thị thông báo lỗi
+
+else Tải thành công
+    CommunitySys --> UI : Trả về thông tin và tệp đính kèm hiện tại
+    deactivate CommunitySys
+    UI --> User : Hiển thị hộp thoại chỉnh sửa bài viết
+
+    User -> UI : Sửa nội dung, thay đổi tệp đính kèm và nhấn Lưu
+    UI -> UI : Kiểm tra định dạng và số lượng tệp
+    note right of UI
+        **BR-26:** Tối đa 5 tệp ảnh/video (ảnh tối đa 5 MB, video tối đa 100 MB)
+    end note
+
+    alt Tệp đính kèm sai định dạng hoặc vượt quá 5 tệp
+        UI --> User : Cảnh báo tệp không hợp lệ / chỉ giữ 5 tệp đầu
+
+    else Sẵn sàng lưu thay đổi
+        UI -> CommunitySys : Gửi yêu cầu cập nhật bài viết
+        activate CommunitySys
+
+        CommunitySys -> CommunitySys : Kiểm tra dữ liệu, tệp mới và tồn tại bài viết
+
+        alt Dữ liệu không hợp lệ hoặc bài viết không tồn tại
+            CommunitySys --> UI : Từ chối cập nhật (lỗi trường / tệp / không tồn tại)
+            UI --> User : Hiển thị thông báo lỗi tương ứng
+
+        else Dữ liệu hợp lệ
+            opt Có tệp đính kèm mới
+                CommunitySys -> StorageSys : Tải lên các tệp đính kèm mới
+                activate StorageSys
+                StorageSys --> CommunitySys : Trả về kết quả tải tệp
+                deactivate StorageSys
+            end
+
+            alt Tải tệp hoặc lưu bài viết thất bại
+                CommunitySys --> UI : Báo lỗi xử lý hệ thống
+                UI --> User : Hiển thị thông báo lỗi thử lại
+
+            else Lưu thành công
+                CommunitySys -> PostDB : Cập nhật bài viết và đặt trạng thái "Chờ duyệt"
+                activate PostDB
+                PostDB --> CommunitySys : Xác nhận đã cập nhật
+                deactivate PostDB
+                note right of PostDB
+                    **BR-27:** Bài viết sau chỉnh sửa
+                    chuyển về trạng thái Chờ duyệt.
+                end note
+
+                opt Có tệp cũ bị gỡ bỏ
+                    CommunitySys ->> StorageSys : Xóa các tệp cũ khỏi lưu trữ
+                end
+
+                CommunitySys --> UI : Xác nhận cập nhật bài viết thành công
+                UI --> User : Đóng hộp thoại và báo thành công
+            end
+        end
+
+        deactivate CommunitySys
+    end
+end
+
+deactivate UI
+@enduml

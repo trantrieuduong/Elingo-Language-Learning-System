@@ -1,0 +1,32 @@
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 10. Phân hệ quản trị hệ thống (Admin Audit Log & System Config)
+%% Nguồn: docs/database-tables-description.md (Mục 11 & 12: admin_audit_logs, system_configs)
+erDiagram
+    USER {
+        id id PK
+        string username UK
+        string full_name
+        enum role
+    }
+
+    ADMIN_AUDIT_LOG {
+        id id PK
+        string action
+        string target_type
+        string target_id
+        string detail
+        string ip_address
+    }
+
+    SYSTEM_CONFIG {
+        id id PK
+        string config_key UK
+        text config_value
+        string value_type
+        boolean is_secret
+        string module
+        text description
+    }
+
+    USER ||--o{ ADMIN_AUDIT_LOG : "ghi"
+    USER |o--o{ SYSTEM_CONFIG : "cập nhật"

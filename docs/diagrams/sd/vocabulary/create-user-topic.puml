@@ -1,0 +1,55 @@
+@startuml create-user-topic
+title Sơ đồ tuần tự - Chức năng Thêm chủ đề từ vựng cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+  boundary "Trang Quản lý Chủ đề" as UI
+  control "Hệ thống Từ vựng" as Sys
+  entity "Chủ đề" as TopicDB
+end box
+
+== Giai đoạn 1: Khởi tạo và nhập tên chủ đề ==
+
+User -> UI : Chọn tạo chủ đề mới
+activate UI
+UI --> User : Hiển thị biểu mẫu tạo chủ đề
+
+User -> UI : Nhập tên chủ đề và xác nhận tạo
+
+== Giai đoạn 2: Kiểm tra điều kiện và lưu chủ đề ==
+
+UI -> Sys : Gửi yêu cầu tạo chủ đề mới
+activate Sys
+Sys -> Sys : Kiểm tra hợp lệ dữ liệu, bộ từ tồn tại và giới hạn chủ đề
+note right of Sys : **BR-28:** Mỗi bộ từ vựng cá nhân\nchỉ chứa tối đa 15 chủ đề.
+
+alt Hợp lệ & chưa đạt giới hạn
+  Sys -> TopicDB : Lưu chủ đề mới
+  activate TopicDB
+  TopicDB --> Sys : Xác nhận đã lưu
+  deactivate TopicDB
+  Sys --> UI : Trả về kết quả tạo chủ đề thành công
+  UI --> User : Thông báo thành công và cập nhật danh sách
+else Tên chủ đề không hợp lệ (trống / quá dài)
+  Sys --> UI : Trả về lỗi kiểm tra dữ liệu
+  UI --> User : Hiển thị lỗi tại trường tên chủ đề
+else Bộ từ vựng không tồn tại
+  Sys --> UI : Từ chối do bộ từ không tồn tại
+  UI --> User : Thông báo bộ từ vựng không tồn tại
+else Bộ từ đạt giới hạn 15 chủ đề
+  Sys --> UI : Từ chối do vượt giới hạn chủ đề
+  UI --> User : Thông báo đạt số lượng chủ đề tối đa
+else Hệ thống gặp sự cố
+  Sys --> UI : Báo lỗi xử lý hệ thống
+  UI --> User : Thông báo lỗi, giữ biểu mẫu để thử lại
+end
+deactivate Sys
+deactivate UI
+@enduml

@@ -1,0 +1,98 @@
+@startuml subscribe-premium
+title Sơ đồ tuần tự - Chức năng Đăng ký gói Premium
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Gói Premium" as UI
+    control "Hệ thống Gói Premium" as System
+    entity "Gói & Giao dịch" as DB
+end box
+participant "Cổng thanh toán" as PaymentGW
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống.
+
+== Giai đoạn 1: Chọn gói Premium ==
+
+User -> UI : Truy cập trang gói Premium
+activate UI
+UI -> System : Yêu cầu danh sách gói hoạt động
+activate System
+System -> DB : Truy vấn gói Premium hoạt động
+activate DB
+DB --> System : Kết quả danh sách gói
+deactivate DB
+
+alt Có gói hoạt động
+    System --> UI : Trả về danh sách gói
+    UI --> User : Hiển thị thông tin và thời hạn gói
+else Chưa có gói hoạt động
+    System --> UI : Báo chưa có gói Premium
+    UI --> User : Hiển thị "Chưa có gói Premium"
+else Lỗi tải danh sách
+    System --> UI : Báo lỗi tải dữ liệu
+    UI --> User : Hiển thị lỗi và nút Thử lại
+end
+deactivate System
+deactivate UI
+
+== Giai đoạn 2: Khởi tạo phiên thanh toán ==
+
+User -> UI : Chọn thời hạn và nhấn Đăng ký gói
+activate UI
+UI -> System : Yêu cầu tạo phiên thanh toán
+activate System
+note right of System : **BR-08:** Tối đa 5 lần tạo giao dịch\ncheckout trong 1 phút mỗi tài khoản.
+
+alt Hợp lệ và gói đang cung cấp
+    System -> DB : Tạo giao dịch chờ thanh toán
+    activate DB
+    DB --> System : Lưu giao dịch thành công
+    deactivate DB
+    System --> UI : Trả về mã QR và thông tin chuyển khoản
+    UI --> User : Hiển thị hộp thoại thanh toán
+else Vượt giới hạn hoặc lỗi tạo phiên
+    System --> UI : Báo quá nhiều yêu cầu hoặc lỗi tạo phiên
+    UI --> User : Hiển thị lỗi và nút Thử lại
+end
+deactivate System
+deactivate UI
+
+== Giai đoạn 3: Thanh toán và kích hoạt gói ==
+
+alt Thanh toán qua cổng thanh toán
+    User -> PaymentGW : Quét mã QR hoặc chuyển khoản thủ công
+    PaymentGW ->> System : Gửi kết quả thanh toán
+    activate System
+
+    alt Thanh toán thành công
+        System -> DB : Cập nhật giao dịch và kích hoạt gói
+        activate DB
+        DB --> System : Xác nhận kích hoạt / cộng dồn thời hạn
+        deactivate DB
+        System ->> User : Gửi email xác nhận thanh toán
+        System --> UI : Thông báo thanh toán thành công
+        activate UI
+        UI --> User : Hiển thị kết quả và chuyển trang gói
+        deactivate UI
+    else Giao dịch thanh toán thất bại
+        System --> UI : Báo giao dịch thất bại
+        activate UI
+        UI --> User : Hiển thị lỗi và nút Thử lại
+        deactivate UI
+    end
+    deactivate System
+
+else Hết thời gian chờ (10 phút)
+    System ->> UI : Báo hết thời gian chờ thanh toán
+    activate UI
+    UI --> User : Hiển thị lỗi và nút Thử lại
+    deactivate UI
+end
+@enduml

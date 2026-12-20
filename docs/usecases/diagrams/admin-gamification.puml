@@ -1,0 +1,67 @@
+@startuml admin-gamification
+' Module: admin-gamification
+' Spec nguồn: docs/usecases/specs/admin/gamification/
+' Map UC -> spec:
+'   UC1  = view-levels.md
+'   UC2  = create-level.md
+'   UC3  = update-level.md
+'   UC4  = delete-level.md
+'   UC5  = view-badges.md
+'   UC6  = create-badge.md
+'   UC7  = update-badge.md
+'   UC8  = delete-badge.md
+'   UC9  = view-user-xp.md
+'   UC10 = adjust-user-xp.md
+' Actors:
+'   Admin ("Quản trị viên") | Primary | Xuất hiện ở cả 10 file spec
+' Relationships (mẫu Xem -> thao tác):
+'   UC1 là Base UC hoàn chỉnh (xem danh sách và chi tiết các mốc cấp độ trên trang Quản lý Cấp độ):
+'     UC2 ..> UC1 : <<extend>> | Extension point: chọn "Thêm cấp độ" trên trang Quản lý Cấp độ (create-level.md)
+'     UC3 ..> UC1 : <<extend>> | Extension point: chọn "Chỉnh sửa" tại dòng cấp độ trong bảng (update-level.md)
+'     UC4 ..> UC1 : <<extend>> | Extension point: chọn "Xóa" tại dòng cấp độ cao nhất hiện tại trong bảng (delete-level.md)
+'   UC5 là Base UC hoàn chỉnh (xem danh sách, lọc theo loại điều kiện và xem chi tiết huy hiệu trên trang Quản lý Huy hiệu):
+'     UC6 ..> UC5 : <<extend>> | Extension point: chọn "Thêm huy hiệu" trên trang Quản lý Huy hiệu (create-badge.md)
+'     UC7 ..> UC5 : <<extend>> | Extension point: chọn "Chỉnh sửa" tại dòng huy hiệu trong bảng (update-badge.md)
+'     UC8 ..> UC5 : <<extend>> | Extension point: chọn "Xóa" tại dòng huy hiệu trong bảng (delete-badge.md)
+'   UC9 là Base UC hoàn chỉnh (xem hồ sơ gamification và lịch sử biến động XP của một người dùng):
+'     UC10 ..> UC9 : <<extend>> | Extension point: chọn "Điều chỉnh XP" trên màn hình chi tiết XP của người dùng (adjust-user-xp.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Quản trị viên" as Admin
+
+rectangle "Quản lý Gamification" {
+  package "Quản lý Cấp độ (Level)" {
+    usecase "Xem danh sách và chi tiết\ncác mốc cấp độ" as UC1
+    usecase "Tạo cấp độ mới" as UC2
+    usecase "Chỉnh sửa mốc XP\ncủa cấp độ" as UC3
+    usecase "Xóa cấp độ" as UC4
+  }
+
+  package "Quản lý Huy hiệu (Badge)" {
+    usecase "Xem danh sách, lọc theo loại\nđiều kiện và xem chi tiết huy hiệu" as UC5
+    usecase "Tạo huy hiệu mới" as UC6
+    usecase "Chỉnh sửa huy hiệu" as UC7
+    usecase "Xóa huy hiệu" as UC8
+  }
+
+  package "Quản lý XP người dùng" {
+    usecase "Xem thông tin XP, cấp độ hiện tại\nvà lịch sử biến động XP" as UC9
+    usecase "Điều chỉnh (cộng/trừ) XP\nthủ công cho người dùng" as UC10
+  }
+}
+
+Admin --> UC1
+Admin --> UC5
+Admin --> UC9
+
+UC1 <.. UC2 : <<extend>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
+
+UC5 <.. UC6 : <<extend>>
+UC5 <.. UC7 : <<extend>>
+UC5 <.. UC8 : <<extend>>
+
+UC9 <.. UC10 : <<extend>>
+@enduml

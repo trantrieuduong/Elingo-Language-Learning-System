@@ -1,0 +1,52 @@
+@startuml create-user-deck
+title Sơ đồ tuần tự - Chức năng Thêm bộ từ vựng cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+  boundary "Trang Danh sách Bộ từ" as UI
+  control "Hệ thống Từ vựng" as Sys
+  entity "Bộ từ vựng" as DeckDB
+end box
+
+== Giai đoạn 1: Khởi tạo và nhập thông tin bộ từ ==
+
+User -> UI : Chọn tạo bộ từ mới
+activate UI
+UI --> User : Hiển thị biểu mẫu tạo bộ từ
+
+User -> UI : Nhập tên, mô tả và xác nhận tạo
+
+== Giai đoạn 2: Kiểm tra điều kiện và lưu bộ từ ==
+
+UI -> Sys : Gửi yêu cầu tạo bộ từ vựng mới
+activate Sys
+Sys -> Sys : Kiểm tra hợp lệ dữ liệu và giới hạn bộ từ
+note right of Sys : **BR-24:** Mỗi người dùng chỉ được\ntạo tối đa 5 bộ từ vựng cá nhân.
+
+alt Hợp lệ & chưa đạt giới hạn
+  Sys -> DeckDB : Lưu bộ từ mới ở trạng thái Bản nháp
+  activate DeckDB
+  DeckDB --> Sys : Xác nhận đã lưu
+  deactivate DeckDB
+  Sys --> UI : Trả về kết quả tạo bộ từ thành công
+  UI --> User : Thông báo thành công và cập nhật danh sách
+else Dữ liệu nhập không hợp lệ (trống / quá dài)
+  Sys --> UI : Trả về lỗi kiểm tra dữ liệu
+  UI --> User : Hiển thị lỗi tại trường tương ứng
+else Đạt giới hạn 5 bộ từ cá nhân
+  Sys --> UI : Từ chối do vượt giới hạn bộ từ
+  UI --> User : Thông báo đạt số lượng bộ từ tối đa
+else Hệ thống gặp sự cố
+  Sys --> UI : Báo lỗi xử lý hệ thống
+  UI --> User : Thông báo lỗi, giữ biểu mẫu để thử lại
+end
+deactivate Sys
+deactivate UI
+@enduml

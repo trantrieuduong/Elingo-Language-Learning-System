@@ -1,0 +1,83 @@
+@startuml dashboard
+title Sơ đồ tuần tự - Xem bảng điều khiển thống kê (Dashboard)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Bảng điều khiển Thống kê" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Thống kê" as StatsDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập vào hệ thống với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Bảng điều khiển thống kê
+activate UI
+UI -> AdminSys : Yêu cầu thống kê mặc định (30 ngày, Theo ngày, Người dùng)
+activate AdminSys
+AdminSys -> StatsDB : Truy vấn chỉ số và biểu đồ thống kê người dùng
+activate StatsDB
+StatsDB --> AdminSys : Trả về kết quả truy vấn
+deactivate StatsDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    AdminSys --> UI : Báo lỗi không thể tải dữ liệu
+    UI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+else Tải thành công
+    AdminSys --> UI : Trả về số liệu tổng quan và biểu đồ người dùng
+    UI --> Admin : Hiển thị thống kê thẻ Người dùng (hoặc thông báo trống)
+end
+deactivate AdminSys
+
+== Chuyển thẻ, lọc thời gian và làm mới ==
+
+opt Chuyển thẻ thống kê, thay đổi bộ lọc thời gian hoặc làm mới
+    Admin -> UI : Chọn thẻ, chỉnh bộ lọc thời gian hoặc nhấn Làm mới
+    UI -> UI : Kiểm tra khoảng thời gian hợp lệ
+    note right of UI
+        **BR-09a/b/c:** Khoảng lọc tối đa là 90 ngày (theo ngày),
+        180 ngày (theo tuần) và 400 ngày (theo tháng).
+    end note
+
+    alt Thiếu ngày, Từ ngày > Đến ngày hoặc vượt giới hạn
+        UI --> Admin : Vô hiệu hóa nút Áp dụng và báo lỗi bộ lọc
+    else Điều kiện lọc hợp lệ
+        UI -> AdminSys : Tải thống kê theo thẻ và bộ lọc đã chọn
+        activate AdminSys
+        AdminSys -> StatsDB : Truy vấn số liệu thống kê theo thẻ và kỳ lọc
+        activate StatsDB
+        StatsDB --> AdminSys : Trả về kết quả truy vấn
+        deactivate StatsDB
+
+        alt Lỗi kết nối hoặc lỗi hệ thống
+            AdminSys --> UI : Báo lỗi không thể tải dữ liệu
+            UI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+        else Tải thành công
+            AdminSys --> UI : Trả về chỉ số, biểu đồ và bảng xếp hạng
+            UI --> Admin : Cập nhật thống kê thẻ (hoặc báo chưa có dữ liệu)
+        end
+        deactivate AdminSys
+    end
+end
+
+== Tương tác trên thẻ và điều hướng nhanh ==
+
+opt Chuyển chế độ xem trên thẻ Học tập
+    Admin -> UI : Đổi phân loại Top bộ thẻ hoặc cơ cấu nguồn học
+    UI --> Admin : Cập nhật bảng xếp hạng hoặc biểu đồ tương ứng
+end
+
+opt Điều hướng nhanh từ bảng xếp hạng hoặc thẻ chờ xử lý
+    Admin -> UI : Nhấn vào bộ thẻ hoặc thẻ chờ duyệt/báo cáo
+    UI --> Admin : Chuyển đến trang quản lý chi tiết tương ứng
+end
+
+deactivate UI
+@enduml

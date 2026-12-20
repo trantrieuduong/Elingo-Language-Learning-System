@@ -1,0 +1,128 @@
+@startuml shadowing
+title Sơ đồ tuần tự - Chức năng Học Shadowing
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Học Shadowing" as UI
+    control "Hệ thống Học tập" as LearnSys
+    entity "Bài học & Bản ghi" as LearnDB
+    control "Hệ thống Điểm & XP" as XpSys
+end box
+
+participant "Mô hình Whisper" as Whisper
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Kiểm tra điều kiện và nạp mô hình ==
+
+User -> UI : Truy cập trang học Shadowing của bài học
+activate UI
+UI -> LearnSys : Yêu cầu tải thông tin bài học
+activate LearnSys
+LearnSys -> LearnDB : Kiểm tra bài học, quyền Premium và tiến độ
+activate LearnDB
+LearnDB --> LearnSys : Trả về kết quả kiểm tra và dữ liệu bài học
+deactivate LearnDB
+
+alt Bài học không tồn tại, chưa có phân đoạn hoặc lỗi tải
+    LearnSys --> UI : Báo lỗi không thể mở bài học
+    UI --> User : Hiển thị lỗi kèm nút Quay lại danh sách bài học
+
+else Bài học cao cấp nhưng chưa có gói Premium
+    LearnSys --> UI : Báo yêu cầu tài khoản Premium
+    UI --> User : Thông báo cần nâng cấp Premium kèm nút Quay lại
+
+else Đủ điều kiện học
+    LearnSys --> UI : Trả về dữ liệu bài học và tiến độ
+    deactivate LearnSys
+    UI --> User : Hiển thị video, câu thoại và tiến độ
+    UI -> Whisper : Tải ngầm mô hình nhận dạng giọng nói
+    activate Whisper
+
+    opt Nạp mô hình thất bại hoặc quá thời gian (120s)
+        Whisper --> UI : Báo lỗi nạp mô hình
+        UI --> User : Hiển thị thông báo lỗi mô hình
+    end
+    deactivate Whisper
+
+    == Giai đoạn 2: Ghi âm, nhận dạng qua Whisper và chấm điểm ==
+
+    loop Từng phân đoạn bài học
+        User -> UI : Nghe đoạn mẫu và nhấn Bấm để nói
+
+        alt Mô hình chưa sẵn sàng (đang tải hoặc lỗi)
+            UI -> Whisper : Thử tải lại mô hình (nếu trước đó lỗi)
+            UI --> User : Thông báo đang chuẩn bị mô hình nhận dạng
+
+        else Lỗi hoặc từ chối quyền micro
+            UI --> User : Thông báo lỗi hoặc yêu cầu cấp quyền micro
+
+        else Micro và mô hình sẵn sàng
+            UI --> User : Bắt đầu ghi âm
+            User -> UI : Đọc theo câu thoại và nhấn Dừng ghi âm
+
+            alt Bản ghi quá ngắn (< 0.5s) hoặc không có âm thanh
+                UI --> User : Cảnh báo chưa nghe rõ giọng đọc và cho phép thử lại
+
+            else Bản ghi hợp lệ
+                UI -> Whisper : Gửi dữ liệu âm thanh để nhận dạng giọng nói
+                activate Whisper
+
+                alt Lỗi nhận dạng hoặc không nhận dạng được giọng đọc
+                    Whisper --> UI : Báo lỗi hoặc trả về văn bản rỗng
+                    deactivate Whisper
+                    UI --> User : Hiển thị lỗi/cảnh báo và cho phép thử lại
+
+                else Nhận dạng thành công
+                    Whisper --> UI : Trả về văn bản đã nhận dạng
+                    deactivate Whisper
+                    UI -> UI : Chấm điểm phát âm theo câu thoại chuẩn
+                    UI -> LearnSys : Tải bản ghi âm và gửi kết quả chấm điểm
+                    activate LearnSys
+                    note right of LearnSys
+                        Thang điểm 100, trừ 10 điểm mỗi lần thử hoặc nghe lại.
+                        Đạt >= 55 điểm lần đầu được cộng XP.
+                    end note
+
+                    alt Mất kết nối mạng, lỗi tải tệp hoặc không thể lưu kết quả
+                        LearnSys --> UI : Báo lỗi kết nối, tải tệp hoặc lưu kết quả
+                        UI --> User : Hiển thị thông báo lỗi tương ứng và cho phép thử lại
+
+                    else Chấm điểm và lưu thành công
+                        LearnSys -> LearnDB : Lưu bản ghi âm, độ chính xác từng từ và tiến độ
+                        activate LearnDB
+                        LearnDB --> LearnSys : Xác nhận đã lưu
+                        deactivate LearnDB
+
+                        opt Đạt >= 55 điểm lần đầu
+                            LearnSys -> XpSys : Cộng điểm kinh nghiệm cho người dùng
+                            activate XpSys
+                            XpSys --> LearnSys : Xác nhận đã cộng XP
+                            deactivate XpSys
+                        end
+
+                        LearnSys --> UI : Trả về điểm số, phân tích từng từ và bản ghi
+                        UI --> User : Hiển thị kết quả và tùy chọn Ghi âm lại / Đoạn tiếp theo
+                    end
+                    deactivate LearnSys
+                end
+            end
+        end
+    end
+
+    == Giai đoạn 3: Hoàn thành bài học ==
+
+    User -> UI : Nhấn Hoàn thành bài ở phân đoạn cuối
+    UI --> User : Hiển thị màn hình chúc mừng và nút Học Dictation
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,89 @@
+@startuml create-system-deck
+title Sơ đồ tuần tự - Tạo bộ từ hệ thống mới
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Bộ từ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Ảnh" as Storage
+    entity "Dữ liệu Bộ từ" as DeckDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý Bộ từ.
+
+Admin -> UI : Nhấn nút Tạo bộ từ hệ thống
+activate UI
+UI --> Admin : Mở hộp thoại Tạo bộ từ hệ thống
+
+opt Tải lên hoặc đổi ảnh bìa (tùy chọn)
+    Admin -> UI : Chọn tệp ảnh bìa
+    UI -> AdminSys : Tải tệp ảnh bìa lên hệ thống
+    activate AdminSys
+    AdminSys -> Storage : Lưu tệp ảnh bìa tạm
+    activate Storage
+    Storage --> AdminSys : Trả về kết quả tải ảnh
+    deactivate Storage
+
+    alt Tải ảnh thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
+        AdminSys --> UI : Báo lỗi tải ảnh lên
+        UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+    else Tải ảnh lên thành công
+        AdminSys --> UI : Trả về đường dẫn ảnh bìa
+        UI --> Admin : Hiển thị ảnh xem trước kèm nút Gỡ ảnh
+    end
+    deactivate AdminSys
+end
+
+opt Gỡ ảnh bìa đã chọn
+    Admin -> UI : Nhấn nút Gỡ ảnh
+    UI --> Admin : Xóa ảnh xem trước trên biểu mẫu
+end
+
+Admin -> UI : Nhập thông tin bộ từ và nhấn Tạo mới
+note right of UI
+    Nút Tạo mới bị vô hiệu hóa
+    nếu Tên bộ từ để trống.
+end note
+
+UI -> AdminSys : Gửi yêu cầu tạo bộ từ hệ thống
+activate AdminSys
+AdminSys -> DeckDB : Kiểm tra trình độ CEFR và thẻ chủ đề được chọn
+activate DeckDB
+DeckDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate DeckDB
+
+alt Dữ liệu không hợp lệ hoặc Tag không tồn tại
+    AdminSys --> UI : Từ chối tạo và báo lỗi dữ liệu
+    UI --> Admin : Hiển thị lỗi cụ thể trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý khi lưu
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để tạo
+    AdminSys -> DeckDB : Lưu bộ từ mới với trạng thái Bản nháp
+    activate DeckDB
+    DeckDB --> AdminSys : Xác nhận đã tạo bộ từ
+    deactivate DeckDB
+
+    opt Có đính kèm ảnh bìa
+        AdminSys -> Storage : Lưu trữ chính thức ảnh bìa
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã lưu ảnh bìa
+        deactivate Storage
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thông tin bộ từ mới
+    UI --> Admin : Đóng hộp thoại và tải lại danh sách bộ từ
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

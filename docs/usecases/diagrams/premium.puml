@@ -1,0 +1,31 @@
+@startuml premium
+' Module: premium
+' Spec nguồn: docs/usecases/specs/premium/
+' Map UC -> spec:
+'   UC1 = view-premium-plans.md
+'   UC2 = subscribe-premium.md
+'   UC3 = view-my-subscription.md
+' Actors:
+'   Guest ("Khách vãng lai") | Primary | Xem danh sách các gói Premium công khai (view-premium-plans.md)
+'   User ("Người dùng") | Primary | Kế thừa quyền xem danh sách gói từ Guest; đăng ký gói Premium và xem gói Premium của tôi (cả 2 file spec)
+' Relationships:
+'   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem danh sách gói Premium của Khách vãng lai
+'   UC2 nối trực tiếp từ User (không extend UC1 để tránh hiểu nhầm Khách có quyền đăng ký/thanh toán)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách vãng lai" as Guest
+actor "Người dùng" as User
+
+User --|> Guest
+
+rectangle "Gói Premium" {
+  usecase "Xem danh sách\ngói Premium" as UC1
+  usecase "Đăng ký gói Premium" as UC2
+  usecase "Xem gói Premium\ncủa tôi" as UC3
+}
+
+Guest --> UC1
+User --> UC2
+User --> UC3
+@enduml

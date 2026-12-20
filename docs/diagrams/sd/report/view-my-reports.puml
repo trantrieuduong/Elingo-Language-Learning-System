@@ -1,0 +1,71 @@
+@startuml view-my-reports
+title Sơ đồ tuần tự - Chức năng Xem danh sách báo cáo của tôi
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Báo cáo của tôi" as UI
+    control "Hệ thống Báo cáo" as System
+    entity "Báo cáo vi phạm" as ReportDB
+end box
+
+== Giai đoạn 1: Tải danh sách báo cáo ==
+
+User -> UI : Chọn mục Báo cáo của tôi
+activate UI
+UI -> System : Yêu cầu danh sách báo cáo (10 mục/trang)
+activate System
+System -> ReportDB : Truy vấn báo cáo của người dùng
+activate ReportDB
+ReportDB --> System : Kết quả danh sách báo cáo
+deactivate ReportDB
+
+alt Có danh sách báo cáo
+    System --> UI : Trả về danh sách báo cáo
+    UI --> User : Hiển thị bảng danh sách và phân trang
+else Chưa có báo cáo nào
+    System --> UI : Trả về danh sách rỗng
+    UI --> User : Hiển thị trạng thái chưa có báo cáo
+else Lỗi tải danh sách
+    System --> UI : Báo lỗi không thể tải danh sách
+    UI --> User : Hiển thị lỗi kèm nút Thử lại
+end
+deactivate System
+deactivate UI
+
+== Giai đoạn 2: Chuyển trang và xem chi tiết ==
+
+opt Chuyển trang danh sách
+    User -> UI : Chọn trang trên thanh phân trang
+    activate UI
+    UI -> System : Yêu cầu danh sách theo trang tương ứng
+    activate System
+    System -> ReportDB : Truy vấn báo cáo theo trang
+    activate ReportDB
+    ReportDB --> System : Kết quả danh sách theo trang
+    deactivate ReportDB
+
+    alt Tải trang thành công
+        System --> UI : Trả về danh sách trang mới
+        UI --> User : Cập nhật bảng danh sách báo cáo
+    else Lỗi tải trang
+        System --> UI : Báo lỗi không thể tải danh sách
+        UI --> User : Hiển thị lỗi kèm nút Thử lại
+    end
+    deactivate System
+    deactivate UI
+end
+
+opt Xem chi tiết một báo cáo
+    User -> UI : Chọn xem chi tiết một báo cáo
+    activate UI
+    UI --> User : Mở hộp thoại Chi tiết báo cáo
+    deactivate UI
+end
+@enduml

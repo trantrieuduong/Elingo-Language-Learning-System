@@ -1,0 +1,59 @@
+@startuml reorder-system-topics
+title Sơ đồ tuần tự - Sắp xếp thứ tự chủ đề trong bộ từ hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Bộ từ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Chủ đề" as TopicDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập, đang ở trang chi tiết bộ từ hệ thống có ít nhất 2 chủ đề.
+
+Admin -> UI : Nhấn nút Sắp xếp thứ tự
+activate UI
+UI --> Admin : Bật chế độ sắp xếp trên bảng chủ đề
+
+loop Điều chỉnh vị trí chủ đề trên giao diện
+    Admin -> UI : Nhấn Di chuyển lên hoặc Di chuyển xuống
+    UI --> Admin : Hoán đổi vị trí hiển thị trực tiếp
+end
+
+note right of UI
+    Nút di chuyển lên/xuống bị vô hiệu hóa
+    tại chủ đề đầu hoặc cuối danh sách.
+end note
+
+Admin -> UI : Nhấn nút Lưu thứ tự
+
+alt Thứ tự không thay đổi so với ban đầu
+    UI --> Admin : Thoát chế độ sắp xếp ngay
+else Có thay đổi thứ tự
+    UI -> AdminSys : Gửi yêu cầu lưu thứ tự chủ đề mới
+    activate AdminSys
+    AdminSys -> TopicDB : Cập nhật thứ tự liên tiếp (từ 1) cho các chủ đề
+    activate TopicDB
+    TopicDB --> AdminSys : Trả về kết quả cập nhật
+    deactivate TopicDB
+
+    alt Lỗi kết nối hoặc lỗi xử lý khi lưu
+        AdminSys --> UI : Báo lỗi cập nhật thứ tự
+        UI --> Admin : Giữ chế độ sắp xếp và hiển thị lỗi
+    else Cập nhật thành công
+        AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+        AdminSys --> UI : Xác nhận cập nhật thứ tự thành công
+        UI --> Admin : Thoát chế độ sắp xếp và báo thành công
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

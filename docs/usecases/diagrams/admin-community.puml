@@ -1,0 +1,71 @@
+@startuml admin-community
+' Module: admin-community
+' Spec nguồn: docs/usecases/specs/admin/community/
+' Map UC -> spec:
+'   UC1 = view-post-groups.md
+'   UC2 = create-post-group.md
+'   UC3 = update-post-group.md
+'   UC4 = delete-post-group.md
+'   UC5 = view-post-moderation.md
+'   UC6 = manual-moderate-post.md
+'   UC7 = view-reports.md
+'   UC8 = resolve-report.md
+'   UC9 = view-comments.md
+'   UC10 = delete-comment.md
+' Actors:
+'   Admin ("Quản trị viên") | Primary | Xuất hiện ở cả 10 file spec
+' Relationships (mẫu Xem -> thao tác):
+'   UC1 là Base UC hoàn chỉnh (xem danh sách và chi tiết nhóm học tập trên trang Quản lý Nhóm học tập):
+'     UC2 ..> UC1 : <<extend>> | Extension point: chọn "Tạo nhóm mới" trên trang Quản lý Nhóm học tập (create-post-group.md)
+'     UC3 ..> UC1 : <<extend>> | Extension point: chọn "Chỉnh sửa" tại dòng nhóm học tập trong bảng (update-post-group.md)
+'     UC4 ..> UC1 : <<extend>> | Extension point: chọn "Xóa" tại dòng nhóm học tập trong bảng (delete-post-group.md)
+'   UC5 là Base UC hoàn chỉnh (xem danh sách, chi tiết và nhật ký kiểm duyệt bài viết):
+'     UC6 ..> UC5 : <<extend>> | Extension point: chọn "Duyệt bài" hoặc "Từ chối" tại danh sách hoặc hộp thoại chi tiết bài viết (manual-moderate-post.md)
+'   UC7 là Base UC hoàn chỉnh (xem danh sách, lọc và xem chi tiết báo cáo vi phạm):
+'     UC8 ..> UC7 : <<extend>> | Extension point: chọn "Xử lý" hoặc "Từ chối" tại danh sách hoặc hộp thoại chi tiết báo cáo (resolve-report.md)
+'   UC9 là Base UC hoàn chỉnh (xem danh sách, lọc và xem chi tiết bình luận người dùng):
+'     UC10 ..> UC9 : <<extend>> | Extension point: chọn "Xóa bình luận" trên bảng danh sách, ở cuối hộp thoại chi tiết hoặc tại một phản hồi trực tiếp (delete-comment.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Quản trị viên" as Admin
+
+rectangle "Quản lý cộng đồng" {
+  package "Quản lý Nhóm học tập" {
+    usecase "Xem danh sách và chi tiết\nnhóm học tập" as UC1
+    usecase "Tạo nhóm học tập mới" as UC2
+    usecase "Chỉnh sửa nhóm học tập" as UC3
+    usecase "Xóa nhóm học tập" as UC4
+  }
+
+  package "Kiểm duyệt bài viết" {
+    usecase "Xem danh sách, chi tiết\nvà nhật ký kiểm duyệt bài viết" as UC5
+    usecase "Kiểm duyệt bài viết\nthủ công" as UC6
+  }
+
+  package "Xử lý báo cáo vi phạm" {
+    usecase "Xem danh sách, lọc\nvà xem chi tiết báo cáo vi phạm" as UC7
+    usecase "Giải quyết báo cáo vi phạm" as UC8
+  }
+
+  package "Quản lý bình luận" {
+    usecase "Xem danh sách, lọc\nvà xem chi tiết bình luận người dùng" as UC9
+    usecase "Xóa bình luận người dùng" as UC10
+  }
+}
+
+Admin --> UC1
+Admin --> UC5
+Admin --> UC7
+Admin --> UC9
+
+UC1 <.. UC2 : <<extend>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
+
+UC5 <.. UC6 : <<extend>>
+
+UC7 <.. UC8 : <<extend>>
+
+UC9 <.. UC10 : <<extend>>
+@enduml

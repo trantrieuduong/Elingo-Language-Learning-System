@@ -1,0 +1,53 @@
+@startuml community
+' Module: community
+' Spec nguồn: docs/usecases/specs/community/
+' Map UC -> spec:
+'   UC1 = view-posts.md (phần xem danh sách bài viết công khai trên bảng tin - Khách & Người dùng)
+'   UC2 = view-posts.md (phần xem chi tiết bài viết và bình luận - chỉ Người dùng đã đăng nhập)
+'   UC3 = create-post.md
+'   UC4 = edit-post.md
+'   UC5 = delete-post.md
+'   UC6 = like-post-comment.md
+'   UC7 = create-comment.md
+'   UC8 = edit-comment.md
+'   UC9 = delete-comment.md
+' Actors:
+'   Guest ("Khách vãng lai") | Primary | Chỉ xem danh sách bài viết công khai trên bảng tin cộng đồng (view-posts.md)
+'   User ("Người dùng") | Primary | Kế thừa quyền xem danh sách từ Guest; xem chi tiết bài viết và thực hiện các thao tác đăng, sửa, xóa, thích, bình luận (cả 8 file spec)
+' Relationships:
+'   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem danh sách bài viết công khai của Khách vãng lai (view-posts.md)
+'   UC3..UC6 nối trực tiếp từ User (không extend UC1 của Guest để tránh hiểu nhầm Khách có quyền đăng/sửa/xóa/thích bài viết)
+'   UC7 ..> UC2 : <<extend>> | Thêm bình luận là thao tác tùy chọn khi đang xem chi tiết bài viết | Extension point: mở khu vực bình luận của bài viết (create-comment.md)
+'   UC8 ..> UC2 : <<extend>> | Sửa bình luận là thao tác tùy chọn khi đang xem danh sách bình luận ở chi tiết bài viết | Extension point: mở "Tùy chọn bình luận" và chọn "Chỉnh sửa bình luận" (edit-comment.md)
+'   UC9 ..> UC2 : <<extend>> | Xóa bình luận là thao tác tùy chọn khi đang xem danh sách bình luận ở chi tiết bài viết | Extension point: mở "Tùy chọn bình luận" và chọn "Xóa bình luận" (delete-comment.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách vãng lai" as Guest
+actor "Người dùng" as User
+
+User --|> Guest
+
+rectangle "Cộng đồng" {
+  usecase "Xem danh sách bài viết\ncộng đồng" as UC1
+  usecase "Xem chi tiết bài viết\nvà bình luận" as UC2
+  usecase "Đăng bài viết" as UC3
+  usecase "Sửa bài viết" as UC4
+  usecase "Xóa bài viết" as UC5
+  usecase "Thích và bỏ thích\nbài viết, bình luận" as UC6
+  usecase "Thêm bình luận" as UC7
+  usecase "Sửa bình luận" as UC8
+  usecase "Xóa bình luận" as UC9
+}
+
+Guest --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+
+UC2 <.. UC7 : <<extend>>
+UC2 <.. UC8 : <<extend>>
+UC2 <.. UC9 : <<extend>>
+@enduml

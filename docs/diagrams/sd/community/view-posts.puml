@@ -1,0 +1,93 @@
+@startuml view-posts
+title Sơ đồ tuần tự - Chức năng Xem bảng tin và chi tiết bài viết
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Khách / Người dùng" as Viewer
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Cộng đồng" as UI
+    control "Hệ thống Cộng đồng" as CommunitySys
+    entity "Dữ liệu Bài viết & Bình luận" as PostDB
+end box
+
+' Assumption: Khách hoặc Người dùng truy cập bảng tin cộng đồng hoặc đường dẫn chi tiết bài viết.
+
+Viewer -> UI : Truy cập trang bảng tin cộng đồng
+activate UI
+UI -> CommunitySys : Yêu cầu tải nhóm và bài viết (tối đa 20 bài)
+activate CommunitySys
+
+CommunitySys -> PostDB : Truy vấn nhóm và bài viết công khai
+activate PostDB
+PostDB --> CommunitySys : Trả về kết quả truy vấn
+deactivate PostDB
+
+alt Tải bảng tin thất bại
+    CommunitySys --> UI : Báo lỗi tải dữ liệu
+    UI --> Viewer : Hiển thị thông báo lỗi kèm nút "Thử lại"
+
+else Tải thành công
+    CommunitySys --> UI : Trả về danh sách nhóm và bài viết
+    UI --> Viewer : Hiển thị bảng tin (hoặc thông báo bản tin trống)
+end
+deactivate CommunitySys
+
+opt Lọc theo nhóm hoặc cuộn xem thêm bài viết
+    Viewer -> UI : Chọn nhóm lọc hoặc cuộn cuối trang
+    UI -> CommunitySys : Tải danh sách bài viết theo điều kiện
+    activate CommunitySys
+    CommunitySys -> PostDB : Truy vấn bài viết công khai tương ứng
+    activate PostDB
+    PostDB --> CommunitySys : Trả về danh sách bài viết
+    deactivate PostDB
+    CommunitySys --> UI : Trả về kết quả lọc / tải thêm
+    deactivate CommunitySys
+    UI --> Viewer : Cập nhật danh sách bài viết hiển thị
+end
+
+Viewer -> UI : Chọn một bài viết để xem chi tiết
+UI -> CommunitySys : Yêu cầu tải chi tiết bài viết và bình luận gốc
+activate CommunitySys
+
+CommunitySys -> PostDB : Truy vấn chi tiết bài viết và bình luận gốc
+activate PostDB
+PostDB --> CommunitySys : Trả về dữ liệu bài viết / lỗi
+deactivate PostDB
+
+alt Bài viết không tồn tại hoặc chưa công khai
+    CommunitySys --> UI : Báo không tìm thấy bài viết
+    deactivate CommunitySys
+    UI --> Viewer : Hiển thị "Không tìm thấy bài viết này."
+
+else Tải chi tiết thất bại
+    CommunitySys --> UI : Báo lỗi tải dữ liệu
+    deactivate CommunitySys
+    UI --> Viewer : Hiển thị thông báo lỗi kèm nút "Thử lại"
+
+else Tải thành công
+    CommunitySys --> UI : Trả về chi tiết bài viết và bình luận gốc
+    deactivate CommunitySys
+    UI --> Viewer : Hiển thị trang chi tiết bài viết
+
+    opt Tải thêm bình luận hoặc xem câu trả lời
+        Viewer -> UI : Chọn xem thêm bình luận / câu trả lời
+        UI -> CommunitySys : Yêu cầu tải thêm bình luận / phản hồi
+        activate CommunitySys
+        CommunitySys -> PostDB : Truy vấn bình luận / phản hồi tương ứng
+        activate PostDB
+        PostDB --> CommunitySys : Trả về dữ liệu bình luận / phản hồi
+        deactivate PostDB
+        CommunitySys --> UI : Trả về danh sách bình luận / phản hồi
+        deactivate CommunitySys
+        UI --> Viewer : Hiển thị bổ sung bình luận / phản hồi
+    end
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,104 @@
+@startuml view-comments
+title Sơ đồ tuần tự - Xem danh sách, lọc và xem chi tiết bình luận người dùng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Bình luận" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bình luận & Bài viết" as CommentDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên. Trường hợp mở từ liên kết báo cáo vi phạm sẽ tự động kích hoạt bước xem chi tiết bình luận tương ứng.
+
+Admin -> UI : Truy cập trang Quản lý Bình luận cộng đồng
+activate UI
+UI -> AdminSys : Yêu cầu danh sách bình luận (Mới nhất, 20/trang)
+activate AdminSys
+AdminSys -> CommentDB : Truy vấn danh sách bình luận
+activate CommentDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    CommentDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate CommentDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    CommentDB --> AdminSys : Trả về danh sách bình luận (hoặc rỗng)
+    deactivate CommentDB
+    AdminSys --> UI : Trả về danh sách bình luận
+    UI --> Admin : Hiển thị bảng bình luận hoặc thông báo trống
+end
+deactivate AdminSys
+
+== Lọc, sắp xếp và phân trang ==
+
+opt Tìm kiếm, lọc, xóa lọc, làm mới hoặc chuyển trang
+    Admin -> UI : Nhập từ khóa/ID, đổi sắp xếp hoặc chuyển trang
+    UI -> AdminSys : Tải danh sách bình luận theo bộ lọc và trang
+    activate AdminSys
+
+    alt Tham số lọc không hợp lệ hoặc lỗi hệ thống
+        AdminSys --> UI : Báo lỗi tải dữ liệu
+        UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+    else Điều kiện hợp lệ
+        AdminSys -> CommentDB : Truy vấn bình luận phù hợp
+        activate CommentDB
+        CommentDB --> AdminSys : Trả về kết quả (hoặc rỗng)
+        deactivate CommentDB
+        AdminSys --> UI : Trả về danh sách bình luận
+        UI --> Admin : Cập nhật bảng hoặc thông báo trống
+    end
+    deactivate AdminSys
+end
+
+== Xem chi tiết bình luận và phản hồi ==
+
+Admin -> UI : Chọn "Xem chi tiết" tại một bình luận
+UI -> AdminSys : Yêu cầu chi tiết bình luận và ngữ cảnh bài viết gốc
+activate AdminSys
+AdminSys -> CommentDB : Truy vấn bình luận, bình luận cha và bài viết gốc
+activate CommentDB
+
+alt Bình luận không tồn tại hoặc lỗi hệ thống
+    CommentDB --> AdminSys : Không thể tải chi tiết bình luận
+    deactivate CommentDB
+    AdminSys --> UI : Báo lỗi tải chi tiết bình luận
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Tải thành công
+    CommentDB --> AdminSys : Trả về chi tiết bình luận và ngữ cảnh bài viết
+    deactivate CommentDB
+    AdminSys --> UI : Trả về thông tin chi tiết bình luận
+    UI --> Admin : Mở hộp thoại chi tiết bình luận
+end
+deactivate AdminSys
+
+opt Tải chi tiết thành công và bình luận gốc có phản hồi trực tiếp
+    UI -> AdminSys : Yêu cầu danh sách phản hồi (10 phản hồi/trang)
+    activate AdminSys
+    AdminSys -> CommentDB : Truy vấn các phản hồi trực tiếp
+    activate CommentDB
+
+    alt Lỗi tải danh sách phản hồi
+        CommentDB --> AdminSys : Không thể truy vấn phản hồi
+        deactivate CommentDB
+        AdminSys --> UI : Báo lỗi tải danh sách phản hồi
+        UI --> Admin : Hiển thị lỗi tại khu vực phản hồi
+    else Tải thành công
+        CommentDB --> AdminSys : Trả về danh sách phản hồi phân trang
+        deactivate CommentDB
+        AdminSys --> UI : Trả về danh sách phản hồi
+        UI --> Admin : Hiển thị danh sách phản hồi trong hộp thoại
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

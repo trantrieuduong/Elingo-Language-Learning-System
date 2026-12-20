@@ -1,0 +1,96 @@
+@startuml create-room
+title Sơ đồ tuần tự - Chức năng Tạo phòng thi đấu riêng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Đấu trường" as UI
+    control "Hệ thống Thi đấu" as BattleSys
+    entity "Phòng & Trận đấu" as BattleDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Kiểm tra trạng thái và tạo phòng ==
+
+User -> UI : Truy cập trang Đấu trường từ vựng
+activate UI
+UI -> BattleSys : Kết nối và kiểm tra trạng thái thi đấu
+activate BattleSys
+
+alt Mất kết nối máy chủ thi đấu
+    BattleSys --> UI : Báo mất kết nối máy chủ
+    UI --> User : Hiển thị thông báo mất kết nối và khóa nút
+
+else Đang có trận đấu chưa kết thúc
+    BattleSys --> UI : Trả về thông tin trận đấu đang dở
+    UI --> User : Hiển thị thông báo trận dở kèm nút Quay lại trận
+
+else Sẵn sàng tạo phòng
+    BattleSys --> UI : Trả về danh sách chế độ thi đấu
+    deactivate BattleSys
+    UI --> User : Hiển thị chế độ thi đấu và mục Phòng riêng
+
+    User -> UI : Chọn chế độ và nhấn Tạo phòng
+    UI -> BattleSys : Yêu cầu tạo phòng thi đấu riêng
+    activate BattleSys
+    BattleSys -> BattleDB : Tạo phòng chờ với mã 6 ký tự
+    activate BattleDB
+    BattleDB --> BattleSys : Trả về thông tin phòng chờ
+    deactivate BattleDB
+    BattleSys --> UI : Trả về mã phòng và chế độ đã chọn
+    deactivate BattleSys
+    UI --> User : Hiển thị hộp thoại chờ kèm mã phòng
+
+    == Giai đoạn 2: Chờ đối thủ và bắt đầu trận ==
+
+    alt Người dùng hủy phòng
+        User -> UI : Nhấn Hủy phòng hoặc đóng hộp thoại
+        UI -> BattleSys : Yêu cầu hủy phòng chờ
+        activate BattleSys
+        BattleSys -> BattleDB : Hủy phòng chờ
+        activate BattleDB
+        BattleDB --> BattleSys : Xác nhận đã hủy
+        deactivate BattleDB
+        BattleSys --> UI : Xác nhận hủy phòng thành công
+        deactivate BattleSys
+        UI --> User : Đóng hộp thoại và trở lại sảnh
+
+    else Mất kết nối khi đang chờ đối thủ
+        BattleSys -> BattleDB : Tự động hủy phòng chờ
+        activate BattleSys
+        activate BattleDB
+        BattleDB --> BattleSys : Xác nhận đã hủy
+        deactivate BattleDB
+        BattleSys --> UI : Thông báo mất kết nối máy chủ
+        deactivate BattleSys
+        UI --> User : Hiển thị thông báo mất kết nối
+
+    else Có đối thủ tham gia bằng mã phòng
+        BattleSys -> BattleDB : Khởi tạo trận đấu 10 vòng câu hỏi
+        activate BattleSys
+        activate BattleDB
+        BattleDB --> BattleSys : Trả về kết quả khởi tạo trận
+        deactivate BattleDB
+
+        alt Khởi tạo trận đấu thất bại
+            BattleSys --> UI : Báo lỗi khởi tạo trận đấu
+            UI --> User : Hiển thị lỗi hệ thống
+
+        else Khởi tạo trận đấu thành công
+            BattleSys --> UI : Chuyển hướng vào màn hình thi đấu
+            UI --> User : Mở màn hình thi đấu
+        end
+        deactivate BattleSys
+    end
+end
+
+deactivate UI
+@enduml

@@ -1,0 +1,50 @@
+@startuml view-tags
+title Sơ đồ tuần tự - Xem danh sách và tìm kiếm thẻ chủ đề (Tag)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Chủ đề (Tag)" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Chủ đề (Tag)" as TagDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Quản lý chủ đề (Tag)
+activate UI
+UI -> AdminSys : Yêu cầu toàn bộ danh sách thẻ chủ đề
+activate AdminSys
+AdminSys -> TagDB : Truy vấn danh sách thẻ chủ đề
+activate TagDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    TagDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate TagDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    TagDB --> AdminSys : Trả về danh sách thẻ (hoặc rỗng)
+    deactivate TagDB
+    AdminSys --> UI : Trả về danh sách thẻ chủ đề
+    UI --> Admin : Hiển thị số lượng và bảng thẻ (hoặc thông báo trống)
+end
+deactivate AdminSys
+
+== Tìm kiếm thẻ chủ đề ==
+
+opt Tìm kiếm theo tên thẻ
+    Admin -> UI : Nhập từ khóa tìm kiếm theo tên thẻ
+    UI -> UI : Lọc thẻ chứa từ khóa (không phân biệt hoa/thường)
+    UI --> Admin : Hiển thị kết quả lọc hoặc thông báo trống
+end
+
+deactivate UI
+@enduml

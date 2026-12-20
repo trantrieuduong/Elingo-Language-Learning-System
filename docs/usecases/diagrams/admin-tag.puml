@@ -1,0 +1,33 @@
+@startuml admin-tag
+' Module: admin-tag
+' Spec nguồn: docs/usecases/specs/admin/tag/
+' Map UC -> spec:
+'   UC1 = view-tags.md
+'   UC2 = create-tag.md
+'   UC3 = update-tag.md
+'   UC4 = delete-tag.md
+' Actors:
+'   Admin ("Quản trị viên") | Primary | Xuất hiện ở cả 4 file spec
+' Relationships:
+'   UC1 là Base UC hoàn chỉnh (xem danh sách và tìm kiếm thẻ chủ đề trên trang Quản lý chủ đề):
+'   UC2 ..> UC1 : <<extend>> | Extension point "Thao tác thẻ chủ đề (Tag)" khi chọn tạo mới trên trang Quản lý chủ đề
+'   UC3 ..> UC1 : <<extend>> | Extension point "Thao tác thẻ chủ đề (Tag)" khi chọn sửa tại bảng danh sách
+'   UC4 ..> UC1 : <<extend>> | Extension point "Thao tác thẻ chủ đề (Tag)" khi chọn xóa tại bảng danh sách
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Quản trị viên" as Admin
+
+rectangle "Quản lý chủ đề (Tag)" {
+  usecase "Xem danh sách và tìm kiếm\nthẻ chủ đề (Tag)" as UC1
+  usecase "Tạo thẻ chủ đề\n(Tag) mới" as UC2
+  usecase "Chỉnh sửa thẻ\nchủ đề (Tag)" as UC3
+  usecase "Xóa thẻ chủ đề (Tag)" as UC4
+}
+
+Admin --> UC1
+
+UC1 <.. UC2 : <<extend>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
+@enduml

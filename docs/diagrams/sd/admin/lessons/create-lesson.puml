@@ -1,0 +1,95 @@
+@startuml create-lesson
+title Sơ đồ tuần tự - Tạo bài học mới (Admin)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Bài học" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Ảnh" as Storage
+    entity "Dữ liệu Bài học" as LessonDB
+end box
+
+participant "Dịch vụ YouTube" as YouTube
+
+' Assumption: Quản trị viên đã đăng nhập với quyền Admin.
+
+Admin -> UI : Nhấn nút Tạo bài học
+activate UI
+UI --> Admin : Mở hộp thoại Tạo bài học mới
+
+Admin -> UI : Nhập tiêu đề, liên kết YouTube và thông tin tùy chọn
+UI -> YouTube : Kiểm tra video và lấy thời lượng
+activate YouTube
+
+alt Video không hợp lệ, không cho nhúng hoặc không lấy được thời lượng
+    YouTube --> UI : Báo lỗi video không khả dụng
+    UI --> Admin : Hiển thị lỗi và vô hiệu hóa nút Tạo mới
+
+else Video hợp lệ và đã có thời lượng
+    YouTube --> UI : Trả về bản xem trước và thời lượng
+    deactivate YouTube
+    UI --> Admin : Hiển thị xem trước video và thời lượng
+
+    opt Tải lên hoặc đổi ảnh đại diện (tùy chọn)
+        Admin -> UI : Chọn tệp ảnh đại diện
+        UI -> AdminSys : Tải tệp ảnh lên hệ thống
+        activate AdminSys
+        AdminSys -> Storage : Lưu tệp ảnh tạm
+        activate Storage
+        Storage --> AdminSys : Trả về kết quả tải ảnh
+        deactivate Storage
+
+        alt Tải ảnh thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
+            AdminSys --> UI : Báo lỗi tải ảnh lên
+            UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+
+        else Tải ảnh lên thành công
+            AdminSys --> UI : Trả về ảnh xem trước
+            UI --> Admin : Hiển thị ảnh xem trước
+        end
+        deactivate AdminSys
+    end
+
+    opt Xóa ảnh đại diện đã chọn
+        Admin -> UI : Nhấn nút Xóa ảnh
+        UI --> Admin : Gỡ ảnh xem trước khỏi biểu mẫu
+    end
+
+    Admin -> UI : Nhấn nút Tạo mới
+    UI -> AdminSys : Gửi yêu cầu tạo bài học mới
+    activate AdminSys
+
+    alt Tiêu đề trống hoặc lỗi kết nối khi lưu
+        AdminSys --> UI : Từ chối tạo và báo lỗi
+        UI --> Admin : Giữ hộp thoại và hiển thị thông báo lỗi
+
+    else Dữ liệu hợp lệ
+        AdminSys -> LessonDB : Lưu bài học mới (trạng thái Bản nháp)
+        activate LessonDB
+        LessonDB --> AdminSys : Xác nhận đã tạo bài học
+        deactivate LessonDB
+
+        opt Có đính kèm ảnh đại diện
+            AdminSys -> Storage : Lưu trữ chính thức ảnh đại diện
+            activate Storage
+            Storage --> AdminSys : Xác nhận đã lưu ảnh đại diện
+            deactivate Storage
+        end
+
+        AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+        AdminSys --> UI : Trả về bài học mới tạo
+        UI --> Admin : Đóng hộp thoại, thông báo và tải lại danh sách
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

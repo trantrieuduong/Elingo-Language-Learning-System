@@ -1,0 +1,52 @@
+@startuml create-post-group
+title Sơ đồ tuần tự - Tạo nhóm học tập mới
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Nhóm học tập" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Nhóm học tập" as GroupDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý Nhóm học tập.
+
+Admin -> UI : Chọn "Tạo nhóm mới"
+activate UI
+UI --> Admin : Mở hộp thoại tạo nhóm học tập mới
+
+Admin -> UI : Nhập tên nhóm, mô tả và nhấn "Tạo nhóm"
+UI -> AdminSys : Gửi yêu cầu tạo nhóm học tập mới
+activate AdminSys
+
+AdminSys -> GroupDB : Kiểm tra tính duy nhất của tên nhóm
+activate GroupDB
+GroupDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate GroupDB
+
+alt Dữ liệu không hợp lệ (tên trống / trùng tên)
+    AdminSys --> UI : Từ chối tạo và báo lỗi
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi lưu nhóm học tập
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Hợp lệ để tạo
+    AdminSys -> GroupDB : Lưu nhóm học tập mới
+    activate GroupDB
+    GroupDB --> AdminSys : Xác nhận đã lưu nhóm
+    deactivate GroupDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Thông báo tạo nhóm thành công
+    UI --> Admin : Đóng hộp thoại, tải lại bảng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

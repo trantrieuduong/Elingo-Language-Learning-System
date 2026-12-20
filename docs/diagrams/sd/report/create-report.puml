@@ -1,0 +1,64 @@
+@startuml create-report
+title Sơ đồ tuần tự - Chức năng Gửi báo cáo vi phạm
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Hộp thoại Gửi báo cáo" as UI
+    control "Hệ thống Báo cáo" as System
+    control "Dịch vụ Lưu trữ Ảnh" as StorageSys
+    entity "Báo cáo vi phạm" as ReportDB
+end box
+
+User -> UI : Chọn chức năng Báo cáo tại đối tượng cần báo cáo
+activate UI
+UI --> User : Mở hộp thoại Gửi báo cáo
+deactivate UI
+
+opt Đính kèm ảnh minh chứng (tối đa 5 ảnh)
+    User -> UI : Chọn tệp ảnh minh chứng
+    activate UI
+    alt Ảnh hợp lệ
+        UI --> User : Hiển thị bản xem trước ảnh
+    else Ảnh không hợp lệ hoặc quá số lượng
+        UI --> User : Hiển thị thông báo lỗi ảnh
+    end
+    deactivate UI
+end
+
+User -> UI : Nhập lý do vi phạm và nhấn Gửi
+activate UI
+UI -> System : Gửi thông tin báo cáo và ảnh
+activate System
+System -> System : Kiểm tra dữ liệu, sự tồn tại đối tượng và trùng lặp báo cáo
+
+alt Dữ liệu và điều kiện hợp lệ
+    opt Có đính kèm ảnh minh chứng
+        System -> StorageSys : Tải lên ảnh minh chứng
+        activate StorageSys
+        StorageSys --> System : Trả về kết quả tải ảnh
+        deactivate StorageSys
+    end
+
+    System -> ReportDB : Lưu báo cáo trạng thái chờ xử lý
+    activate ReportDB
+    ReportDB --> System : Xác nhận đã lưu báo cáo
+    deactivate ReportDB
+    System --> UI : Thông báo gửi báo cáo thành công
+    UI --> User : Đóng hộp thoại và báo đã gửi
+else Dữ liệu không hợp lệ hoặc lỗi lưu trữ ảnh
+    System --> UI : Trả về lỗi nhập liệu hoặc sự cố lưu ảnh
+    UI --> User : Hiển thị lỗi để chỉnh sửa, cho phép gửi lại
+else Đối tượng không tồn tại hoặc đã có báo cáo chờ
+    System --> UI : Từ chối do đối tượng không hợp lệ hoặc trùng
+    UI --> User : Hiển thị lỗi và dừng thao tác
+end
+deactivate System
+deactivate UI
+@enduml

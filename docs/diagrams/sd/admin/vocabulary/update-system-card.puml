@@ -1,0 +1,89 @@
+@startuml update-system-card
+title Sơ đồ tuần tự - Chỉnh sửa thẻ từ vựng trong chủ đề hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Chủ đề" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Media" as Storage
+    entity "Dữ liệu Thẻ từ" as CardDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập, đang ở trang chi tiết chủ đề hệ thống có ít nhất 1 thẻ.
+
+Admin -> UI : Nhấn nút Sửa thẻ từ vựng tại dòng cần sửa
+activate UI
+UI --> Admin : Mở hộp thoại điền sẵn thông tin hiện tại của thẻ
+
+opt Tải lên hoặc đổi hình ảnh/âm thanh (tùy chọn)
+    Admin -> UI : Chọn tệp hình ảnh hoặc âm thanh mới (en-UK / en-US)
+    UI -> AdminSys : Tải tệp media mới lên hệ thống
+    activate AdminSys
+    AdminSys -> Storage : Lưu tệp media mới tạm
+    activate Storage
+    Storage --> AdminSys : Trả về kết quả tải tệp
+    deactivate Storage
+
+    alt Tải tệp thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
+        AdminSys --> UI : Báo lỗi tải tệp media
+        UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+    else Tải tệp thành công
+        AdminSys --> UI : Trả về đường dẫn tệp mới
+        UI --> Admin : Hiển thị xem trước hoặc nút nghe thử mới
+    end
+    deactivate AdminSys
+end
+
+opt Nghe thử âm thanh hoặc gỡ tệp hiện tại
+    Admin -> UI : Nhấn Nghe thử âm thanh hoặc Gỡ tệp
+    UI --> Admin : Phát âm thanh mẫu hoặc gỡ tệp khỏi biểu mẫu
+end
+
+Admin -> UI : Chỉnh sửa thông tin và nhấn Lưu thay đổi
+note right of UI
+    Nút Lưu thay đổi bị vô hiệu hóa nếu thiếu Thuật ngữ /
+    Nghĩa tiếng Việt hoặc đang tải tệp media.
+end note
+
+UI -> AdminSys : Gửi yêu cầu cập nhật thẻ từ vựng
+activate AdminSys
+AdminSys -> CardDB : Kiểm tra dữ liệu, thẻ tồn tại và quyền hệ thống
+activate CardDB
+CardDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate CardDB
+
+alt Dữ liệu không hợp lệ, thẻ mồ côi hoặc sai sở hữu
+    AdminSys --> UI : Từ chối cập nhật và báo lỗi cụ thể
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý khi lưu
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để cập nhật
+    AdminSys -> CardDB : Cập nhật thông tin mới cho thẻ từ vựng
+    activate CardDB
+    CardDB --> AdminSys : Xác nhận đã cập nhật thẻ
+    deactivate CardDB
+
+    opt Có thay đổi hoặc gỡ tệp media
+        AdminSys -> Storage : Lưu trữ chính thức tệp mới và xóa tệp cũ
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã xử lý tệp media
+        deactivate Storage
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thông tin thẻ đã cập nhật
+    UI --> Admin : Đóng hộp thoại và cập nhật dòng thẻ trên bảng
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

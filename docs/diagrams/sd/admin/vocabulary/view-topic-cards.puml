@@ -1,0 +1,55 @@
+@startuml view-topic-cards
+title Sơ đồ tuần tự - Xem danh sách thẻ từ vựng trong chủ đề
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Bộ từ" as DeckUI
+    boundary "Trang Chi tiết Chủ đề" as TopicUI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Chủ đề & Thẻ từ" as CardDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang chi tiết của một bộ từ.
+
+Admin -> DeckUI : Nhấn vào tên chủ đề hoặc nút Xem thẻ từ vựng
+activate DeckUI
+DeckUI -> TopicUI : Chuyển hướng sang trang Chi tiết Chủ đề
+activate TopicUI
+deactivate DeckUI
+
+TopicUI -> AdminSys : Yêu cầu thông tin chủ đề và thẻ từ vựng
+activate AdminSys
+AdminSys -> CardDB : Truy vấn bộ từ, chủ đề và thẻ theo thứ tự
+activate CardDB
+CardDB --> AdminSys : Trả về kết quả truy vấn
+deactivate CardDB
+
+alt Chủ đề/bộ từ không tồn tại hoặc lỗi tải dữ liệu
+    AdminSys --> TopicUI : Báo lỗi không thể tải dữ liệu
+    TopicUI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+else Chủ đề thuộc bộ từ người dùng
+    AdminSys --> TopicUI : Trả về thông tin chủ đề và danh sách thẻ
+    TopicUI --> Admin : Hiển thị bảng thẻ (hoặc trống) ở chế độ chỉ xem
+else Chủ đề thuộc bộ từ hệ thống
+    AdminSys --> TopicUI : Trả về thông tin chủ đề và danh sách thẻ
+    TopicUI --> Admin : Hiển thị bảng thẻ (hoặc trống) và thao tác quản trị
+end
+deactivate AdminSys
+
+== Nghe phát âm thẻ từ vựng ==
+
+opt Nghe phát âm khi thẻ có tệp âm thanh
+    Admin -> TopicUI : Nhấn nút Nghe phát âm tại mục phiên âm
+    TopicUI --> Admin : Phát tệp âm thanh phát âm tương ứng
+end
+
+deactivate TopicUI
+@enduml
