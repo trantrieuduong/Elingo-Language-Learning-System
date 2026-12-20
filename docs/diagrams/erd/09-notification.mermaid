@@ -1,0 +1,21 @@
+%%{init: {"theme": "base", "er": {"layoutDirection": "LR"}, "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 9. Phân hệ thông báo (Notification)
+%% Nguồn: docs/database-tables-description.md (Mục 10: notifications)
+erDiagram
+    USER {
+        id id PK
+        string username UK
+        string full_name
+    }
+
+    NOTIFICATION {
+        id id PK
+        enum type
+        string title
+        json params
+        enum ref_type
+        id ref_id
+        boolean is_read
+    }
+
+    USER ||--o{ NOTIFICATION : "nhận"

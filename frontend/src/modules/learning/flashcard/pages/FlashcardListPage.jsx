@@ -32,12 +32,11 @@ const FLASHCARD_LIST_QUERY_SCHEMA = {
 };
 
 const getApiErrorMessage = (error, fallback, t) => {
-  const errorData = error?.response?.data ?? error;
+  const errorData = error?.response?.data ?? (error instanceof Error ? null : error);
   const errorCode = errorData?.code;
   return (
     (errorCode && t(`api:error.${errorCode}`, { defaultValue: '' })) ||
     errorData?.message ||
-    error?.message ||
     fallback
   );
 };

@@ -1,0 +1,30 @@
+%%{init: {"theme": "base", "er": {"layoutDirection": "LR"}, "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 1. Phân hệ người dùng (Users)
+%% Nguồn: docs/database-tables-description.md (Mục 1: users, refresh_tokens)
+erDiagram
+    USER {
+        id id PK
+        string email UK
+        string username UK
+        string password_hash
+        string full_name
+        string google_provider_id UK
+        string avatar_url
+        enum role
+        boolean is_verified
+        boolean is_active
+        string ban_reason
+        datetime password_changed_at
+        datetime username_changed_at
+    }
+
+    REFRESH_TOKEN {
+        id id PK
+        string token_id UK
+        datetime expires_at
+        boolean revoked
+        datetime revoked_at
+        string revoked_reason
+    }
+
+    USER ||--o{ REFRESH_TOKEN : "sở hữu"

@@ -1,0 +1,53 @@
+@startuml delete-post-group
+title Sơ đồ tuần tự - Xóa nhóm học tập
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Nhóm học tập" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Nhóm học tập" as GroupDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý Nhóm học tập.
+
+Admin -> UI : Chọn "Xóa" tại dòng nhóm cần xóa
+activate UI
+UI --> Admin : Mở hộp thoại xác nhận (cảnh báo nếu còn bài viết)
+
+Admin -> UI : Nhấn "Xác nhận xóa"
+UI -> AdminSys : Gửi yêu cầu xóa nhóm học tập
+activate AdminSys
+
+AdminSys -> GroupDB : Kiểm tra tồn tại và số bài viết thuộc nhóm
+activate GroupDB
+note right of AdminSys : **BR-14:** Chỉ cho phép xóa nhóm\nchưa có bài viết nào.
+GroupDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate GroupDB
+
+alt Không thể xóa (không tồn tại / còn bài viết)
+    AdminSys --> UI : Từ chối xóa và báo lỗi
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi xóa nhóm học tập
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Hợp lệ để xóa
+    AdminSys -> GroupDB : Xóa vĩnh viễn nhóm học tập
+    activate GroupDB
+    GroupDB --> AdminSys : Xác nhận đã xóa nhóm
+    deactivate GroupDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Thông báo xóa nhóm thành công
+    UI --> Admin : Đóng hộp thoại, tải lại bảng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

@@ -1,0 +1,59 @@
+@startuml view-orphaned-cards
+title Sơ đồ tuần tự - Xem thống kê và danh sách thẻ từ vựng mồ côi
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Bộ từ (Mục Card mồ côi)" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Thẻ từ mồ côi" as CardDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý Bộ từ.
+
+Admin -> UI : Chọn mục Card mồ côi
+activate UI
+UI -> AdminSys : Yêu cầu thống kê và danh sách card mồ côi
+activate AdminSys
+AdminSys -> CardDB : Truy vấn số liệu thống kê và thẻ phân trang (20 thẻ/trang)
+activate CardDB
+CardDB --> AdminSys : Trả về kết quả truy vấn
+deactivate CardDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    AdminSys --> UI : Báo lỗi không thể tải dữ liệu
+    UI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+else Tải thành công
+    AdminSys --> UI : Trả về 3 chỉ số thống kê và danh sách thẻ
+    UI --> Admin : Hiển thị thống kê và bảng thẻ (hoặc thông báo trống)
+end
+deactivate AdminSys
+
+opt Chuyển trang hoặc làm mới dữ liệu
+    Admin -> UI : Chọn trang mới hoặc nhấn Làm mới
+    UI -> AdminSys : Yêu cầu tải lại thống kê và danh sách theo trang
+    activate AdminSys
+    AdminSys -> CardDB : Truy vấn dữ liệu card mồ côi tại trang yêu cầu
+    activate CardDB
+    CardDB --> AdminSys : Trả về kết quả truy vấn
+    deactivate CardDB
+
+    alt Lỗi kết nối hoặc lỗi hệ thống
+        AdminSys --> UI : Báo lỗi không thể tải dữ liệu
+        UI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+    else Tải thành công
+        AdminSys --> UI : Trả về số liệu thống kê và danh sách mới
+        UI --> Admin : Cập nhật thống kê và bảng danh sách (hoặc trống)
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

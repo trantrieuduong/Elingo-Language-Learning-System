@@ -8,9 +8,11 @@ import '../../../../components/ModalBase/ModalBase.css';
 import './SetPasswordModal.css';
 
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%^&+=!]).{8,}$/;
+const PASSWORD_MAX_BYTES = 72;
+const getByteLength = (value) => new TextEncoder().encode(value).length;
 
 function SetPasswordModal({ isOpen, hasPassword = false, onClose, onSuccess }) {
-  const { t } = useTranslation(['user', 'api', 'common']);
+  const { t } = useTranslation(['user', 'auth', 'api', 'common']);
   const [form, setForm] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
@@ -64,6 +66,8 @@ function SetPasswordModal({ isOpen, hasPassword = false, onClose, onSuccess }) {
     }
     if (!form.newPassword) {
       nextErrors.newPassword = t('user:setPasswordModal.newPasswordRequired');
+    } else if (getByteLength(form.newPassword) > PASSWORD_MAX_BYTES) {
+      nextErrors.newPassword = t('auth:passwordTooLong');
     } else if (!PASSWORD_REGEX.test(form.newPassword)) {
       nextErrors.newPassword = t('user:setPasswordModal.newPasswordInvalidFormat');
     }

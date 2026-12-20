@@ -10,7 +10,7 @@ import com.elingo.learning.lesson.dto.response.LessonProgressSummaryResponse;
 import com.elingo.learning.lesson.dto.response.SegmentProgressResponse;
 import com.elingo.learning.lesson.dto.response.SegmentSubmitResponse;
 import com.elingo.learning.lesson.entity.ProgressStatus;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

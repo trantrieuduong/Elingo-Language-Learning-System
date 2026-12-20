@@ -1,0 +1,89 @@
+@startuml create-system-card
+title Sơ đồ tuần tự - Tạo thẻ từ vựng mới trong chủ đề hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Chủ đề" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Media" as Storage
+    entity "Dữ liệu Thẻ từ & Chủ đề" as CardDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang chi tiết chủ đề thuộc một bộ từ hệ thống.
+
+Admin -> UI : Nhấn nút Thêm thẻ từ vựng
+activate UI
+UI --> Admin : Mở hộp thoại Thêm thẻ từ vựng (mặc định Từ loại: noun)
+
+opt Tải lên hoặc đổi hình ảnh/âm thanh (tùy chọn)
+    Admin -> UI : Chọn tệp hình ảnh hoặc âm thanh (en-UK / en-US)
+    UI -> AdminSys : Tải tệp media lên hệ thống
+    activate AdminSys
+    AdminSys -> Storage : Lưu tệp media tạm
+    activate Storage
+    Storage --> AdminSys : Trả về kết quả tải tệp
+    deactivate Storage
+
+    alt Tải tệp thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
+        AdminSys --> UI : Báo lỗi tải tệp media
+        UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+    else Tải tệp thành công
+        AdminSys --> UI : Trả về đường dẫn tệp media
+        UI --> Admin : Hiển thị xem trước hoặc nút nghe thử và gỡ tệp
+    end
+    deactivate AdminSys
+end
+
+opt Nghe thử âm thanh hoặc gỡ tệp đã chọn
+    Admin -> UI : Nhấn Nghe thử âm thanh hoặc Gỡ tệp
+    UI --> Admin : Phát âm thanh mẫu hoặc gỡ tệp khỏi biểu mẫu
+end
+
+Admin -> UI : Nhập thông tin thẻ và nhấn Tạo mới
+note right of UI
+    Nút Tạo mới bị vô hiệu hóa nếu thiếu Thuật ngữ /
+    Nghĩa tiếng Việt hoặc đang tải tệp media.
+end note
+
+UI -> AdminSys : Gửi yêu cầu tạo thẻ từ vựng mới
+activate AdminSys
+AdminSys -> CardDB : Kiểm tra dữ liệu, chủ đề và quyền hệ thống
+activate CardDB
+CardDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate CardDB
+
+alt Dữ liệu không hợp lệ hoặc chủ đề không thỏa điều kiện
+    AdminSys --> UI : Từ chối tạo và báo lỗi cụ thể
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý khi lưu
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để tạo
+    AdminSys -> CardDB : Lưu thẻ mới và tăng số từ vựng chủ đề, bộ từ
+    activate CardDB
+    CardDB --> AdminSys : Xác nhận đã tạo thẻ ở cuối chủ đề
+    deactivate CardDB
+
+    opt Có đính kèm hình ảnh hoặc âm thanh
+        AdminSys -> Storage : Lưu trữ chính thức các tệp media đính kèm
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã lưu trữ tệp
+        deactivate Storage
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thông tin thẻ từ vựng mới
+    UI --> Admin : Đóng hộp thoại và thêm thẻ vào cuối bảng
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

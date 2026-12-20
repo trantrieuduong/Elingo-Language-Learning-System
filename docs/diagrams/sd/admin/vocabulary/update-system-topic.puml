@@ -1,0 +1,56 @@
+@startuml update-system-topic
+title Sơ đồ tuần tự - Chỉnh sửa thông tin chủ đề trong bộ từ hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Bộ từ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Chủ đề" as TopicDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập, đang ở trang chi tiết bộ từ hệ thống có ít nhất 1 chủ đề.
+
+Admin -> UI : Nhấn nút Đổi tên chủ đề
+activate UI
+UI --> Admin : Mở hộp thoại kèm tên chủ đề hiện tại
+
+Admin -> UI : Chỉnh sửa tên chủ đề và nhấn Lưu thay đổi
+note right of UI
+    Nút Lưu thay đổi bị vô hiệu hóa
+    nếu Tên chủ đề để trống.
+end note
+
+UI -> AdminSys : Gửi yêu cầu cập nhật tên chủ đề
+activate AdminSys
+AdminSys -> TopicDB : Kiểm tra chủ đề, quyền hệ thống và độ dài tên
+activate TopicDB
+TopicDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate TopicDB
+
+alt Tên vượt quá 100 ký tự, chủ đề không tồn tại hoặc sai sở hữu
+    AdminSys --> UI : Từ chối cập nhật và báo lỗi
+    UI --> Admin : Hiển thị lỗi cụ thể trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý khi lưu
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để cập nhật
+    AdminSys -> TopicDB : Cập nhật tên mới (giữ nguyên slug)
+    activate TopicDB
+    TopicDB --> AdminSys : Xác nhận đã cập nhật chủ đề
+    deactivate TopicDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thông tin chủ đề đã cập nhật
+    UI --> Admin : Đóng hộp thoại và cập nhật tên trên bảng
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

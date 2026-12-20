@@ -1,0 +1,62 @@
+@startuml signup
+title Sơ đồ tuần tự - Chức năng Đăng ký tài khoản
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Khách vãng lai" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Đăng ký" as UI
+    control "Hệ thống Xác thực" as AuthSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+    control "Dịch vụ Thông báo" as NotifSys
+end box
+
+' Assumption: Khách vãng lai chưa đăng nhập vào hệ thống.
+
+User -> UI : Truy cập trang đăng ký
+activate UI
+UI --> User : Hiển thị biểu mẫu đăng ký
+
+User -> UI : Nhập thông tin và nhấn Đăng ký
+UI -> AuthSys : Gửi yêu cầu đăng ký tài khoản
+activate AuthSys
+
+AuthSys -> AuthSys : Kiểm tra giới hạn tần suất và dữ liệu đầu vào
+note right of AuthSys
+    **BR-01:** Tối đa 5 lần / 10 phút theo IP.
+end note
+
+alt Vượt giới hạn tần suất
+    AuthSys --> UI : Từ chối do vượt giới hạn
+    UI --> User : Hiển thị lỗi: quá nhiều yêu cầu
+
+else Dữ liệu nhập không hợp lệ
+    AuthSys --> UI : Báo lỗi dữ liệu nhập không hợp lệ
+    UI --> User : Hiển thị lỗi tương ứng dưới trường nhập
+
+else Dữ liệu đầu vào hợp lệ
+    AuthSys -> AccountDB : Kiểm tra trùng Email/Username và tạo tài khoản
+    activate AccountDB
+    AccountDB --> AuthSys : Trả về kết quả kiểm tra và lưu tài khoản
+    deactivate AccountDB
+
+    alt Email hoặc Username đã tồn tại
+        AuthSys --> UI : Báo Email hoặc Username đã tồn tại
+        UI --> User : Hiển thị lỗi trùng thông tin đăng ký
+
+    else Tạo tài khoản thành công (chưa xác thực)
+        AuthSys ->> NotifSys : Tạo và gửi mã OTP 6 chữ số qua email
+        AuthSys --> UI : Đăng ký thành công, yêu cầu xác thực email
+        UI --> User : Chuyển đến trang Xác thực Email
+    end
+end
+
+deactivate AuthSys
+deactivate UI
+@enduml

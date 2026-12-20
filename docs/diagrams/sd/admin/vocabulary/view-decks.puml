@@ -1,0 +1,87 @@
+@startuml view-decks
+title Sơ đồ tuần tự - Xem danh sách, tìm kiếm/lọc và xem chi tiết bộ từ
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Bộ từ" as ListUI
+    boundary "Trang Chi tiết Bộ từ" as DetailUI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bộ từ & Chủ đề" as DeckDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập vào hệ thống với vai trò Quản trị viên.
+
+Admin -> ListUI : Truy cập trang Quản lý Bộ từ
+activate ListUI
+ListUI -> AdminSys : Tải danh sách bộ từ mặc định (Hệ thống)
+activate AdminSys
+AdminSys -> DeckDB : Truy vấn danh sách bộ từ phân trang
+activate DeckDB
+DeckDB --> AdminSys : Trả về kết quả truy vấn
+deactivate DeckDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    AdminSys --> ListUI : Báo lỗi không thể tải dữ liệu
+    ListUI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+else Tải thành công
+    AdminSys --> ListUI : Trả về danh sách bộ từ (tối đa 20 bộ/trang)
+    ListUI --> Admin : Hiển thị bảng bộ từ (hoặc thông báo trống)
+end
+deactivate AdminSys
+
+opt Chuyển loại sở hữu, tìm kiếm, lọc hoặc chuyển trang
+    Admin -> ListUI : Đổi tab, nhập từ khóa/bộ lọc hoặc chuyển trang
+    ListUI -> AdminSys : Tải lại danh sách bộ từ theo điều kiện mới
+    activate AdminSys
+    AdminSys -> DeckDB : Truy vấn bộ từ khớp điều kiện (mặc định trang 1)
+    activate DeckDB
+    DeckDB --> AdminSys : Trả về kết quả truy vấn hoặc lỗi
+    deactivate DeckDB
+
+    alt Từ khóa vượt quá 255 ký tự hoặc lỗi tải dữ liệu
+        AdminSys --> ListUI : Báo lỗi không thể tải dữ liệu
+        ListUI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+    else Tải thành công
+        AdminSys --> ListUI : Trả về danh sách bộ từ phù hợp
+        ListUI --> Admin : Cập nhật bảng danh sách (hoặc thông báo trống)
+    end
+    deactivate AdminSys
+end
+
+== Xem chi tiết bộ từ ==
+
+opt Chọn xem chi tiết một bộ từ
+    Admin -> ListUI : Nhấn vào tên bộ từ hoặc nút Xem chi tiết
+    ListUI -> DetailUI : Chuyển hướng sang trang Chi tiết Bộ từ
+    activate DetailUI
+    DetailUI -> AdminSys : Yêu cầu chi tiết bộ từ và danh sách chủ đề
+    activate AdminSys
+    AdminSys -> DeckDB : Truy vấn thông tin bộ từ và danh sách chủ đề
+    activate DeckDB
+    DeckDB --> AdminSys : Trả về dữ liệu chi tiết hoặc trạng thái lỗi
+    deactivate DeckDB
+
+    alt Bộ từ không tồn tại hoặc lỗi tải dữ liệu
+        AdminSys --> DetailUI : Báo lỗi không thể tải dữ liệu
+        DetailUI --> Admin : Hiển thị thông báo lỗi kèm nút Thử lại
+    else Bộ từ của người dùng
+        AdminSys --> DetailUI : Trả về chi tiết bộ từ người dùng và chủ đề
+        DetailUI --> Admin : Hiển thị cảnh báo sở hữu, danh sách chủ đề và ẩn nút sửa
+    else Bộ từ hệ thống
+        AdminSys --> DetailUI : Trả về chi tiết bộ từ hệ thống và chủ đề
+        DetailUI --> Admin : Hiển thị tổng quan, danh sách chủ đề và nút quản trị
+    end
+    deactivate AdminSys
+    deactivate DetailUI
+end
+
+deactivate ListUI
+@enduml

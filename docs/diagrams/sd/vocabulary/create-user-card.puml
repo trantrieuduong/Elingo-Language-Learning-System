@@ -1,0 +1,55 @@
+@startuml create-user-card
+title Sơ đồ tuần tự - Chức năng Thêm thẻ từ vựng cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+  boundary "Trang Quản lý Chủ đề" as UI
+  control "Hệ thống Từ vựng" as Sys
+  entity "Thẻ từ vựng" as CardDB
+end box
+
+== Giai đoạn 1: Khởi tạo và nhập thông tin thẻ ==
+
+User -> UI : Chọn tạo thẻ từ mới
+activate UI
+UI --> User : Hiển thị biểu mẫu tạo thẻ
+
+User -> UI : Nhập thông tin thẻ và xác nhận tạo
+
+== Giai đoạn 2: Kiểm tra điều kiện và lưu thẻ ==
+
+UI -> Sys : Gửi yêu cầu tạo thẻ từ mới
+activate Sys
+Sys -> Sys : Kiểm tra hợp lệ dữ liệu, chủ đề tồn tại và giới hạn thẻ
+note right of Sys : **BR-21:** Mỗi chủ đề cá nhân\nchỉ chứa tối đa 50 thẻ từ vựng.
+
+alt Hợp lệ & chưa đạt giới hạn
+  Sys -> CardDB : Lưu thẻ từ vựng mới
+  activate CardDB
+  CardDB --> Sys : Xác nhận đã lưu
+  deactivate CardDB
+  Sys --> UI : Trả về kết quả tạo thẻ thành công
+  UI --> User : Thông báo thành công và cập nhật danh sách
+else Dữ liệu nhập không hợp lệ (trống / quá dài)
+  Sys --> UI : Trả về lỗi kiểm tra dữ liệu
+  UI --> User : Hiển thị lỗi tại trường tương ứng
+else Chủ đề không tồn tại
+  Sys --> UI : Từ chối do chủ đề không tồn tại
+  UI --> User : Thông báo chủ đề không tồn tại
+else Chủ đề đạt giới hạn 50 thẻ
+  Sys --> UI : Từ chối do vượt giới hạn thẻ
+  UI --> User : Thông báo đạt số lượng từ tối đa
+else Hệ thống gặp sự cố
+  Sys --> UI : Báo lỗi xử lý hệ thống
+  UI --> User : Thông báo lỗi, giữ biểu mẫu để thử lại
+end
+deactivate Sys
+deactivate UI
+@enduml

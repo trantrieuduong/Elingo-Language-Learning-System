@@ -9,7 +9,7 @@ import com.elingo.vocabulary.dto.request.CreateUserCardRequest;
 import com.elingo.vocabulary.dto.request.UpdateUserCardRequest;
 import com.elingo.vocabulary.dto.response.CardResponse;
 import com.elingo.vocabulary.service.CardService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

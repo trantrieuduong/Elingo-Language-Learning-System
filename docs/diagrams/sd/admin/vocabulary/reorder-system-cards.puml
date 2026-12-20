@@ -1,0 +1,63 @@
+@startuml reorder-system-cards
+title Sơ đồ tuần tự - Sắp xếp thứ tự thẻ từ vựng trong chủ đề hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Chủ đề" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Thẻ từ & Chủ đề" as CardDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập, đang ở trang chi tiết chủ đề hệ thống có ít nhất 2 thẻ.
+
+Admin -> UI : Nhấn nút Sắp xếp thứ tự
+activate UI
+UI --> Admin : Bật chế độ sắp xếp trên bảng thẻ từ vựng
+
+loop Điều chỉnh vị trí thẻ trên giao diện
+    Admin -> UI : Nhấn Di chuyển lên hoặc Di chuyển xuống
+    UI --> Admin : Hoán đổi vị trí hiển thị trực tiếp
+end
+
+note right of UI
+    Nút di chuyển lên/xuống bị vô hiệu hóa
+    tại thẻ đầu hoặc thẻ cuối danh sách.
+end note
+
+Admin -> UI : Nhấn nút Lưu thứ tự
+
+alt Thứ tự không thay đổi so với ban đầu
+    UI --> Admin : Thoát chế độ sắp xếp ngay
+else Có thay đổi thứ tự
+    UI -> AdminSys : Gửi danh sách thứ tự thẻ từ vựng mới
+    activate AdminSys
+    AdminSys -> CardDB : Kiểm tra chủ đề, quyền hệ thống và danh sách thẻ
+    activate CardDB
+    CardDB --> AdminSys : Trả về kết quả kiểm tra
+    deactivate CardDB
+
+    alt Chủ đề/danh sách không hợp lệ hoặc lỗi lưu
+        AdminSys --> UI : Báo lỗi cập nhật thứ tự thẻ
+        UI --> Admin : Giữ chế độ sắp xếp và hiển thị thông báo lỗi
+    else Hợp lệ và lưu thành công
+        AdminSys -> CardDB : Lưu thứ tự liên tiếp (từ 1) cho các thẻ
+        activate CardDB
+        CardDB --> AdminSys : Xác nhận đã cập nhật thứ tự
+        deactivate CardDB
+        AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+        AdminSys --> UI : Xác nhận cập nhật thứ tự thành công
+        UI --> Admin : Thoát chế độ sắp xếp và báo thành công
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

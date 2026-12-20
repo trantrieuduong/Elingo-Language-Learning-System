@@ -79,8 +79,13 @@ describe('ResetUserPasswordModal', () => {
       const user = userEvent.setup();
       const onSuccess = vi.fn();
 
+      const apiMsg =
+        lng === 'vi'
+          ? 'Tài khoản hiện đang bị vô hiệu hóa.'
+          : 'User account is currently inactive.';
+
       adminUserApi.resetUserPassword.mockRejectedValueOnce({
-        response: { data: { error: { code: 'USER_INACTIVE' } } },
+        response: { data: { code: 'USER_INACTIVE', message: apiMsg } },
       });
 
       render(
@@ -96,13 +101,7 @@ describe('ResetUserPasswordModal', () => {
       await user.click(submitBtn);
 
       await waitFor(() => {
-        expect(
-          screen.getByText(
-            lng === 'vi'
-              ? 'Tài khoản người dùng này hiện tại đang bị khóa'
-              : 'User account is currently inactive'
-          )
-        ).toBeInTheDocument();
+        expect(screen.getByText(apiMsg)).toBeInTheDocument();
       });
       expect(onSuccess).not.toHaveBeenCalled();
     });

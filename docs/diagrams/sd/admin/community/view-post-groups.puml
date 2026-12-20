@@ -1,0 +1,65 @@
+@startuml view-post-groups
+title Sơ đồ tuần tự - Xem danh sách và tìm kiếm nhóm học tập
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Nhóm học tập" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Nhóm học tập" as GroupDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Quản lý Nhóm học tập
+activate UI
+UI -> AdminSys : Yêu cầu danh sách nhóm (mới nhất trước, 20 nhóm/trang)
+activate AdminSys
+AdminSys -> GroupDB : Truy vấn danh sách nhóm học tập
+activate GroupDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    GroupDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate GroupDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    GroupDB --> AdminSys : Trả về danh sách nhóm (hoặc rỗng)
+    deactivate GroupDB
+    AdminSys --> UI : Trả về danh sách nhóm học tập
+    UI --> Admin : Hiển thị bảng nhóm hoặc thông báo trống
+end
+deactivate AdminSys
+
+== Tra cứu, sắp xếp và phân trang ==
+
+opt Tìm kiếm, sắp xếp, xóa lọc, làm mới hoặc chuyển trang
+    Admin -> UI : Nhập từ khóa, đổi sắp xếp hoặc chuyển trang
+    UI -> AdminSys : Tải danh sách nhóm theo điều kiện mới
+    activate AdminSys
+    AdminSys -> GroupDB : Truy vấn nhóm phù hợp
+    activate GroupDB
+
+    alt Lỗi kết nối hoặc lỗi hệ thống
+        GroupDB --> AdminSys : Không thể truy vấn dữ liệu
+        deactivate GroupDB
+        AdminSys --> UI : Báo lỗi tải dữ liệu
+        UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+    else Tải thành công
+        GroupDB --> AdminSys : Trả về danh sách nhóm (hoặc rỗng)
+        deactivate GroupDB
+        AdminSys --> UI : Trả về kết quả theo điều kiện
+        UI --> Admin : Cập nhật bảng hoặc thông báo trống
+    end
+    deactivate AdminSys
+end
+
+deactivate UI
+@enduml

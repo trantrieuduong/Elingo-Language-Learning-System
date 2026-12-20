@@ -473,7 +473,14 @@ export default function PostModerationPage({ initialPostId = '' }) {
       title: t('postModeration.columns.actions'),
       align: 'right',
       render: (_, record) => {
-        const canModerate = record.status === 'PENDING' || record.status === 'NEEDS_REVIEW';
+        const canApprove =
+          record.status === 'PENDING' ||
+          record.status === 'NEEDS_REVIEW' ||
+          record.status === 'REJECTED';
+        const canReject =
+          record.status === 'PENDING' ||
+          record.status === 'NEEDS_REVIEW' ||
+          record.status === 'PUBLISHED';
         return (
           <div className={styles.actionGroup}>
             <button
@@ -485,27 +492,27 @@ export default function PostModerationPage({ initialPostId = '' }) {
             >
               <EyeIcon size={15} />
             </button>
-            {canModerate && (
-              <>
-                <button
-                  type="button"
-                  className={`${styles.iconBtn} ${styles.iconBtnApprove}`}
-                  title={t('postModeration.actions.approve')}
-                  aria-label={t('postModeration.actions.approve')}
-                  onClick={() => setDecisionModal({ isOpen: true, mode: 'approve', post: record })}
-                >
-                  <CheckCircleIcon size={15} />
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.iconBtn} ${styles.iconBtnReject}`}
-                  title={t('postModeration.actions.reject')}
-                  aria-label={t('postModeration.actions.reject')}
-                  onClick={() => setDecisionModal({ isOpen: true, mode: 'reject', post: record })}
-                >
-                  <XCircleIcon size={15} />
-                </button>
-              </>
+            {canApprove && (
+              <button
+                type="button"
+                className={`${styles.iconBtn} ${styles.iconBtnApprove}`}
+                title={t('postModeration.actions.approve')}
+                aria-label={t('postModeration.actions.approve')}
+                onClick={() => setDecisionModal({ isOpen: true, mode: 'approve', post: record })}
+              >
+                <CheckCircleIcon size={15} />
+              </button>
+            )}
+            {canReject && (
+              <button
+                type="button"
+                className={`${styles.iconBtn} ${styles.iconBtnReject}`}
+                title={t('postModeration.actions.reject')}
+                aria-label={t('postModeration.actions.reject')}
+                onClick={() => setDecisionModal({ isOpen: true, mode: 'reject', post: record })}
+              >
+                <XCircleIcon size={15} />
+              </button>
             )}
           </div>
         );

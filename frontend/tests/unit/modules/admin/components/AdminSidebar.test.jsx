@@ -235,5 +235,49 @@ describe('AdminSidebar component', () => {
 
       expect(mockToggleCollapse).toHaveBeenCalledTimes(1);
     });
+
+    it('opens community dropdown, navigates to comments, and highlights active comments route', async () => {
+      const user = userEvent.setup();
+
+      const { rerender } = render(
+        <AdminSidebar
+          currentPath="/admin"
+          onNavigate={mockNavigate}
+          isCollapsed={false}
+          onToggleCollapse={mockToggleCollapse}
+          onExpand={mockExpand}
+          isMobileOpen={false}
+          onCloseMobile={mockCloseMobile}
+        />
+      );
+
+      const communityDropdown = screen.getByRole('button', {
+        name: new RegExp(lng === 'vi' ? 'Bài viết và cộng đồng' : 'Community & Posts', 'i'),
+      });
+      await user.click(communityDropdown);
+
+      const commentsSubItem = screen.getByRole('button', {
+        name: new RegExp(lng === 'vi' ? '^Bình luận$' : '^Comments$', 'i'),
+      });
+      await user.click(commentsSubItem);
+      expect(mockNavigate).toHaveBeenCalledWith('/admin/comments');
+
+      rerender(
+        <AdminSidebar
+          currentPath="/admin/comments?commentId=310"
+          onNavigate={mockNavigate}
+          isCollapsed={false}
+          onToggleCollapse={mockToggleCollapse}
+          onExpand={mockExpand}
+          isMobileOpen={false}
+          onCloseMobile={mockCloseMobile}
+        />
+      );
+
+      const activeCommentsSubItem = screen.getByRole('button', {
+        name: new RegExp(lng === 'vi' ? '^Bình luận$' : '^Comments$', 'i'),
+      });
+      expect(activeCommentsSubItem.className).toMatch(/active/);
+    });
   });
 });

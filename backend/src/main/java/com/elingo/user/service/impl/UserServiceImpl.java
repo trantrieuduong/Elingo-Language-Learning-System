@@ -101,18 +101,7 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
-        if (user.getPasswordHash() == null) {
-            throw new AppException(AppError.PASSWORD_NOT_SET);
-        }
-
-        String oldEmail = user.getEmail();
-        if (oldEmail.equals(newEmail)) {
-            throw new AppException(AppError.EMAIL_UNCHANGED);
-        }
-
-        if (userRepository.existsByEmail(newEmail)) {
-            throw new AppException(AppError.EMAIL_EXISTED);
-        }
+        validateEmailForUpdate(user, newEmail);
 
         String newEmailOtp = otpService.generateAndSaveOtp(OtpType.CHANGE_EMAIL, newEmail);
         emailService.sendEmail(
@@ -131,13 +120,7 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
-        if (user.getPasswordHash() == null) {
-            throw new AppException(AppError.PASSWORD_NOT_SET);
-        }
-
-        if (userRepository.existsByEmail(newEmail)) {
-            throw new AppException(AppError.EMAIL_EXISTED);
-        }
+        validateEmailForUpdate(user, newEmail);
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new AppException(AppError.PASSWORD_INCORRECT);
@@ -148,6 +131,20 @@ public class UserServiceImpl implements UserService {
         user.setGoogleProviderId(null);
         user.setEmail(newEmail);
         log.info("Email updated email={} userId={}", newEmail, userId);
+    }
+
+    private void validateEmailForUpdate(User user, String newEmail) {
+        if (user.getPasswordHash() == null) {
+            throw new AppException(AppError.PASSWORD_NOT_SET);
+        }
+
+        if (user.getEmail().equalsIgnoreCase(newEmail)) {
+            throw new AppException(AppError.EMAIL_UNCHANGED);
+        }
+
+        if (userRepository.existsByEmail(newEmail)) {
+            throw new AppException(AppError.EMAIL_EXISTED);
+        }
     }
 
     @Override

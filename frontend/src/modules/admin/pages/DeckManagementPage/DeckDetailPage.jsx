@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/DataTable/DataTable';
+import AdminToast from '../../components/AdminToast/AdminToast';
 import { AdminErrorState } from '../../components/Feedback/AdminFeedback';
 import {
   CrownIcon,
@@ -28,6 +29,7 @@ import {
   fetchCefrLevels,
 } from '../../services/adminContentApi';
 import DeckFormModal from './components/DeckFormModal';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './DeckDetailPage.module.css';
 
 export default function DeckDetailPage({ deckId, onNavigate }) {
@@ -79,6 +81,14 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
     error: null,
   });
 
+  // Reorder mode
+  const [isReordering, setIsReordering] = useState(false);
+  const [originalTopics, setOriginalTopics] = useState([]);
+  const [savingOrder, setSavingOrder] = useState(false);
+
+  // Toast feedback
+  const [toast, setToast] = useState({ message: null, variant: 'error' });
+
   // Load catalogs once
   useEffect(() => {
     const loadCatalogs = async () => {
@@ -109,7 +119,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setDeck(deckData);
       setTopics(topicsData || []);
     } catch (err) {
-      setError(err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setLoading(false);
     }
@@ -124,9 +134,11 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
   // Open Status Modal
   const handleOpenStatusModal = () => {
     if (!deck) return;
+    const initialStatus =
+      deck.status === 'PUBLISHED' || deck.status === 'ARCHIVED' ? deck.status : 'PUBLISHED';
     setStatusModal({
       isOpen: true,
-      status: deck.status || 'PUBLISHED',
+      status: initialStatus,
       submitting: false,
       error: null,
     });
@@ -143,7 +155,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setStatusModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -171,7 +183,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setDeleteDeckModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -218,7 +230,7 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setTopicModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
@@ -243,29 +255,64 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       setDeleteTopicModal((prev) => ({
         ...prev,
         submitting: false,
-        error: err?.response?.data?.message || err?.message || t('feedback.errorDesc'),
+        error: getAdminErrorMessage(err, t('feedback.errorDesc')),
       }));
     }
   };
 
-  // Reorder Topics (Move Up / Down)
-  const handleMoveTopic = async (index, direction) => {
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= topics.length) return;
+  // Reorder Topics (Reorder Mode + Move Up / Down)
+  const handleStartReorder = () => {
+    setOriginalTopics(topics);
+    setIsReordering(true);
+  };
 
-    const newTopics = [...topics];
-    const temp = newTopics[index];
-    newTopics[index] = newTopics[targetIndex];
-    newTopics[targetIndex] = temp;
+  const handleCancelReorder = () => {
+    setTopics(originalTopics);
+    setOriginalTopics([]);
+    setIsReordering(false);
+  };
 
-    setTopics(newTopics);
+  const handleMoveTopic = (index, direction) => {
+    setTopics((prev) => {
+      const targetIndex = direction === 'up' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[targetIndex];
+      next[targetIndex] = temp;
+      return next;
+    });
+  };
+
+  const handleSaveReorder = async () => {
+    const newIds = topics.map((tp) => tp.id);
+    const oldIds = originalTopics.map((tp) => tp.id);
+    const hasChanged =
+      newIds.length !== oldIds.length || newIds.some((id, idx) => id !== oldIds[idx]);
+
+    if (!hasChanged) {
+      setIsReordering(false);
+      setOriginalTopics([]);
+      return;
+    }
 
     try {
-      const orderedIds = newTopics.map((t) => t.id);
-      await reorderDeckTopics(deckId, orderedIds);
+      setSavingOrder(true);
+      await reorderDeckTopics(deckId, newIds);
+      setIsReordering(false);
+      setOriginalTopics([]);
+      setToast({
+        message: t('content.topics.reorderSuccess'),
+        variant: 'success',
+      });
     } catch (err) {
-      // Revert on failure
-      void loadData();
+      setToast({
+        message: getAdminErrorMessage(err, t('content.topics.reorderError')),
+        variant: 'error',
+      });
+    } finally {
+      setSavingOrder(false);
     }
   };
 
@@ -330,52 +377,57 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
 
             {/* Chỉ hiện các nút quản lý nếu deck là SYSTEM */}
             {!isUserDeck && (
-              <>
-                <button
-                  type="button"
-                  className={styles.actionBtn}
-                  disabled={index === 0}
-                  onClick={() => handleMoveTopic(index, 'up')}
-                  title={t('content.topics.moveUp')}
-                  aria-label={`${t('content.topics.moveUp')} ${record.name}`}
-                >
-                  <ArrowUpIcon size={14} />
-                </button>
-                <button
-                  type="button"
-                  className={styles.actionBtn}
-                  disabled={index === topics.length - 1}
-                  onClick={() => handleMoveTopic(index, 'down')}
-                  title={t('content.topics.moveDown')}
-                  aria-label={`${t('content.topics.moveDown')} ${record.name}`}
-                >
-                  <ArrowDownIcon size={14} />
-                </button>
-                <button
-                  type="button"
-                  className={styles.actionBtn}
-                  onClick={() => handleOpenEditTopic(record)}
-                  title={t('content.topics.editTopic')}
-                  aria-label={`${t('content.topics.editTopic')} ${record.name}`}
-                >
-                  <EditIcon size={14} />
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.actionBtn} ${styles.deleteActionBtn}`}
-                  onClick={() => handleOpenDeleteTopic(record)}
-                  title={t('content.topics.deleteTopic')}
-                  aria-label={`${t('content.topics.deleteTopic')} ${record.name}`}
-                >
-                  <TrashIcon size={14} />
-                </button>
-              </>
+              isReordering ? (
+                <>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    disabled={savingOrder || index === 0}
+                    onClick={() => handleMoveTopic(index, 'up')}
+                    title={t('content.topics.moveUp')}
+                    aria-label={`${t('content.topics.moveUp')} ${record.name}`}
+                  >
+                    <ArrowUpIcon size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    disabled={savingOrder || index === topics.length - 1}
+                    onClick={() => handleMoveTopic(index, 'down')}
+                    title={t('content.topics.moveDown')}
+                    aria-label={`${t('content.topics.moveDown')} ${record.name}`}
+                  >
+                    <ArrowDownIcon size={14} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    onClick={() => handleOpenEditTopic(record)}
+                    title={t('content.topics.editTopic')}
+                    aria-label={`${t('content.topics.editTopic')} ${record.name}`}
+                  >
+                    <EditIcon size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.actionBtn} ${styles.deleteActionBtn}`}
+                    onClick={() => handleOpenDeleteTopic(record)}
+                    title={t('content.topics.deleteTopic')}
+                    aria-label={`${t('content.topics.deleteTopic')} ${record.name}`}
+                  >
+                    <TrashIcon size={14} />
+                  </button>
+                </>
+              )
             )}
           </div>
         ),
       },
     ],
-    [t, deckId, onNavigate, isUserDeck, topics.length]
+    [t, deckId, onNavigate, isUserDeck, topics.length, isReordering, savingOrder]
   );
 
   if (error && !deck) {
@@ -523,14 +575,48 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>{t('content.topics.title')}</h2>
         {!isUserDeck && (
-          <button
-            type="button"
-            className={styles.primaryBtn}
-            onClick={handleOpenCreateTopic}
-          >
-            <PlusIcon size={16} />
-            {t('content.topics.createTopicBtn')}
-          </button>
+          <div className={styles.headerActions}>
+            {isReordering ? (
+              <>
+                <button
+                  type="button"
+                  className={styles.cancelBtn}
+                  onClick={handleCancelReorder}
+                  disabled={savingOrder}
+                >
+                  {t('content.decks.cancelBtn')}
+                </button>
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={handleSaveReorder}
+                  disabled={savingOrder}
+                >
+                  {t('content.topics.saveOrderBtn')}
+                </button>
+              </>
+            ) : (
+              <>
+                {topics.length >= 2 && (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={handleStartReorder}
+                  >
+                    {t('content.topics.reorderBtn')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={handleOpenCreateTopic}
+                >
+                  <PlusIcon size={16} />
+                  {t('content.topics.createTopicBtn')}
+                </button>
+              </>
+            )}
+          </div>
         )}
       </div>
 
@@ -589,7 +675,6 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
                       setStatusModal((prev) => ({ ...prev, status: e.target.value }))
                     }
                   >
-                    <option value="DRAFT">{t('content.decks.statusDraft')}</option>
                     <option value="PUBLISHED">{t('content.decks.statusPublished')}</option>
                     <option value="ARCHIVED">{t('content.decks.statusArchived')}</option>
                   </select>
@@ -832,6 +917,11 @@ export default function DeckDetailPage({ deckId, onNavigate }) {
           </div>
         </div>
       )}
+      <AdminToast
+        message={toast.message}
+        variant={toast.variant}
+        onClose={() => setToast((prev) => ({ ...prev, message: null }))}
+      />
     </div>
   );
 }

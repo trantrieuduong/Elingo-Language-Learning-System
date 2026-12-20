@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { CloseIcon, ShieldCheckIcon } from '../../../components/icons/AdminIcons';
 import { updateSystemConfig } from '../../../services/adminSystemConfigApi';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './ConfigEditModal.module.css';
 
 export default function ConfigEditModal({ config, onClose, onSuccess }) {
@@ -44,9 +45,7 @@ export default function ConfigEditModal({ config, onClose, onSuccess }) {
       const updated = await updateSystemConfig(config.configKey, payload);
       onSuccess(updated);
     } catch (err) {
-      setApiError(
-        err.response?.data?.message || err.message || t('systemConfig.updateError')
-      );
+      setApiError(getAdminErrorMessage(err, t('systemConfig.updateError')));
     } finally {
       setSubmitting(false);
     }

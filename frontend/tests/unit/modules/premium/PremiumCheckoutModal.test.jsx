@@ -70,13 +70,13 @@ describe('PremiumCheckoutModal component', () => {
     expect(screen.queryByText(tr('premium:checkout.createError'))).not.toBeInTheDocument();
   });
 
-  it('falls back to checkout.createError on generic or network errors', async () => {
+  it('falls back to the shared API unknown error on generic or network errors', async () => {
     premiumApi.createPremiumCheckoutApi.mockRejectedValueOnce(new Error('Network Error'));
 
     render(<PremiumCheckoutModal {...defaultProps} />);
 
     await waitFor(() => {
-      expect(screen.getByText(tr('premium:checkout.createError'))).toBeInTheDocument();
+      expect(screen.getByText(tr('api:common.UNKNOWN_ERROR'))).toBeInTheDocument();
     });
   });
 

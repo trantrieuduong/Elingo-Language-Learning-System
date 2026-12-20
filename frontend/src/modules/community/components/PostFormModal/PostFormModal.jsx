@@ -4,6 +4,13 @@ import { useTranslation } from 'react-i18next';
 import Input from '../../../../components/Input/Input';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
 import { uploadFileForVerification } from '../../../../services/uploadFile';
+import {
+  ALLOWED_POST_MEDIA_ACCEPT,
+  ALLOWED_POST_MEDIA_TYPES,
+  ALLOWED_VIDEO_TYPES,
+  MAX_IMAGE_FILE_SIZE,
+  MAX_VIDEO_FILE_SIZE,
+} from '../../../../constants/fileTypes';
 import '../../../../components/ModalBase/ModalBase.css';
 import './PostFormModal.css';
 
@@ -104,35 +111,53 @@ function PostFormModal({
 
   const addFiles = (fileList) => {
     const rawFiles = Array.from(fileList || []);
-    const acceptedFiles = rawFiles.filter(
-      (file) => file.type.startsWith('image/') || file.type.startsWith('video/')
-    );
+    let hasInvalidType = false;
+    let hasTooLargeFile = false;
+
+    const acceptedFiles = rawFiles.filter((file) => {
+      const normalizedType = file.type?.split(';')[0]?.trim().toLowerCase();
+      if (!ALLOWED_POST_MEDIA_TYPES.includes(normalizedType)) {
+        hasInvalidType = true;
+        return false;
+      }
+      const maxSize = ALLOWED_VIDEO_TYPES.includes(normalizedType)
+        ? MAX_VIDEO_FILE_SIZE
+        : MAX_IMAGE_FILE_SIZE;
+      if (file.size > maxSize) {
+        hasTooLargeFile = true;
+        return false;
+      }
+      return true;
+    });
 
     const remainingSlots = MEDIA_MAX_FILES - media.length;
 
-    if (remainingSlots <= 0) {
-      setErrors((prev) => ({
-        ...prev,
-        media: t('community:postForm.errors.mediaMaxFiles', { max: MEDIA_MAX_FILES }),
-      }));
-      return;
+    const nextFiles = acceptedFiles.slice(0, remainingSlots).map((file) => {
+      const normalizedType = file.type?.split(';')[0]?.trim().toLowerCase();
+      return {
+        id: `${file.name}-${file.lastModified}-${crypto.randomUUID()}`,
+        file,
+        isLocal: true,
+        type: ALLOWED_VIDEO_TYPES.includes(normalizedType) ? 'video' : 'image',
+        url: URL.createObjectURL(file),
+      };
+    });
+
+    if (nextFiles.length > 0) {
+      setMedia((prev) => [...prev, ...nextFiles]);
     }
 
-    const nextFiles = acceptedFiles.slice(0, remainingSlots).map((file) => ({
-      id: `${file.name}-${file.lastModified}-${crypto.randomUUID()}`,
-      file,
-      isLocal: true,
-      type: file.type.startsWith('video/') ? 'video' : 'image',
-      url: URL.createObjectURL(file),
-    }));
-
-    setMedia((prev) => [...prev, ...nextFiles]);
+    let mediaError;
+    if (hasInvalidType) {
+      mediaError = t('api:error.INVALID_FILE_TYPE');
+    } else if (hasTooLargeFile) {
+      mediaError = t('api:error.FILE_TOO_LARGE');
+    } else if (acceptedFiles.length > remainingSlots) {
+      mediaError = t('common:firstFilesSelected', { slots: remainingSlots });
+    }
     setErrors((prev) => ({
       ...prev,
-      media:
-        acceptedFiles.length > remainingSlots
-          ? t('common:firstFilesSelected', { slots: remainingSlots })
-          : undefined,
+      media: mediaError,
     }));
   };
 
@@ -231,8 +256,7 @@ function PostFormModal({
           const code = response.code;
           const msg =
             (code && t(`api:error.${code}`, { defaultValue: '' })) ||
-            response.message ||
-            t('community:postForm.errors.uploadFailed');
+            t('api:common.UNKNOWN_ERROR');
           setGeneralError(msg);
         }
       }
@@ -243,8 +267,7 @@ function PostFormModal({
       const errorMessage =
         (errorCode && t(`api:error.${errorCode}`, { defaultValue: '' })) ||
         responseData?.message ||
-        error?.message ||
-        t('community:postForm.errors.uploadFailed');
+        t('api:common.UNKNOWN_ERROR');
 
       setGeneralError(errorMessage);
     } finally {
@@ -396,7 +419,7 @@ function PostFormModal({
                 ref={fileInputRef}
                 id="post-media-input"
                 type="file"
-                accept="image/*,video/*"
+                accept={ALLOWED_POST_MEDIA_ACCEPT}
                 multiple
                 disabled={isFormBusy || media.length >= MEDIA_MAX_FILES}
                 onChange={handleFileChange}

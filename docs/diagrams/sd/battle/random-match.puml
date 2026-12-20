@@ -1,0 +1,106 @@
+@startuml random-match
+title Sơ đồ tuần tự - Chức năng Ghép trận ngẫu nhiên
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Đấu trường" as UI
+    control "Hệ thống Ghép trận" as MatchSys
+    entity "Hàng đợi & Trận đấu" as MatchDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống (nếu chưa sẽ chuyển về trang đăng nhập).
+
+== Giai đoạn 1: Kiểm tra trạng thái và vào hàng đợi ==
+
+User -> UI : Truy cập trang Đấu trường từ vựng
+activate UI
+UI -> MatchSys : Kết nối và kiểm tra trạng thái thi đấu
+activate MatchSys
+
+alt Mất kết nối máy chủ thi đấu
+    MatchSys --> UI : Báo mất kết nối máy chủ
+    UI --> User : Hiển thị thông báo mất kết nối và khóa nút
+
+else Đang có trận đấu chưa kết thúc
+    MatchSys --> UI : Trả về thông tin trận đấu đang dở
+    UI --> User : Hiển thị thông báo trận dở kèm nút Quay lại trận
+
+else Sẵn sàng tìm trận
+    MatchSys --> UI : Trả về danh sách chế độ thi đấu
+    deactivate MatchSys
+    UI --> User : Hiển thị danh sách chế độ thi đấu
+
+    User -> UI : Chọn chế độ và nhấn Tìm trận
+    UI -> MatchSys : Gửi yêu cầu tìm trận theo chế độ
+    activate MatchSys
+    MatchSys -> MatchDB : Đưa người dùng vào hàng đợi ghép cặp
+    activate MatchDB
+    MatchDB --> MatchSys : Xác nhận đã vào hàng đợi
+    deactivate MatchDB
+    MatchSys --> UI : Xác nhận đang tìm đối thủ (tối đa 60s)
+    deactivate MatchSys
+    UI --> User : Hiển thị hộp thoại tìm trận và đếm giờ
+
+    == Giai đoạn 2: Ghép cặp và khởi tạo trận ==
+
+    alt Người dùng hủy tìm trận
+        User -> UI : Nhấn Hủy hoặc đóng hộp thoại
+        UI -> MatchSys : Yêu cầu hủy tìm trận
+        activate MatchSys
+        MatchSys -> MatchDB : Xóa người dùng khỏi hàng đợi
+        activate MatchDB
+        MatchDB --> MatchSys : Xác nhận đã xóa
+        deactivate MatchDB
+        MatchSys --> UI : Xác nhận hủy tìm trận
+        deactivate MatchSys
+        UI --> User : Đóng hộp thoại và trở lại sảnh
+
+    else Hết 60 giây không tìm thấy đối thủ
+        MatchSys -> MatchDB : Xóa người dùng khỏi hàng đợi
+        activate MatchSys
+        activate MatchDB
+        MatchDB --> MatchSys : Xác nhận đã xóa
+        deactivate MatchDB
+        MatchSys --> UI : Báo hết thời gian tìm trận
+        deactivate MatchSys
+        UI --> User : Thông báo không tìm thấy đối thủ
+
+    else Mất kết nối khi đang tìm trận
+        MatchSys -> MatchDB : Tự động xóa người dùng khỏi hàng đợi
+        activate MatchSys
+        activate MatchDB
+        MatchDB --> MatchSys : Xác nhận đã xóa
+        deactivate MatchDB
+        MatchSys --> UI : Thông báo mất kết nối máy chủ
+        deactivate MatchSys
+        UI --> User : Hiển thị thông báo mất kết nối
+
+    else Tìm thấy đối thủ phù hợp
+        MatchSys -> MatchDB : Ghép cặp và khởi tạo trận 10 vòng
+        activate MatchSys
+        activate MatchDB
+        MatchDB --> MatchSys : Trả về kết quả khởi tạo trận
+        deactivate MatchDB
+
+        alt Khởi tạo trận đấu thất bại
+            MatchSys --> UI : Báo lỗi khởi tạo trận đấu
+            UI --> User : Hiển thị lỗi hệ thống
+
+        else Khởi tạo trận đấu thành công
+            MatchSys --> UI : Chuyển hướng vào màn hình thi đấu
+            UI --> User : Mở màn hình thi đấu
+        end
+        deactivate MatchSys
+    end
+end
+
+deactivate UI
+@enduml

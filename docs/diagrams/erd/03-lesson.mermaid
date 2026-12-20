@@ -1,0 +1,78 @@
+%%{init: {"theme": "base", "er": {"layoutDirection": "LR"}, "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 3. Phân hệ bài học (Learning — Lesson, Dictation, Shadowing)
+%% Nguồn: docs/database-tables-description.md (Mục 3: lessons, lesson_tags, lesson_cefr_levels, lesson_segments, user_lesson_progress, user_segment_progress, segment_word_accuracy)
+erDiagram
+direction LR
+    USER {
+        id id PK
+        string username UK
+        string full_name
+    }
+
+    TAG {
+        id id PK
+        string label UK
+    }
+
+    CEFR_LEVEL {
+        id id PK
+        string label
+    }
+
+    LESSON {
+        id id PK
+        string title
+        string slug UK
+        text description
+        boolean is_premium
+        enum status
+        datetime published_at
+        int duration_ms
+        string source_url
+        string thumbnail_url
+    }
+
+    LESSON_SEGMENT {
+        id id PK
+        int start_ms
+        int end_ms
+        text transcript_original
+        text transcript_normalized
+        text translation
+    }
+
+    USER_LESSON_PROGRESS {
+        id id PK
+        enum dictation_status
+        decimal dictation_progress_pct
+        int dictation_last_start_ms
+        enum shadowing_status
+        decimal shadowing_progress_pct
+        int shadowing_last_start_ms
+    }
+
+    USER_SEGMENT_PROGRESS {
+        id id PK
+        int dictation_attempt_count
+        decimal dictation_best_score
+        int dictation_hint_used_count
+        int shadowing_attempt_count
+        decimal shadowing_best_score
+        string shadowing_latest_audio_url
+    }
+
+    SEGMENT_WORD_ACCURACY {
+        id id PK
+        string word
+        decimal accuracy
+    }
+
+    LESSON }o--o{ TAG : "gắn"
+    LESSON }o--o{ CEFR_LEVEL : "thuộc"
+    LESSON ||--o{ LESSON_SEGMENT : "chứa"
+    USER ||--o{ USER_LESSON_PROGRESS : "lưu"
+    USER_LESSON_PROGRESS }o--|| LESSON : "theo dõi"
+    USER ||--o{ USER_SEGMENT_PROGRESS : "lưu"
+    USER_SEGMENT_PROGRESS }o--|| LESSON : "thuộc"
+    USER_SEGMENT_PROGRESS }o--|| LESSON_SEGMENT : "theo dõi"
+    USER_SEGMENT_PROGRESS ||--o{ SEGMENT_WORD_ACCURACY : "ghi nhận"

@@ -10,7 +10,7 @@ import com.elingo.report.dto.response.ReportResponse;
 import com.elingo.report.entity.ReportStatus;
 import com.elingo.report.entity.ReportTargetType;
 import com.elingo.report.service.ReportService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -44,7 +44,7 @@ public class IpRateLimitFilter extends OncePerRequestFilter {
             new Route(PATHS.matcher(HttpMethod.POST, "/users/me/email/otp"), RateLimitRule.OTP_SEND_IP),
             // BR-04: nhập OTP + đặt mật khẩu mới / email mới
             new Route(PATHS.matcher(HttpMethod.POST, "/auth/password-reset"), RateLimitRule.OTP_RESET_IP),
-            new Route(PATHS.matcher(HttpMethod.POST, "/users/me/email"), RateLimitRule.OTP_RESET_IP),
+            new Route(PATHS.matcher(HttpMethod.PATCH, "/users/me/email"), RateLimitRule.OTP_RESET_IP),
             // BR-05: nhập OTP xác thực tài khoản
             new Route(PATHS.matcher(HttpMethod.POST, "/auth/account-verifications"), RateLimitRule.OTP_VERIFY_IP)
     );

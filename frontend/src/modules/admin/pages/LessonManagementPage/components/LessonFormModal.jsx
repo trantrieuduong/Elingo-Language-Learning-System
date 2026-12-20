@@ -7,6 +7,7 @@ import { uploadFileForVerification } from '../../../../../services/uploadFile';
 import { extractVideoId } from '../utils/youtube';
 import { formatMs } from '../utils/timeMask';
 import YouTubePlayer from './YouTubePlayer';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './LessonFormModal.module.css';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -135,7 +136,7 @@ export default function LessonFormModal({
       const verifiedKey = await uploadFileForVerification(file, file.type);
       setFormData((prev) => ({ ...prev, thumbnailUrl: verifiedKey }));
     } catch (err) {
-      setError(err?.message || t('content.lessons.uploadError'));
+      setError(getAdminErrorMessage(err, t('content.lessons.uploadError')));
     } finally {
       setUploadingImage(false);
       if (fileInputRef.current) {
@@ -220,7 +221,7 @@ export default function LessonFormModal({
 
       onSuccess(saved);
     } catch (err) {
-      setError(err?.response?.data?.message || err?.message || t('feedback.errorDesc'));
+      setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
     } finally {
       setSubmitting(false);
     }

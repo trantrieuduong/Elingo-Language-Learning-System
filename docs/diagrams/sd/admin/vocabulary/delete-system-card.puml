@@ -1,0 +1,60 @@
+@startuml delete-system-card
+title Sơ đồ tuần tự - Xóa vĩnh viễn thẻ từ vựng khỏi chủ đề hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết Chủ đề" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Media" as Storage
+    entity "Dữ liệu Thẻ từ & Chủ đề" as CardDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập, đang ở trang chi tiết chủ đề hệ thống có ít nhất 1 thẻ.
+
+Admin -> UI : Nhấn nút xóa tại dòng thẻ cần xóa
+activate UI
+UI --> Admin : Mở hộp thoại xác nhận xóa vĩnh viễn thẻ
+
+Admin -> UI : Nhấn nút Xác nhận xóa vĩnh viễn
+UI -> AdminSys : Gửi yêu cầu xóa thẻ từ vựng
+activate AdminSys
+AdminSys -> CardDB : Kiểm tra sự tồn tại và quyền sở hữu hệ thống
+activate CardDB
+CardDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate CardDB
+
+alt Thẻ không tồn tại, đang mồ côi hoặc sai sở hữu
+    AdminSys --> UI : Từ chối xóa và báo lỗi cụ thể
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý khi xóa
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để xóa
+    AdminSys -> CardDB : Xóa vĩnh viễn thẻ và giảm số từ vựng chủ đề, bộ từ
+    activate CardDB
+    CardDB --> AdminSys : Xác nhận đã xóa thẻ
+    deactivate CardDB
+
+    opt Thẻ có tệp hình ảnh hoặc âm thanh đính kèm
+        AdminSys -> Storage : Xóa vĩnh viễn các tệp media đính kèm
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã xóa tệp media
+        deactivate Storage
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Xác nhận xóa thẻ thành công
+    UI --> Admin : Đóng hộp thoại và loại bỏ thẻ khỏi bảng
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

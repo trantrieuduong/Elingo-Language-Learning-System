@@ -175,7 +175,7 @@ function useCommunityComments({
           imageUrl,
         });
         if (response?.success === false) {
-          onCommentError?.(response.message || t('community:comments.replyFailed'));
+          onCommentError?.(response.message);
           return false;
         }
 
@@ -218,7 +218,7 @@ function useCommunityComments({
         onCommentCreated?.(postId);
         return true;
       } catch (error) {
-        onCommentError?.(error?.response?.data?.message || t('community:comments.replyFailed'));
+        onCommentError?.(error?.response?.data?.message);
         return false;
       }
     },
@@ -253,7 +253,7 @@ function useCommunityComments({
         onCommentCreated?.(postId);
         return true;
       } catch (error) {
-        onCommentError?.(error?.response?.data?.message || error.message);
+        onCommentError?.(error?.response?.data?.message);
         return false;
       }
     },
@@ -271,7 +271,7 @@ function useCommunityComments({
           imageUrl: updatedImageUrl,
         });
         if (response?.success === false) {
-          onCommentError?.(response.message || t('community:comments.updateFailed'));
+          onCommentError?.(response.message);
           return false;
         }
 
@@ -298,9 +298,7 @@ function useCommunityComments({
         onCommentUpdated?.(updatedComment);
         return true;
       } catch (error) {
-        onCommentError?.(
-          error?.response?.data?.message || error?.message || t('community:comments.updateFailed')
-        );
+        onCommentError?.(error?.response?.data?.message);
         return false;
       }
     },
@@ -313,12 +311,12 @@ function useCommunityComments({
       try {
         response = await deleteCommentApi(commentId);
       } catch (error) {
-        onCommentError?.(error?.response?.data?.message || t('community:comments.deleteFailed'));
+        onCommentError?.(error?.response?.data?.message);
         return false;
       }
 
       if (response?.success === false) {
-        onCommentError?.(response.message || t('community:comments.deleteFailed'));
+        onCommentError?.(response.message);
         return false;
       }
 

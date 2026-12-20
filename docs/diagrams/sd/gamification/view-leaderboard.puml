@@ -1,0 +1,77 @@
+@startuml view-leaderboard
+title Sơ đồ tuần tự - Chức năng Xem bảng xếp hạng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Khách / Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Bảng xếp hạng" as UI
+    control "Hệ thống Gamification" as System
+    entity "Dữ liệu Xếp hạng" as RankDB
+end box
+
+' Assumption: Không yêu cầu đăng nhập vào hệ thống.
+' Assumption: Mặc định khi mở trang, hệ thống chọn tab "Hiện tại", kỳ "Theo tuần", trang 1 (tối đa 20 người dùng/trang).
+
+== Giai đoạn 1: Tải bảng xếp hạng mặc định ==
+
+User -> UI : Truy cập trang "Bảng xếp hạng"
+activate UI
+UI -> System : Yêu cầu bảng xếp hạng (Theo tuần, 20 người/trang)
+activate System
+System -> RankDB : Truy vấn danh sách xếp hạng
+activate RankDB
+
+alt Tải thành công
+    RankDB --> System : Trả về danh sách xếp hạng (hoặc rỗng)
+    deactivate RankDB
+    System --> UI : Trả về dữ liệu bảng xếp hạng
+    deactivate System
+    UI --> User : Hiển thị bảng xếp hạng và phân trang (Nếu kỳ chưa có dữ liệu, hiển thị "Chưa có bảng xếp hạng".)
+else Lỗi tải dữ liệu
+    RankDB --> System : Báo lỗi truy vấn
+    deactivate RankDB
+    System --> UI : Báo lỗi không thể tải dữ liệu
+    deactivate System
+    UI --> User : Hiển thị lỗi kèm nút "Thử lại"
+end
+deactivate UI
+
+== Giai đoạn 2: Chuyển chế độ, kỳ, trang hoặc xem hồ sơ ==
+
+opt Chuyển kỳ, xem lịch sử hoặc chuyển trang
+    User -> UI : Đổi kỳ, chọn tab "Lịch sử" hoặc chuyển trang
+    activate UI
+    UI -> System : Yêu cầu bảng xếp hạng theo bộ lọc mới
+    activate System
+    System -> RankDB : Truy vấn danh sách xếp hạng tương ứng
+    activate RankDB
+
+    alt Tải thành công
+        RankDB --> System : Trả về danh sách xếp hạng (hoặc rỗng)
+        deactivate RankDB
+        System --> UI : Trả về dữ liệu cập nhật
+        deactivate System
+        UI --> User : Cập nhật bảng xếp hạng (hoặc trạng thái rỗng)
+    else Lỗi tải dữ liệu
+        RankDB --> System : Báo lỗi truy vấn
+        deactivate RankDB
+        System --> UI : Báo lỗi không thể tải dữ liệu
+        deactivate System
+        UI --> User : Hiển thị lỗi kèm nút "Thử lại"
+    end
+    deactivate UI
+end
+
+opt Xem hồ sơ người dùng
+    User -> UI : Nhấn vào tên hoặc ảnh đại diện người dùng
+    activate UI
+    UI --> User : Chuyển hướng đến trang hồ sơ cá nhân
+    deactivate UI
+end
+@enduml

@@ -1,0 +1,45 @@
+@startuml view-report-detail
+title Sơ đồ tuần tự - Chức năng Xem chi tiết báo cáo
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Hộp thoại Chi tiết báo cáo" as UI
+    control "Hệ thống Báo cáo" as System
+    entity "Báo cáo vi phạm" as ReportDB
+end box
+
+User -> UI : Chọn xem chi tiết một báo cáo
+activate UI
+UI -> System : Yêu cầu thông tin chi tiết báo cáo
+activate System
+System -> ReportDB : Truy vấn chi tiết báo cáo
+activate ReportDB
+
+alt Tải dữ liệu mới nhất thành công
+    ReportDB --> System : Trả về thông tin chi tiết đầy đủ
+    deactivate ReportDB
+    System --> UI : Trả về dữ liệu báo cáo chi tiết
+    UI --> User : Hiển thị hộp thoại chi tiết báo cáo
+else Không thể tải dữ liệu mới nhất
+    ReportDB --> System : Báo lỗi không thể tải dữ liệu
+    deactivate ReportDB
+    System --> UI : Thông báo giữ nguyên dữ liệu hiện có
+    UI --> User : Hiển thị thông tin sẵn có từ danh sách
+end
+deactivate System
+deactivate UI
+
+opt Báo cáo có hình ảnh đính kèm
+    User -> UI : Nhấn vào ảnh thu nhỏ để phóng to
+    activate UI
+    UI --> User : Mở ảnh kích thước đầy đủ ở cửa sổ mới
+    deactivate UI
+end
+@enduml

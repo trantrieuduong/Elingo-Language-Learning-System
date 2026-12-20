@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { SearchIcon, RefreshIcon } from '../../../components/icons/AdminIcons';
 import styles from './LessonFilterBar.module.css';
 
+const KEYWORD_MAX_LENGTH = 255;
+
 export default function LessonFilterBar({
   keyword,
   onKeywordChange,
@@ -43,6 +45,7 @@ export default function LessonFilterBar({
             <input
               id="lesson-filter-keyword"
               type="text"
+              maxLength={KEYWORD_MAX_LENGTH}
               className={styles.searchInput}
               placeholder={t('content.lessons.searchPlaceholder')}
               value={keyword}

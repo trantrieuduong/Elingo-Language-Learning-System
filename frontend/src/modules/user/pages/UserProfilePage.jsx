@@ -114,13 +114,15 @@ function UserProfilePage({ idOrUsername, userId, onNavigate }) {
     );
   }
 
+  const isOwnProfile = user?.id != null && profile?.id != null && String(user.id) === String(profile.id);
+
   return (
     <main className="user-profile-page container">
       <ProfileGamificationOverview
         profile={profile}
-        isOwnProfile={user?.id != null && user.id === profile.id}
+        isOwnProfile={isOwnProfile}
         actionMenu={
-          user ? (
+          user && !isOwnProfile ? (
             <OptionsMenu
               onClick={() => setIsOptionOpen(true)}
               ariaLabel={t('user:options')}
@@ -130,7 +132,7 @@ function UserProfilePage({ idOrUsername, userId, onNavigate }) {
       />
       <ProfilePosts userId={profile.id} onNavigate={onNavigate} />
 
-      {user && (
+      {user && !isOwnProfile && (
         <>
           <OptionsModal
             isOpen={isOptionOpen}

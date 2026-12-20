@@ -1,0 +1,51 @@
+@startuml delete-user-topic
+title Sơ đồ tuần tự - Chức năng Xóa chủ đề từ vựng cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+  boundary "Trang Quản lý Chủ đề" as UI
+  control "Hệ thống Từ vựng" as Sys
+  entity "Chủ đề" as TopicDB
+end box
+
+== Giai đoạn 1: Yêu cầu và xác nhận xóa chủ đề ==
+
+User -> UI : Chọn xóa chủ đề từ vựng
+activate UI
+UI --> User : Hiển thị hộp thoại xác nhận xóa
+
+User -> UI : Xác nhận xóa chủ đề
+
+== Giai đoạn 2: Kiểm tra và xóa vĩnh viễn chủ đề ==
+
+UI -> Sys : Gửi yêu cầu xóa chủ đề
+activate Sys
+Sys -> TopicDB : Kiểm tra sự tồn tại của chủ đề
+activate TopicDB
+TopicDB --> Sys : Trả về trạng thái tồn tại
+deactivate TopicDB
+
+alt Chủ đề tồn tại & xóa thành công
+  Sys -> TopicDB : Xóa vĩnh viễn chủ đề và các thẻ bên trong
+  activate TopicDB
+  TopicDB --> Sys : Xác nhận đã xóa
+  deactivate TopicDB
+  Sys --> UI : Trả về kết quả xóa thành công
+  UI --> User : Thông báo thành công và cập nhật danh sách
+else Chủ đề không tồn tại
+  Sys --> UI : Từ chối do chủ đề không tồn tại
+  UI --> User : Thông báo chủ đề không tồn tại
+else Hệ thống gặp sự cố
+  Sys --> UI : Báo lỗi xử lý hệ thống
+  UI --> User : Thông báo lỗi, giữ hộp thoại để thử lại
+end
+deactivate Sys
+deactivate UI
+@enduml

@@ -28,10 +28,11 @@ defaults:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 1. TEST - compile + unit & integration test
+  # 1a. TEST - UNIT (+ JaCoCo coverage) -> nguồn coverage duy nhất gửi lên SonarCloud
+  #     Loại test gắn @Tag("integration") (kế thừa BaseIntegrationTest)
   # ---------------------------------------------------------------------------
-  test:
-    name: 1. Test (+ JaCoCo coverage)
+  test-unit:
+    name: 1a. Test - Unit (+ JaCoCo coverage)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -49,8 +50,8 @@ jobs:
       - name: Make mvnw executable
         run: chmod +x mvnw
 
-      - name: Run unit + integration tests
-        run: ./mvnw -B verify
+      - name: Run unit tests
+        run: ./mvnw -B verify -DexcludedGroups=integration
         env:
           SPRING_PROFILES_ACTIVE: test
 
@@ -58,7 +59,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: surefire-reports-dev
+          name: surefire-reports-unit-dev
           path: backend/target/surefire-reports
           retention-days: 7
           if-no-files-found: ignore
@@ -71,6 +72,43 @@ jobs:
           path: backend/target/site/jacoco
           retention-days: 7
           if-no-files-found: warn
+
+  # ---------------------------------------------------------------------------
+  # 1b. TEST - INTEGRATION (không tính coverage)
+  # Chạy ở cả push dev và PR vào dev
+  # ---------------------------------------------------------------------------
+  test-integration:
+    name: 1b. Test - Integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Make mvnw executable
+        run: chmod +x mvnw
+
+      - name: Run integration tests
+        run: ./mvnw -B test -Dgroups=integration -Djacoco.skip=true
+        env:
+          SPRING_PROFILES_ACTIVE: test
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports-integration-dev
+          path: backend/target/surefire-reports
+          retention-days: 7
+          if-no-files-found: ignore
 
   # ---------------------------------------------------------------------------
   # 2. SECURITY / DEPENDENCY SCANNING

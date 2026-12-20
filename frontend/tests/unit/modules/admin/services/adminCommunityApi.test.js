@@ -16,6 +16,10 @@ import {
   createPostGroup,
   updatePostGroup,
   deletePostGroup,
+  searchComments,
+  getCommentDetail,
+  getCommentReplies,
+  deleteAdminComment,
 } from '@/modules/admin/services/adminCommunityApi';
 
 vi.mock('@/services/apiClient', () => ({
@@ -182,5 +186,55 @@ describe('adminCommunityApi service', () => {
     apiClient.delete.mockResolvedValueOnce({ data: { success: true } });
     await deletePostGroup(1);
     expect(apiClient.delete).toHaveBeenCalledWith('/admin/community/groups/1');
+  });
+
+  it('searchComments, getCommentDetail, and getCommentReplies call admin comment endpoints', async () => {
+    const mockPage = { content: [], page: 1, size: 20, totalElements: 0, totalPages: 0, isLast: true };
+    apiClient.get.mockResolvedValueOnce({ data: { data: mockPage } });
+
+    const res = await searchComments({
+      postId: 105,
+      userId: 15,
+      parentCommentId: 300,
+      keyword: '  spam  ',
+      page: 1,
+      size: 20,
+      sort: 'createdAt,desc',
+    });
+
+    expect(apiClient.get).toHaveBeenCalledWith('/admin/community/comments', {
+      params: {
+        postId: 105,
+        userId: 15,
+        parentCommentId: 300,
+        keyword: 'spam',
+        page: 1,
+        size: 20,
+        sort: 'createdAt,desc',
+      },
+    });
+    expect(res).toEqual(mockPage);
+
+    const detailPayload = { id: 310, content: 'Reported comment' };
+    apiClient.get.mockResolvedValueOnce({ data: { data: detailPayload } });
+    const detail = await getCommentDetail(310);
+    expect(apiClient.get).toHaveBeenCalledWith('/admin/community/comments/310');
+    expect(detail).toEqual(detailPayload);
+
+    apiClient.get.mockResolvedValueOnce({ data: { data: mockPage } });
+    await getCommentReplies(300, { page: 1, size: 10, sort: 'createdAt,asc' });
+    expect(apiClient.get).toHaveBeenCalledWith('/admin/community/comments/300/replies', {
+      params: { page: 1, size: 10, sort: 'createdAt,asc' },
+    });
+  });
+
+  it('deleteAdminComment calls DELETE endpoint with trimmed reason query param', async () => {
+    apiClient.delete.mockResolvedValueOnce({ data: { success: true } });
+
+    await deleteAdminComment(310, '  Abusive language  ');
+
+    expect(apiClient.delete).toHaveBeenCalledWith('/admin/community/comments/310', {
+      params: { reason: 'Abusive language' },
+    });
   });
 });

@@ -1,0 +1,40 @@
+@startuml user
+' Module: user
+' Spec nguồn: docs/usecases/specs/user/
+' Map UC -> spec:
+'   UC1 = view-user-profile.md
+'   UC2 = view-my-profile.md
+'   UC3 = update-profile.md
+'   UC4 = update-email.md
+'   UC5 = update-password.md
+' Actors:
+'   Guest ("Khách vãng lai") | Primary | Xem trang cá nhân công khai của người dùng khác (view-user-profile.md)
+'   User ("Người dùng") | Primary | Kế thừa quyền xem trang cá nhân từ Guest; xem hồ sơ cá nhân của mình và cập nhật thông tin, email, mật khẩu (view-my-profile.md, update-*.md)
+' Relationships:
+'   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem trang cá nhân người dùng của Khách vãng lai (view-user-profile.md)
+'   UC3 ..> UC2 : <<extend>> | Cập nhật thông tin cá nhân là thao tác tùy chọn trên trang hồ sơ cá nhân | Extension point: mở tùy chọn tài khoản và chọn "Chỉnh sửa hồ sơ" (update-profile.md)
+'   UC4 ..> UC2 : <<extend>> | Cập nhật email là thao tác tùy chọn trên trang hồ sơ cá nhân | Extension point: mở tùy chọn tài khoản và chọn "Cập nhật email" (update-email.md)
+'   UC5 ..> UC2 : <<extend>> | Cập nhật mật khẩu là thao tác tùy chọn trên trang hồ sơ cá nhân | Extension point: mở tùy chọn tài khoản và chọn "Đổi mật khẩu" (update-password.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách vãng lai" as Guest
+actor "Người dùng" as User
+
+User --|> Guest
+
+rectangle "Hồ sơ cá nhân" {
+  usecase "Xem trang cá nhân\nngười dùng" as UC1
+  usecase "Xem hồ sơ cá nhân" as UC2
+  usecase "Cập nhật thông tin\ncá nhân" as UC3
+  usecase "Cập nhật email" as UC4
+  usecase "Cập nhật mật khẩu" as UC5
+}
+
+Guest --> UC1
+User --> UC2
+
+UC2 <.. UC3 : <<extend>>
+UC2 <.. UC4 : <<extend>>
+UC2 <.. UC5 : <<extend>>
+@enduml

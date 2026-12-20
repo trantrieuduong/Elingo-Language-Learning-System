@@ -1,0 +1,33 @@
+@startuml admin-users
+' Module: admin-users
+' Spec nguồn: docs/usecases/specs/admin/users/
+' Map UC -> spec:
+'   UC1 = view-users.md
+'   UC2 = lock-user.md
+'   UC3 = unlock-user.md
+'   UC4 = reset-user-password.md
+' Actors:
+'   Admin ("Quản trị viên") | Primary | Xuất hiện ở cả 4 file spec
+' Relationships:
+'   UC1 là Base UC hoàn chỉnh (xem danh sách, tìm kiếm/lọc và xem chi tiết người dùng):
+'   UC2 ..> UC1 : <<extend>> | Extension point "Thao tác quản trị tài khoản" khi chọn khóa từ danh sách hoặc hộp thoại chi tiết
+'   UC3 ..> UC1 : <<extend>> | Extension point "Thao tác quản trị tài khoản" khi chọn mở khóa từ danh sách hoặc hộp thoại chi tiết
+'   UC4 ..> UC1 : <<extend>> | Extension point "Thao tác quản trị tài khoản" khi chọn đặt lại mật khẩu từ danh sách hoặc hộp thoại chi tiết
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Quản trị viên" as Admin
+
+rectangle "Quản lý người dùng" {
+  usecase "Xem danh sách, tìm kiếm/lọc\nvà xem chi tiết người dùng" as UC1
+  usecase "Khóa tài khoản người dùng" as UC2
+  usecase "Mở khóa tài\nkhoản người dùng" as UC3
+  usecase "Đặt lại mật khẩu\ncho người dùng" as UC4
+}
+
+Admin --> UC1
+
+UC1 <.. UC2 : <<extend>>
+UC1 <.. UC3 : <<extend>>
+UC1 <.. UC4 : <<extend>>
+@enduml

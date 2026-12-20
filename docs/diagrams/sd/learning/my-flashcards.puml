@@ -1,0 +1,94 @@
+@startuml my-flashcards
+title Sơ đồ tuần tự - Chức năng Quản lý flashcard của tôi
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Flashcard của tôi" as UI
+    control "Hệ thống Học tập" as System
+    entity "Thẻ từ vựng" as CardDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống trước khi truy cập trang "Flashcard của tôi".
+' Assumption: Khi tải trang, hệ thống mặc định chọn tab "Đã đánh dấu sao", trang 1, tối đa 20 thẻ mỗi trang.
+
+== Giai đoạn 1: Tải danh sách flashcard ==
+
+User -> UI : Truy cập trang "Flashcard của tôi"
+activate UI
+UI -> System : Yêu cầu danh sách thẻ đã đánh dấu sao (20 thẻ/trang)
+activate System
+System -> CardDB : Truy vấn thẻ đã đánh dấu sao
+activate CardDB
+
+alt Tải thành công
+    CardDB --> System : Trả về danh sách thẻ (hoặc rỗng)
+    deactivate CardDB
+    System --> UI : Trả về dữ liệu và phân trang
+    deactivate System
+    UI --> User : Hiển thị danh sách thẻ (hoặc thông báo không có thẻ)
+else Lỗi tải dữ liệu
+    CardDB --> System : Báo lỗi truy vấn
+    deactivate CardDB
+    System --> UI : Báo lỗi không thể tải danh sách
+    deactivate System
+    UI --> User : Hiển thị lỗi kèm nút "Thử lại"
+end
+deactivate UI
+
+== Giai đoạn 2: Lọc danh sách và bỏ đánh dấu ==
+
+opt Chuyển tab, tìm kiếm, xóa lọc hoặc chuyển trang
+    User -> UI : Chọn tab, nhập/xóa từ khóa hoặc chuyển trang
+    activate UI
+    UI -> System : Yêu cầu tải danh sách theo bộ lọc mới
+    activate System
+    System -> CardDB : Truy vấn thẻ theo tab, từ khóa, trang
+    activate CardDB
+
+    alt Tải thành công
+        CardDB --> System : Trả về kết quả lọc (hoặc rỗng)
+        deactivate CardDB
+        System --> UI : Trả về danh sách và phân trang mới
+        deactivate System
+        UI --> User : Hiển thị kết quả (hoặc không có thẻ)
+    else Lỗi tải dữ liệu
+        CardDB --> System : Báo lỗi truy vấn
+        deactivate CardDB
+        System --> UI : Báo lỗi không thể tải danh sách
+        deactivate System
+        UI --> User : Hiển thị lỗi kèm nút "Thử lại"
+    end
+    deactivate UI
+end
+
+opt Bỏ đánh dấu sao hoặc bỏ đánh dấu đã thuộc
+    User -> UI : Nhấn bỏ đánh dấu sao hoặc đã thuộc
+    activate UI
+    UI -> System : Yêu cầu cập nhật bỏ đánh dấu thẻ
+    activate System
+    System -> CardDB : Cập nhật trạng thái và tải lại danh sách
+    activate CardDB
+
+    alt Cập nhật thành công
+        CardDB --> System : Xác nhận cập nhật và danh sách mới
+        deactivate CardDB
+        System --> UI : Báo thành công và trả danh sách mới
+        deactivate System
+        UI --> User : Thông báo đã bỏ đánh dấu, cập nhật danh sách
+    else Lỗi hệ thống
+        CardDB --> System : Báo lỗi cập nhật
+        deactivate CardDB
+        System --> UI : Báo lỗi hệ thống
+        deactivate System
+        UI --> User : Hiển thị lỗi, yêu cầu thử lại sau
+    end
+    deactivate UI
+end
+@enduml

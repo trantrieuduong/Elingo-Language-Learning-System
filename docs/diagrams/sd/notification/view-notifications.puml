@@ -1,0 +1,92 @@
+@startuml view-notifications
+title Sơ đồ tuần tự - Chức năng Xem thông báo
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Bảng Thông báo" as UI
+    control "Hệ thống Thông báo" as System
+    entity "Dữ liệu Thông báo" as NotifDB
+end box
+
+== Giai đoạn 1: Mở và tải danh sách thông báo ==
+
+User -> UI : Nhấn biểu tượng chuông thông báo
+activate UI
+UI -> System : Yêu cầu tải 10 thông báo mới nhất
+activate System
+System -> NotifDB : Truy vấn thông báo và số lượng chưa đọc
+activate NotifDB
+NotifDB --> System : Kết quả danh sách thông báo và số lượng chưa đọc
+deactivate NotifDB
+
+alt Có thông báo
+    System --> UI : Trả về danh sách và số lượng chưa đọc
+    UI --> User : Hiển thị danh sách thông báo và số lượng chưa đọc
+else Chưa có thông báo nào
+    System --> UI : Trả về danh sách rỗng
+    UI --> User : Hiển thị trạng thái chưa có thông báo
+else Lỗi tải danh sách
+    System --> UI : Báo lỗi không thể tải dữ liệu
+    UI --> User : Hiển thị lỗi kèm nút Thử lại
+end
+deactivate System
+deactivate UI
+
+== Giai đoạn 2: Tương tác và cập nhật thông báo ==
+
+opt Tải thêm thông báo cũ
+    User -> UI : Nhấn nút Xem thêm
+    activate UI
+    UI -> System : Yêu cầu tải 10 thông báo tiếp theo
+    activate System
+    System -> NotifDB : Truy vấn thông báo cũ hơn
+    activate NotifDB
+    NotifDB --> System : Kết quả danh sách cũ hơn
+    deactivate NotifDB
+
+    alt Tải thành công
+        System --> UI : Trả về danh sách thông báo cũ hơn
+        UI --> User : Nối thêm thông báo vào cuối danh sách
+    else Lỗi tải thêm
+        System --> UI : Báo lỗi không thể tải thêm
+        UI --> User : Giữ nguyên danh sách, báo lỗi, cho phép thử lại
+    end
+    deactivate System
+    deactivate UI
+end
+
+opt Chọn một thông báo để xem chi tiết
+    User -> UI : Nhấn vào một thông báo
+    activate UI
+    opt Thông báo chưa đọc
+        UI -> System : Yêu cầu đánh dấu đã đọc
+        activate System
+        System -> NotifDB : Cập nhật trạng thái đã đọc
+        activate NotifDB
+        NotifDB --> System : Kết quả cập nhật
+        deactivate NotifDB
+
+        alt Đánh dấu đã đọc thành công
+            System --> UI : Giảm số chưa đọc
+        else Lỗi đánh dấu đã đọc
+            System --> UI : Giữ nguyên số chưa đọc
+        end
+        deactivate System
+    end
+    UI --> User : Đóng bảng và chuyển đến trang nội dung
+    deactivate UI
+end
+
+opt Nhận thông báo mới theo thời gian thực
+    System ->> UI : Đẩy sự kiện thông báo mới
+    UI --> User : Đưa lên đầu danh sách và tăng số chưa đọc
+end
+@enduml
+

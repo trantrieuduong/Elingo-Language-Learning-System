@@ -1,0 +1,32 @@
+%%{init: {"theme": "base", "er": {"layoutDirection": "LR"}, "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "mainBkg": "#ffffff", "nodeBorder": "#000000", "textColor": "#000000", "lineColor": "#000000", "edgeLabelBackground": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff"}}}%%
+%% 8. Phân hệ Speaking Room
+%% Nguồn: docs/database-tables-description.md (Mục 9: speaking_rooms, speaking_participants)
+erDiagram
+    USER {
+        id id PK
+        string username UK
+        string full_name
+    }
+
+    SPEAKING_ROOM {
+        id id PK
+        string room_code UK
+        string topic
+        int max_participants
+        enum status
+        datetime started_at
+        datetime ended_at
+        boolean is_private
+    }
+
+    SPEAKING_PARTICIPANT {
+        id id PK
+        enum role
+        datetime joined_at
+        datetime left_at
+        datetime kicked_at
+    }
+
+    USER ||--o{ SPEAKING_ROOM : "tạo"
+    USER ||--o{ SPEAKING_PARTICIPANT : "thực hiện"
+    SPEAKING_PARTICIPANT }o--|| SPEAKING_ROOM : "tham gia"

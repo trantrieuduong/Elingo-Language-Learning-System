@@ -1,0 +1,89 @@
+@startuml update-system-deck
+title Sơ đồ tuần tự - Chỉnh sửa thông tin bộ từ hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý / Chi tiết Bộ từ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Ảnh" as Storage
+    entity "Dữ liệu Bộ từ" as DeckDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý Bộ từ hoặc Chi tiết bộ từ hệ thống.
+
+Admin -> UI : Nhấn nút Chỉnh sửa thông tin bộ từ
+activate UI
+UI --> Admin : Mở hộp thoại và điền sẵn dữ liệu hiện tại
+
+opt Tải lên hoặc đổi ảnh bìa (tùy chọn)
+    Admin -> UI : Chọn tệp ảnh mới
+    UI -> AdminSys : Tải tệp ảnh bìa mới lên hệ thống
+    activate AdminSys
+    AdminSys -> Storage : Lưu tệp ảnh bìa mới tạm
+    activate Storage
+    Storage --> AdminSys : Trả về kết quả tải ảnh
+    deactivate Storage
+
+    alt Tải ảnh thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
+        AdminSys --> UI : Báo lỗi tải ảnh lên
+        UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+    else Tải ảnh lên thành công
+        AdminSys --> UI : Trả về đường dẫn ảnh mới
+        UI --> Admin : Hiển thị ảnh xem trước mới
+    end
+    deactivate AdminSys
+end
+
+opt Gỡ ảnh bìa hiện tại
+    Admin -> UI : Nhấn nút Gỡ ảnh
+    UI --> Admin : Xóa ảnh xem trước trên biểu mẫu
+end
+
+Admin -> UI : Chỉnh sửa thông tin và nhấn Lưu thay đổi
+note right of UI
+    Nút Lưu thay đổi bị vô hiệu hóa
+    nếu Tên bộ từ để trống.
+end note
+
+UI -> AdminSys : Gửi yêu cầu cập nhật bộ từ hệ thống
+activate AdminSys
+AdminSys -> DeckDB : Kiểm tra dữ liệu đầu vào và thẻ chủ đề được chọn
+activate DeckDB
+DeckDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate DeckDB
+
+alt Dữ liệu không hợp lệ hoặc không thỏa điều kiện
+    AdminSys --> UI : Từ chối cập nhật và báo lỗi
+    UI --> Admin : Hiển thị lỗi cụ thể trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý khi lưu
+    AdminSys --> UI : Báo lỗi kết nối máy chủ
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để cập nhật
+    AdminSys -> DeckDB : Cập nhật thông tin bộ từ
+    activate DeckDB
+    DeckDB --> AdminSys : Xác nhận đã cập nhật bộ từ
+    deactivate DeckDB
+
+    opt Có thay đổi hoặc gỡ ảnh bìa
+        AdminSys -> Storage : Lưu trữ chính thức ảnh mới và xóa ảnh bìa cũ
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã xử lý ảnh bìa
+        deactivate Storage
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thông tin bộ từ đã cập nhật
+    UI --> Admin : Đóng hộp thoại và làm mới dữ liệu hiển thị
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

@@ -1,0 +1,80 @@
+@startuml edit-comment
+title Sơ đồ tuần tự - Chức năng Sửa bình luận
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Bài viết" as UI
+    control "Hệ thống Cộng đồng" as CommunitySys
+    control "Dịch vụ Lưu trữ" as StorageSys
+    entity "Dữ liệu Bình luận" as CommentDB
+end box
+
+' Assumption: Người dùng đã đăng nhập, đang xem bài viết công khai và là chủ sở hữu bình luận.
+
+User -> UI : Chọn "Chỉnh sửa bình luận"
+activate UI
+UI --> User : Hiển thị ô chỉnh sửa với nội dung và ảnh hiện tại
+
+User -> UI : Sửa nội dung, thay đổi/gỡ ảnh (nếu có) và nhấn Lưu
+UI -> UI : Kiểm tra tệp ảnh
+
+alt Tệp ảnh không hợp lệ
+    UI --> User : Bỏ qua tệp và hiển thị lỗi ảnh
+
+else Dữ liệu sẵn sàng lưu
+    UI -> CommunitySys : Gửi yêu cầu cập nhật bình luận
+    activate CommunitySys
+
+    CommunitySys -> CommentDB : Kiểm tra bình luận tồn tại và bài viết công khai
+    activate CommentDB
+    CommentDB --> CommunitySys : Trả về trạng thái hợp lệ / lỗi
+    deactivate CommentDB
+
+    alt Bình luận không tồn tại hoặc bài viết chưa công khai
+        CommunitySys --> UI : Từ chối cập nhật bình luận
+        UI --> User : Hiển thị thông báo lỗi
+
+    else Nội dung hoặc tệp ảnh mới không hợp lệ
+        CommunitySys --> UI : Báo lỗi độ dài (> 1.000 ký tự) / tệp không khớp
+        UI --> User : Hiển thị lỗi nhập liệu
+
+    else Dữ liệu và trạng thái hợp lệ
+        opt Có tải lên hình ảnh mới
+            CommunitySys -> StorageSys : Tải lên hình ảnh mới
+            activate StorageSys
+            StorageSys --> CommunitySys : Trả về kết quả tải ảnh
+            deactivate StorageSys
+        end
+
+        alt Tải ảnh hoặc lưu chỉnh sửa thất bại
+            CommunitySys --> UI : Báo lỗi hệ thống
+            UI --> User : Hiển thị lỗi và giữ ô chỉnh sửa
+
+        else Cập nhật thành công
+            CommunitySys -> CommentDB : Lưu nội dung và url ảnh mới của bình luận
+            activate CommentDB
+            CommentDB --> CommunitySys : Xác nhận đã cập nhật
+            deactivate CommentDB
+
+            opt Ảnh cũ bị thay thế hoặc gỡ bỏ
+                CommunitySys ->> StorageSys : Xóa hình ảnh cũ khỏi lưu trữ
+            end
+
+            CommunitySys --> UI : Trả về bình luận đã cập nhật
+            UI --> User : Hiển thị nội dung mới và báo thành công
+        end
+    end
+
+    deactivate CommunitySys
+end
+
+deactivate UI
+@enduml

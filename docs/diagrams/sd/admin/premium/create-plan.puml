@@ -1,0 +1,47 @@
+@startuml create-plan
+title Sơ đồ tuần tự - Tạo gói Premium mới
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Gói Premium" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Gói Premium" as PlanDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý Gói thuê bao Premium.
+
+Admin -> UI : Chọn "Tạo gói mới"
+activate UI
+UI --> Admin : Mở hộp thoại tạo gói mới
+
+Admin -> UI : Nhập thông tin gói và nhấn "Tạo gói"
+UI -> AdminSys : Gửi yêu cầu tạo gói mới
+activate AdminSys
+
+alt Dữ liệu không hợp lệ (tên / giá / tiền tệ / thời hạn)
+    AdminSys --> UI : Từ chối tạo gói và báo lỗi nhập liệu
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi hệ thống
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Dữ liệu hợp lệ
+    AdminSys -> PlanDB : Lưu gói mới (trạng thái mặc định Tạm ngưng)
+    activate PlanDB
+    PlanDB --> AdminSys : Xác nhận đã lưu gói mới
+    deactivate PlanDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thông tin gói mới tạo
+    UI --> Admin : Đóng hộp thoại, cập nhật bảng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

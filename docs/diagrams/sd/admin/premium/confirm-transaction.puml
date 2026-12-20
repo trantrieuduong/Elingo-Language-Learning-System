@@ -1,0 +1,56 @@
+@startuml confirm-transaction
+title Sơ đồ tuần tự - Xác nhận thủ công giao dịch đang chờ
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Lịch sử Giao dịch" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Giao dịch & Gói" as TxDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập, đang xem giao dịch ở trạng thái "Chờ thanh toán".
+
+Admin -> UI : Chọn "Xác nhận thủ công" tại giao dịch đang chờ
+activate UI
+UI --> Admin : Mở hộp thoại xác nhận kèm lưu ý kiểm toán
+
+Admin -> UI : Nhập lý do thực hiện và nhấn "Xác nhận thành công"
+UI -> AdminSys : Gửi yêu cầu xác nhận thủ công kèm lý do
+activate AdminSys
+
+AdminSys -> TxDB : Kiểm tra lý do và trạng thái giao dịch
+activate TxDB
+TxDB --> AdminSys : Trả về thông tin và trạng thái giao dịch
+deactivate TxDB
+
+alt Lý do không hợp lệ (trống hoặc > 500 ký tự)
+    AdminSys --> UI : Từ chối xác nhận và báo lỗi nhập liệu
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Giao dịch đã được xử lý trước đó
+    AdminSys --> UI : Từ chối xác nhận và báo lỗi trạng thái
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi hệ thống
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Hợp lệ (đang ở trạng thái Chờ thanh toán)
+    AdminSys -> TxDB : Chuyển giao dịch sang Thành công và kích hoạt/gia hạn gói
+    activate TxDB
+    TxDB --> AdminSys : Xác nhận đã cập nhật giao dịch và gói
+    deactivate TxDB
+    AdminSys -> AdminSys : Gửi thông báo kích hoạt đến người dùng
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Thông báo xác nhận giao dịch thành công
+    UI --> Admin : Đóng hộp thoại, cập nhật bảng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

@@ -44,6 +44,7 @@ public enum AdminAuditAction {
     POST_GROUP_CREATE,
     POST_GROUP_UPDATE,
     POST_GROUP_DELETE,
+    COMMENT_DELETE,
 
     // Báo cáo vi phạm
     REPORT_RESOLVE,

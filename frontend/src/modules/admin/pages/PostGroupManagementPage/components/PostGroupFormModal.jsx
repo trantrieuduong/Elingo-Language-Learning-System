@@ -54,12 +54,7 @@ export default function PostGroupFormModal({
       }
       onSuccess(mode);
     } catch (err) {
-      const code = err?.response?.data?.error?.code;
-      if (code === 'POST_GROUP_ALREADY_EXISTS') {
-        setError(t('postGroups.errors.alreadyExists'));
-      } else {
-        setError(getAdminErrorMessage(err, t('postGroups.form.submitError')));
-      }
+      setError(getAdminErrorMessage(err, t('postGroups.form.submitError')));
     } finally {
       setSubmitting(false);
     }

@@ -1,0 +1,51 @@
+@startuml edit-user-card
+title Sơ đồ tuần tự - Chức năng Sửa thẻ từ vựng cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+  boundary "Trang Quản lý Chủ đề" as UI
+  control "Hệ thống Từ vựng" as Sys
+  entity "Thẻ từ vựng" as CardDB
+end box
+
+== Giai đoạn 1: Mở và chỉnh sửa thông tin thẻ ==
+
+User -> UI : Chọn chỉnh sửa thẻ từ vựng
+activate UI
+UI --> User : Hiển thị biểu mẫu với dữ liệu thẻ hiện tại
+
+User -> UI : Chỉnh sửa thông tin và lưu thay đổi
+
+== Giai đoạn 2: Kiểm tra điều kiện và cập nhật thẻ ==
+
+UI -> Sys : Gửi yêu cầu cập nhật thẻ từ vựng
+activate Sys
+Sys -> Sys : Kiểm tra hợp lệ dữ liệu và tồn tại thẻ
+
+alt Hợp lệ & thẻ tồn tại
+  Sys -> CardDB : Cập nhật thông tin thẻ từ vựng
+  activate CardDB
+  CardDB --> Sys : Xác nhận đã cập nhật
+  deactivate CardDB
+  Sys --> UI : Trả về kết quả cập nhật thành công
+  UI --> User : Thông báo thành công và làm mới danh sách
+else Dữ liệu nhập không hợp lệ (trống / quá dài)
+  Sys --> UI : Trả về lỗi kiểm tra dữ liệu
+  UI --> User : Hiển thị lỗi tại trường tương ứng
+else Thẻ từ vựng không tồn tại
+  Sys --> UI : Từ chối do thẻ không tồn tại
+  UI --> User : Thông báo thẻ từ vựng không tồn tại
+else Hệ thống gặp sự cố
+  Sys --> UI : Báo lỗi xử lý hệ thống
+  UI --> User : Thông báo lỗi, giữ biểu mẫu để thử lại
+end
+deactivate Sys
+deactivate UI
+@enduml

@@ -1,0 +1,74 @@
+@startuml account-verification
+title Sơ đồ tuần tự - Chức năng Xác thực tài khoản
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Khách vãng lai" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Xác thực tài khoản" as UI
+    control "Hệ thống Xác thực" as AuthSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+    control "Dịch vụ Thông báo" as NotifSys
+end box
+
+' Assumption: Khách vãng lai chưa đăng nhập, đã có tài khoản chưa xác thực và nhận được mã OTP qua email.
+
+User -> UI : Truy cập trang Xác thực tài khoản
+activate UI
+UI --> User : Hiển thị ô nhập mã OTP 6 chữ số
+
+opt Gửi lại mã xác thực (sau 60 giây chờ)
+    User -> UI : Nhấn nút Gửi lại mã xác thực
+    UI -> AuthSys : Yêu cầu gửi lại mã OTP
+    activate AuthSys
+    AuthSys -> AuthSys : Kiểm tra giới hạn tần suất gửi lại mã
+    note right of AuthSys
+        **BR-03:** Tối đa 5 lần / 10 phút theo EMAIL / IP.
+    end note
+
+    alt Vượt giới hạn tần suất
+        AuthSys --> UI : Từ chối do vượt giới hạn
+        UI --> User : Hiển thị lỗi: quá nhiều yêu cầu
+
+    else Hợp lệ
+        AuthSys ->> NotifSys : Tạo và gửi mã OTP mới qua email
+        AuthSys --> UI : Xác nhận đã gửi mã mới (đếm ngược 60s)
+        UI --> User : Thông báo mã xác thực mới đã được gửi
+    end
+    deactivate AuthSys
+end
+
+User -> UI : Nhập mã OTP 6 chữ số và nhấn Xác thực tài khoản
+UI -> AuthSys : Gửi yêu cầu xác thực tài khoản
+activate AuthSys
+AuthSys -> AuthSys : Kiểm tra giới hạn tần suất và mã OTP
+note right of AuthSys
+    **BR-05:** Tối đa 5 lần / 10 phút theo EMAIL / IP.
+end note
+
+alt Vượt giới hạn tần suất
+    AuthSys --> UI : Từ chối do vượt giới hạn
+    UI --> User : Hiển thị lỗi: quá nhiều yêu cầu
+
+else Mã OTP trống, không chính xác hoặc hết hạn
+    AuthSys --> UI : Báo mã OTP không hợp lệ hoặc hết hạn
+    UI --> User : Hiển thị lỗi dưới trường Mã xác thực
+
+else Mã OTP hợp lệ
+    AuthSys -> AccountDB : Cập nhật tài khoản đã xác thực và hủy mã OTP
+    activate AccountDB
+    AccountDB --> AuthSys : Xác nhận đã cập nhật trạng thái
+    deactivate AccountDB
+    AuthSys --> UI : Xác thực tài khoản thành công
+    UI --> User : Thông báo thành công và chuyển về trang Đăng nhập
+end
+
+deactivate AuthSys
+deactivate UI
+@enduml

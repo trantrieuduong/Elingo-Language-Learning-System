@@ -277,10 +277,7 @@ public class DeckServiceImpl implements DeckService {
                 }
             }
             case DeckStatus.ARCHIVED -> deck.setStatus(DeckStatus.ARCHIVED);
-            default -> {
-                deck.setStatus(DeckStatus.DRAFT);
-                deck.setPublishedAt(null);
-            }
+            default -> throw new AppException(AppError.INVALID_REQUEST);
         }
 
         log.info("System deck status changed deckId={} status={}", deckId, deck.getStatus());

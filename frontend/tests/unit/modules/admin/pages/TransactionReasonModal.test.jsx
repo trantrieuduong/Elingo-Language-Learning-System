@@ -88,9 +88,14 @@ describe('TransactionReasonModal', () => {
       const onSuccess = vi.fn();
       const onClose = vi.fn();
 
+      const apiMsg =
+        lng === 'vi'
+          ? 'Chỉ các giao dịch thanh toán thành công mới có thể hoàn tiền.'
+          : 'Only successful payment transactions can be refunded.';
+
       adminPremiumApi.refundTransaction
         .mockRejectedValueOnce({
-          response: { data: { error: { code: 'PAYMENT_TRANSACTION_NOT_REFUNDABLE' } } },
+          response: { data: { code: 'PAYMENT_TRANSACTION_NOT_REFUNDABLE', message: apiMsg } },
         })
         .mockResolvedValueOnce({ id: 27, status: 'REFUNDED' });
 
@@ -113,13 +118,7 @@ describe('TransactionReasonModal', () => {
       await user.click(refundBtn);
 
       await waitFor(() => {
-        expect(
-          screen.getByText(
-            lng === 'vi'
-              ? 'Chỉ có thể hoàn tiền cho giao dịch ở trạng thái Thành công (SUCCESS)'
-              : 'Only successful payment transactions can be refunded'
-          )
-        ).toBeInTheDocument();
+        expect(screen.getByText(apiMsg)).toBeInTheDocument();
       });
 
       await user.click(refundBtn);

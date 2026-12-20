@@ -1,0 +1,56 @@
+@startuml change-deck-status
+title Sơ đồ tuần tự - Thay đổi trạng thái phát hành bộ từ hệ thống
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý / Chi tiết Bộ từ" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bộ từ" as DeckDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý hoặc Chi tiết bộ từ hệ thống.
+
+Admin -> UI : Nhấn nút Đổi trạng thái tại bộ từ hệ thống
+activate UI
+UI --> Admin : Mở hộp thoại Đổi trạng thái
+
+Admin -> UI : Chọn trạng thái mới (Đã xuất bản / Lưu trữ) và nhấn Lưu
+UI -> AdminSys : Gửi yêu cầu thay đổi trạng thái bộ từ
+activate AdminSys
+AdminSys -> DeckDB : Kiểm tra bộ từ, loại sở hữu và số thẻ từ vựng
+activate DeckDB
+DeckDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate DeckDB
+
+note right of AdminSys
+    **BR-15:** Bộ từ hệ thống phải có ít nhất 1 thẻ
+    từ vựng mới được chuyển sang Đã xuất bản.
+end note
+
+alt Chưa có thẻ từ vựng khi chọn Đã xuất bản
+    AdminSys --> UI : Từ chối xuất bản và báo lỗi
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi hệ thống
+    AdminSys --> UI : Báo lỗi cập nhật trạng thái
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Đủ điều kiện cập nhật
+    AdminSys -> DeckDB : Cập nhật trạng thái và thời điểm xuất bản (nếu có)
+    activate DeckDB
+    DeckDB --> AdminSys : Xác nhận đã cập nhật trạng thái
+    deactivate DeckDB
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Xác nhận đổi trạng thái thành công
+    UI --> Admin : Đóng hộp thoại và cập nhật trạng thái hiển thị
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

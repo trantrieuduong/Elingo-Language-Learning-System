@@ -1,0 +1,61 @@
+@startuml lesson-list
+title Sơ đồ tuần tự - Xem và tìm kiếm danh sách bài học (Admin)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Bài học" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Bài học" as LessonDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với quyền Admin.
+
+Admin -> UI : Truy cập trang Quản lý bài học
+activate UI
+UI -> AdminSys : Yêu cầu tải bộ lọc và danh sách bài học (8 bài/trang)
+activate AdminSys
+AdminSys -> LessonDB : Truy vấn thẻ chủ đề, trình độ CEFR và bài học
+activate LessonDB
+LessonDB --> AdminSys : Trả về dữ liệu bộ lọc và danh sách bài học
+deactivate LessonDB
+
+alt Lỗi kết nối hoặc không tải được dữ liệu
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+
+else Tải dữ liệu thành công
+    AdminSys --> UI : Trả về bộ lọc và danh sách bài học
+    deactivate AdminSys
+    UI --> Admin : Hiển thị bộ lọc và bảng bài học (hoặc thông báo trống)
+
+    opt Tìm kiếm, lọc, xóa bộ lọc, làm mới hoặc chuyển trang
+        Admin -> UI : Nhập từ khóa, chọn bộ lọc, làm mới hoặc chuyển trang
+        UI -> AdminSys : Yêu cầu tải lại danh sách theo điều kiện
+        activate AdminSys
+        AdminSys -> LessonDB : Truy vấn danh sách bài học phù hợp
+        activate LessonDB
+        LessonDB --> AdminSys : Trả về kết quả truy vấn
+        deactivate LessonDB
+
+        alt Lỗi tải lại danh sách
+            AdminSys --> UI : Báo lỗi tải dữ liệu
+            UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+
+        else Tải lại thành công
+            AdminSys --> UI : Trả về danh sách bài học mới
+            UI --> Admin : Cập nhật bảng danh sách (hoặc báo không tìm thấy)
+        end
+        deactivate AdminSys
+    end
+end
+
+deactivate UI
+@enduml

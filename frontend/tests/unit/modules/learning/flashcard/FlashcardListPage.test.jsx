@@ -168,7 +168,7 @@ describe('FlashcardListPage', () => {
     render(<FlashcardListPage onNavigate={mockNavigate} />);
 
     await waitFor(() => {
-      expect(screen.getByText('Network error')).toBeInTheDocument();
+      expect(screen.getByText(tr('learning:flashcardList.loadError'))).toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: tr('common:retry') }));
@@ -241,7 +241,7 @@ describe('FlashcardListPage', () => {
     await user.click(unstarButtons[0]);
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Server error');
+      expect(screen.getByRole('alert')).toHaveTextContent(tr('api:common.UNKNOWN_ERROR'));
       expect(screen.getByText('Resilience')).toBeInTheDocument();
     });
   });
@@ -491,7 +491,7 @@ describe('FlashcardListPage', () => {
     await user.click(screen.getByTitle(tr('learning:flashcard.actions.unhide')));
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Unhide failed');
+      expect(screen.getByRole('alert')).toHaveTextContent(tr('api:common.UNKNOWN_ERROR'));
     });
   });
 

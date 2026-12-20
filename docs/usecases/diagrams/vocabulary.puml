@@ -1,0 +1,52 @@
+@startuml vocabulary
+' Module: vocabulary
+' Spec nguồn: docs/usecases/specs/vocabulary/
+' Map UC -> spec:
+'   UC1 = create-user-deck.md
+'   UC2 = edit-user-deck.md
+'   UC3 = delete-user-deck.md
+'   UC4 = publish-user-deck.md
+'   UC5 = create-user-topic.md
+'   UC6 = edit-user-topic.md
+'   UC7 = delete-user-topic.md
+'   UC8 = create-user-card.md
+'   UC9 = edit-user-card.md
+'   UC10 = delete-user-card.md
+' Actors:
+'   User ("Người dùng") | Primary | Quản lý bộ từ, chủ đề và thẻ từ vựng cá nhân (cả 10 file spec)
+' Relationships:
+'   Không có include/extend/generalization giữa các UC trong phạm vi module
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Người dùng" as User
+
+rectangle "Quản lý từ vựng cá nhân" {
+  package "Bộ từ vựng cá nhân" {
+    usecase "Thêm bộ từ vựng\ncá nhân" as UC1
+    usecase "Sửa bộ từ vựng\ncá nhân" as UC2
+    usecase "Xóa bộ từ vựng\ncá nhân" as UC3
+    usecase "Công khai bộ từ\nvựng cá nhân" as UC4
+  }
+
+  package "Chủ đề và Thẻ từ vựng cá nhân" {
+    usecase "Thêm chủ đề\ntừ vựng cá nhân" as UC5
+    usecase "Sửa chủ đề\ntừ vựng cá nhân" as UC6
+    usecase "Xóa chủ đề\ntừ vựng cá nhân" as UC7
+    usecase "Thêm thẻ\ntừ vựng cá nhân" as UC8
+    usecase "Sửa thẻ\ntừ vựng cá nhân" as UC9
+    usecase "Xóa thẻ\ntừ vựng cá nhân" as UC10
+  }
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+User --> UC8
+User --> UC9
+User --> UC10
+@enduml

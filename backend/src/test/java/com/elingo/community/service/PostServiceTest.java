@@ -950,9 +950,12 @@ class PostServiceTest {
     @DisplayName("approvePostByAdmin")
     class ApprovePostByAdmin {
 
+        private static final Set<PostStatus> ALLOWED_APPROVE_STATUSES = Set.of(
+                PostStatus.PENDING, PostStatus.NEEDS_REVIEW, PostStatus.REJECTED);
+
         @Test
         @DisplayName("should approve post, save moderation log, and publish PostModeratedEvent")
-        void shouldApprovePost_whenPendingOrNeedsReview() {
+        void shouldApprovePost_whenPendingNeedsReviewOrRejected() {
             // given
             Long adminId = 99L;
             User admin = User.builder().id(adminId).username("admin").build();
@@ -960,7 +963,8 @@ class PostServiceTest {
             PostModerationLogResponse logResp = buildLogResponse(30L, ModerationAction.MANUAL_APPROVE);
             AdminPostModerationResponse expected = buildAdminPostResponse(PostStatus.PUBLISHED, logResp);
 
-            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.PUBLISHED)).thenReturn(1);
+            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.PUBLISHED, ALLOWED_APPROVE_STATUSES))
+                    .thenReturn(1);
             when(postRepository.findByIdWithMedia(POST_ID)).thenReturn(Optional.of(testPost));
             when(userRepository.findById(adminId)).thenReturn(Optional.of(admin));
             when(postModerationLogRepository.save(any(PostModerationLog.class))).thenAnswer(inv -> {
@@ -994,8 +998,9 @@ class PostServiceTest {
         @DisplayName("should throw POST_NOT_FOUND when update returns 0 and post does not exist")
         void shouldThrowPostNotFound_whenPostMissing() {
             // given
-            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.PUBLISHED)).thenReturn(0);
-            when(postRepository.existsById(POST_ID)).thenReturn(false);
+            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.PUBLISHED, ALLOWED_APPROVE_STATUSES))
+                    .thenReturn(0);
+            when(postRepository.findStatusById(POST_ID)).thenReturn(Optional.empty());
 
             // when / then
             assertThatThrownBy(() -> postService.approvePostByAdmin(99L, POST_ID, "note"))
@@ -1007,11 +1012,29 @@ class PostServiceTest {
         }
 
         @Test
-        @DisplayName("should throw POST_ALREADY_MODERATED when update returns 0 and post exists")
-        void shouldThrowAlreadyModerated_whenPostAlreadyFinalized() {
+        @DisplayName("should throw POST_NOT_FOUND when update returns 0 and post is deleted")
+        void shouldThrowPostNotFound_whenPostDeleted() {
             // given
-            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.PUBLISHED)).thenReturn(0);
-            when(postRepository.existsById(POST_ID)).thenReturn(true);
+            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.PUBLISHED, ALLOWED_APPROVE_STATUSES))
+                    .thenReturn(0);
+            when(postRepository.findStatusById(POST_ID)).thenReturn(Optional.of(PostStatus.DELETED));
+
+            // when / then
+            assertThatThrownBy(() -> postService.approvePostByAdmin(99L, POST_ID, "note"))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.POST_NOT_FOUND));
+            verify(postModerationLogRepository, never()).save(any());
+            verify(publisher, never()).publishEvent(any());
+        }
+
+        @Test
+        @DisplayName("should throw POST_ALREADY_MODERATED when update returns 0 and post is already published")
+        void shouldThrowAlreadyModerated_whenPostAlreadyPublished() {
+            // given
+            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.PUBLISHED, ALLOWED_APPROVE_STATUSES))
+                    .thenReturn(0);
+            when(postRepository.findStatusById(POST_ID)).thenReturn(Optional.of(PostStatus.PUBLISHED));
 
             // when / then
             assertThatThrownBy(() -> postService.approvePostByAdmin(99L, POST_ID, "note"))
@@ -1026,7 +1049,8 @@ class PostServiceTest {
         @DisplayName("should throw USER_NOT_FOUND when admin does not exist")
         void shouldThrowUserNotFound_whenAdminMissing() {
             // given
-            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.PUBLISHED)).thenReturn(1);
+            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.PUBLISHED, ALLOWED_APPROVE_STATUSES))
+                    .thenReturn(1);
             when(postRepository.findByIdWithMedia(POST_ID)).thenReturn(Optional.of(testPost));
             when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
@@ -1043,9 +1067,12 @@ class PostServiceTest {
     @DisplayName("rejectPostByAdmin")
     class RejectPostByAdmin {
 
+        private static final Set<PostStatus> ALLOWED_REJECT_STATUSES = Set.of(
+                PostStatus.PENDING, PostStatus.NEEDS_REVIEW, PostStatus.PUBLISHED);
+
         @Test
         @DisplayName("should reject post, save moderation log, and publish PostModeratedEvent")
-        void shouldRejectPost_whenPendingOrNeedsReview() {
+        void shouldRejectPost_whenPendingNeedsReviewOrPublished() {
             // given
             Long adminId = 99L;
             User admin = User.builder().id(adminId).username("admin").build();
@@ -1053,7 +1080,8 @@ class PostServiceTest {
             PostModerationLogResponse logResp = buildLogResponse(31L, ModerationAction.MANUAL_REJECT);
             AdminPostModerationResponse expected = buildAdminPostResponse(PostStatus.REJECTED, logResp);
 
-            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.REJECTED)).thenReturn(1);
+            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.REJECTED, ALLOWED_REJECT_STATUSES))
+                    .thenReturn(1);
             when(postRepository.findByIdWithMedia(POST_ID)).thenReturn(Optional.of(testPost));
             when(userRepository.findById(adminId)).thenReturn(Optional.of(admin));
             when(postModerationLogRepository.save(any(PostModerationLog.class))).thenAnswer(inv -> {
@@ -1081,11 +1109,29 @@ class PostServiceTest {
         }
 
         @Test
-        @DisplayName("should throw POST_ALREADY_MODERATED when post already finalized")
-        void shouldThrowAlreadyModerated_whenPostAlreadyFinalized() {
+        @DisplayName("should throw POST_NOT_FOUND when update returns 0 and post is deleted")
+        void shouldThrowPostNotFound_whenPostDeleted() {
             // given
-            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.REJECTED)).thenReturn(0);
-            when(postRepository.existsById(POST_ID)).thenReturn(true);
+            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.REJECTED, ALLOWED_REJECT_STATUSES))
+                    .thenReturn(0);
+            when(postRepository.findStatusById(POST_ID)).thenReturn(Optional.of(PostStatus.DELETED));
+
+            // when / then
+            assertThatThrownBy(() -> postService.rejectPostByAdmin(99L, POST_ID, "Spam links"))
+                    .isInstanceOf(AppException.class)
+                    .satisfies(ex -> assertThat(((AppException) ex).getAppError())
+                            .isEqualTo(AppError.POST_NOT_FOUND));
+            verify(postModerationLogRepository, never()).save(any());
+            verify(publisher, never()).publishEvent(any());
+        }
+
+        @Test
+        @DisplayName("should throw POST_ALREADY_MODERATED when post already rejected")
+        void shouldThrowAlreadyModerated_whenPostAlreadyRejected() {
+            // given
+            when(postRepository.updateStatusForManualModeration(POST_ID, PostStatus.REJECTED, ALLOWED_REJECT_STATUSES))
+                    .thenReturn(0);
+            when(postRepository.findStatusById(POST_ID)).thenReturn(Optional.of(PostStatus.REJECTED));
 
             // when / then
             assertThatThrownBy(() -> postService.rejectPostByAdmin(99L, POST_ID, "Spam links"))

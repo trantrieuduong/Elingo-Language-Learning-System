@@ -1,0 +1,84 @@
+@startuml view-progress
+title Sơ đồ tuần tự - Chức năng Xem tiến độ học tập
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Tiến độ học tập" as UI
+    control "Hệ thống Tiến độ học tập" as System
+    entity "Dữ liệu học tập" as ProgressDB
+end box
+
+' Assumption: Người dùng đã đăng nhập vào hệ thống.
+' Assumption: Mặc định khi mở trang, hệ thống tải dữ liệu hoạt động trong 7 ngày gần nhất theo chỉ số "Hoạt động".
+
+== Giai đoạn 1: Tải tổng quan tiến độ học tập ==
+
+User -> UI : Chọn mục “Tiến độ học tập"
+activate UI
+UI -> System : Yêu cầu dữ liệu tiến độ và hoạt động (7 ngày)
+activate System
+System -> ProgressDB : Truy vấn tiến độ và hoạt động
+activate ProgressDB
+
+alt Tải thành công
+    ProgressDB --> System : Trả về số liệu tiến độ và hoạt động
+    deactivate ProgressDB
+    System --> UI : Trả về dữ liệu hiển thị
+    deactivate System
+    UI --> User : Hiển thị tổng quan, tiến độ kỹ năng, biểu đồ hoạt động (Nếu chưa có hoạt động, hiển thị biểu đồ trống.)
+else Lỗi tải dữ liệu
+    ProgressDB --> System : Báo lỗi truy vấn
+    deactivate ProgressDB
+    System --> UI : Báo lỗi không thể tải dữ liệu
+    deactivate System
+    UI --> User : Hiển thị lỗi kèm nút “Thử lại"
+end
+deactivate UI
+
+== Giai đoạn 2: Tương tác bộ lọc và chuyển luyện tập ==
+
+opt Thay đổi khoảng thời gian biểu đồ (7 / 14 / 30 / 90 ngày)
+    User -> UI : Chọn mốc thời gian mới
+    activate UI
+    UI -> System : Yêu cầu dữ liệu hoạt động theo mốc mới
+    activate System
+    System -> ProgressDB : Truy vấn hoạt động và XP theo khoảng thời gian
+    activate ProgressDB
+
+    alt Tải thành công
+        ProgressDB --> System : Trả về dữ liệu biểu đồ mới
+        deactivate ProgressDB
+        System --> UI : Trả về dữ liệu cập nhật
+        deactivate System
+        UI --> User : Cập nhật biểu đồ và số liệu tóm tắt
+    else Lỗi tải dữ liệu
+        ProgressDB --> System : Báo lỗi truy vấn
+        deactivate ProgressDB
+        System --> UI : Báo lỗi không thể tải dữ liệu
+        deactivate System
+        UI --> User : Thông báo lỗi, giữ nguyên biểu đồ trước đó
+    end
+    deactivate UI
+end
+
+opt Chuyển đổi chỉ số hiển thị (Hoạt động / XP)
+    User -> UI : Chọn chỉ số “Hoạt động" hoặc “XP kiếm được"
+    activate UI
+    UI --> User : Cập nhật lại biểu đồ cột theo chỉ số
+    deactivate UI
+end
+
+opt Chuyển nhanh đến trang luyện tập
+    User -> UI : Nhấn nút hành động trên thẻ kỹ năng
+    activate UI
+    UI --> User : Chuyển hướng đến trang luyện tập tương ứng
+    deactivate UI
+end
+@enduml

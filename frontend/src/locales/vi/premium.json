@@ -27,12 +27,11 @@
     "copyError": "Không thể sao chép. Vui lòng thử lại.",
     "statusPending": "Đang chờ hệ thống xác nhận thanh toán...",
     "statusSuccess": "Thanh toán thành công! Gói Premium đã được kích hoạt.",
-    "statusFailed": "Giao dịch không thành công hoặc đã bị hủy.",
+    "statusFailed": "Giao dịch thất bại.",
     "statusRefunded": "Giao dịch đã được hoàn tiền.",
     "statusTimeout": "Đã hết thời gian chờ thanh toán (10 phút).",
     "waitingHint": "Vui lòng chuyển đúng số tiền và nội dung. Nếu có sai sót vui lòng liên hệ email hỗ trợ: support@elingo.pro",
     "qrFallback": "Không tải được mã QR. Vui lòng thực hiện chuyển khoản thủ công.",
-    "createError": "Không thể tạo phiên thanh toán. Vui lòng thử lại sau.",
     "transactionId": "Mã giao dịch",
     "successCta": "Xem chi tiết gói"
   },

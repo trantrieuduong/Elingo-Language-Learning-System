@@ -1,0 +1,62 @@
+@startuml delete-badge
+title Sơ đồ tuần tự - Xóa huy hiệu
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý Huy hiệu" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Ảnh" as Storage
+    entity "Dữ liệu Huy hiệu" as BadgeDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở trang Quản lý Huy hiệu.
+
+Admin -> UI : Chọn "Xóa" tại một huy hiệu
+activate UI
+UI --> Admin : Mở hộp thoại xác nhận xóa huy hiệu
+
+Admin -> UI : Nhấn "Xác nhận xóa"
+UI -> AdminSys : Gửi yêu cầu xóa huy hiệu
+activate AdminSys
+
+AdminSys -> BadgeDB : Kiểm tra tồn tại và lượt người dùng đạt huy hiệu
+activate BadgeDB
+note right of AdminSys : **BR-11:** Không thể xóa huy hiệu\nkhi đã có người dùng đạt được.
+BadgeDB --> AdminSys : Trả về kết quả kiểm tra
+deactivate BadgeDB
+
+alt Không thể xóa (không tồn tại / đã có người dùng đạt)
+    AdminSys --> UI : Từ chối xóa và báo lỗi
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi xóa huy hiệu
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để xóa
+    AdminSys -> BadgeDB : Xóa huy hiệu
+    activate BadgeDB
+    BadgeDB --> AdminSys : Xác nhận đã xóa huy hiệu
+    deactivate BadgeDB
+
+    opt Huy hiệu có gắn tệp ảnh biểu tượng
+        AdminSys -> Storage : Xóa tệp ảnh biểu tượng
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã xóa ảnh
+        deactivate Storage
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Thông báo xóa huy hiệu thành công
+    UI --> Admin : Đóng hộp thoại, loại bỏ dòng và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

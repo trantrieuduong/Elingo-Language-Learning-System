@@ -8,7 +8,7 @@ import com.elingo.common.exception.GlobalExceptionHandler;
 import com.elingo.learning.lesson.dto.request.CreateLessonSegmentRequest;
 import com.elingo.learning.lesson.dto.request.UpdateLessonSegmentRequest;
 import com.elingo.learning.lesson.dto.response.AdminLessonSegmentResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

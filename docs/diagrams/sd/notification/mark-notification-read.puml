@@ -1,0 +1,47 @@
+@startuml mark-notification-read
+title Sơ đồ tuần tự - Chức năng Đánh dấu thông báo đã đọc
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Bảng Thông báo" as UI
+    control "Hệ thống Thông báo" as System
+    entity "Dữ liệu Thông báo" as NotifDB
+end box
+
+alt Đánh dấu một thông báo
+    User -> UI : Chọn đánh dấu một thông báo đã đọc
+    activate UI
+    UI -> System : Yêu cầu cập nhật một thông báo
+    activate System
+    System -> NotifDB : Cập nhật trạng thái đã đọc
+    activate NotifDB
+    NotifDB --> System : Kết quả cập nhật
+    deactivate NotifDB
+else Đánh dấu tất cả thông báo
+    User -> UI : Chọn đánh dấu tất cả đã đọc
+    activate UI
+    UI -> System : Yêu cầu cập nhật toàn bộ thông báo
+    activate System
+    System -> NotifDB : Cập nhật toàn bộ thành đã đọc
+    activate NotifDB
+    NotifDB --> System : Kết quả cập nhật
+    deactivate NotifDB
+end
+
+alt Cập nhật thành công
+    System --> UI : Xác nhận đã cập nhật
+    UI --> User : Cập nhật đã đọc và giảm số chưa đọc
+else Sự cố hệ thống
+    System --> UI : Báo lỗi cập nhật thất bại
+    UI --> User : Giữ nguyên trạng thái và báo lỗi
+end
+deactivate System
+deactivate UI
+@enduml

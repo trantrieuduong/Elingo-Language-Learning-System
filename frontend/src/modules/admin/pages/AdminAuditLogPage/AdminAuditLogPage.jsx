@@ -16,6 +16,7 @@ import {
   fetchAuditTargetTypes,
 } from '../../services/adminAuditApi';
 import AuditLogDetailModal from './components/AuditLogDetailModal';
+import { getAdminErrorMessage } from '../../utils/adminError';
 import styles from './AdminAuditLogPage.module.css';
 
 const AUDIT_LOG_QUERY_SCHEMA = {
@@ -146,7 +147,7 @@ export default function AdminAuditLogPage({ onNavigate: _onNavigate }) {
           isLast: true,
         });
       } catch (err) {
-        setError(err.message || t('feedback.errorDesc'));
+        setError(getAdminErrorMessage(err, t('feedback.errorDesc')));
       } finally {
         setLoading(false);
         setRefreshing(false);

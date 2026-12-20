@@ -9,6 +9,8 @@ import com.elingo.vocabulary.dto.request.SystemDeckRequest;
 import com.elingo.vocabulary.dto.request.UpdateDeckStatusRequest;
 import com.elingo.admin.content.service.AdminDeckService;
 import com.elingo.common.dto.PageResponse;
+import com.elingo.common.exception.AppError;
+import com.elingo.common.exception.AppException;
 import com.elingo.vocabulary.dto.response.DeckResponse;
 import com.elingo.vocabulary.entity.DeckStatus;
 import com.elingo.vocabulary.service.DeckService;
@@ -87,9 +89,7 @@ public class AdminDeckServiceImpl implements AdminDeckService {
         } else if (request.status() == DeckStatus.ARCHIVED) {
             return archiveSystemDeck(deckId);
         }
-        DeckResponse updated = deckService.updateDeckStatus(deckId, request);
-        log.info("Deck status updated deckId={} status={}", deckId, request.status());
-        return updated;
+        throw new AppException(AppError.INVALID_REQUEST);
     }
 
     @Override

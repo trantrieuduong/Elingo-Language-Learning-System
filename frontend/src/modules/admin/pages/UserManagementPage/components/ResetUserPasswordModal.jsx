@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import AdminModal from '../../../components/AdminModal/AdminModal';
 import { AlertTriangleIcon, KeyIcon } from '../../../components/icons/AdminIcons';
 import { resetUserPassword } from '../../../services/adminUserApi';
-import { mapUserActionError } from '../../../utils/userActionError';
+import { getAdminErrorMessage } from '../../../utils/adminError';
 import styles from './ResetUserPasswordModal.module.css';
 
 export default function ResetUserPasswordModal({ user, onClose, onSuccess }) {
@@ -34,7 +34,7 @@ export default function ResetUserPasswordModal({ user, onClose, onSuccess }) {
       const updatedUser = await resetUserPassword(user.id, trimmedReason);
       onSuccess(updatedUser);
     } catch (err) {
-      setError(mapUserActionError(err, t, 'users.resetPasswordModal.error'));
+      setError(getAdminErrorMessage(err, t('users.resetPasswordModal.error')));
     } finally {
       setSubmitting(false);
     }

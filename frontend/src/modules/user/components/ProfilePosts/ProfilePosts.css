@@ -55,6 +55,17 @@
   border-radius: var(--radius-card);
 }
 
+.profile-posts__loading-more {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--spacing-md);
+}
+
+.profile-posts__sentinel {
+  height: 1px;
+}
+
 @media (max-width: 1024px) {
   .profile-posts__content-layout {
     grid-template-columns: 240px 1fr;

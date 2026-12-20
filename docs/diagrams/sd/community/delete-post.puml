@@ -1,0 +1,56 @@
+@startuml delete-post
+title Sơ đồ tuần tự - Chức năng Xóa bài viết
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Cộng đồng" as UI
+    control "Hệ thống Cộng đồng" as CommunitySys
+    entity "Dữ liệu Bài viết" as PostDB
+end box
+
+' Assumption: Người dùng đã đăng nhập và là chủ sở hữu của bài viết cần xóa.
+
+User -> UI : Chọn "Xóa bài viết" trên bài viết của mình
+activate UI
+UI --> User : Hiển thị hộp thoại xác nhận xóa bài viết
+User -> UI : Xác nhận xóa bài viết
+
+UI -> CommunitySys : Gửi yêu cầu xóa bài viết
+activate CommunitySys
+
+CommunitySys -> PostDB : Kiểm tra trạng thái tồn tại bài viết
+activate PostDB
+PostDB --> CommunitySys : Trả về kết quả kiểm tra
+deactivate PostDB
+
+alt Bài viết không tồn tại hoặc đã xóa
+    CommunitySys --> UI : Báo bài viết không tồn tại
+    UI --> User : Hiển thị lỗi
+
+else Bài viết hợp lệ
+    CommunitySys -> PostDB : Đánh dấu xóa bài viết
+    activate PostDB
+    PostDB --> CommunitySys : Trả về kết quả cập nhật
+    deactivate PostDB
+
+    alt Hệ thống gặp sự cố khi xóa
+        CommunitySys --> UI : Báo lỗi xóa bài viết
+        UI --> User : Hiển thị lỗi
+
+    else Xóa thành công
+        CommunitySys --> UI : Xác nhận xóa bài viết thành công
+        UI --> User : Xóa khỏi danh sách và báo thành công
+    end
+end
+
+deactivate CommunitySys
+deactivate UI
+@enduml

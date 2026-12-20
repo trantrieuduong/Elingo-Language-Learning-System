@@ -1,0 +1,76 @@
+@startuml login-google
+title Sơ đồ tuần tự - Chức năng Đăng nhập (Tài khoản Google)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Khách vãng lai" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Đăng nhập" as UI
+    control "Hệ thống Xác thực" as AuthSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+end box
+
+participant "Dịch vụ Google" as Google
+
+' Assumption: Khách vãng lai đang ở Trang Đăng nhập và chưa đăng nhập.
+
+User -> UI : Chọn đăng nhập bằng Google
+activate UI
+UI -> Google : Yêu cầu mở xác thực Google
+
+alt Không thể tải dịch vụ Google
+    activate Google
+    Google --> UI : Báo lỗi kết nối dịch vụ
+    deactivate Google
+    UI --> User : Hiển thị lỗi: không tải được Google
+
+else Tải dịch vụ thành công
+    Google --> User : Hiển thị màn hình đăng nhập Google
+    User -> Google : Đăng nhập và cấp quyền truy cập
+    activate Google
+    Google --> UI : Trả về kết quả xác thực
+    deactivate Google
+
+    UI -> AuthSys : Gửi thông tin xác thực Google
+    activate AuthSys
+    AuthSys -> AuthSys : Kiểm tra tính hợp lệ thông tin Google
+
+    alt Thiếu thông tin hoặc xác thực không hợp lệ
+        AuthSys --> UI : Từ chối thông tin xác thực
+        UI --> User : Hiển thị lỗi: xác thực Google thất bại
+
+    else Thông tin Google hợp lệ
+        AuthSys -> AccountDB : Đối chiếu và cập nhật tài khoản
+        activate AccountDB
+        note right of AccountDB
+            **Quy tắc đối chiếu tài khoản:**
+            - Đã liên kết Google ID: Dùng tài khoản hiện có.
+            - Email mới: Tạo tài khoản đã xác thực,
+              username ngẫu nhiên & liên kết Google ID.
+            - Email đã xác thực: Liên kết Google ID.
+            - Email chưa xác thực: Xóa mật khẩu cũ,
+              liên kết Google ID & đánh dấu đã xác thực.
+        end note
+        AccountDB --> AuthSys : Trả về tài khoản và trạng thái
+        deactivate AccountDB
+
+        alt Tài khoản bị vô hiệu hóa
+            AuthSys --> UI : Báo tài khoản bị vô hiệu hóa
+            UI --> User : Hiển thị lỗi: tài khoản bị khóa
+
+        else Tài khoản đang hoạt động
+            AuthSys --> UI : Xác thực thành công kèm vai trò
+            UI --> User : Chuyển hướng theo vai trò
+        end
+    end
+    deactivate AuthSys
+end
+
+deactivate UI
+@enduml

@@ -15,6 +15,19 @@ import './PremiumCheckoutModal.css';
 const POLLING_INTERVAL_MS = 5000;
 const POLLING_TIMEOUT_MS = 10 * 60 * 1000; // 10 phút
 
+const getCheckoutErrorMessage = (error, fallback, t) => {
+  const errorData =
+    error?.response?.data ??
+    (error instanceof Error ? null : error);
+  const errorCode = errorData?.code;
+
+  return (
+    (errorCode && t(`api:error.${errorCode}`, { defaultValue: '' })) ||
+    errorData?.message ||
+    fallback
+  );
+};
+
 function CheckoutQrSection({ checkoutData, qrLoadError, onQrError, t }) {
   const hasQr = checkoutData?.qrCodeUrl && !qrLoadError;
   const wrapperClass = hasQr
@@ -257,7 +270,7 @@ function PremiumCheckoutModal({ plan, onClose, onSuccess, onNavigate }) {
   const [checkoutError, setCheckoutError] = useState(null);
   const [paymentStatus, setPaymentStatus] = useState('PENDING'); // PENDING | SUCCESS | FAILED | REFUNDED | TIMEOUT
   const [qrLoadError, setQrLoadError] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
+  const [toast, setToast] = useState({ message: '', variant: 'success' });
 
   const pollingRef = useRef(null);
   const timeoutRef = useRef(null);
@@ -310,12 +323,23 @@ function PremiumCheckoutModal({ plan, onClose, onSuccess, onNavigate }) {
       if (res.success && res.data) {
         setCheckoutData(res.data);
       } else {
-        setCheckoutError(res.message ?? t('checkout.createError'));
+        setCheckoutError(
+          getCheckoutErrorMessage(
+            res,
+            t('api:common.UNKNOWN_ERROR'),
+            t
+          )
+        );
       }
     } catch (err) {
       if (!isMountedRef.current) return;
-      const apiMessage = err?.response?.data?.code ? err.response.data.message : null;
-      setCheckoutError(apiMessage || t('checkout.createError'));
+      setCheckoutError(
+        getCheckoutErrorMessage(
+          err,
+          t('api:common.UNKNOWN_ERROR'),
+          t
+        )
+      );
     } finally {
       if (isMountedRef.current) {
         setIsLoading(false);
@@ -375,11 +399,11 @@ function PremiumCheckoutModal({ plan, onClose, onSuccess, onNavigate }) {
   );
 
   const handleCopySuccess = () => {
-    setToastMessage(t('checkout.copied'));
+    setToast({ message: t('checkout.copied'), variant: 'success' });
   };
 
   const handleCopyError = () => {
-    setToastMessage(t('checkout.copyError'));
+    setToast({ message: t('checkout.copyError'), variant: 'error' });
   };
 
   const handleSuccessCta = () => {
@@ -436,8 +460,9 @@ function PremiumCheckoutModal({ plan, onClose, onSuccess, onNavigate }) {
         </div>
 
         <Toast
-          message={toastMessage}
-          onDismiss={() => setToastMessage('')}
+          message={toast.message}
+          variant={toast.variant}
+          onDismiss={() => setToast((prev) => ({ ...prev, message: '' }))}
           duration={2000}
         />
       </div>

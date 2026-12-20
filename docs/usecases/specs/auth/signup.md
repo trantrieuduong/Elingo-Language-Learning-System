@@ -1,0 +1,12 @@
+### Đặc tả chức năng đăng ký
+
+| Thành phần | Nội dung |
+| :--- | :--- |
+| **Description** | Cho phép khách vãng lai đăng ký tài khoản trên hệ thống |
+| **Actor(s)** | Khách vãng lai |
+| **Pre-Condition(s)** | Tác nhân chưa đăng nhập vào hệ thống. |
+| **Post-Condition(s)** | Tài khoản được tạo với trạng thái “chưa xác thực”; mã OTP xác thực đã được gửi đến email của tác nhân. |
+| **Main Flow** | 1. Tác nhân truy cập trang đăng ký.<br>2. Tác nhân điền đầy đủ các trường thông tin bắt buộc: Họ và tên, Username, Email, Mật khẩu, Xác nhận mật khẩu.<br>3. Tác nhân nhấn nút “Đăng ký”.<br>4. Hệ thống kiểm tra tính hợp lệ của dữ liệu đầu vào.<br>5. Hệ thống tạo tài khoản, tạo mã OTP và gửi đến email của tác nhân.<br>6. Hệ thống chuyển tác nhân đến trang “Xác thực Email” với mô tả: “Nhập mã gồm 6 chữ số đã được gửi đến email đăng ký của bạn.”. |
+| **Alternative Flow** | Không có. |
+| **Exception Flow** | **3a.** Quá nhiều yêu cầu trong thời gian ngắn => hệ thống kích hoạt cơ chế giới hạn và hiển thị thông báo lỗi “Quá nhiều yêu cầu, vui lòng thử lại sau”. *Use Case dừng lại.*<br>**4a.** Một hoặc nhiều trường thông tin để trống => hệ thống hiển thị thông báo lỗi “[Tên trường thông tin] là bắt buộc” ngay dưới trường tương ứng. *Quay lại bước 2.*<br>**4b.** Username không hợp lệ => hệ thống hiển thị thông báo lỗi “Username gồm 3-15 chữ cái hoặc chữ số, không có khoảng trắng hay ký tự đặc biệt.” ngay dưới trường tương ứng. *Quay lại bước 2.*<br>**4c.** Email không hợp lệ => hệ thống hiển thị thông báo lỗi “Email không đúng định dạng” ngay dưới trường tương ứng. *Quay lại bước 2.*<br>**4d.** Email đã tồn tại => hệ thống hiển thị thông báo lỗi “Email đã tồn tại” ngay dưới trường tương ứng. *Quay lại bước 2.*<br>**4e.** Username đã tồn tại => hệ thống hiển thị thông báo lỗi “Username đã tồn tại” ngay dưới trường tương ứng. *Quay lại bước 2.*<br>**4f.** Mật khẩu không hợp lệ => hệ thống hiển thị thông báo lỗi “Mật khẩu phải có ít nhất 8 ký tự và bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt.” ngay dưới trường tương ứng. *Quay lại bước 2.*<br>**4g.** Mật khẩu vượt quá 72 bytes => hệ thống hiển thị thông báo lỗi “Mật khẩu không được vượt quá 72 ký tự (ký tự có dấu được tính nhiều hơn 1)” ngay dưới trường tương ứng. *Quay lại bước 2.*<br>**4h.** Xác nhận mật khẩu không khớp => hệ thống hiển thị thông báo lỗi “Xác nhận mật khẩu không khớp” ngay dưới trường tương ứng. *Quay lại bước 2.* |
+| **Business Rule(s)** | BR-01 |

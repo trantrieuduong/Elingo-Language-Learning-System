@@ -1,0 +1,51 @@
+@startuml edit-user-topic
+title Sơ đồ tuần tự - Chức năng Sửa chủ đề từ vựng cá nhân
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Người dùng" as User
+box "Hệ thống Elingo" #F0F8FF
+  boundary "Trang Quản lý Chủ đề" as UI
+  control "Hệ thống Từ vựng" as Sys
+  entity "Chủ đề" as TopicDB
+end box
+
+== Giai đoạn 1: Mở và chỉnh sửa tên chủ đề ==
+
+User -> UI : Chọn chỉnh sửa chủ đề từ vựng
+activate UI
+UI --> User : Hiển thị biểu mẫu với tên chủ đề hiện tại
+
+User -> UI : Chỉnh sửa tên chủ đề và lưu thay đổi
+
+== Giai đoạn 2: Kiểm tra điều kiện và cập nhật chủ đề ==
+
+UI -> Sys : Gửi yêu cầu cập nhật chủ đề
+activate Sys
+Sys -> Sys : Kiểm tra hợp lệ dữ liệu và tồn tại chủ đề
+
+alt Hợp lệ & chủ đề tồn tại
+  Sys -> TopicDB : Cập nhật tên chủ đề mới
+  activate TopicDB
+  TopicDB --> Sys : Xác nhận đã cập nhật
+  deactivate TopicDB
+  Sys --> UI : Trả về kết quả cập nhật thành công
+  UI --> User : Thông báo thành công và cập nhật danh sách
+else Tên chủ đề không hợp lệ (trống / quá dài)
+  Sys --> UI : Trả về lỗi kiểm tra dữ liệu
+  UI --> User : Hiển thị lỗi tại trường tên chủ đề
+else Chủ đề không tồn tại
+  Sys --> UI : Từ chối do chủ đề không tồn tại
+  UI --> User : Thông báo chủ đề không tồn tại
+else Hệ thống gặp sự cố
+  Sys --> UI : Báo lỗi xử lý hệ thống
+  UI --> User : Thông báo lỗi, giữ biểu mẫu để thử lại
+end
+deactivate Sys
+deactivate UI
+@enduml

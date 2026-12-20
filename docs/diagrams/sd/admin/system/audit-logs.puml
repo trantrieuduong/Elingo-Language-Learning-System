@@ -1,0 +1,73 @@
+@startuml audit-logs
+title Sơ đồ tuần tự - Xem nhật ký hoạt động quản trị
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Nhật ký Hoạt động" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Nhật ký" as AuditDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập với vai trò Quản trị viên.
+
+Admin -> UI : Truy cập trang Nhật ký Hoạt động
+activate UI
+UI -> AdminSys : Yêu cầu bộ lọc và nhật ký mặc định
+activate AdminSys
+AdminSys -> AuditDB : Truy vấn nhật ký (20 bản ghi/trang, mới nhất trước)
+activate AuditDB
+
+alt Lỗi kết nối hoặc lỗi hệ thống
+    AuditDB --> AdminSys : Không thể truy vấn dữ liệu
+    deactivate AuditDB
+    AdminSys --> UI : Báo lỗi tải dữ liệu
+    UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+else Tải thành công
+    AuditDB --> AdminSys : Trả về danh sách nhật ký (hoặc rỗng)
+    deactivate AuditDB
+    AdminSys --> UI : Trả về danh mục lọc và nhật ký
+    UI --> Admin : Hiển thị bảng nhật ký hoặc thông báo trống
+end
+deactivate AdminSys
+
+== Lọc, làm mới và phân trang ==
+
+opt Lọc, xóa lọc, làm mới hoặc chuyển trang
+    Admin -> UI : Thay đổi bộ lọc, làm mới hoặc chuyển trang
+
+    alt Khoảng ngày không hợp lệ (Đến ngày < Từ ngày)
+        UI --> Admin : Hiển thị lỗi khoảng ngày dưới bộ lọc
+    else Điều kiện lọc không hợp lệ hoặc lỗi hệ thống
+        UI -> AdminSys : Tải nhật ký theo điều kiện
+        activate AdminSys
+        AdminSys --> UI : Báo lỗi tải dữ liệu
+        deactivate AdminSys
+        UI --> Admin : Hiển thị lỗi kèm nút Thử lại
+    else Điều kiện hợp lệ
+        UI -> AdminSys : Tải nhật ký theo bộ lọc và trang
+        activate AdminSys
+        AdminSys -> AuditDB : Truy vấn nhật ký theo điều kiện
+        activate AuditDB
+        AuditDB --> AdminSys : Trả về danh sách (hoặc rỗng)
+        deactivate AuditDB
+        AdminSys --> UI : Trả về danh sách nhật ký
+        deactivate AdminSys
+        UI --> Admin : Cập nhật bảng hoặc thông báo trống
+    end
+end
+
+== Xem chi tiết bản ghi nhật ký ==
+
+Admin -> UI : Chọn "Chi tiết" tại bản ghi nhật ký
+UI --> Admin : Mở hộp thoại chi tiết nhật ký
+
+deactivate UI
+@enduml

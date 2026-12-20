@@ -142,14 +142,21 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             Pageable pageable
     );
 
+    @Query("SELECT p.status FROM Post p WHERE p.id = :postId")
+    Optional<PostStatus> findStatusById(@Param("postId") Long postId);
+
     @Modifying
     @Query("""
             UPDATE Post p
             SET p.status = :targetStatus
             WHERE p.id = :postId
-              AND p.status IN (com.elingo.community.entity.PostStatus.PENDING, com.elingo.community.entity.PostStatus.NEEDS_REVIEW)
+              AND p.status IN :allowedStatuses
             """)
-    int updateStatusForManualModeration(@Param("postId") Long postId, @Param("targetStatus") PostStatus targetStatus);
+    int updateStatusForManualModeration(
+            @Param("postId") Long postId,
+            @Param("targetStatus") PostStatus targetStatus,
+            @Param("allowedStatuses") Collection<PostStatus> allowedStatuses
+    );
 
     boolean existsByGroupId(Long groupId);
 

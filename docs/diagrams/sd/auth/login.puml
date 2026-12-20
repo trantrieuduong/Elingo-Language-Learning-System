@@ -1,0 +1,67 @@
+@startuml login
+title Sơ đồ tuần tự - Chức năng Đăng nhập (Tài khoản hệ thống)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Khách vãng lai" as User
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Đăng nhập" as UI
+    control "Hệ thống Xác thực" as AuthSys
+    entity "Hồ sơ Tài khoản" as AccountDB
+    control "Dịch vụ Thông báo" as NotifSys
+end box
+
+' Assumption: Khách vãng lai chưa đăng nhập vào hệ thống trước đó.
+
+User -> UI : Truy cập trang đăng nhập
+activate UI
+UI --> User : Hiển thị biểu mẫu đăng nhập
+
+User -> UI : Nhập thông tin và nhấn đăng nhập
+UI -> AuthSys : Gửi yêu cầu đăng nhập
+activate AuthSys
+
+AuthSys -> AuthSys : Kiểm tra giới hạn và dữ liệu đầu vào
+note right of AuthSys
+    **BR-02a:** Tối đa 10 lần / 10 phút theo IP.
+    **BR-02b:** Tối đa 5 lần / 10 phút theo Email / Username.
+end note
+
+alt Vượt giới hạn tần suất
+    AuthSys --> UI : Từ chối do vượt giới hạn
+    UI --> User : Hiển thị lỗi: quá nhiều yêu cầu
+
+else Yêu cầu hợp lệ
+    AuthSys -> AccountDB : Kiểm tra tài khoản và trạng thái
+    activate AccountDB
+    AccountDB --> AuthSys : Trả về thông tin tài khoản
+    deactivate AccountDB
+
+    alt Sai thông tin đăng nhập
+        AuthSys --> UI : Báo sai thông tin đăng nhập
+        UI --> User : Hiển thị lỗi: sai thông tin
+
+    else Tài khoản bị vô hiệu hóa
+        AuthSys --> UI : Báo tài khoản bị vô hiệu hóa
+        UI --> User : Hiển thị lỗi: tài khoản bị khóa
+
+    else Tài khoản chưa xác thực
+        AuthSys ->> NotifSys : Tạo và gửi mã OTP qua email
+        AuthSys --> UI : Yêu cầu xác thực tài khoản
+        UI --> User : Chuyển đến trang xác thực tài khoản
+
+    else Hợp lệ và đang hoạt động
+        AuthSys --> UI : Xác thực thành công kèm vai trò
+        UI --> User : Chuyển hướng theo vai trò
+    end
+end
+
+deactivate AuthSys
+deactivate UI
+@enduml

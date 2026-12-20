@@ -25,7 +25,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -33,7 +32,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Validated
 @RestController
 @RequestMapping(AdminApiPaths.COMMUNITY_MODERATION)
 @PreAuthorize("hasRole('ADMIN')")
@@ -57,7 +55,7 @@ public class AdminCommunityModerationController {
     )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "400",
-            description = "Bad Request - INVALID_REQUEST, INVALID_KEYWORD, INVALID_DATE_RANGE, or INVALID_SORT",
+            description = "Bad Request - INVALID_REQUEST, KEYWORD_INVALID, INVALID_DATE_RANGE, or INVALID_SORT",
             content = @Content(schema = @Schema(implementation = ApiResponse.class))
     )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
@@ -153,7 +151,7 @@ public class AdminCommunityModerationController {
     @PutMapping("/posts/{postId}/approve")
     @Operation(
             summary = "Manually approve a post",
-            description = "Publishes a post currently in PENDING or NEEDS_REVIEW status, writes a MANUAL_APPROVE moderation log, publishes PostModeratedEvent, and records audit action POST_APPROVE."
+            description = "Publishes a post currently in PENDING, NEEDS_REVIEW, or REJECTED status, writes a MANUAL_APPROVE moderation log, publishes PostModeratedEvent, and records audit action POST_APPROVE."
     )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
@@ -198,7 +196,7 @@ public class AdminCommunityModerationController {
     @PutMapping("/posts/{postId}/reject")
     @Operation(
             summary = "Manually reject a post",
-            description = "Rejects a post currently in PENDING or NEEDS_REVIEW status with a mandatory reason, writes a MANUAL_REJECT moderation log, publishes PostModeratedEvent, and records audit action POST_REJECT."
+            description = "Rejects a post currently in PENDING, NEEDS_REVIEW, or PUBLISHED status with a mandatory reason, writes a MANUAL_REJECT moderation log, publishes PostModeratedEvent, and records audit action POST_REJECT."
     )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",

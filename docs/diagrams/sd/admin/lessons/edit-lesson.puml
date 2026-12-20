@@ -1,0 +1,98 @@
+@startuml edit-lesson
+title Sơ đồ tuần tự - Chỉnh sửa bài học (Admin)
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Quản lý / Chi tiết Bài học" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    control "Dịch vụ Lưu trữ Ảnh" as Storage
+    entity "Dữ liệu Bài học" as LessonDB
+end box
+
+participant "Dịch vụ YouTube" as YouTube
+
+' Assumption: Quản trị viên đã đăng nhập với quyền Admin và bài học đang tồn tại.
+
+Admin -> UI : Nhấn nút Sửa bài học
+activate UI
+UI --> Admin : Mở hộp thoại Chỉnh sửa bài học với dữ liệu hiện tại
+
+Admin -> UI : Chỉnh sửa thông tin bài học
+
+opt Thay đổi liên kết YouTube
+    UI -> YouTube : Kiểm tra video mới và lấy thời lượng
+    activate YouTube
+
+    alt Video không hợp lệ, không cho nhúng hoặc không lấy được thời lượng
+        YouTube --> UI : Báo lỗi video không khả dụng
+        UI --> Admin : Hiển thị lỗi và vô hiệu hóa nút Lưu
+
+    else Video hợp lệ và đã có thời lượng
+        YouTube --> UI : Trả về bản xem trước và thời lượng
+        UI --> Admin : Cập nhật xem trước video và thời lượng
+    end
+    deactivate YouTube
+end
+
+opt Tải lên hoặc đổi ảnh đại diện (tùy chọn)
+    Admin -> UI : Chọn tệp ảnh đại diện mới
+    UI -> AdminSys : Tải tệp ảnh lên hệ thống
+    activate AdminSys
+    AdminSys -> Storage : Lưu tệp ảnh mới tạm
+    activate Storage
+    Storage --> AdminSys : Trả về kết quả tải ảnh
+    deactivate Storage
+
+    alt Tải ảnh thất bại (sai định dạng, vượt dung lượng hoặc lỗi kết nối)
+        AdminSys --> UI : Báo lỗi tải ảnh lên
+        UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+
+    else Tải ảnh lên thành công
+        AdminSys --> UI : Trả về ảnh xem trước
+        UI --> Admin : Hiển thị ảnh xem trước
+    end
+    deactivate AdminSys
+end
+
+opt Xóa ảnh đại diện hiện tại
+    Admin -> UI : Nhấn nút Xóa ảnh
+    UI --> Admin : Gỡ ảnh đại diện khỏi biểu mẫu
+end
+
+Admin -> UI : Nhấn nút Lưu
+UI -> AdminSys : Gửi yêu cầu cập nhật bài học
+activate AdminSys
+
+alt Tiêu đề trống hoặc lỗi khi lưu
+    AdminSys --> UI : Từ chối cập nhật và báo lỗi
+    UI --> Admin : Giữ hộp thoại và hiển thị thông báo lỗi
+
+else Dữ liệu hợp lệ
+    AdminSys -> LessonDB : Cập nhật thông tin bài học
+    activate LessonDB
+    LessonDB --> AdminSys : Xác nhận đã cập nhật
+    deactivate LessonDB
+
+    opt Có thay đổi hoặc xóa ảnh đại diện
+        AdminSys -> Storage : Lưu trữ chính thức ảnh mới và xóa ảnh cũ
+        activate Storage
+        Storage --> AdminSys : Xác nhận đã xử lý ảnh đại diện
+        deactivate Storage
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về thông tin bài học đã cập nhật
+    UI --> Admin : Đóng hộp thoại, thông báo và làm mới dữ liệu
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

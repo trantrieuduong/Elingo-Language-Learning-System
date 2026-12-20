@@ -1,0 +1,65 @@
+@startuml adjust-user-xp
+title Sơ đồ tuần tự - Điều chỉnh XP thủ công cho người dùng
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Chi tiết XP người dùng" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Gamification" as GamificationDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập và đang ở màn hình chi tiết XP của người dùng.
+
+Admin -> UI : Chọn "Điều chỉnh XP"
+activate UI
+UI --> Admin : Mở hộp thoại hiển thị XP hiện tại và dự kiến
+
+Admin -> UI : Nhập số XP, lý do và nhấn "Xác nhận điều chỉnh"
+UI -> AdminSys : Gửi yêu cầu điều chỉnh XP thủ công
+activate AdminSys
+
+AdminSys -> GamificationDB : Kiểm tra người dùng và số dư XP hiện tại
+activate GamificationDB
+note right of AdminSys : **BR-13:** Tổng XP sau điều chỉnh >= 0;\nXP điều chỉnh khác 0 (-100.000 đến 100.000).
+GamificationDB --> AdminSys : Trả về thông tin XP hiện tại
+deactivate GamificationDB
+
+alt Dữ liệu không hợp lệ hoặc trừ vượt tổng XP [BR-13]
+    AdminSys --> UI : Từ chối điều chỉnh và báo lỗi
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi xử lý
+    AdminSys --> UI : Báo lỗi điều chỉnh XP
+    UI --> Admin : Hiển thị thông báo lỗi trong hộp thoại
+else Hợp lệ để điều chỉnh
+    AdminSys -> GamificationDB : Cập nhật tổng XP, cấp độ và lưu biến động XP
+    activate GamificationDB
+    GamificationDB --> AdminSys : Xác nhận đã cập nhật XP mới
+    deactivate GamificationDB
+
+    opt Trường hợp cộng XP
+        AdminSys -> GamificationDB : Xét thưởng huy hiệu theo tổng XP mới
+        activate GamificationDB
+        GamificationDB --> AdminSys : Trả về kết quả xét thưởng
+        deactivate GamificationDB
+    end
+
+    opt Người dùng tăng cấp sau điều chỉnh
+        AdminSys -> AdminSys : Phát sự kiện thông báo lên cấp
+    end
+
+    AdminSys -> AdminSys : Ghi nhật ký hoạt động quản trị
+    AdminSys --> UI : Trả về XP và cấp độ mới, tải lại hồ sơ và lịch sử
+    UI --> Admin : Đóng hộp thoại, cập nhật dữ liệu và báo thành công
+end
+
+deactivate AdminSys
+deactivate UI
+@enduml

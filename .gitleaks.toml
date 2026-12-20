@@ -1,7 +1,8 @@
 [extend]
 useDefault = true
 
-[allowlists]
-description = "Sonar project key is not a secret"
+[allowlist]
+description = "Sonar key and test fixtures"
+paths = ['''backend/src/test/.*''']
 regexTarget = "line"
 regexes = ['''-Dsonar\.projectKey=''']

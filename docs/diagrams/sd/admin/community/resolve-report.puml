@@ -1,0 +1,60 @@
+@startuml resolve-report
+title Sơ đồ tuần tự - Giải quyết báo cáo vi phạm
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #FBC02D
+hide footbox
+
+actor "Quản trị viên" as Admin
+
+box "Hệ thống Elingo" #F0F8FF
+    boundary "Trang Xử lý Báo cáo vi phạm" as UI
+    control "Hệ thống Quản trị" as AdminSys
+    entity "Dữ liệu Báo cáo vi phạm" as ReportDB
+end box
+
+' Assumption: Quản trị viên đã đăng nhập; báo cáo mục tiêu đang ở trạng thái "Chờ xử lý".
+
+Admin -> UI : Chọn "Xử lý" hoặc "Từ chối" báo cáo
+activate UI
+UI --> Admin : Mở hộp thoại giải quyết báo cáo
+
+Admin -> UI : Nhập ghi chú xử lý và xác nhận
+
+alt Từ chối nhưng thiếu lý do (trống / khoảng trắng)
+    UI --> Admin : Hiển thị lỗi nhập lý do trong hộp thoại
+else Báo cáo đã được xử lý hoặc từ chối trước đó
+    UI -> AdminSys : Gửi yêu cầu giải quyết báo cáo
+    activate AdminSys
+    AdminSys -> ReportDB : Kiểm tra trạng thái hiện tại của báo cáo
+    activate ReportDB
+    ReportDB --> AdminSys : Trả về trạng thái không còn chờ xử lý
+    deactivate ReportDB
+    AdminSys --> UI : Từ chối vì báo cáo đã được giải quyết
+    deactivate AdminSys
+    UI --> Admin : Hiển thị lỗi trong hộp thoại
+else Lỗi kết nối hoặc lỗi hệ thống
+    UI -> AdminSys : Gửi yêu cầu giải quyết báo cáo
+    activate AdminSys
+    AdminSys --> UI : Báo lỗi cập nhật trạng thái báo cáo
+    deactivate AdminSys
+    UI --> Admin : Hiển thị lỗi và cho phép thử lại
+else Hợp lệ để giải quyết
+    UI -> AdminSys : Gửi yêu cầu xử lý hoặc từ chối kèm ghi chú
+    activate AdminSys
+    AdminSys -> ReportDB : Cập nhật trạng thái, người và thời gian xử lý
+    activate ReportDB
+    ReportDB --> AdminSys : Xác nhận đã cập nhật
+    deactivate ReportDB
+    AdminSys -> AdminSys : Ghi nhật ký quản trị và gửi thông báo
+    note right of AdminSys : Khi chọn "Xử lý", hệ thống gửi thông báo\nkết quả đến người báo cáo.
+    AdminSys --> UI : Thông báo giải quyết báo cáo thành công
+    deactivate AdminSys
+    UI --> Admin : Đóng hộp thoại, tải lại bảng và báo thành công
+end
+
+deactivate UI
+@enduml

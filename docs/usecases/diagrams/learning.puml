@@ -1,0 +1,56 @@
+@startuml learning
+' Module: learning
+' Spec nguồn: docs/usecases/specs/learning/
+' Map UC -> spec:
+'   UC1 = lesson-list.md
+'   UC2 = dictation.md
+'   UC3 = shadowing.md
+'   UC4 = my-flashcards.md
+'   UC5 = study-flashcard.md
+'   UC6 = mark-flashcard-learned.md
+'   UC7 = star-flashcard.md
+'   UC8 = review-flashcard.md
+'   UC9 = view-decks.md
+' Actors:
+'   Guest ("Khách vãng lai") | Primary | Xem danh sách bài học (lesson-list.md) và danh sách bộ từ vựng công khai (view-decks.md)
+'   User ("Người dùng") | Primary | Kế thừa quyền xem từ Guest và thực hiện các chức năng học tập, ôn tập và quản lý flashcard (cả 9 file spec)
+' Relationships:
+'   User --|> Guest | Người dùng đã đăng nhập kế thừa quyền xem danh sách bài học và danh sách bộ từ vựng của Khách vãng lai (lesson-list.md, view-decks.md)
+'   UC5 nối trực tiếp từ User (không extend UC9 của Guest để tránh hiểu nhầm Khách có quyền học flashcard)
+'   UC6 ..> UC5 : <<extend>> | Đánh dấu đã thuộc là thao tác tùy chọn trong quá trình học flashcard | Extension point: nhấn nút "Đánh dấu đã thuộc" trên thẻ hiện tại (mark-flashcard-learned.md)
+'   UC6 ..> UC8 : <<extend>> | Đánh dấu đã thuộc là thao tác tùy chọn trong quá trình ôn tập flashcard đến hạn | Extension point: nhấn nút "Đánh dấu đã thuộc" trên thẻ hiện tại (mark-flashcard-learned.md)
+'   UC7 ..> UC5 : <<extend>> | Đánh dấu sao / bỏ đánh dấu sao là thao tác tùy chọn trong quá trình học flashcard | Extension point: nhấn nút "Đánh dấu sao" hoặc "Bỏ đánh dấu sao" trên thẻ hiện tại (star-flashcard.md)
+'   UC7 ..> UC8 : <<extend>> | Đánh dấu sao / bỏ đánh dấu sao là thao tác tùy chọn trong quá trình ôn tập flashcard đến hạn | Extension point: nhấn nút "Đánh dấu sao" hoặc "Bỏ đánh dấu sao" trên thẻ hiện tại (star-flashcard.md)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khách vãng lai" as Guest
+actor "Người dùng" as User
+
+User --|> Guest
+
+rectangle "Học tập và Luyện tập" {
+  usecase "Xem và tìm kiếm\ndanh sách bài học" as UC1
+  usecase "Học Dictation" as UC2
+  usecase "Học Shadowing" as UC3
+  usecase "Xem, tìm kiếm và lọc\ndanh sách bộ từ vựng" as UC9
+  usecase "Quản lý flashcard\ncủa tôi" as UC4
+  usecase "Học flashcard" as UC5
+  usecase "Ôn tập flashcard\nđến hạn" as UC8
+  usecase "Đánh dấu đã thuộc\nflashcard" as UC6
+  usecase "Đánh dấu sao\nflashcard" as UC7
+}
+
+Guest --> UC1
+Guest --> UC9
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC8
+
+UC5 <.. UC6 : <<extend>>
+UC8 <.. UC6 : <<extend>>
+UC5 <.. UC7 : <<extend>>
+UC8 <.. UC7 : <<extend>>
+@enduml
