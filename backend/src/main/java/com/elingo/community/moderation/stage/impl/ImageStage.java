@@ -2,7 +2,8 @@ package com.elingo.community.moderation.stage.impl;
 
 import com.elingo.common.enums.MediaKind;
 import com.elingo.community.entity.ModerationAction;
-import com.elingo.community.moderation.model.*;
+import com.elingo.community.moderation.model.ModerationResult;
+import com.elingo.community.moderation.model.PostForModeration;
 import com.elingo.community.moderation.moderator.ImageModerator;
 
 import java.util.List;

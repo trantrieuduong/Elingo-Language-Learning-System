@@ -15,7 +15,11 @@ import com.elingo.vocabulary.config.FlashcardProperties;
 import com.elingo.vocabulary.dto.request.CreateUserCardRequest;
 import com.elingo.vocabulary.dto.request.UpdateUserCardRequest;
 import com.elingo.vocabulary.dto.response.CardResponse;
-import com.elingo.vocabulary.entity.*;
+import com.elingo.vocabulary.entity.Card;
+import com.elingo.vocabulary.entity.CardPhonetic;
+import com.elingo.vocabulary.entity.Deck;
+import com.elingo.vocabulary.entity.OwnerType;
+import com.elingo.vocabulary.entity.Topic;
 import com.elingo.vocabulary.mapper.CardMapper;
 import com.elingo.vocabulary.mapper.CardPhoneticMapper;
 import com.elingo.vocabulary.repository.CardRepository;
@@ -32,7 +36,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 

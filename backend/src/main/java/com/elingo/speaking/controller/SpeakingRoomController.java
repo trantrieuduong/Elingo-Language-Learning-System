@@ -4,7 +4,12 @@ import com.elingo.common.annotation.CurrentUserId;
 import com.elingo.common.dto.ApiResponse;
 import com.elingo.common.dto.PageResponse;
 import com.elingo.speaking.dto.request.SpeakingRoomSearchRequest;
-import com.elingo.speaking.dto.response.*;
+import com.elingo.speaking.dto.response.IceConfigResponse;
+import com.elingo.speaking.dto.response.SpeakingBannedUserResponse;
+import com.elingo.speaking.dto.response.SpeakingHistoryItemResponse;
+import com.elingo.speaking.dto.response.SpeakingHistorySummaryResponse;
+import com.elingo.speaking.dto.response.SpeakingRoomDetailResponse;
+import com.elingo.speaking.dto.response.SpeakingRoomResponse;
 import com.elingo.speaking.service.SpeakingHistoryService;
 import com.elingo.speaking.service.SpeakingIceService;
 import com.elingo.speaking.service.SpeakingRoomService;
@@ -14,7 +19,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
