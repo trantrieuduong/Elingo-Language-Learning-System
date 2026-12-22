@@ -12,7 +12,9 @@ public final class BattleScoring {
      * Sai hoặc không trả lời: 0.
      */
     public static int points(boolean correct, long responseTimeMs, long timeLimitMs) {
-        if (!correct) return 0;
+        if (!correct) {
+            return 0;
+        }
         long remaining = Math.max(0, timeLimitMs - responseTimeMs);
         return BASE_POINTS + (int) Math.round((double) MAX_SPEED_BONUS * remaining / timeLimitMs);
     }

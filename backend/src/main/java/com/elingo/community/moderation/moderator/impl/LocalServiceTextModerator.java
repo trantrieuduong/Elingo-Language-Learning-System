@@ -57,15 +57,17 @@ public class LocalServiceTextModerator implements TextModerator {
     }
 
     private ModerationResult decide(Response response) {
-        if (response == null || response.scores() == null || response.label() == null)
+        if (response == null || response.scores() == null || response.label() == null) {
             throw new ModerationUnavailableException("moderation-service return empty response.");
+        }
 
         log.debug("Local text moderation evaluated label={} score={}", response.label(), response.score());
 
         // Bình luận không chứa ngôn từ thù ghét hoặc xúc phạm
         String CLEAN = "CLEAN";
-        if (response.label().equals(CLEAN) || response.score() < properties.policy().reviewThreshold())
+        if (response.label().equals(CLEAN) || response.score() < properties.policy().reviewThreshold()) {
             return ModerationResult.clean();
+        }
 
         return new ModerationResult(
                 response.score() > properties.policy().autoRejectThreshold()

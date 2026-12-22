@@ -210,7 +210,9 @@ public class CardServiceImpl implements CardService {
                 .collect(Collectors.toMap(Card::getId, Function.identity()));
         for (int i = 0; i < orderedIds.size(); i++) {
             Card card = byId.get(orderedIds.get(i));
-            if (card == null) throw new AppException(AppError.CARD_NOT_FOUND);
+            if (card == null) {
+                throw new AppException(AppError.CARD_NOT_FOUND);
+            }
             if (card.getTopic() == null || !card.getTopic().getId().equals(topicId)) {
                 throw new AppException(AppError.INVALID_REQUEST);
             }
@@ -268,20 +270,24 @@ public class CardServiceImpl implements CardService {
     // Helper Methods
     // ==========================================
     private void assertSystemDeck(Deck deck) {
-        if (deck.getOwnerType() != OwnerType.SYSTEM)
+        if (deck.getOwnerType() != OwnerType.SYSTEM) {
             throw new AppException(AppError.DECK_NOT_SYSTEM);
+        }
     }
 
     private void assertSystemCard(Card card) {
-        if (card.getDeck() == null)
-            throw new AppException(AppError.CARD_NOT_AVAILABLE); // card mồ côi
+        if (card.getDeck() == null) {
+            throw new AppException(AppError.CARD_NOT_AVAILABLE);
+        } // card mồ côi
         assertSystemDeck(card.getDeck());
     }
 
     private void addPhonetics(Card card,
                               List<CardPhoneticRequest> reqs,
                               List<MediaKeyResolver.Resolved> attachments) {
-        if (reqs == null) return;
+        if (reqs == null) {
+            return;
+        }
         Set<String> used = new HashSet<>();
         for (CardPhoneticRequest req : reqs) {
             String audioKey = resolveAudioKey(req.audioUrl(), Set.of(), attachments);
@@ -357,10 +363,14 @@ public class CardServiceImpl implements CardService {
      */
     private String resolveAudioKey(String key, Set<String> oldAudios,
                                    List<MediaKeyResolver.Resolved> attachments) {
-        if (key == null || key.isBlank()) return null;
+        if (key == null || key.isBlank()) {
+            return null;
+        }
 
         if (FileKey.isPermanentKey(key)) {
-            if (!oldAudios.contains(key)) throw new AppException(AppError.INVALID_REQUEST);
+            if (!oldAudios.contains(key)) {
+                throw new AppException(AppError.INVALID_REQUEST);
+            }
             return key;
         }
 

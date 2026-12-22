@@ -32,14 +32,16 @@ public class ImageStage implements ModerationStage {
         List<PostForModeration.PostMediaItem> images = post.medias().stream()
                 .filter(postMediaItem -> postMediaItem.mediaKind().equals(MediaKind.IMAGE))
                 .toList();
-        if (images.isEmpty())
+        if (images.isEmpty()) {
             return Optional.empty();
+        }
 
         ModerationResult worst = ModerationResult.clean();
         for (PostForModeration.PostMediaItem image : images) {
             ModerationResult result = imageModerator.moderateImage(image.mediaUrl());
-            if (result.action().equals(ModerationAction.AUTO_REJECT))
+            if (result.action().equals(ModerationAction.AUTO_REJECT)) {
                 return Optional.of(result);
+            }
             worst = worst.worseOf(result);
         }
 

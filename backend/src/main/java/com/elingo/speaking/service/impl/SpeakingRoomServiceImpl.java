@@ -98,9 +98,13 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
             try {
                 room.setHostId(newHostId);
                 LivePeer oldHost = room.getPeer(userId);
-                if (oldHost != null) oldHost.setRole(ParticipantRole.GUEST);
+                if (oldHost != null) {
+                    oldHost.setRole(ParticipantRole.GUEST);
+                }
                 LivePeer newHost = room.getPeer(newHostId);
-                if (newHost != null) newHost.setRole(ParticipantRole.HOST);
+                if (newHost != null) {
+                    newHost.setRole(ParticipantRole.HOST);
+                }
                 for (LivePeer p : room.onlinePeers()) { // gồm cả người chuyển
                     publisher.sendToUser(p.getUserId(), SpeakingEvents.HOST_CHANGED, new HostChangedResponse(newHostId));
                 }
@@ -179,7 +183,9 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
 
     private void afterLeave(Long userId, LeaveResult r, String reason) {
         LiveSpeakingRoom room = registry.get(r.roomCode());
-        if (room == null) return;
+        if (room == null) {
+            return;
+        }
         room.lock();
         try {
             room.cancelGrace(userId); // hủy đồng hồ chờ (nếu người này đang trong grace)
@@ -188,7 +194,9 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
             if ("TIMEOUT".equals(reason)) {
                 clearActiveRoom(userId);
             }
-            if (r.newHostId() != null) room.setHostId(r.newHostId());
+            if (r.newHostId() != null) {
+                room.setHostId(r.newHostId());
+            }
 
             for (LivePeer other : room.onlinePeers()) {
                 publisher.sendToUser(other.getUserId(), SpeakingEvents.PEER_LEFT, new PeerLeftResponse(userId, reason));
@@ -202,7 +210,9 @@ public class SpeakingRoomServiceImpl implements SpeakingRoomService {
             // cập nhật role trong RAM cho host mới
             if (r.newHostId() != null) {
                 LivePeer np = room.getPeer(r.newHostId());
-                if (np != null) np.setRole(ParticipantRole.HOST);
+                if (np != null) {
+                    np.setRole(ParticipantRole.HOST);
+                }
             }
             if (r.roomClosed() || room.isEmpty()) {
                 room.cancelAllGraces();

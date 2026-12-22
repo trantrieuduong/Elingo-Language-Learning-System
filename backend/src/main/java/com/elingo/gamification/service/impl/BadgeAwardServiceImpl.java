@@ -47,16 +47,19 @@ public class BadgeAwardServiceImpl implements BadgeAwardService {
     @Override
     @Transactional
     public List<Badge> evaluateAndAward(Long userId, BadgeConditionType conditionType) {
-        if (userId == null)
+        if (userId == null) {
             return List.of();
+        }
 
         BadgeEvaluator evaluator = evaluatorMap.get(conditionType);
-        if (evaluator == null)
+        if (evaluator == null) {
             return List.of();
+        }
 
         List<Badge> candidateBadges = badgeCatalog.getBadgesByType(conditionType);
-        if (candidateBadges.isEmpty())
+        if (candidateBadges.isEmpty()) {
             return List.of();
+        }
 
         Set<Long> earnedBadgeIds = userBadgeRepository.findEarnedBadgeIdsByUserId(userId);
 
@@ -64,8 +67,9 @@ public class BadgeAwardServiceImpl implements BadgeAwardService {
                 .filter(badge -> !earnedBadgeIds.contains(badge.getId()))
                 .toList();
 
-        if (unearnedBadges.isEmpty())
+        if (unearnedBadges.isEmpty()) {
             return List.of();
+        }
 
         long currentProgress = evaluator.getCurrentProgress(userId);
 
@@ -73,8 +77,9 @@ public class BadgeAwardServiceImpl implements BadgeAwardService {
                 .filter(badge -> evaluator.isEligible(currentProgress, badge))
                 .toList();
 
-        if (awardedBadges.isEmpty())
+        if (awardedBadges.isEmpty()) {
             return List.of();
+        }
 
         User user = userRepository.getReferenceById(userId);
         LocalDateTime now = LocalDateTime.now();

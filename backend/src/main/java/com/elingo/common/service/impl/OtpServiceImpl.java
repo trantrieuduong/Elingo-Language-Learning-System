@@ -41,8 +41,9 @@ public class OtpServiceImpl implements OtpService {
     public void checkOtp(OtpType type, String identifier, String inputOtp) {
         String savedOtp = redisService.get(buildOtpKey(type, identifier));
 
-        if (savedOtp == null || !Objects.equals(savedOtp, inputOtp))
+        if (savedOtp == null || !Objects.equals(savedOtp, inputOtp)) {
             throw new AppException(AppError.OTP_INVALID);
+        }
     }
 
     @Override

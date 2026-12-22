@@ -131,8 +131,9 @@ public class DeckServiceImpl implements DeckService {
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
         if (deckRepository.countByOwnerTypeAndOwnerId(OwnerType.USER, userId) >= flashcardProperties
-                .getUserDeckLimit().getMaxDecksPerUser())
+                .getUserDeckLimit().getMaxDecksPerUser()) {
             throw new AppException(AppError.DECK_LIMIT_EXCEEDED);
+        }
 
         Deck deck = deckRepository.save(Deck.builder()
                 .title(request.title())
@@ -313,8 +314,9 @@ public class DeckServiceImpl implements DeckService {
             return new HashSet<>();
         }
         List<Tag> tags = tagRepository.findAllById(tagIds);
-        if (tags.size() != tagIds.size())
+        if (tags.size() != tagIds.size()) {
             throw new AppException(AppError.TAG_NOT_FOUND);
+        }
 
         return new HashSet<>(tags);
     }
@@ -325,8 +327,9 @@ public class DeckServiceImpl implements DeckService {
         }
 
         List<CefrLevel> cefrLevels = cefrLevelRepository.findAllById(cefrLevelIds);
-        if (cefrLevels.size() != cefrLevelIds.size())
+        if (cefrLevels.size() != cefrLevelIds.size()) {
             throw new AppException(AppError.CEFR_LEVEL_NOT_FOUND);
+        }
 
         return new HashSet<>(cefrLevels);
     }
@@ -335,7 +338,9 @@ public class DeckServiceImpl implements DeckService {
         List<Topic> topics = topicRepository.findByDeckId(deckId,
                 Sort.by("order").and(Sort.by("id")));
 
-        if (topics.isEmpty()) return List.of();
+        if (topics.isEmpty()) {
+            return List.of();
+        }
 
         Map<Long, Integer> learned = userId == null
                 ? Map.of()

@@ -111,7 +111,9 @@ public class SpeakingHistoryServiceImpl implements SpeakingHistoryService {
     }
 
     private static String likePattern(String keyword) {
-        if (!StringUtils.hasText(keyword)) return "%";
+        if (!StringUtils.hasText(keyword)) {
+            return "%";
+        }
         String k = keyword.trim().toLowerCase()
                 .replace("!", "!!").replace("%", "!%").replace("_", "!_");
         return "%" + k + "%";

@@ -161,8 +161,9 @@ public class UserServiceImpl implements UserService {
         User user = resolveTargetUser(targetIdOrUsername)
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
-        if (Objects.equals(user.getId(), currentUserId))
+        if (Objects.equals(user.getId(), currentUserId)) {
             return userMapper.toUserMeResponse(user);
+        }
 
         return userMapper.toUserPublicResponse(user);
     }

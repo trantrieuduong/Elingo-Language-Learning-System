@@ -145,7 +145,9 @@ public class BattleMatchPersistenceServiceImpl implements BattleMatchPersistence
         }
         match.setStatus(BattleMatchStatus.FINISHED);
         match.setFinishedAt(LocalDateTime.now());
-        if (winnerUserId != null) match.setWinner(userRepository.getReferenceById(winnerUserId));
+        if (winnerUserId != null) {
+            match.setWinner(userRepository.getReferenceById(winnerUserId));
+        }
     }
 
     @Override

@@ -28,7 +28,9 @@ public class BattleSessionRegistry {
     public synchronized Long removeSubscription(String sessionId, String subscriptionId) {
         String key = makeKey(sessionId, subscriptionId);
         Long userId = battleSubscriptions.remove(key);
-        if (userId == null) return null;
+        if (userId == null) {
+            return null;
+        }
 
         // Kiểm tra session còn subscription battle nào không
         boolean sessionStillHasBattleSub = false;
@@ -67,12 +69,14 @@ public class BattleSessionRegistry {
         }
 
         Set<String> set = sessions.get(userId);
-        if (set == null)
+        if (set == null) {
             return true;
+        }
 
         boolean removed = set.remove(sessionId);
-        if (!set.isEmpty())
+        if (!set.isEmpty()) {
             return false;
+        }
 
         sessions.remove(userId);
         return removed;

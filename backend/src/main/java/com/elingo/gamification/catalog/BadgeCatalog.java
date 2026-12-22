@@ -63,17 +63,23 @@ public class BadgeCatalog {
     }
 
     public List<Badge> getBadgesByType(BadgeConditionType conditionType) {
-        if (conditionType == null) return List.of();
+        if (conditionType == null) {
+            return List.of();
+        }
         return badgesByType.getOrDefault(conditionType, List.of());
     }
 
     public Optional<Badge> findById(Long id) {
-        if (id == null) return Optional.empty();
+        if (id == null) {
+            return Optional.empty();
+        }
         return Optional.ofNullable(badgeById.get(id));
     }
 
     public Optional<Badge> findByCode(String code) {
-        if (code == null) return Optional.empty();
+        if (code == null) {
+            return Optional.empty();
+        }
         return Optional.ofNullable(badgeByCode.get(code));
     }
 }

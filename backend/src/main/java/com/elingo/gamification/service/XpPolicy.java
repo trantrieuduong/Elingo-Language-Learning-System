@@ -65,9 +65,13 @@ public class XpPolicy {
     }
 
     public Rule getRule(XpSource source) {
-        if (source == null) return null;
+        if (source == null) {
+            return null;
+        }
         KeyPair pair = SOURCE_CONFIG_MAP.get(source);
-        if (pair == null) return null;
+        if (pair == null) {
+            return null;
+        }
 
         int xp = systemConfigService.getInt(pair.xpKey(), pair.defaultXp());
         int dailyLimit = systemConfigService.getInt(pair.dailyLimitKey(), pair.defaultDailyLimit());

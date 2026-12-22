@@ -189,7 +189,9 @@ public class XpServiceImpl implements XpService {
     }
 
     private void evaluateSourceSpecificBadges(long userId, XpSource source) {
-        if (source == null) return;
+        if (source == null) {
+            return;
+        }
         switch (source) {
             case BATTLE_WIN -> badgeAwardService.evaluateAndAward(userId, BadgeConditionType.BATTLE_WINS);
             case SEGMENT_DICTATION, SEGMENT_SHADOWING -> badgeAwardService
