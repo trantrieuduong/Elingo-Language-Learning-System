@@ -9,7 +9,6 @@ import com.elingo.learning.flashcard.dto.request.StarCardRequest;
 
 import com.elingo.learning.flashcard.service.CardStateService;
 import com.elingo.vocabulary.dto.response.CardResponse;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
