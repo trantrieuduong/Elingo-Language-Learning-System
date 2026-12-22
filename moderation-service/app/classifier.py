@@ -11,7 +11,8 @@ log = logging.getLogger("VISOBERT-CLASSIFIER")
 
 # Thứ tự nhãn theo model card: 0 = clean, 1 = offensive, 2 = hate
 # 0: clean (Bình luận không chứa ngôn từ thù ghét hoặc xúc phạm)
-# 1: offensive (Bình luận có tính xúc phạm hoặc gây khó chịu, nhưng không mang tính thù ghét rõ ràng)
+# 1: offensive (Bình luận có tính xúc phạm hoặc gây khó chịu, nhưng không mang tính
+#    thù ghét rõ ràng)
 # 2: hate (Bình luận chứa ngôn từ thù ghét, thường nhắm vào cá nhân hoặc nhóm cụ thể)
 # ref: https://huggingface.co/nd-khoa/vihsd-uit-visobert-v2
 LABELS = ("CLEAN", "OFFENSIVE", "HATE")
@@ -38,9 +39,16 @@ class ViSoBertClassifier:
         except RuntimeError:  # thread pool đã được khởi tạo trước đó
             pass
 
-        log.info("Loading %s (threads=%d, quantize=%s)", s.hf_model_name, s.torch_threads, s.quantize)
+        log.info(
+            "Loading %s (threads=%d, quantize=%s)",
+            s.hf_model_name,
+            s.torch_threads,
+            s.quantize,
+        )
         tokenizer = AutoTokenizer.from_pretrained(s.hf_model_name, revision=s.hf_revision)
-        model = AutoModelForSequenceClassification.from_pretrained(s.hf_model_name, revision=s.hf_revision)
+        model = AutoModelForSequenceClassification.from_pretrained(
+            s.hf_model_name, revision=s.hf_revision
+        )
         if model.config.num_labels != len(LABELS):
             raise RuntimeError(f"Model có {model.config.num_labels} nhãn, mong đợi {len(LABELS)}")
         model.eval()
@@ -73,7 +81,13 @@ class ViSoBertClassifier:
                 return_overflowing_tokens=True, padding=True, return_tensors="pt",
             )
         else:  # tokenizer chậm không hỗ trợ overflow: chỉ lấy đoạn đầu
-            enc = self._tokenizer(text, truncation=True, max_length=s.max_length, padding=True, return_tensors="pt")
+            enc = self._tokenizer(
+                text,
+                truncation=True,
+                max_length=s.max_length,
+                padding=True,
+                return_tensors="pt",
+            )
 
         input_ids = enc["input_ids"][: s.max_chunks]
         attention_mask = enc["attention_mask"][: s.max_chunks]

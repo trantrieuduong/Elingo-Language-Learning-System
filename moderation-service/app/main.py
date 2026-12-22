@@ -11,7 +11,10 @@ from app.routes import router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
-    logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s - %(message)s")
+    logging.basicConfig(
+        level=settings.log_level,
+        format="%(asctime)s %(levelname)s %(name)s - %(message)s",
+    )
     classifier = ViSoBertClassifier(settings)
     classifier.load()
     app.state.classifier = classifier
