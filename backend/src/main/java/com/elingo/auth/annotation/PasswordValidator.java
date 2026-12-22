@@ -12,8 +12,12 @@ public class PasswordValidator implements ConstraintValidator<ValidPassword, Str
 
     @Override
     public boolean isValid(String password, ConstraintValidatorContext context) {
-        if (password == null) return false;
-        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) return false;
+        if (password == null) {
+            return false;
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            return false;
+        }
         return password.matches(PASSWORD_REGEX);
     }
 }

@@ -3,12 +3,26 @@ package com.elingo.battle.service.impl;
 import com.elingo.battle.config.BattleProperties;
 import com.elingo.battle.dto.request.BattleAnswerRequest;
 import com.elingo.battle.dto.request.RoundAnswerRecord;
-import com.elingo.battle.dto.response.*;
+import com.elingo.battle.dto.response.MatchCancelledResponse;
+import com.elingo.battle.dto.response.MatchFinishedResponse;
+import com.elingo.battle.dto.response.MatchQuestionResponse;
+import com.elingo.battle.dto.response.MatchRejoinedResponse;
+import com.elingo.battle.dto.response.MatchSnapshotResponse;
+import com.elingo.battle.dto.response.OpponentAnsweredResponse;
+import com.elingo.battle.dto.response.OptionResponse;
+import com.elingo.battle.dto.response.PlayerFinalResultResponse;
+import com.elingo.battle.dto.response.PlayerRoundResultResponse;
+import com.elingo.battle.dto.response.PlayerScoreResponse;
+import com.elingo.battle.dto.response.RoundResultResponse;
 import com.elingo.battle.entity.BattleMatchStatus;
 import com.elingo.battle.service.BattleEngineService;
 import com.elingo.battle.service.BattleMatchPersistenceService;
 import com.elingo.battle.service.BattleXpService;
-import com.elingo.battle.state.*;
+import com.elingo.battle.state.BattleLiveRegistry;
+import com.elingo.battle.state.LiveAnswer;
+import com.elingo.battle.state.LiveMatch;
+import com.elingo.battle.state.LiveQuestion;
+import com.elingo.battle.state.LiveRound;
 import com.elingo.battle.util.BattleScoring;
 import com.elingo.battle.util.BattleTyping;
 import com.elingo.battle.websocket.BattleEventPublisher;
@@ -58,21 +72,25 @@ public class BattleEngineServiceImpl implements BattleEngineService {
     @Override
     public void submitAnswer(Long userId, BattleAnswerRequest req) {
         LiveMatch m = registry.getByUser(userId);
-        if (m == null || !m.getMatchId().equals(req.matchId()))
+        if (m == null || !m.getMatchId().equals(req.matchId())) {
             throw new AppException(AppError.BATTLE_PARTICIPANT_NOT_FOUND);
+        }
 
         m.lock();
         try {
             LiveRound r = m.getCurrentRound();
             if (m.getStatus() != BattleMatchStatus.IN_PROGRESS || r == null || r.isEnded()
-                    || !r.getQuestion().questionId().equals(req.questionId()))
+                    || !r.getQuestion().questionId().equals(req.questionId())) {
                 throw new AppException(AppError.BATTLE_QUESTION_NOT_FOUND);
-            if (r.hasAnswered(userId))
+            }
+            if (r.hasAnswered(userId)) {
                 throw new AppException(AppError.BATTLE_QUESTION_ALREADY_ANSWERED);
+            }
 
             long now = System.currentTimeMillis();
-            if (now > r.getDeadlineAt() + props.answerGraceMs())
+            if (now > r.getDeadlineAt() + props.answerGraceMs()) {
                 throw new AppException(AppError.BATTLE_QUESTION_TIMEOUT);
+            }
 
             LiveQuestion q = r.getQuestion();
             long responseMs = Math.min(Math.max(0, now - r.getStartedAt()), q.timeLimitMs());
@@ -82,14 +100,16 @@ public class BattleEngineServiceImpl implements BattleEngineService {
 
             if (q.isTyping()) {
                 typed = req.typedAnswer();
-                if (typed == null || typed.isBlank() || typed.length() > BattleTyping.MAX_ANSWER_LENGTH)
+                if (typed == null || typed.isBlank() || typed.length() > BattleTyping.MAX_ANSWER_LENGTH) {
                     throw new AppException(AppError.BATTLE_ANSWER_INVALID);
+                }
                 typed = typed.trim();
                 correct = BattleTyping.normalize(typed).equals(q.correctAnswer());
             } else {
                 optionId = req.selectedOptionId();
-                if (optionId == null || !q.hasOption(optionId))
+                if (optionId == null || !q.hasOption(optionId)) {
                     throw new AppException(AppError.BATTLE_ANSWER_INVALID);
+                }
                 correct = q.isCorrectOption(optionId);
             }
 
@@ -116,7 +136,9 @@ public class BattleEngineServiceImpl implements BattleEngineService {
     private void startRound(LiveMatch m, int roundNo) {
         m.lock();
         try {
-            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) return;
+            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) {
+                return;
+            }
             m.setLastRoundResult(null); // Bắt đầu vòng mới -> reset kết quả vòng cũ
             LiveQuestion q = m.getQuestions().get(roundNo - 1);
             long now = System.currentTimeMillis();
@@ -155,7 +177,9 @@ public class BattleEngineServiceImpl implements BattleEngineService {
             LiveRound r = m.getCurrentRound();
             // Idempotent: nếu đã ended hoặc vòng khác thì bỏ qua
             if (m.getStatus() != BattleMatchStatus.IN_PROGRESS
-                    || r == null || r.isEnded() || r.getRoundNo() != roundNo) return;
+                    || r == null || r.isEnded() || r.getRoundNo() != roundNo) {
+                return;
+            }
             r.markEnded();
             cancelPending(m);
 
@@ -196,9 +220,15 @@ public class BattleEngineServiceImpl implements BattleEngineService {
     private void afterRound(LiveMatch m, int roundNo) {
         m.lock();
         try {
-            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) return;
-            if (roundNo >= m.getTotalRounds()) finish(m);
-            else startRound(m, roundNo + 1);
+            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) {
+                return;
+            }
+            if (roundNo >= m.getTotalRounds()) {
+                finish(m);
+            }
+            else {
+                startRound(m, roundNo + 1);
+            }
         } finally {
             m.unlock();
         }
@@ -215,7 +245,9 @@ public class BattleEngineServiceImpl implements BattleEngineService {
     public void forfeit(LiveMatch m, Long loserId) {
         m.lock();
         try {
-            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) return;
+            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) {
+                return;
+            }
             cancelPending(m); // dừng vòng đang chạy
             conclude(m, m.opponentOf(loserId), "FORFEIT");
         } finally {
@@ -263,7 +295,9 @@ public class BattleEngineServiceImpl implements BattleEngineService {
 
     private void cancelPending(LiveMatch m) {
         ScheduledFuture<?> f = m.getPendingFuture();
-        if (f != null) f.cancel(false);
+        if (f != null) {
+            f.cancel(false);
+        }
     }
 
     // Task chạy trên thread scheduler: lỗi bất ngờ -> hủy trận, không để user kẹt trong trận đấu
@@ -280,7 +314,9 @@ public class BattleEngineServiceImpl implements BattleEngineService {
     public void cancel(LiveMatch m, String reason) {
         m.lock();
         try {
-            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) return;
+            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) {
+                return;
+            }
             m.setStatus(BattleMatchStatus.CANCELLED);
             cancelPending(m);
             m.cancelAllGraces();

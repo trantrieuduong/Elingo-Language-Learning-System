@@ -28,7 +28,9 @@ public class ModerationPipeline {
         for (ModerationStage stage : stages) {
             Optional<ModerationResult> optResult = stage.evaluate(post);
 
-            if (optResult.isEmpty()) continue;
+            if (optResult.isEmpty()) {
+                continue;
+            }
 
             ModerationResult result = optResult.get();
             log.debug("Moderation stage evaluated stage={} label={} score={} action={}",

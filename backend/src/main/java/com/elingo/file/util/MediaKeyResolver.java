@@ -30,7 +30,9 @@ public class MediaKeyResolver {
 
     /** (trước save): chỉ kiểm tra, chưa phát event. Dành cho file người dùng (uploads/). */
     public Resolved forCreate(String verifiedKey, MediaKind kind) {
-        if (isBlank(verifiedKey)) return Resolved.EMPTY;
+        if (isBlank(verifiedKey)) {
+            return Resolved.EMPTY;
+        }
         if (!FileKey.isInZone(verifiedKey, FileKey.VERIFIED_PREFIX)) {
             throw new AppException(AppError.INVALID_REQUEST);
         }
@@ -39,7 +41,9 @@ public class MediaKeyResolver {
 
     /** (trước save): Dành cho file hệ thống của Admin (system/{module}/). */
     public Resolved forCreate(String verifiedKey, SystemFileModule module) {
-        if (isBlank(verifiedKey)) return Resolved.EMPTY;
+        if (isBlank(verifiedKey)) {
+            return Resolved.EMPTY;
+        }
         if (!FileKey.isInZone(verifiedKey, FileKey.VERIFIED_PREFIX)) {
             throw new AppException(AppError.INVALID_REQUEST);
         }

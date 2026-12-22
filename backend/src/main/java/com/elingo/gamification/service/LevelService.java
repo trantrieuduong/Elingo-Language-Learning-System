@@ -4,7 +4,6 @@ import com.elingo.gamification.dto.request.LevelRequest;
 import com.elingo.gamification.dto.response.AdminLevelResponse;
 import com.elingo.gamification.dto.response.LevelResponse;
 import com.elingo.gamification.dto.response.UserLevelProgressResponse;
-import com.elingo.gamification.entity.Level;
 
 import java.util.List;
 

@@ -72,7 +72,9 @@ public class CardStateServiceImpl implements CardStateService {
     @Override
     @Transactional(readOnly = true)
     public Map<Long, CardLearningState> getStates(Long userId, Collection<Long> cardIds) {
-        if (userId == null || cardIds.isEmpty()) return Map.of();
+        if (userId == null || cardIds.isEmpty()) {
+            return Map.of();
+        }
         return stateRepository.findStateViews(userId, cardIds).stream()
                 .collect(Collectors.toMap(
                         UserCardStateRepository.CardStateView::getCardId,
@@ -180,7 +182,9 @@ public class CardStateServiceImpl implements CardStateService {
         Card card = cardRepository.findById(cardId)
                 .orElseThrow(() -> new AppException(AppError.CARD_NOT_FOUND));
 
-        if (card.getDeck() == null) throw new AppException(AppError.CARD_NOT_AVAILABLE);
+        if (card.getDeck() == null) {
+            throw new AppException(AppError.CARD_NOT_AVAILABLE);
+        }
 
         DeckRepository.DeckAccessView deck = deckRepository.findAccessViewById(card.getDeck().getId())
                 .orElseThrow(() -> new AppException(AppError.DECK_NOT_FOUND));

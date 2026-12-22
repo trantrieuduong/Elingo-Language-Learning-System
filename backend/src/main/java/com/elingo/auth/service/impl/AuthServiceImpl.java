@@ -71,11 +71,13 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public UserMeResponse register(RegisterRequest request) {
-        if (userRepository.existsByUsername(request.username()))
+        if (userRepository.existsByUsername(request.username())) {
             throw new AppException(AppError.USERNAME_EXISTED);
+        }
 
-        if (userRepository.existsByEmail(request.email()))
+        if (userRepository.existsByEmail(request.email())) {
             throw new AppException(AppError.EMAIL_EXISTED);
+        }
 
         User user = userMapper.toUser(request);
         user.setPasswordHash(passwordEncoder.encode(request.password()));
@@ -103,11 +105,13 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByUsernameOrEmail(request.username(), request.username())
                 .orElseThrow(() -> new AppException(AppError.INVALID_CREDENTIALS));
 
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash()))
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new AppException(AppError.INVALID_CREDENTIALS);
+        }
 
-        if (Boolean.FALSE.equals(user.getIsActive()))
+        if (Boolean.FALSE.equals(user.getIsActive())) {
             throw new AppException(AppError.USER_INACTIVE);
+        }
 
         if (Boolean.FALSE.equals(user.getIsVerified())) {
             String otp = otpService.generateAndSaveOtp(OtpType.VERIFY_ACCOUNT, user.getEmail());
@@ -155,8 +159,9 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public LoginResult refreshToken(String refreshToken) {
-        if (!StringUtils.hasText(refreshToken))
+        if (!StringUtils.hasText(refreshToken)) {
             throw new AppException(AppError.REFRESH_TOKEN_INVALID);
+        }
 
         Claims claims;
         try {
@@ -186,8 +191,9 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
-        if (Boolean.FALSE.equals(user.getIsActive()))
+        if (Boolean.FALSE.equals(user.getIsActive())) {
             throw new AppException(AppError.USER_INACTIVE);
+        }
 
         storedToken.setRevoked(true);
         storedToken.setRevokedAt(LocalDateTime.now());
@@ -324,8 +330,9 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private User applyGoogleLink(User existing, GoogleIdToken.Payload payload) {
-        if (!Boolean.TRUE.equals(existing.getIsVerified()))
+        if (!Boolean.TRUE.equals(existing.getIsVerified())) {
             existing.setPasswordHash(null);
+        }
 
         existing.setGoogleProviderId(payload.getSubject());
         existing.setIsVerified(true);

@@ -207,7 +207,9 @@ public class SpeakingRoomPersistenceServiceImpl implements SpeakingRoomPersisten
     public SpeakingRoomDetailResponse kickMember(Long hostId, String rawCode, Long targetUserId) {
         SpeakingRoom room = lockOpenRoom(rawCode);
         requireHost(room, hostId);
-        if (targetUserId.equals(hostId)) throw new AppException(AppError.INVALID_REQUEST); // không tự kick mình
+        if (targetUserId.equals(hostId)) {
+            throw new AppException(AppError.INVALID_REQUEST); // không tự kick mình
+        }
         SpeakingParticipant p = participantRepository.findByRoomIdAndUserIdAndLeftAtIsNull(room.getId(), targetUserId)
                 .orElseThrow(() -> new AppException(AppError.SPEAKING_PARTICIPANT_NOT_FOUND));
         LocalDateTime now = LocalDateTime.now();

@@ -28,7 +28,9 @@ public class LearningXpListener {
     public void on(XpGainedEvent event) {
         var rule = xpPolicy.getRule(event.xpSource());
 
-        if (rule == null || event.xpSource() == XpSource.DAILY_CHECKIN) return;
+        if (rule == null || event.xpSource() == XpSource.DAILY_CHECKIN) {
+            return;
+        }
 
         try {
             checkInService.ensureCheckedIn(event.userId(), event.occurredAt());

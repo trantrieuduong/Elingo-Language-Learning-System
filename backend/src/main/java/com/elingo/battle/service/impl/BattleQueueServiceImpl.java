@@ -102,7 +102,9 @@ public class BattleQueueServiceImpl implements BattleQueueService {
     public void leave(Long userId) {
         synchronized (this) {
             BattleMode mode = userQueueMode.remove(userId);
-            if (mode == null) return; // không trong hàng đợi -> bỏ qua
+            if (mode == null) {
+                return; // không trong hàng đợi -> bỏ qua
+            }
             getQueue(mode).removeIf(e -> e.userId().equals(userId));
             cancelTimeout(userId);
         }
@@ -172,7 +174,9 @@ public class BattleQueueServiceImpl implements BattleQueueService {
         synchronized (this) {
             // Luôn xóa timeoutFutures trước khi return
             timeoutFutures.remove(userId);
-            if (!userQueueMode.containsKey(userId)) return; // đã rời hoặc đã ghép
+            if (!userQueueMode.containsKey(userId)) {
+                return; // đã rời hoặc đã ghép
+            }
             userQueueMode.remove(userId);
             getQueue(mode).removeIf(e -> e.userId().equals(userId));
         }

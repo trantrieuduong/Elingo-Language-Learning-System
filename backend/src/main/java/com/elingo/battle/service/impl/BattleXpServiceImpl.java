@@ -24,14 +24,20 @@ public class BattleXpServiceImpl implements BattleXpService {
 
     @Override
     public void awardMatchXp(LiveMatch m, Long winnerId, String reason) {
-        if (m.getMatchType() != BattleMatchType.RANDOM) return;
+        if (m.getMatchType() != BattleMatchType.RANDOM) {
+            return;
+        }
 
         // Xác định người bị xử thua khi trận kết thúc do FORFEIT
         Long forfeitUserId = ("FORFEIT".equals(reason) && winnerId != null) ? m.opponentOf(winnerId) : null;
 
         for (Long userId : List.of(m.getUserAId(), m.getUserBId())) {
-            if (userId.equals(forfeitUserId)) continue;
-            if (m.getCorrectCount(userId) < props.minCorrectForXp()) continue;
+            if (userId.equals(forfeitUserId)) {
+                continue;
+            }
+            if (m.getCorrectCount(userId) < props.minCorrectForXp()) {
+                continue;
+            }
 
             // Hòa (winnerId = null) -> cả hai nhận BATTLE_LOSE
             XpSource source = userId.equals(winnerId) ? XpSource.BATTLE_WIN : XpSource.BATTLE_LOSE;
