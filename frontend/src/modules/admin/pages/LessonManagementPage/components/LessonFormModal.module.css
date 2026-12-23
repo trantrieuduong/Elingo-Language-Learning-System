@@ -6,7 +6,10 @@
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
   animation: fadeIn var(--adm-transition-fast) ease-out;
 }
 
@@ -28,10 +31,19 @@
   box-shadow: var(--adm-shadow-lg);
   width: 100%;
   max-width: 580px;
-  max-height: 90vh;
-  overflow-y: auto;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.modalCard > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .modalHeader {
@@ -40,10 +52,8 @@
   justify-content: space-between;
   padding: 16px 20px;
   border-bottom: 1px solid var(--adm-border-subtle);
-  position: sticky;
-  top: 0;
   background: var(--adm-bg-surface);
-  z-index: 2;
+  flex-shrink: 0;
 }
 
 .modalTitle {
@@ -77,6 +87,11 @@
 
 .modalBody {
   padding: 20px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -305,9 +320,8 @@
   padding: 14px 20px;
   border-top: 1px solid var(--adm-border-subtle);
   background: var(--adm-bg-surface-subtle);
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
+  flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .cancelBtn {
@@ -338,4 +352,40 @@
 .primaryBtn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .modalBackdrop {
+    padding: max(12px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(12px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .modalCard {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .modalHeader {
+    padding: 14px 16px;
+  }
+
+  .modalBody {
+    padding: 16px;
+  }
+
+  .uploadPreviewContainer {
+    flex-wrap: wrap;
+  }
+
+  .modalFooter {
+    padding: 12px 16px;
+    justify-content: stretch;
+  }
+
+  .modalFooter > button {
+    flex: 1;
+    min-height: 40px;
+  }
 }
