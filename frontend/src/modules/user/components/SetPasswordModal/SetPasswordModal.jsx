@@ -4,12 +4,9 @@ import { useTranslation } from 'react-i18next';
 import Input from '../../../../components/Input/Input';
 import FormAlert from '../../../../components/FormAlert/FormAlert';
 import { changePasswordApi, setPasswordApi } from '../../profileApi';
+import { validatePassword } from '../../../../utils/utils';
 import '../../../../components/ModalBase/ModalBase.css';
 import './SetPasswordModal.css';
-
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%^&+=!]).{8,}$/;
-const PASSWORD_MAX_BYTES = 72;
-const getByteLength = (value) => new TextEncoder().encode(value).length;
 
 function SetPasswordModal({ isOpen, hasPassword = false, onClose, onSuccess }) {
   const { t } = useTranslation(['user', 'auth', 'api', 'common']);
@@ -64,11 +61,12 @@ function SetPasswordModal({ isOpen, hasPassword = false, onClose, onSuccess }) {
     if (hasPassword && !form.oldPassword) {
       nextErrors.oldPassword = t('user:setPasswordModal.oldPasswordRequired');
     }
-    if (!form.newPassword) {
+    const passwordError = validatePassword(form.newPassword);
+    if (passwordError === 'required') {
       nextErrors.newPassword = t('user:setPasswordModal.newPasswordRequired');
-    } else if (getByteLength(form.newPassword) > PASSWORD_MAX_BYTES) {
+    } else if (passwordError === 'tooLong') {
       nextErrors.newPassword = t('auth:passwordTooLong');
-    } else if (!PASSWORD_REGEX.test(form.newPassword)) {
+    } else if (passwordError === 'invalid') {
       nextErrors.newPassword = t('user:setPasswordModal.newPasswordInvalidFormat');
     }
     if (!form.confirmPassword) {
