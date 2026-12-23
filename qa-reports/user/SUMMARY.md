@@ -7,30 +7,54 @@ Tài khoản sử dụng: Tài khoản QA A (`phien0689@...`) — tên hiển th
 
 ---
 
-## 1. Bảng tổng hợp các vấn đề phát hiện
+## 1. Bảng tổng hợp Test Case
 
-| Mã | Khu vực | Mô tả | Mức độ | Trạng thái | Chi tiết |
-|---|---|---|---|---|---|
-| USR-01 | UserProfilePage | Truy cập `/profile/abc` (`userId` sai định dạng) hiển thị lỗi thô từ backend `"Parameter 'id' should be of type 'Long'"` | Trung bình | Mở | [profile-userid-khong-hop-le-lo-loi-tho-backend.md](./profile-userid-khong-hop-le-lo-loi-tho-backend.md) |
-| USR-02 | Routing | Route `/users/:userId` trả về `Không tìm thấy trang` (khác thiết kế; route thật là `/profile/:userId`) | Thấp | Cần xác nhận | [route-users-userid-page-not-found.md](./route-users-userid-page-not-found.md) |
-| USR-03 | i18n / A11y | `"1 DAYS STREAK"` chưa dịch ở chế độ Tiếng Việt; Tiếng Anh hiển thị `"1 days"`, `"1 badges earned"`; nút `close`/`visibility` trong modal thiếu `aria-label` | Thấp | Mở | [i18n-streak-so-it-nhieu-va-aria-label-modal.md](./i18n-streak-so-it-nhieu-va-aria-label-modal.md) |
+| ID | Nhóm chức năng | Kịch bản kiểm thử | Kết quả | Ghi chú |
+|---|---|---|---|---|
+| USE-01 | Khám phá & API | Khám phá route (`/profile`, `/profile/:userId`), API `GET /users/me`, `GET /users/{id}`, 3 modal thao tác | Pass | Xác nhận `ProfileCard` chỉ có avatar, `fullName`, `@username`, `Tùy chọn người dùng` |
+| USE-02 | MyProfilePage | Truy cập `/profile` khi chưa đăng nhập | Pass | Tự động redirect về `/login` |
+| USE-03 | MyProfilePage | Hiển thị `ProfileCard` của chính mình sau khi đăng nhập | Pass | Hiển thị đúng `Phú Hiền Văn`, `@u021163e3792b4`, avatar |
+| USE-04 | MyProfilePage | F5 (reload) tại `/profile` | Pass | Giữ nguyên phiên và dữ liệu hồ sơ |
+| USE-05 | MyProfilePage | Mở menu `Tùy chọn người dùng` trên `MyProfilePage` | Pass | Hiển thị đủ 3 tùy chọn: `Chỉnh sửa hồ sơ`, `Cập nhật email`, `Đổi mật khẩu` |
+| USE-06 | UserProfilePage | Truy cập hồ sơ công khai của người khác (`/profile/1`, `/profile/5`) | Pass | Chỉ trả 4 trường công khai (`id`, `username`, `fullName`, `avatarUrl`), ẩn `email`/`role`/`hasPassword`; menu chỉ có `Báo cáo` |
+| USE-07 | UserProfilePage | Truy cập `/profile/999999999` (`userId` không tồn tại) | Pass | Hiển thị trạng thái không tìm thấy thân thiện |
+| USE-08 | UserProfilePage | Truy cập `/profile/abc` (`userId` sai định dạng) | Fail | Hiển thị lỗi thô từ backend: `"Parameter 'id' should be of type 'Long'"` |
+| USE-09 | Routing | Truy cập trực tiếp `/users/:userId` theo tài liệu thiết kế | Fail (Cần xác nhận) | Trả về `Không tìm thấy trang` (route thật là `/profile/:userId`) |
+| USE-10 | UpdateProfileModal | Nhập khoảng trắng / bỏ trống `Họ và tên` khi lưu | Pass | Chặn validation hợp lệ |
+| USE-11 | UpdateProfileModal | Nhập chuỗi XSS (`<b>x</b>`, `<img src=x>`) vào `Họ và tên` | Pass | Render nguyên văn dạng text, không thực thi script |
+| USE-12 | UpdateProfileModal | Bấm `Hủy` / đóng modal khi đã sửa dữ liệu nhưng không lưu | Pass | Không gọi API cập nhật, giữ nguyên tên cũ |
+| USE-13 | UpdateProfileModal | Sửa `Họ và tên` hợp lệ → Lưu → F5 → khôi phục lại tên gốc (`Phú Hiền Văn`) | Pass | Cập nhật thành công và bền vững sau F5 |
+| USE-14 | UpdateProfileModal | Kiểm tra ghi chú giới hạn đổi `Username` | Pass | Hiển thị rõ: `"Username chỉ có thể thay đổi 1 lần mỗi tháng."` |
+| USE-15 | UpdateEmailModal | Bỏ trống / nhập email sai định dạng | Pass | Chặn client-side với thông báo lỗi hợp lệ |
+| USE-16 | UpdateEmailModal | Nhập email trùng với email hiện tại | Pass | Báo lỗi không hợp lệ / trùng email |
+| USE-17 | UpdateEmailModal | Nhập email đã tồn tại trên hệ thống | Pass | API trả lỗi và UI hiển thị thông báo phù hợp |
+| USE-18 | UpdateEmailModal | Nhập sai mật khẩu xác nhận khi gửi OTP đổi email | Pass | API từ chối và báo sai mật khẩu |
+| USE-19 | UpdateEmailModal | Nhập sai mã OTP khi xác nhận đổi email | Pass | Báo lỗi mã OTP không đúng |
+| USE-20 | SetPasswordModal | Bỏ trống các trường mật khẩu và submit | Pass | Chặn validation trường bắt buộc |
+| USE-21 | SetPasswordModal | Nhập mật khẩu mới yếu (không đạt rule độ dài/ký tự) | Pass | Chặn với thông báo rule mật khẩu |
+| USE-22 | SetPasswordModal | Mật khẩu mới và xác nhận mật khẩu không khớp | Pass | Báo lỗi không khớp |
+| USE-23 | SetPasswordModal | Nhập sai mật khẩu hiện tại | Pass | API trả lỗi sai mật khẩu hiện tại |
+| USE-24 | Gamification & Posts | Đối chiếu `ProfileGamificationOverview` (Level, XP, Streak, Badges) với `/gamification` | Pass | Số liệu khớp 100% giữa `/profile` và `/gamification` |
+| USE-25 | Gamification & Posts | Kiểm tra tab Bài viết trên hồ sơ khi có bài viết & empty state | Pass | Hiển thị đúng danh sách hoặc empty state |
+| USE-26 | Gamification & Posts | Bấm vào bài viết trên hồ sơ để điều hướng chi tiết | Pass | Chuyển đúng sang `/community/posts/:id` |
+| USE-27 | Đa ngôn ngữ (`vi`/`en`) | Kiểm tra nhãn, số ít/số nhiều trên `ProfileCard` và Gamification ở `VI` & `EN` | Fail | `"1 DAYS STREAK"` chưa dịch ở `VI`; `EN` hiển thị `"1 days"`, `"1 badges earned"` |
+| USE-28 | Theme sáng/tối | Chuyển Light ↔ Dark mode trên `/profile` và F5 kiểm tra giữ theme | Pass | Giữ đúng theme, tương phản tốt |
+| USE-29 | Responsive | Kiểm tra giao diện ở `1440x900`, `768x1024`, `375x812` | Pass | Không tràn ngang, bố cục co giãn hợp lý |
+| USE-30 | Accessibility | Đóng các modal (`UpdateProfile`, `UpdateEmail`, `SetPassword`) bằng `Escape` và kiểm tra `aria-label` nút `close`/`visibility` | Fail | Đóng bằng `Escape` hoạt động, nhưng nút `close`/`visibility` trong modal thiếu `aria-label` |
+| USE-31 | Kỹ thuật | Kiểm tra Console trong các luồng Profile & Modal | Pass | Không có lỗi đỏ JS hay cảnh báo React |
+| USE-32 | Kỹ thuật | Kiểm tra Network trong suốt quá trình kiểm thử | Pass | Không có lỗi `5xx` từ server |
+
+**Tổng kết:** 32 test case đã thực thi (**28 Pass / 4 Fail** *(3 issue)*), còn 4 luồng chưa test được trên production (upload avatar, đổi email thật bằng OTP, đổi username, đặt mật khẩu lần đầu OAuth).
 
 ---
 
-## 2. Thống kê theo từng Phần
+## 2. Bảng tổng hợp các vấn đề phát hiện (Test Case Fail)
 
-| Phần | Nội dung | Đã chạy | Đạt | Lỗi / Khác thiết kế | Chưa test được |
+| Mã TC | Khu vực | Mô tả | Mức độ | Trạng thái | Chi tiết |
 |---|---|---|---|---|---|
-| Bước 0 | Khám phá route, API `/users/me`, `/users/{id}`, 3 modal | 1 | 1 | 0 | 0 |
-| Phần A | `MyProfilePage` & `ProfileCard` (chưa đăng nhập chặn về `/login`, F5) | 4 | 4 | 0 | 0 |
-| Phần B | `UserProfilePage` (`/profile/1` ẩn dữ liệu nhạy cảm, `/profile/999999999`, `/profile/abc`, `/profile/5`) | 4 | 2 | 2 (`USR-01`, `USR-02`) | 0 |
-| Phần C | `UpdateProfileModal` (validation khoảng trắng, escape XSS, Hủy, Lưu & F5, khôi phục) | 4 | 4 | 0 | 1 *(upload file avatar bị chặn bởi workspace root của MCP `upload_file`; chưa đổi `username` do giới hạn 1 lần/tháng)* |
-| Phần D | `UpdateEmailModal` (validation rỗng/sai định dạng/trùng email hiện tại/email đã tồn tại/sai mật khẩu/sai OTP) | 5 | 5 | 0 | 1 *(hoàn tất đổi email thật bằng OTP cần hộp thư email mới)* |
-| Phần E | `SetPasswordModal` (validation rỗng/mật khẩu yếu/không khớp/sai mật khẩu cũ) | 4 | 4 | 0 | 2 *(đổi mật khẩu thành công & luồng đặt mật khẩu lần đầu cho tài khoản OAuth chưa có mật khẩu)* |
-| Phần F | `ProfileGamificationOverview` (đối chiếu khớp với `/gamification`) & `ProfilePosts` (empty state & click bài viết tới `/community/posts/:id`) | 4 | 4 | 0 | 0 |
-| Phần G | Đa ngôn ngữ (`vi`/`en`), Theme sáng/tối (F5 giữ theme), Responsive (`375x812`, `768x1024`, `1440x900`), A11y (`Escape` đóng modal) | 4 | 3 | 1 (`USR-03`) | 0 |
-| Phần H | Console & Network (không lỗi JS, không cảnh báo React, không 5xx) | 2 | 2 | 0 | 0 |
-| **Tổng** | | **32** | **29** | **3** | **4** |
+| USE-08 | UserProfilePage | Truy cập `/profile/abc` (`userId` sai định dạng) hiển thị lỗi thô từ backend `"Parameter 'id' should be of type 'Long'"` | Trung bình | Mở | [profile-userid-khong-hop-le-lo-loi-tho-backend.md](./profile-userid-khong-hop-le-lo-loi-tho-backend.md) |
+| USE-09 | Routing | Route `/users/:userId` trả về `Không tìm thấy trang` (khác thiết kế; route thật là `/profile/:userId`) | Thấp | Cần xác nhận | [route-users-userid-page-not-found.md](./route-users-userid-page-not-found.md) |
+| USE-27, USE-30 | i18n / A11y | `"1 DAYS STREAK"` chưa dịch ở chế độ Tiếng Việt; Tiếng Anh hiển thị `"1 days"`, `"1 badges earned"`; nút `close`/`visibility` trong modal thiếu `aria-label` | Thấp | Mở | [i18n-streak-so-it-nhieu-va-aria-label-modal.md](./i18n-streak-so-it-nhieu-va-aria-label-modal.md) |
 
 ---
 

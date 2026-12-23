@@ -6,48 +6,53 @@
 
 ---
 
-## 1. Bảng Test Case theo từng phần
+## 1. Bảng tổng hợp Test Case
 
-| Mã | Mô tả | Kết quả | Ghi chú |
-|---|---|---|---|
-| LES-A-01 | Danh sách bài PUBLISHED, 9 bài/trang, 29 bài / 4 trang, không trùng/sót | Pass | API & UI khớp 100% |
-| LES-A-02 | Tìm kiếm `<b>x</b>` (không XSS), chuỗi dài 300 ký tự, Clear filters | Pass (khác thiết kế nhẹ) | Chuỗi 300 ký tự FE không gửi lên server; `<b>x</b>` hiện `No lessons found` |
-| LES-A-03 | Lọc CEFR/Topic khi đang ở trang 2 → đổi bộ lọc | **Fail** (Minor) | Gửi 2 request liên tiếp (`page=2` rồi `page=1`) — `bug-lesson-filter-duplicate-request-on-page-change.md` |
-| LES-A-04 | Guest không hiện tiến độ & không có nút `...` báo cáo | Pass | Đã sửa so với lỗi cũ ở vocab |
-| LES-A-05 | Bộ lọc/trang lưu trên URL khi F5 | Khác thiết kế (Thấp) | Không lưu lên URL query; F5 reset về trang 1 |
-| LES-A-06 | Menu `...` báo cáo: đóng bằng Escape, `Cancel` không gửi | **Fail** (Minor) | `Escape` không đóng modal `Lesson options`; không focus trap |
-| LES-B-01 | Guest vào bài học → chuyển `/login` → login xong quay về đúng bài | Pass | Trước đó có gọi `GET /lessons/slug/...` bị `403` trước khi redirect `/login` |
-| LES-B-02 | Free vào bài Premium (`/lessons/dictation/english-in-a-minute-play-up`) | Pass | API `403 PREMIUM_REQUIRED`, UI hiện đúng thông báo cần Premium |
-| LES-B-03 | Slug không tồn tại (`non-existent-slug-qa-999`) | Pass | API `404`, UI thân thiện có nút `Back to lessons` |
-| LES-C-01 | Modal chọn chế độ, sidebar tuần tự, F5 mở đúng đoạn chưa làm đầu tiên | Pass | Các đoạn sau bị khóa tuần tự đến khi hoàn thành đoạn trước |
-| LES-D-01 | Dictation: không phân biệt hoa/thường, gợi ý từng từ, cảnh báo dùng gợi ý | Pass | Đạt 100 (0 gợi ý), 40 (6 gợi ý, lần 1), 75 (2 gợi ý, lần 2), 90 (0 gợi ý, lần 3) — khớp 100% công thức |
-| LES-D-02 | Dictation: Offline lúc nộp bài | **Fail** (Minor) | Có chặn & hiện lỗi, nhưng sai nội dung (`"Unable to load lesson..."`) — `bug-dictation-offline-submit-wrong-error-message.md` |
-| LES-D-03 | Dictation: Race condition bấm nộp (Slow 3G) rồi chuyển sang đoạn 02 | **Fail** (Major) | Kết quả đoạn 03 (`100`) hiện đè lên màn hình đoạn 02 (`90`) — `bug-dictation-race-segment-switch.md` |
-| LES-D2-01 | Shadowing: tự tải model AI không modal, nạp từ cache khi F5 | Pass | Bấm ghi âm khi đang tải hiện `"Preparing speech recognition model..."`; F5 nạp cache không tải lại |
-| LES-D2-02 | Shadowing: từ chối quyền mic (`NotAllowedError`) | Pass | Hiện thông báo thân thiện, không crash |
-| LES-D2-03 | Shadowing: luồng im lặng (WebAudio giả lập) & "Nghe lại đoạn" | **Fail** (Minor) | Whisper chấm `3/100` và nộp luôn; "Nghe lại đoạn" trừ điểm không cảnh báo — `bug-shadowing-silence-hallucination-and-status.md` |
-| LES-D3-01 | API Contract: `ATTEMPT_COUNT_INVALID`, `HINT_COUNT_INVALID`, `SHADOWING_SCORE_INVALID`, `AUDIO_RECORDING_REQUIRED`, `FILE_ACCESS_DENIED`, `KEYWORD_INVALID`, `405` | Pass | Không có `500` hay `UNCATEGORIZED_EXCEPTION`; `page=0/-1` trả `200` (kẹp về 1) |
-| LES-E-01 | WebSocket `wss://`, header `Authorization: Bearer`, idle proxy timeout | **Fail** (Minor) | Server `heart-beat:0,0` → bị proxy ngắt mỗi ~125s (`1006`), client tự nối lại — `bug-ws-idle-disconnect-125s-no-server-heartbeat.md` |
-| LES-E-02 | Luồng XP thật: lần đầu đạt, chưa đạt, làm lại, `DAILY_CHECKIN` | Pass | Xem mục 3 bên dưới (`SEGMENT_DICTATION = +3 XP`, `DAILY_CHECKIN = +5 XP`) |
-| LES-E-03 | `level:up` & `BADGE_EARNED` qua WebSocket | Pass | `BADGE_EARNED` hiện chuông đúng; `level:up` (Level 3→4) hoạt động bình thường |
-| LES-E-04 | Cô lập người dùng (Free vs Premium) & reject token sai (`ERROR Unauthorized`, `1002`) | Pass | Hoàn toàn cô lập giữa 2 tab/tài khoản |
-| LES-F-01 | Đổi ngôn ngữ `EN ↔ VI` khi đang học | **Fail** (Major) | Tải lại bài học và tự nhảy sang đoạn kế tiếp — `bug-lesson-language-switch-reloads-and-jumps-segment.md` |
-| LES-G-01 | Responsive `375x812`, Dark mode, A11y (`aria-label`, chip touch) | **Fail** (Minor) | `scrollWidth=375` không tràn ngang, nhưng chip `34px < 44px`, `More options` cứng EN, icon header thiếu `aria-label` — `bug-lesson-a11y-i18n-and-mobile-touch.md` |
+| ID | Nhóm chức năng | Kịch bản kiểm thử | Kết quả | Ghi chú |
+|---|---|---|---|---|
+| LES-01 | Danh sách bài học (`/lessons`) | Kiểm tra danh sách bài `PUBLISHED`, 9 bài/trang, tổng 29 bài / 4 trang, không trùng/sót giữa các trang | Pass | API & UI khớp 100% |
+| LES-02 | Tìm kiếm & Lọc | Tìm kiếm chuỗi HTML `<b>x</b>`, chuỗi dài 300 ký tự và bấm `Clear filters` | Pass (Khác thiết kế nhẹ) | `<b>x</b>` render text hiện `No lessons found`; chuỗi 300 ký tự FE không gửi lên server |
+| LES-03 | Tìm kiếm & Lọc | Đang ở trang 2, bấm chọn chip lọc cấp độ `A2` | Fail | Gửi 2 request liên tiếp (`page=2` rồi `page=1`) |
+| LES-04 | Danh sách bài học | Kiểm tra thẻ bài học khi chưa đăng nhập (Guest) | Pass | Không hiện tiến độ và không có nút `...` báo cáo (đã sửa so với vocab) |
+| LES-05 | Danh sách bài học | F5 (reload) sau khi chuyển trang hoặc chọn bộ lọc | Pass (Khác thiết kế) | Bộ lọc/trang không lưu trên URL query; F5 reset về trang 1 |
+| LES-06 | Báo cáo bài học | Mở menu `...`, nhấn `Escape` để đóng modal `Lesson options`, mở `ReportModal` và bấm `Cancel` | Fail | `Cancel` không gửi báo cáo; nhưng `Escape` không đóng modal `Lesson options` và không focus trap |
+| LES-07 | Phân quyền & Điều hướng | Guest bấm vào bài học → chuyển `/login` → đăng nhập xong | Pass | Sau đăng nhập quay về đúng bài học (có gọi `GET /lessons/slug/...` trả `403` trước khi redirect) |
+| LES-08 | Phân quyền & Điều hướng | Tài khoản Free truy cập bài Premium (`/lessons/dictation/english-in-a-minute-play-up`) | Pass | API `403 PREMIUM_REQUIRED`, UI hiện đúng thông báo cần Premium |
+| LES-09 | Phân quyền & Điều hướng | Truy cập slug không tồn tại (`non-existent-slug-qa-999`) | Pass | API `404`, UI thân thiện có nút `Back to lessons` |
+| LES-10 | Chế độ & Sidebar | Mở `LessonModeModal`, kiểm tra sidebar mở khóa tuần tự và F5 giữa bài | Pass | F5 mở lại đúng đoạn chưa làm đầu tiên |
+| LES-11 | Dictation | Nhập đáp án không phân biệt hoa/thường (đoạn 01, 0 gợi ý) | Pass | Điểm `100` (khớp công thức) |
+| LES-12 | Dictation | Dùng 6 gợi ý "con mắt" + cảnh báo dùng gợi ý (đoạn 02, 10 từ, lần 1) | Pass | Điểm `40` (Chưa đạt, `< 60`), không cộng XP |
+| LES-13 | Dictation | Bấm `Retry this segment` (lần 2, 2 gợi ý) và tiếp tục làm lại (lần 3, 0 gợi ý) | Pass | Lần 2 đạt `75`, lần 3 đạt `90`, khớp 100% công thức, `Best score` chỉ tăng |
+| LES-14 | Dictation | Bật `Offline` trong DevTools và bấm `Complete segment check` | Fail | Chặn submit nhưng hiện sai thông báo (`"Unable to load lesson. Please try again later."`) |
+| LES-15 | Dictation (Race condition) | Bật `Slow 3G`, bấm nộp đoạn 03 rồi chuyển ngay sang đoạn 02 ở sidebar | Fail | Kết quả đoạn 03 (`100`) hiển thị đè lên màn hình đoạn 02 (`Best score: 90`) |
+| LES-16 | Shadowing (Whisper) | Mở `/lessons/shadowing/english-in-a-minute-pack-rat` khi chưa có cache: tự tải model AI, bấm ghi âm khi đang tải, F5 nạp từ cache | Pass | Không modal; đang tải hiện `"Preparing speech recognition model..."`; F5 nạp cache |
+| LES-17 | Shadowing (Mic) | Từ chối quyền micro (`NotAllowedError` giả lập) và bấm `Press to Speak` | Pass | Hiện thông báo từ chối quyền thân thiện, không crash |
+| LES-18 | Shadowing (Whisper) | Ghi âm khoảng lặng ~1.5 giây (WebAudio giả lập) và bấm `"Replay this segment"` | Fail | Whisper chấm `3/100` và tự upload/nộp lên server; `"Replay this segment"` tăng `Attempts` trừ điểm không cảnh báo |
+| LES-19 | API Contract (Dictation) | Gọi `PATCH .../dictation-progress` với `attemptCount=0/-1`, `hintUsedCount=-1/10001`, `segmentId=999999`, bài Premium bằng Free | Pass | Trả đúng `400 ATTEMPT_COUNT_INVALID`, `HINT_COUNT_INVALID`, `404 LESSON_SEGMENT_NOT_FOUND`, `403 PREMIUM_REQUIRED` |
+| LES-20 | API Contract (Shadowing) | Gọi `PATCH .../shadowing-progress` với `score=-1/101`, thiếu `audioUrl`, sai độ dài `wordsAccuracy`, `audioUrl` của người khác | Pass | Trả đúng `400 SHADOWING_SCORE_INVALID`, `AUDIO_RECORDING_REQUIRED`, `INVALID_REQUEST`, `403 FILE_ACCESS_DENIED` |
+| LES-21 | API Contract (List & HTTP) | Gọi `GET /lessons?page=0/-1`, `keyword` >255 ký tự, method `PUT` sai, không token | Pass | `keyword` >255 trả `400 KEYWORD_INVALID`, `PUT` trả `405`, không token `403`; `page=0/-1` trả `200` (kẹp về 1); không `500` |
+| LES-22 | WebSocket (Kết nối) | Kiểm tra `wss://api.elingo.pro/api/v1/ws`, token trong header `CONNECT`, để tab nhàn rỗi > 2 phút | Fail | Server `heart-beat:0,0` → proxy ngắt mỗi ~125s (`1006`), client tự nối lại sau ~3.5–4s |
+| LES-23 | WebSocket & XP | Đạt đoạn lần đầu (Dictation) trên Free & Premium, chưa đạt (`40`), làm lại đã đạt (`75 → 90`) | Pass | `DAILY_CHECKIN: +5 XP`, `SEGMENT_DICTATION: +3 XP`; chưa đạt & làm lại `0 XP`; khớp REST `GET /users/me/levels` |
+| LES-24 | WebSocket (Sự kiện) | Kiểm tra `level:up` (Level 3 → Level 4) và `BADGE_EARNED` qua `/user/queue/xp-event` & `/user/queue/notifications` | Pass | `BADGE_EARNED` hiện chuông đúng; `level:up` hoạt động bình thường |
+| LES-25 | WebSocket (Bảo mật) | Cô lập người dùng giữa tab Free & Premium; thử `CONNECT` với token sai | Pass | Không rò frame chéo tài khoản; token sai bị từ chối `ERROR Unauthorized` (`close 1002`) |
+| LES-26 | Đa ngôn ngữ (`vi`/`en`) | Bấm đổi ngôn ngữ `EN ↔ VI` khi đang ở màn hình Shadowing | Fail | Tải lại bài học (`"Đang tải bài học..."`), mất màn hình kết quả và nhảy sang đoạn tiếp theo |
+| LES-27 | Responsive, Dark mode & A11y | Kiểm tra `/lessons` ở `375x812` (`VI`, Dark mode): tràn ngang, kích thước chip chạm, `aria-label` | Fail | `scrollWidth=375` không tràn ngang, nhưng chip `34px < 44px`, `More options` cứng EN, icon header thiếu `aria-label` |
 
-**Tổng kết:** 23 kịch bản đã thực thi: **15 Pass / 7 Fail / 1 Khác thiết kế nhẹ** (+ một số ca cần xác nhận bên ngoài phạm vi trình duyệt ở Mục 6).
+**Tổng kết:** 27 test case đã thực thi (**19 Pass / 8 Fail** *(gồm 7 issue + 1 khác thiết kế nhẹ)*), còn các ca cần điều kiện ngoài trình duyệt ở Mục 6.
 
 ---
 
-## 2. Danh sách lỗi theo mức độ
-- **Major (2):**
-  1. [bug-dictation-race-segment-switch.md](bug-dictation-race-segment-switch.md) — Kết quả nộp đoạn hiện nhầm sang đoạn khác khi chuyển đoạn lúc mạng chậm.
-  2. [bug-lesson-language-switch-reloads-and-jumps-segment.md](bug-lesson-language-switch-reloads-and-jumps-segment.md) — Đổi ngôn ngữ `EN ↔ VI` làm tải lại bài và nhảy đoạn.
-- **Minor (5):**
-  3. [bug-ws-idle-disconnect-125s-no-server-heartbeat.md](bug-ws-idle-disconnect-125s-no-server-heartbeat.md) — WebSocket bị proxy ngắt mỗi ~125s (`1006`) do server `heart-beat:0,0`.
-  4. [bug-lesson-filter-duplicate-request-on-page-change.md](bug-lesson-filter-duplicate-request-on-page-change.md) — Đổi bộ lọc ở trang > 1 gửi 2 request liên tiếp.
-  5. [bug-dictation-offline-submit-wrong-error-message.md](bug-dictation-offline-submit-wrong-error-message.md) — Mất mạng lúc nộp Dictation báo nhầm `"Unable to load lesson..."`.
-  6. [bug-lesson-a11y-i18n-and-mobile-touch.md](bug-lesson-a11y-i18n-and-mobile-touch.md) — `More options` cứng EN, Escape không đóng modal, chip mobile `34px`, icon header thiếu `aria-label`.
-  7. [bug-shadowing-silence-hallucination-and-status.md](bug-shadowing-silence-hallucination-and-status.md) — Whisper chấm im lặng `3/100` và nộp luôn; "Nghe lại đoạn" trừ điểm không cảnh báo.
+## 2. Bảng tổng hợp các vấn đề phát hiện (Test Case Fail)
+
+| Mã TC | Khu vực | Mô tả | Mức độ | Trạng thái | Chi tiết |
+|---|---|---|---|---|---|
+| LES-15 | Dictation / Race | Nộp Dictation lúc mạng chậm (`Slow 3G`) rồi chuyển đoạn ngay làm kết quả đoạn 03 (`100`) hiện đè lên đoạn 02 (`90`) | Nghiêm trọng (Major) | Mở | [bug-dictation-race-segment-switch.md](./bug-dictation-race-segment-switch.md) |
+| LES-26 | Học bài / i18n | Đổi ngôn ngữ `EN ↔ VI` khi đang học làm tải lại bài và tự nhảy sang đoạn tiếp theo | Nghiêm trọng (Major) | Mở | [bug-lesson-language-switch-reloads-and-jumps-segment.md](./bug-lesson-language-switch-reloads-and-jumps-segment.md) |
+| LES-22 | WebSocket | Server trả `heart-beat:0,0` khiến proxy ngắt WebSocket mỗi ~125s (`1006`) | Thấp (Minor) | Mở | [bug-ws-idle-disconnect-125s-no-server-heartbeat.md](./bug-ws-idle-disconnect-125s-no-server-heartbeat.md) |
+| LES-03 | Danh sách / Bộ lọc | Đổi bộ lọc ở trang > 1 gửi 2 request liên tiếp (`page=2` rồi `page=1`) | Thấp (Minor) | Mở | [bug-lesson-filter-duplicate-request-on-page-change.md](./bug-lesson-filter-duplicate-request-on-page-change.md) |
+| LES-14 | Dictation / Offline | Offline khi nộp Dictation hiện sai thông báo (`"Unable to load lesson..."`) | Thấp (Minor) | Mở | [bug-dictation-offline-submit-wrong-error-message.md](./bug-dictation-offline-submit-wrong-error-message.md) |
+| LES-06, LES-27 | A11y / i18n / Mobile | `More options` cứng EN, `Escape` không đóng modal, chip mobile `34px < 44px`, icon header thiếu `aria-label` | Thấp (Minor) | Mở | [bug-lesson-a11y-i18n-and-mobile-touch.md](./bug-lesson-a11y-i18n-and-mobile-touch.md) |
+| LES-18 | Shadowing / Whisper | Whisper chấm khoảng lặng `3/100` và nộp luôn; `"Replay this segment"` tăng `Attempts` trừ điểm không cảnh báo | Thấp (Minor) | Mở | [bug-shadowing-silence-hallucination-and-status.md](./bug-shadowing-silence-hallucination-and-status.md) |
 
 ---
 
