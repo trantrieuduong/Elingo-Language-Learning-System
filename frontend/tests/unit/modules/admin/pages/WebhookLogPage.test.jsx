@@ -74,6 +74,27 @@ describe('WebhookLogPage', () => {
       expect(await screen.findByText(/"transferAmount": 99000/)).toBeInTheDocument();
     });
 
+    it('keeps detail modal close footer outside the scrollable modalBody container', async () => {
+      const user = userEvent.setup();
+      render(<WebhookLogPage onNavigate={vi.fn()} />);
+      await screen.findByText('sepay_evt_123456');
+
+      const viewBtn = screen.getByRole('button', {
+        name: lng === 'vi' ? 'Xem payload' : 'View Payload',
+      });
+      await user.click(viewBtn);
+
+      const payloadNode = await screen.findByText(/"transferAmount": 99000/);
+      const body = payloadNode.closest('[class*="modalBody"]');
+      const footerCloseBtn = screen
+        .getAllByRole('button', { name: lng === 'vi' ? 'Đóng' : 'Close' })
+        .find((btn) => btn.closest('[class*="modalFooter"]'));
+
+      expect(body).not.toBeNull();
+      expect(footerCloseBtn).toBeTruthy();
+      expect(body).not.toContainElement(footerCloseBtn);
+    });
+
     it('restores filters from URL, syncs status/reset and handles popstate', async () => {
       window.history.replaceState(null, '', '/admin/webhook-logs?status=FAILED&page=2');
       adminPremiumApi.searchWebhookLogs.mockResolvedValue({

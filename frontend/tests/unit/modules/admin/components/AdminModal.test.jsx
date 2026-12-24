@@ -66,4 +66,34 @@ describe('AdminModal component', () => {
     fireEvent.click(screen.getByRole('dialog'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('supports a direct form child with separate body and footer regions', () => {
+    const onSubmit = vi.fn((e) => e.preventDefault());
+
+    render(
+      <AdminModal isOpen={true} onClose={vi.fn()} title="Form Modal">
+        <form onSubmit={onSubmit} aria-label="modal-form">
+          <div data-testid="form-body">
+            <input type="text" defaultValue="value" aria-label="Sample input" />
+          </div>
+          <div data-testid="form-footer">
+            <button type="submit">Submit</button>
+          </div>
+        </form>
+      </AdminModal>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const form = screen.getByRole('form', { name: 'modal-form' });
+    const body = screen.getByTestId('form-body');
+    const footer = screen.getByTestId('form-footer');
+
+    expect(dialog).toContainElement(form);
+    expect(form).toContainElement(body);
+    expect(form).toContainElement(footer);
+    expect(body).not.toContainElement(footer);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
 });

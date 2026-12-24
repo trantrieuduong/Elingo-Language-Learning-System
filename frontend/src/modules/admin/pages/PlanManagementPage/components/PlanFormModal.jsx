@@ -124,8 +124,9 @@ export default function PlanFormModal({ isOpen, plan, onClose, onSaved }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className={styles.modalBody}>
-          <div className={styles.noticeBox}>
+        <form onSubmit={handleSubmit}>
+          <div className={styles.modalBody}>
+            <div className={styles.noticeBox}>
             {isEdit
               ? t('premiumPlans.formModal.editNotice')
               : t('premiumPlans.formModal.createNotice')}
@@ -197,7 +198,8 @@ export default function PlanFormModal({ isOpen, plan, onClose, onSaved }) {
             </div>
           </div>
 
-          {errorMsg && <div className={styles.errorText}>{errorMsg}</div>}
+            {errorMsg && <div className={styles.errorText}>{errorMsg}</div>}
+          </div>
 
           <div className={styles.modalFooter}>
             <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={submitting}>

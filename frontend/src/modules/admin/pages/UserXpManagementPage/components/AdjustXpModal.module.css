@@ -6,7 +6,11 @@
 
 .modalBody {
   padding: 18px 20px;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -122,6 +126,8 @@
   padding: 14px 20px;
   border-top: 1px solid var(--adm-border);
   background: var(--adm-bg-surface-subtle);
+  flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .cancelBtn,
@@ -154,6 +160,22 @@
 .cancelBtn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .modalBody {
+    padding: 16px;
+  }
+
+  .modalFooter {
+    padding: 12px 16px;
+    justify-content: stretch;
+  }
+
+  .modalFooter > button {
+    flex: 1;
+    min-height: 40px;
+  }
 }
 
 @media (max-width: 480px) {
