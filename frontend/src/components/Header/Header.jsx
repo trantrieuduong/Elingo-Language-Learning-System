@@ -407,18 +407,6 @@ function Header({ onNavigate, currentPath }) {
                       {t('progress')}
                     </a>
                     <a
-                      href="/premium"
-                      className={`header__dropdown-item${currentPath === '/premium' ? ' header__dropdown-item--active' : ''}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setIsUserDropdownOpen(false);
-                        handleNav('/premium');
-                      }}
-                    >
-                      <span className="material-symbols-outlined">star</span>
-                      {t('premium')}
-                    </a>
-                    <a
                       href="/reports"
                       className={`header__dropdown-item${currentPath === '/reports' ? ' header__dropdown-item--active' : ''}`}
                       onClick={(e) => {
