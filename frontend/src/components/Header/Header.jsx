@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useNotification } from '../../modules/notification/context/NotificationContext';
 import NotificationPanel from '../../modules/notification/components/NotificationPanel/NotificationPanel';
+import logoElingo from '../../assets/logo-elingo.png';
 import './Header.css';
 
 /**
@@ -217,6 +218,7 @@ function Header({ onNavigate, currentPath }) {
             handleNav('/');
           }}
         >
+          <img src={logoElingo} alt="" aria-hidden="true" className="header__brand-logo" />
           <span className="header__brand-name">Elingo</span>
         </a>
 

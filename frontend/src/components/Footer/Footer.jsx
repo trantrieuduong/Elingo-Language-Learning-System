@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import logoElingo from '../../assets/logo-elingo.png';
 import './Footer.css';
 
 /**
@@ -17,7 +18,10 @@ function Footer({ onNavigate }) {
     <footer className="footer glass-capsule">
       <div className="footer__inner container">
         <div className="footer__brand">
-          <span className="footer__brand-name">Elingo</span>
+          <div className="footer__brand-header">
+            <img src={logoElingo} alt="" aria-hidden="true" className="footer__brand-logo" />
+            <span className="footer__brand-name">Elingo</span>
+          </div>
           <p className="footer__tagline text-body-sm">{t('footer.tagline')}</p>
           <a
             href="mailto:support@elingo.pro"

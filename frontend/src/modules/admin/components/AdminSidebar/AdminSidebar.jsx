@@ -15,6 +15,7 @@ import {
   AwardIcon,
 } from '../icons/AdminIcons';
 import styles from './AdminSidebar.module.css';
+import logoElingo from '../../../../assets/logo-elingo.png';
 
 const NAV_ITEMS = [
   {
@@ -164,7 +165,9 @@ export default function AdminSidebar({
         }`}
       >
         <div className={styles.brandHeader}>
-          <div className={styles.brandLogoBox}>E</div>
+          <div className={styles.brandLogoBox}>
+            <img src={logoElingo} alt="Elingo" className={styles.brandLogoImg} />
+          </div>
           {!isCollapsed && (
             <div className={styles.brandInfo}>
               <span className={styles.brandTitle}>{t('brand')}</span>
