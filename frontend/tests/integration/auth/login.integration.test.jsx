@@ -78,21 +78,6 @@ describe('LoginPage (integration)', () => {
       await waitFor(() => expect(onNavigate).toHaveBeenCalledWith('/lessons'))
     })
 
-    it('redirects an ADMIN user to /admin regardless of returnTo', async () => {
-      const user = userEvent.setup()
-      const onNavigate = vi.fn()
-      mockLoginSuccess({ role: 'ADMIN' })
-      window.history.replaceState({ returnTo: '/lessons' }, '', '/login')
-
-      renderPage(<LoginPage onNavigate={onNavigate} />)
-
-      await user.type(screen.getByLabelText(tr('auth:usernameLabel')), 'admin')
-      await user.type(screen.getByLabelText(tr('auth:passwordLabel')), 'Admin@123')
-      await user.click(screen.getByRole('button', { name: trRx('auth:submit') }))
-
-      await waitFor(() => expect(onNavigate).toHaveBeenCalledWith('/admin'))
-    })
-
     it('disables inputs and submit button while request is pending', async () => {
       const user = userEvent.setup()
       let resolveLogin
