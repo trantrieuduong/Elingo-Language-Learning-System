@@ -296,6 +296,7 @@ function App() {
       case '/progress':
         return <ProgressPage onNavigate={navigate} />;
       case '/gamification':
+        if (!user) return null;
         return <GamificationPage onNavigate={navigate} userId={user.id} />;
       case '/leaderboard':
         return <LeaderboardPage onNavigate={navigate} />;
