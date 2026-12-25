@@ -7,6 +7,7 @@ import './Footer.css';
  */
 function Footer({ onNavigate }) {
   const { t } = useTranslation('nav');
+  const docsUrl = import.meta.env.VITE_DOCS_URL;
 
   const handleNav = (path) => {
     if (onNavigate) onNavigate(path);
@@ -20,13 +21,23 @@ function Footer({ onNavigate }) {
           <p className="footer__tagline text-body-sm">{t('footer.tagline')}</p>
           <a
             href="mailto:support@elingo.pro"
-            className="footer__nav-link"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}
+            className="footer__nav-link footer__brand-link"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: '16px' }} aria-hidden="true">
+            <span className="material-symbols-outlined footer__brand-link-icon" aria-hidden="true">
               mail
             </span>
             support@elingo.pro
+          </a>
+          <a
+            href={docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footer__nav-link footer__brand-link"
+          >
+            <span className="material-symbols-outlined footer__brand-link-icon" aria-hidden="true">
+              menu_book
+            </span>
+            {t('footer.userGuide')}
           </a>
         </div>
 
