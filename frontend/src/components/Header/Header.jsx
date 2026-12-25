@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useNotification } from '../../modules/notification/context/NotificationContext';
 import NotificationPanel from '../../modules/notification/components/NotificationPanel/NotificationPanel';
+import { triggerProductTour } from '../ProductTour/ProductTour';
 import './Header.css';
 
 /**
@@ -230,6 +231,7 @@ function Header({ onNavigate, currentPath }) {
                 <div
                   key={item.key}
                   className="header__nav-item"
+                  data-tour={`nav-${item.key}`}
                   onMouseEnter={() => handleItemMouseEnter(item.key)}
                   onMouseLeave={handleItemMouseLeave}
                 >
@@ -278,6 +280,7 @@ function Header({ onNavigate, currentPath }) {
               <a
                 key={item.key}
                 href={item.path}
+                data-tour={`nav-${item.key}`}
                 className={`header__nav-link ${itemIsActive ? 'header__nav-link--active' : ''}`}
                 onClick={(e) => {
                   e.preventDefault();
@@ -296,6 +299,7 @@ function Header({ onNavigate, currentPath }) {
           <button
             type="button"
             className="btn-icon header__lang-btn"
+            data-tour="header-lang-btn"
             onClick={() => changeLanguage(currentLanguage.startsWith('vi') ? 'en' : 'vi')}
             title={
               currentLanguage.startsWith('vi') ? 'Switch to English' : 'Chuyển sang Tiếng Việt'
@@ -310,11 +314,22 @@ function Header({ onNavigate, currentPath }) {
           <button
             type="button"
             className="btn-icon"
+            data-tour="header-theme-btn"
             onClick={toggleTheme}
           >
             <span className="material-symbols-outlined">
               {isDark ? 'light_mode' : 'dark_mode'}
             </span>
+          </button>
+
+          {/* Quick guide / Replay product tour */}
+          <button
+            type="button"
+            className="btn-icon"
+            data-tour="header-guide-btn"
+            onClick={triggerProductTour}
+          >
+            <span className="material-symbols-outlined">help</span>
           </button>
 
           {user ? (
@@ -324,6 +339,7 @@ function Header({ onNavigate, currentPath }) {
                 <button
                   type="button"
                   className="btn-icon header__notification-btn"
+                  data-tour="header-notifications-btn"
                   onClick={() => {
                     const nextState = !isNotificationOpen;
                     setIsNotificationOpen(nextState);
@@ -353,6 +369,7 @@ function Header({ onNavigate, currentPath }) {
                 <button
                   type="button"
                   className="header__avatar btn-icon"
+                  data-tour="header-user-menu-btn"
                   onClick={() => setIsUserDropdownOpen((prev) => !prev)}
                 >
                   <span className="material-symbols-outlined">account_circle</span>
