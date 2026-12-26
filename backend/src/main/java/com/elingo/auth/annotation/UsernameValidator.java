@@ -9,7 +9,9 @@ public class UsernameValidator implements ConstraintValidator<ValidUsername, Str
 
     @Override
     public boolean isValid(String username, ConstraintValidatorContext context) {
-        if (username == null) return false;
+        if (username == null) {
+            return false;
+        }
         return username.matches(USERNAME_REGEX);
     }
 }

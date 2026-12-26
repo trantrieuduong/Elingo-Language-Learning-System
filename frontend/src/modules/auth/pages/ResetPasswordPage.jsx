@@ -1,11 +1,9 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Input from '../../../components/Input/Input';
 import { useAuth } from '../../../context/AuthContext';
+import { getPasswordRequirements, validatePassword } from '../../../utils/utils';
 import './AuthPages.css';
-
-const PASSWORD_MAX_BYTES = 72;
-const getByteLength = (value) => new TextEncoder().encode(value).length;
 
 const initialForm = {
   email: '',
@@ -96,11 +94,12 @@ function ResetPasswordPage({ onNavigate }) {
       newErrors.otp = t('resetOtpRequired');
     }
 
-    if (!form.newPassword) {
+    const passwordError = validatePassword(form.newPassword);
+    if (passwordError === 'required') {
       newErrors.newPassword = t('resetNewPasswordRequired');
-    } else if (getByteLength(form.newPassword) > PASSWORD_MAX_BYTES) {
+    } else if (passwordError === 'tooLong') {
       newErrors.newPassword = t('passwordTooLong');
-    } else if (!getPasswordRequirements(form.newPassword).every((r) => r.isMet)) {
+    } else if (passwordError === 'invalid') {
       newErrors.newPassword = t('passwordSignupInvalid');
     }
 
@@ -272,15 +271,6 @@ function ResetPasswordPage({ onNavigate }) {
       </section>
     </main>
   );
-}
-
-function getPasswordRequirements(password) {
-  return [
-    { key: 'length', isMet: password.length >= 8 && getByteLength(password) <= PASSWORD_MAX_BYTES },
-    { key: 'case', isMet: /[A-Z]/.test(password) && /[a-z]/.test(password) },
-    { key: 'number', isMet: /\d/.test(password) },
-    { key: 'special', isMet: /[^A-Za-z0-9]/.test(password) },
-  ];
 }
 
 function PasswordRequirements({ password, t }) {

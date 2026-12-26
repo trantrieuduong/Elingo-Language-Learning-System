@@ -66,7 +66,9 @@ public class WsExceptionHandler {
     }
 
     private void reply(Principal principal, SimpMessageHeaderAccessor headers, String code, String message) {
-        if (principal == null) return;
+        if (principal == null) {
+            return;
+        }
         String destination = headers.getDestination();
         senders.stream()
                 .filter(s -> destination != null && s.destinationPrefix() != null && destination.startsWith(s.destinationPrefix()))

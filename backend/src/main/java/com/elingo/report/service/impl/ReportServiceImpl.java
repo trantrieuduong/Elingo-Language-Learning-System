@@ -75,8 +75,9 @@ public class ReportServiceImpl implements ReportService {
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
         ReportChecker checker = checkers.get(request.targetType());
-        if (checker == null)
+        if (checker == null) {
             throw new AppException(AppError.INVALID_REQUEST);
+        }
         checker.check(request.targetId(), userId);
 
         boolean alreadyReported = reportRepository.existsByReporterIdAndTargetTypeAndTargetIdAndStatus(
@@ -116,8 +117,9 @@ public class ReportServiceImpl implements ReportService {
             publisher.publishEvent(new FileAttachedEvent(verifiedKey, uploadsKey));
         }
 
-        if (!reportImages.isEmpty())
+        if (!reportImages.isEmpty()) {
             reportImageRepository.saveAll(reportImages);
+        }
 
         log.info("Report created reportId={} targetType={} targetId={} imageCount={}",
                 savedReport.getId(), savedReport.getTargetType(), savedReport.getTargetId(), reportImages.size());

@@ -36,8 +36,21 @@
 .header__brand {
   display: flex;
   align-items: center;
+  gap: var(--spacing-sm);
   text-decoration: none;
   flex-shrink: 0;
+}
+
+.header__brand-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.header__brand:hover .header__brand-logo {
+  transform: scale(1.06) rotate(-2deg);
 }
 
 .header__brand-name {

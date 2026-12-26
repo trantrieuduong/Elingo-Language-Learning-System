@@ -206,7 +206,9 @@ public class LevelServiceImpl implements LevelService {
     private void validateLevelProgression(Short targetLevelNo, int requiredXp) {
         List<Level> existing = levelRepository.findAllByOrderByLevelNoAsc();
         for (Level l : existing) {
-            if (l.getLevelNo().equals(targetLevelNo)) continue;
+            if (l.getLevelNo().equals(targetLevelNo)) {
+                continue;
+            }
 
             if (l.getLevelNo() < targetLevelNo && l.getRequiredXp() >= requiredXp) {
                 throw new AppException(AppError.LEVEL_REQUIRED_XP_INVALID);

@@ -55,7 +55,8 @@
   outline: none;
   resize: none;
   min-height: 32px;
-  max-height: 96px;
+  max-height: 72px;
+  overflow-y: hidden;
   padding: 5px 0;
   font-family: var(--font-body);
   font-size: var(--font-size-body-md);
@@ -96,11 +97,6 @@
 
 .post-card-comment-input__cancel-mobile {
   display: none;
-}
-
-.post-card-comment-input--edit .post-card-comment-input__textarea {
-  min-height: 72px;
-  max-height: 180px;
 }
 
 .post-card-comment-input__submit-btn:disabled {

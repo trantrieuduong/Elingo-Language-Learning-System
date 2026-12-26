@@ -83,8 +83,9 @@ export default function TransactionReasonModal({
         )
       }
     >
-      <form onSubmit={handleSubmit} className={styles.modalBody}>
-        <div className={styles.targetCard}>
+      <form onSubmit={handleSubmit}>
+        <div className={styles.modalBody}>
+          <div className={styles.targetCard}>
           <span className={styles.targetLabel}>
             {t('premiumTransactions.reasonModal.targetLabel')}
           </span>
@@ -119,6 +120,7 @@ export default function TransactionReasonModal({
         </div>
 
         {errorMsg && <div className={styles.errorText}>{errorMsg}</div>}
+        </div>
 
         <div className={styles.modalFooter}>
           <div className={styles.footerRight}>

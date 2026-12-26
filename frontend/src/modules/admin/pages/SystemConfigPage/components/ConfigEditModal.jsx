@@ -86,27 +86,28 @@ export default function ConfigEditModal({ config, onClose, onSuccess }) {
           </button>
         </div>
 
-        {/* Read-only Info Card */}
-        <div className={styles.infoCard}>
-          <div className={styles.infoRow}>
-            <span className={styles.infoLabel}>{t('systemConfig.key')}:</span>
-            <span className={styles.infoKey}>{config.configKey}</span>
-          </div>
-          <div className={styles.infoBadges}>
-            <span className={styles.badge}>{config.module}</span>
-            <span className={styles.badge}>{config.valueType}</span>
-            {config.isSecret && (
-              <span className={styles.secretBadge}>
-                <ShieldCheckIcon size={12} />
-                <span>{t('systemConfig.secret')}</span>
-              </span>
-            )}
-          </div>
-        </div>
-
         {/* Form */}
         <form onSubmit={handleSubmit} className={styles.form}>
-          {/* Value field */}
+          <div className={styles.body}>
+            {/* Read-only Info Card */}
+            <div className={styles.infoCard}>
+              <div className={styles.infoRow}>
+                <span className={styles.infoLabel}>{t('systemConfig.key')}:</span>
+                <span className={styles.infoKey}>{config.configKey}</span>
+              </div>
+              <div className={styles.infoBadges}>
+                <span className={styles.badge}>{config.module}</span>
+                <span className={styles.badge}>{config.valueType}</span>
+                {config.isSecret && (
+                  <span className={styles.secretBadge}>
+                    <ShieldCheckIcon size={12} />
+                    <span>{t('systemConfig.secret')}</span>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Value field */}
           <div className={styles.formGroup}>
             <label htmlFor="config-value-input" className={styles.label}>
               {t('systemConfig.valueLabel')}{' '}
@@ -163,10 +164,11 @@ export default function ConfigEditModal({ config, onClose, onSuccess }) {
           </div>
 
           {/* Errors */}
-          {validationError && (
-            <div className={styles.errorBanner}>{validationError}</div>
-          )}
-          {apiError && <div className={styles.errorBanner}>{apiError}</div>}
+            {validationError && (
+              <div className={styles.errorBanner}>{validationError}</div>
+            )}
+            {apiError && <div className={styles.errorBanner}>{apiError}</div>}
+          </div>
 
           {/* Actions */}
           <div className={styles.actions}>

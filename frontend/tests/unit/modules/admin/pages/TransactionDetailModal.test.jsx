@@ -186,5 +186,30 @@ describe('TransactionDetailModal', () => {
         ).toBeInTheDocument();
       });
     });
+
+    it('keeps footer action buttons outside the scrollable modalBody container', async () => {
+      adminPremiumApi.getTransactionById.mockResolvedValueOnce(pendingTxDetail);
+
+      render(
+        <TransactionDetailModal
+          isOpen
+          transactionId={27}
+          onClose={vi.fn()}
+          onOpenAction={vi.fn()}
+          onViewWebhooks={vi.fn()}
+        />
+      );
+
+      const usernameNode = await screen.findByText('hucbanh');
+      const body = usernameNode.closest('[class*="modalBody"]');
+      const confirmBtn = screen.getByRole('button', {
+        name: lng === 'vi' ? 'Xác nhận thủ công' : 'Manual Confirm',
+      });
+      const footer = confirmBtn.closest('[class*="modalFooter"]');
+
+      expect(body).not.toBeNull();
+      expect(footer).not.toBeNull();
+      expect(body).not.toContainElement(footer);
+    });
   });
 });

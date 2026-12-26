@@ -127,5 +127,34 @@ describe('PlanManagementPage', () => {
         expect(adminPremiumApi.enablePlan).toHaveBeenCalledWith(2);
       });
     });
+
+    it('keeps create plan modal footer outside the scrollable body inside the form', async () => {
+      const user = userEvent.setup();
+      render(<PlanManagementPage onNavigate={vi.fn()} />);
+      await screen.findByText('Pro Monthly');
+
+      const createBtn = screen.getByRole('button', {
+        name: lng === 'vi' ? 'Tạo gói mới' : 'Create Plan',
+      });
+      await user.click(createBtn);
+
+      const dialog = screen.getByRole('dialog');
+      const nameInput = within(dialog).getByLabelText(
+        new RegExp(lng === 'vi' ? 'Tên gói thuê bao' : 'Plan Name', 'i')
+      );
+      const form = nameInput.closest('form');
+      const body = nameInput.closest('[class*="modalBody"]');
+      const submitBtn = within(dialog).getByRole('button', {
+        name: lng === 'vi' ? 'Tạo gói' : 'Create Plan',
+      });
+      const footer = submitBtn.closest('[class*="modalFooter"]');
+
+      expect(form).not.toBeNull();
+      expect(body).not.toBeNull();
+      expect(footer).not.toBeNull();
+      expect(form).toContainElement(body);
+      expect(form).toContainElement(footer);
+      expect(body).not.toContainElement(footer);
+    });
   });
 });

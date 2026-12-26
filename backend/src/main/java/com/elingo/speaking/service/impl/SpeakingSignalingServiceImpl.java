@@ -113,7 +113,9 @@ public class SpeakingSignalingServiceImpl implements SpeakingSignalingService {
             if (me == null || !me.isOnline()) {
                 throw new AppException(AppError.SPEAKING_ROOM_ACCESS_DENIED);
             }
-            if (me.isMicMuted() == req.muted()) return; // không đổi -> không phát (tránh lặp)
+            if (me.isMicMuted() == req.muted()) {
+                return; // không đổi -> không phát (tránh lặp)
+            }
             me.setMicMuted(req.muted());
             for (LivePeer other : room.onlinePeers()) {
                 if (!other.getUserId().equals(userId)) {
@@ -128,7 +130,9 @@ public class SpeakingSignalingServiceImpl implements SpeakingSignalingService {
     @Override
     public void requestMute(Long hostId, SpeakingMuteRequest req) {
         LiveSpeakingRoom room = registry.get(SpeakingRoomCode.normalize(req.roomCode()));
-        if (room == null) throw new AppException(AppError.SPEAKING_ROOM_ACCESS_DENIED);
+        if (room == null) {
+            throw new AppException(AppError.SPEAKING_ROOM_ACCESS_DENIED);
+        }
         room.lock();
         try {
             if (!room.isOnline(hostId)) {
@@ -251,7 +255,9 @@ public class SpeakingSignalingServiceImpl implements SpeakingSignalingService {
         try {
             stale.removePeer(userId);
             registry.unbindUser(userId, stale.getRoomCode());
-            if (stale.isEmpty()) registry.removeRoom(stale);
+            if (stale.isEmpty()) {
+                registry.removeRoom(stale);
+            }
         } finally {
             stale.unlock();
         }

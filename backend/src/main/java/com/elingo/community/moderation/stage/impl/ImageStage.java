@@ -2,7 +2,8 @@ package com.elingo.community.moderation.stage.impl;
 
 import com.elingo.common.enums.MediaKind;
 import com.elingo.community.entity.ModerationAction;
-import com.elingo.community.moderation.model.*;
+import com.elingo.community.moderation.model.ModerationResult;
+import com.elingo.community.moderation.model.PostForModeration;
 import com.elingo.community.moderation.moderator.ImageModerator;
 
 import java.util.List;
@@ -31,14 +32,16 @@ public class ImageStage implements ModerationStage {
         List<PostForModeration.PostMediaItem> images = post.medias().stream()
                 .filter(postMediaItem -> postMediaItem.mediaKind().equals(MediaKind.IMAGE))
                 .toList();
-        if (images.isEmpty())
+        if (images.isEmpty()) {
             return Optional.empty();
+        }
 
         ModerationResult worst = ModerationResult.clean();
         for (PostForModeration.PostMediaItem image : images) {
             ModerationResult result = imageModerator.moderateImage(image.mediaUrl());
-            if (result.action().equals(ModerationAction.AUTO_REJECT))
+            if (result.action().equals(ModerationAction.AUTO_REJECT)) {
                 return Optional.of(result);
+            }
             worst = worst.worseOf(result);
         }
 

@@ -1,11 +1,9 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Input from '../../../components/Input/Input';
 import { useAuth } from '../../../context/AuthContext';
+import { getPasswordRequirements, validatePassword } from '../../../utils/utils';
 import './AuthPages.css';
-
-const PASSWORD_MAX_BYTES = 72;
-const getByteLength = (value) => new TextEncoder().encode(value).length;
 
 const initialForm = {
   username: '',
@@ -42,11 +40,12 @@ function SignupPage({ onNavigate }) {
     } else if (!/^[^\s@]+@[^.\s@]+(?:\.[^.\s@]+)+$/.test(form.email)) {
       newErrors.email = t('emailInvalid');
     }
-    if (!form.password) {
+    const passwordError = validatePassword(form.password);
+    if (passwordError === 'required') {
       newErrors.password = t('passwordSignupRequired');
-    } else if (getByteLength(form.password) > PASSWORD_MAX_BYTES) {
+    } else if (passwordError === 'tooLong') {
       newErrors.password = t('passwordTooLong');
-    } else if (!getPasswordRequirements(form.password).every((r) => r.isMet)) {
+    } else if (passwordError === 'invalid') {
       newErrors.password = t('passwordSignupInvalid');
     }
     if (form.confirmPassword !== form.password) {
@@ -210,15 +209,6 @@ function SignupPage({ onNavigate }) {
       </section>
     </main>
   );
-}
-
-function getPasswordRequirements(password) {
-  return [
-    { key: 'length', isMet: password.length >= 8 && getByteLength(password) <= PASSWORD_MAX_BYTES },
-    { key: 'case', isMet: /[A-Z]/.test(password) && /[a-z]/.test(password) },
-    { key: 'number', isMet: /\d/.test(password) },
-    { key: 'special', isMet: /[^A-Za-z0-9]/.test(password) },
-  ];
 }
 
 function PasswordRequirements({ password, t }) {

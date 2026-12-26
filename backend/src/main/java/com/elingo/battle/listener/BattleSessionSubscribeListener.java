@@ -30,7 +30,9 @@ public class BattleSessionSubscribeListener {
     public void handleSubscribe(SessionSubscribeEvent event) {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
         String destination = accessor.getDestination();
-        if (destination == null) return;
+        if (destination == null) {
+            return;
+        }
 
         if (!isBattleQueueDestination(destination)) {
             return;
@@ -43,7 +45,9 @@ public class BattleSessionSubscribeListener {
                 user = p;
             }
         }
-        if (user == null) return;
+        if (user == null) {
+            return;
+        }
 
         try {
             Long userId = Long.parseLong(user.getName());

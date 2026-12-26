@@ -4,9 +4,18 @@ import com.elingo.battle.config.BattleProperties;
 import com.elingo.battle.dto.request.RoundAnswerRecord;
 import com.elingo.battle.dto.response.CreatedMatchResult;
 import com.elingo.battle.dto.response.PlayerResponse;
-import com.elingo.battle.entity.*;
+import com.elingo.battle.entity.BattleAnswer;
+import com.elingo.battle.entity.BattleMatch;
+import com.elingo.battle.entity.BattleMatchStatus;
+import com.elingo.battle.entity.BattleMatchType;
+import com.elingo.battle.entity.BattleMode;
+import com.elingo.battle.entity.BattleParticipant;
 import com.elingo.battle.mapper.BattleMapper;
-import com.elingo.battle.repository.*;
+import com.elingo.battle.repository.BattleAnswerRepository;
+import com.elingo.battle.repository.BattleMatchRepository;
+import com.elingo.battle.repository.BattleParticipantRepository;
+import com.elingo.battle.repository.BattleQuestionOptionRepository;
+import com.elingo.battle.repository.BattleQuestionRepository;
 import com.elingo.battle.service.BattleMatchPersistenceService;
 import com.elingo.battle.service.BattleQuestionService;
 import com.elingo.battle.state.LiveQuestion;
@@ -136,7 +145,9 @@ public class BattleMatchPersistenceServiceImpl implements BattleMatchPersistence
         }
         match.setStatus(BattleMatchStatus.FINISHED);
         match.setFinishedAt(LocalDateTime.now());
-        if (winnerUserId != null) match.setWinner(userRepository.getReferenceById(winnerUserId));
+        if (winnerUserId != null) {
+            match.setWinner(userRepository.getReferenceById(winnerUserId));
+        }
     }
 
     @Override

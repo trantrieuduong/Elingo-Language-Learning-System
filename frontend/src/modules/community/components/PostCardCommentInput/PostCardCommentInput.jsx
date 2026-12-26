@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getFallbackAvatarUrl } from '../../../../utils/utils';
-import {
-  ALLOWED_IMAGE_ACCEPT,
-  ALLOWED_IMAGE_TYPES,
-} from '../../../../constants/fileTypes';
+import { ALLOWED_IMAGE_ACCEPT, ALLOWED_IMAGE_TYPES } from '../../../../constants/fileTypes';
 import './PostCardCommentInput.css';
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const COMMENT_MAX_LENGTH = 1000;
+const TEXTAREA_MAX_HEIGHT = 72; // 3 dòng
 
 function PostCardCommentInput({
   avatarUrl,
@@ -23,6 +21,7 @@ function PostCardCommentInput({
 }) {
   const { t } = useTranslation();
   const imageInputRef = useRef(null);
+  const textareaRef = useRef(null);
   const isEditMode = mode === 'edit';
   const isReplyMode = mode === 'reply';
   const [comment, setComment] = useState(initialContent);
@@ -36,6 +35,20 @@ function PostCardCommentInput({
     if (!imagePreviewUrl) return undefined;
     return () => URL.revokeObjectURL(imagePreviewUrl);
   }, [imagePreviewUrl]);
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = 'auto';
+    if (!comment) {
+      textarea.style.overflowY = 'hidden';
+      return;
+    }
+
+    textarea.style.height = `${Math.min(textarea.scrollHeight, TEXTAREA_MAX_HEIGHT)}px`;
+    textarea.style.overflowY = textarea.scrollHeight > TEXTAREA_MAX_HEIGHT ? 'auto' : 'hidden';
+  }, [comment]);
 
   const handleImageChange = (event) => {
     const selectedFile = event.target.files?.[0];
@@ -113,11 +126,12 @@ function PostCardCommentInput({
 
       <div className="post-card-comment-input__field glass-well">
         <textarea
+          ref={textareaRef}
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           onKeyDown={handleKeyDown}
           disabled={isSubmitting}
-          rows={isEditMode ? 3 : 1}
+          rows={1}
           autoFocus={isEditMode} // NOSONAR
           placeholder={placeholder || t('community:postCard.writeComment')}
           className="post-card-comment-input__textarea"
