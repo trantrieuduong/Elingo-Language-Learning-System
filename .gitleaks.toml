@@ -2,7 +2,10 @@
 useDefault = true
 
 [allowlist]
-description = "Sonar key and test fixtures"
+description = "Sonar key, test fixtures and product tour keys"
 paths = ['''backend/src/test/.*''']
 regexTarget = "line"
-regexes = ['''-Dsonar\.projectKey=''']
+regexes = [
+  '''-Dsonar\.projectKey=''',
+  '''tourKey:\s*'[a-z0-9_]+_v\d+',''',
+]
