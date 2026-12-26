@@ -229,7 +229,8 @@ const BattleLobbyPage = ({ onNavigate }) => {
           </header>
 
           <div className="battle-lobby-modes">
-            <div className="battle-lobby-divider">
+            <div className="battle-lobby-random-section" data-tour="battle-random-section">
+              <div className="battle-lobby-divider">
               <span>{t('mode.title')}</span>
             </div>
             <div className="battle-lobby-modes__grid" role="radiogroup">
@@ -292,6 +293,7 @@ const BattleLobbyPage = ({ onNavigate }) => {
                 <span>{t('findMatch')}</span>
                 <span className="material-symbols-outlined">arrow_forward</span>
               </button>
+            </div>
             </div>
 
             {/* Khối phòng riêng */}

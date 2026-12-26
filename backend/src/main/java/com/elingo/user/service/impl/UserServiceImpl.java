@@ -12,6 +12,7 @@ import com.elingo.user.dto.request.ChangePasswordRequest;
 import com.elingo.user.dto.request.SetPasswordRequest;
 import com.elingo.common.service.EmailService;
 import com.elingo.common.service.OtpService;
+import com.elingo.common.service.RedisService;
 import com.elingo.common.enums.EmailTemplateName;
 import com.elingo.common.enums.OtpType;
 import com.elingo.user.dto.request.SendOTPUpdateEmailRequest;
@@ -22,6 +23,7 @@ import com.elingo.user.entity.User;
 import com.elingo.user.repository.UserRepository;
 import com.elingo.user.repository.specification.UserSpecifications;
 import com.elingo.user.service.UserService;
+import com.elingo.user.dto.response.ProductTourStatusResponse;
 import com.elingo.user.dto.response.UserMeResponse;
 import com.elingo.user.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +41,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.List;
@@ -49,9 +52,12 @@ import java.util.Optional;
 @Slf4j(topic = "USER-SERVICE")
 public class UserServiceImpl implements UserService {
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final String PRODUCT_TOUR_SEEN_KEY_PREFIX = "user:product_tour_seen:";
+    private static final Duration PRODUCT_TOUR_TTL = Duration.ofDays(30);
 
     private final OtpService otpService;
     private final EmailService emailService;
+    private final RedisService redisService;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
@@ -420,5 +426,29 @@ public class UserServiceImpl implements UserService {
         if (!FileKey.isOwnedBy(key, userId)) {
             throw new AppException(AppError.FILE_ACCESS_DENIED);
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ProductTourStatusResponse getProductTourStatus(Long userId, String version) {
+        String normalizedVersion = normalizeTourVersion(version);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
+        boolean seen = redisService.exists(buildProductTourKey(userId, normalizedVersion));
+        return new ProductTourStatusResponse(normalizedVersion, seen, user.getCreatedAt());
+    }
+
+    @Override
+    public void markProductTourSeen(Long userId, String version) {
+        String normalizedVersion = normalizeTourVersion(version);
+        redisService.save(buildProductTourKey(userId, normalizedVersion), "1", PRODUCT_TOUR_TTL);
+    }
+
+    private String normalizeTourVersion(String version) {
+        return StringUtils.hasText(version) ? version.trim() : "v1";
+    }
+
+    private String buildProductTourKey(Long userId, String version) {
+        return PRODUCT_TOUR_SEEN_KEY_PREFIX + userId + ":" + version;
     }
 }

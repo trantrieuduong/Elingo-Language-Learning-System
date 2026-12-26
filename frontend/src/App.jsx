@@ -2,6 +2,7 @@ import { useEffect, useState, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
+import ProductTour from './components/ProductTour/ProductTour';
 import { useAuth } from './context/AuthContext';
 import AccountVerificationPage from './modules/auth/pages/AccountVerificationPage';
 import LandingPage from './modules/home/pages/LandingPage';
@@ -100,7 +101,12 @@ function App() {
     }
 
     const stateObj = param && typeof param === 'object' ? param : {};
-    window.history.pushState({ ...stateObj, previousPath: window.location.pathname }, '', path);
+    const historyMethod = stateObj.replace ? 'replaceState' : 'pushState';
+    window.history[historyMethod](
+      { ...stateObj, previousPath: window.location.pathname },
+      '',
+      path
+    );
     setCurrentPath(window.location.pathname);
     window.scrollTo({ top: 0 });
 
@@ -308,6 +314,7 @@ function App() {
         <div className="ambient-bg__orb ambient-bg__orb--ambient" />
       </div>
       <Header onNavigate={navigate} currentPath={currentPath} />
+      <ProductTour currentPath={currentPath} />
       <div className={'app-main'}>{renderContent()}</div>
       <Footer onNavigate={navigate} />
     </>

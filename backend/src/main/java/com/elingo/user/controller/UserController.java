@@ -21,6 +21,7 @@ import com.elingo.user.dto.request.SendOTPUpdateEmailRequest;
 import com.elingo.user.dto.request.SetPasswordRequest;
 import com.elingo.user.dto.request.UpdateEmailRequest;
 import com.elingo.user.dto.request.UpdateProfileRequest;
+import com.elingo.user.dto.response.ProductTourStatusResponse;
 import com.elingo.user.dto.response.UserMeResponse;
 import com.elingo.user.service.UserService;
 import com.elingo.vocabulary.dto.response.DeckResponse;
@@ -70,6 +71,29 @@ public class UserController {
         return ApiResponse.<UserMeResponse>builder()
                 .success(true)
                 .data(response)
+                .build();
+    }
+
+    @GetMapping("/me/product-tour")
+    @Operation(summary = "Get current user product tour status")
+    public ApiResponse<ProductTourStatusResponse> getProductTourStatus(
+            @CurrentUserId Long userId,
+            @RequestParam(defaultValue = "v1") String version) {
+        ProductTourStatusResponse response = userService.getProductTourStatus(userId, version);
+        return ApiResponse.<ProductTourStatusResponse>builder()
+                .success(true)
+                .data(response)
+                .build();
+    }
+
+    @PostMapping("/me/product-tour")
+    @Operation(summary = "Mark product tour version as seen for current user")
+    public ApiResponse<Void> markProductTourSeen(
+            @CurrentUserId Long userId,
+            @RequestParam(defaultValue = "v1") String version) {
+        userService.markProductTourSeen(userId, version);
+        return ApiResponse.<Void>builder()
+                .success(true)
                 .build();
     }
 

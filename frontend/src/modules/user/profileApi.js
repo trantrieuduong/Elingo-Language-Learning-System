@@ -38,3 +38,17 @@ export const changePasswordApi = async ({ oldPassword, newPassword }) => {
   const response = await apiClient.patch('/users/me/password', { oldPassword, newPassword });
   return response.data;
 };
+
+export const getProductTourStatusApi = async (version = 'v1') => {
+  const response = await apiClient.get('/users/me/product-tour', {
+    params: { version },
+  });
+  return response.data;
+};
+
+export const markProductTourSeenApi = async (version = 'v1') => {
+  const response = await apiClient.post('/users/me/product-tour', null, {
+    params: { version },
+  });
+  return response.data;
+};
