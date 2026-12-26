@@ -187,8 +187,6 @@ function PremiumListPage({ onNavigate }) {
             plan={freePlan}
             features={t('home:pricing.basic.features', { returnObjects: true })}
             popularLabel={t('home:pricing.popularFree')}
-            buttonLabel={!user ? t('home:pricing.basic.btn') : undefined}
-            onSelect={!user ? () => onNavigate?.('/signup') : undefined}
           />
 
           {selectedPaidPlan && (
@@ -205,8 +203,8 @@ function PremiumListPage({ onNavigate }) {
               monthlyPriceLabel={selectedMonthlyPriceLabel}
               savingsLabel={selectedSavingsLabel}
               planSelector={durationSelector}
-              buttonLabel={user ? t('plan.upgrade') : t('home:pricing.pro.btn')}
-              onSelect={() => handleSelectPlan(selectedPaidPlan)}
+              buttonLabel={user ? t('plan.upgrade') : undefined}
+              onSelect={user ? () => handleSelectPlan(selectedPaidPlan) : undefined}
             />
           )}
         </div>
