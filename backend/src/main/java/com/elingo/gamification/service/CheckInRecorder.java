@@ -39,7 +39,9 @@ public class CheckInRecorder {
         LearningStreak s = streakRepo.findByIdForUpdate(userId).orElseThrow();
 
         LocalDate last = s.getLastActiveDate();
-        if (last != null && !date.isAfter(last)) return; // đã check-in
+        if (last != null && !date.isAfter(last)) {
+            return; // đã check-in
+        }
 
         int streak = date.minusDays(1).equals(last) ? s.getCurrentStreak() + 1 : 1;
         s.setCurrentStreak(streak);

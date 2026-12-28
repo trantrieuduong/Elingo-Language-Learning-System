@@ -26,7 +26,9 @@ public class SpeakingCleanupServiceImpl implements SpeakingCleanupService {
         LocalDateTime before = LocalDateTime.now().minus(Duration.ofMillis(props.waitingRoomTtlMs()));
         int closed = 0;
         for (String code : persistence.findStaleRoomCodes(before)) {
-            if (hasAnyoneLive(code)) continue; // còn người online hoặc đang trong grace -> giữ
+            if (hasAnyoneLive(code)) {
+                continue; // còn người online hoặc đang trong grace -> giữ
+            }
             if (persistence.forceCloseRoom(code)) {
                 closed++;
                 dropLiveRoom(code);
@@ -39,14 +41,18 @@ public class SpeakingCleanupServiceImpl implements SpeakingCleanupService {
     @Override
     public int cleanAllOnStartup() {
         int n = persistence.closeAllOpenRooms();
-        if (n > 0) log.warn("closed {} orphan speaking rooms on startup", n);
+        if (n > 0) {
+            log.warn("closed {} orphan speaking rooms on startup", n);
+        }
         return n;
     }
 
     // true nếu RAM còn phòng có peer (online hoặc đang chờ grace)
     private boolean hasAnyoneLive(String code) {
         LiveSpeakingRoom room = registry.get(code);
-        if (room == null) return false;
+        if (room == null) {
+            return false;
+        }
         room.lock();
         try {
             return !room.isEmpty();
@@ -57,7 +63,9 @@ public class SpeakingCleanupServiceImpl implements SpeakingCleanupService {
 
     private void dropLiveRoom(String code) {
         LiveSpeakingRoom room = registry.get(code);
-        if (room == null) return;
+        if (room == null) {
+            return;
+        }
         room.lock();
         try {
             room.cancelAllGraces();

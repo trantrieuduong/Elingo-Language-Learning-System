@@ -129,5 +129,32 @@ describe('TransactionReasonModal', () => {
         expect(onClose).toHaveBeenCalled();
       });
     });
+
+    it('renders action buttons outside the scrollable body container but inside the form', () => {
+      render(
+        <TransactionReasonModal
+          isOpen
+          transaction={sampleTx}
+          mode="confirm"
+          onClose={vi.fn()}
+          onSuccess={vi.fn()}
+        />
+      );
+
+      const input = screen.getByRole('textbox');
+      const form = input.closest('form');
+      const body = input.closest('[class*="modalBody"]');
+      const submitBtn = screen.getByRole('button', {
+        name: lng === 'vi' ? 'Xác nhận thành công' : 'Confirm Payment',
+      });
+      const footer = submitBtn.closest('[class*="modalFooter"]');
+
+      expect(form).not.toBeNull();
+      expect(body).not.toBeNull();
+      expect(footer).not.toBeNull();
+      expect(form).toContainElement(body);
+      expect(form).toContainElement(footer);
+      expect(body).not.toContainElement(footer);
+    });
   });
 });

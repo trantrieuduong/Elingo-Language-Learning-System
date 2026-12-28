@@ -1,0 +1,144 @@
+/* ============================================================
+   ProductTour.css — Driver.js Liquid Glass Minimalism Overrides
+   ============================================================ */
+
+.driver-popover.elingo-tour-popover {
+  background: var(--glass-modal-bg);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid var(--color-glass-border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-modal);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  padding: var(--spacing-lg);
+  max-width: 340px;
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-title-md);
+  font-weight: 700;
+  color: var(--color-text-high);
+  line-height: 1.35;
+  padding-right: var(--spacing-lg);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-description {
+  font-family: var(--font-body);
+  font-size: var(--font-size-body-md);
+  color: var(--color-text-body);
+  line-height: 1.55;
+  margin-top: var(--spacing-sm);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-close-btn {
+  color: var(--color-on-surface-variant);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  top: var(--spacing-md);
+  right: var(--spacing-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-close-btn:hover {
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-footer {
+  margin-top: var(--spacing-md);
+  gap: var(--spacing-sm);
+  align-items: center;
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-progress-text {
+  font-family: var(--font-display);
+  font-size: var(--font-size-label-md);
+  font-weight: 600;
+  color: var(--color-text-disabled);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-navigation-btns {
+  gap: var(--spacing-xs);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-prev-btn,
+.driver-popover.elingo-tour-popover .driver-popover-next-btn {
+  font-family: var(--font-display);
+  font-size: var(--font-size-label-md);
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  text-shadow: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-prev-btn {
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-prev-btn:not(.driver-popover-btn-disabled):hover {
+  background: var(--color-surface-container-high);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-footer .driver-popover-btn-disabled {
+  opacity: 0.45;
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-next-btn {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-on-primary-container) 100%);
+  color: var(--color-on-primary);
+  border: none;
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-next-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(67, 95, 139, 0.28);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: var(--glass-modal-bg);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: var(--glass-modal-bg);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: var(--glass-modal-bg);
+}
+
+.driver-popover.elingo-tour-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: var(--glass-modal-bg);
+}
+
+/* ── Dark Mode ── */
+[data-theme='dark'] .driver-popover.elingo-tour-popover {
+  border-color: var(--color-glass-border-strong);
+}
+
+[data-theme='dark'] .driver-popover.elingo-tour-popover .driver-popover-prev-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-on-surface);
+  border-color: var(--color-outline-variant);
+}
+
+[data-theme='dark'] .driver-popover.elingo-tour-popover .driver-popover-prev-btn:not(.driver-popover-btn-disabled):hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 600px) {
+  .driver-popover.elingo-tour-popover {
+    max-width: calc(100vw - 32px);
+    padding: var(--spacing-md);
+  }
+}

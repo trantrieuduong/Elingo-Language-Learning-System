@@ -171,10 +171,17 @@ describe('CommentManagementPage component', () => {
         );
       });
 
-      adminCommunityApi.searchComments.mockRejectedValueOnce(new Error('Load comments failed'));
-      await user.click(screen.getByRole('button', { name: tr('admin:comments.refresh') }));
+      const refreshBtn = screen.getByRole('button', { name: tr('admin:comments.refresh') });
+      await waitFor(() => expect(refreshBtn).toBeEnabled());
 
-      const retryBtn = await screen.findByRole('button', { name: tr('admin:feedback.retry') });
+      adminCommunityApi.searchComments.mockRejectedValueOnce(new Error('Load comments failed'));
+      await user.click(refreshBtn);
+
+      const retryBtn = await screen.findByRole(
+        'button',
+        { name: tr('admin:feedback.retry') },
+        { timeout: 3000 }
+      );
       await user.click(retryBtn);
       await screen.findByText('Offensive reply comment');
     });

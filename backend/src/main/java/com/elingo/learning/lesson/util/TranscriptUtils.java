@@ -26,7 +26,9 @@ public final class TranscriptUtils {
      * Chuẩn hóa transcript: chữ thường, bỏ ký tự không phải chữ/số (kể cả dấu nháy đơn), gộp khoảng trắng, trim
      */
     public static String normalize(String original) {
-        if (original == null) return "";
+        if (original == null) {
+            return "";
+        }
         String s = original.toLowerCase(Locale.ROOT)
                            .replace('\u2018', '\'')   // '
                            .replace('\u2019', '\'');  // '

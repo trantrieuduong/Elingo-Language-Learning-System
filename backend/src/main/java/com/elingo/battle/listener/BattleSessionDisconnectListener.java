@@ -25,10 +25,14 @@ public class BattleSessionDisconnectListener {
     @EventListener
     public void handleDisconnect(SessionDisconnectEvent event) {
         Principal user = StompHeaderAccessor.wrap(event.getMessage()).getUser();
-        if (user == null) return;
+        if (user == null) {
+            return;
+        }
         try {
             Long userId = Long.parseLong(user.getName());
-            if (!sessionRegistry.removeAndCheckLast(userId, event.getSessionId())) return;
+            if (!sessionRegistry.removeAndCheckLast(userId, event.getSessionId())) {
+                return;
+            }
 
             battleQueueService.removeOnDisconnect(userId);
             battleRoomService.onDisconnect(userId);

@@ -45,11 +45,17 @@ public class BattleConnectionServiceImpl implements BattleConnectionService {
     @Override
     public void onUserOffline(Long userId) {
         LiveMatch m = registry.getByUser(userId);
-        if (m == null) return;
+        if (m == null) {
+            return;
+        }
         m.lock();
         try {
-            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) return;
-            if (!m.markDisconnected(userId)) return; // đã ngắt rồi (tránh lặp)
+            if (m.getStatus() != BattleMatchStatus.IN_PROGRESS) {
+                return;
+            }
+            if (!m.markDisconnected(userId)) {
+                return; // đã ngắt rồi (tránh lặp)
+            }
             publisher.sendToUser(m.opponentOf(userId), BattleEvents.MATCH_OPPONENT_DISCONNECTED,
                     new OpponentDisconnectedResponse(m.getMatchId(), props.reconnectGraceMs()));
             m.putGrace(userId, battleScheduler.schedule(
@@ -66,7 +72,9 @@ public class BattleConnectionServiceImpl implements BattleConnectionService {
         try {
             m.lock();
             try {
-                if (m.getStatus() != BattleMatchStatus.IN_PROGRESS || !m.isDisconnected(userId)) return;
+                if (m.getStatus() != BattleMatchStatus.IN_PROGRESS || !m.isDisconnected(userId)) {
+                    return;
+                }
                 if (m.isDisconnected(m.opponentOf(userId))) {
                     engineService.cancel(m, "BOTH_DISCONNECTED");
                 } else {

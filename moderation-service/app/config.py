@@ -17,7 +17,8 @@ class Settings(BaseSettings):
     batch_size: int = 8
 
     torch_threads: int = 2              # chừa CPU cho JVM / ffmpeg / MySQL
-    quantize: bool = False              # int8 dynamic quantization: nhanh/ nhẹ hơn, đổi lại có thể giảm độ chính xác
+    # int8 dynamic quantization: nhanh/ nhẹ hơn, đổi lại có thể giảm độ chính xác
+    quantize: bool = False
 
     internal_token: str = ""            # rỗng = không kiểm tra token
     log_level: str = "INFO"

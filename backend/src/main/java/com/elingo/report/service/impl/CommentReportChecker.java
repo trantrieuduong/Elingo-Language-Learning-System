@@ -26,7 +26,8 @@ public class CommentReportChecker implements ReportChecker {
         Long ownerId = commentRepository.findVisibleCommentOwnerId(targetId)
                 .orElseThrow(() -> new AppException(AppError.COMMENT_NOT_FOUND));
 
-        if (Objects.equals(reporterId, ownerId))
+        if (Objects.equals(reporterId, ownerId)) {
             throw new AppException(AppError.CANNOT_REPORT_SELF);
+        }
     }
 }

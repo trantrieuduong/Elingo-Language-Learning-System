@@ -10,7 +10,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -59,17 +63,23 @@ public class BadgeCatalog {
     }
 
     public List<Badge> getBadgesByType(BadgeConditionType conditionType) {
-        if (conditionType == null) return List.of();
+        if (conditionType == null) {
+            return List.of();
+        }
         return badgesByType.getOrDefault(conditionType, List.of());
     }
 
     public Optional<Badge> findById(Long id) {
-        if (id == null) return Optional.empty();
+        if (id == null) {
+            return Optional.empty();
+        }
         return Optional.ofNullable(badgeById.get(id));
     }
 
     public Optional<Badge> findByCode(String code) {
-        if (code == null) return Optional.empty();
+        if (code == null) {
+            return Optional.empty();
+        }
         return Optional.ofNullable(badgeByCode.get(code));
     }
 }

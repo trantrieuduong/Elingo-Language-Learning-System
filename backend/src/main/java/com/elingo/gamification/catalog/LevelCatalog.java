@@ -28,8 +28,12 @@ public class LevelCatalog {
     public int levelFor(long totalXp) {
         int result = 1;
         for (Level l : levels) {
-            if (totalXp >= l.getRequiredXp()) result = l.getLevelNo();
-            else break;
+            if (totalXp >= l.getRequiredXp()) {
+                result = l.getLevelNo();
+            }
+            else {
+                break;
+            }
         }
         return result;
     }

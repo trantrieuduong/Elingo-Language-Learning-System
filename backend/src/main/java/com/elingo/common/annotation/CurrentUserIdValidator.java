@@ -34,8 +34,9 @@ public class CurrentUserIdValidator implements HandlerMethodArgumentResolver {
         }
 
         Object principal = authentication.getPrincipal();
-        if (principal instanceof Long userId)
+        if (principal instanceof Long userId) {
             return userId;
+        }
 
         return null;
     }

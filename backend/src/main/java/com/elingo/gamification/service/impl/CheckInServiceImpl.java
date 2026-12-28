@@ -26,8 +26,12 @@ public class CheckInServiceImpl implements CheckInService {
         boolean bitSetByMe = false;
 
         try {
-            if (redis.getBit(key, userId)) return;
-            if (redis.setBit(key, userId, true)) return;
+            if (redis.getBit(key, userId)) {
+                return;
+            }
+            if (redis.setBit(key, userId, true)) {
+                return;
+            }
             bitSetByMe = true;
             redis.expireAt(key, date.plusDays(2).atStartOfDay(ZoneId.systemDefault()).toInstant());
         } catch (RuntimeException e) {
@@ -37,7 +41,9 @@ public class CheckInServiceImpl implements CheckInService {
         try {
             recorder.record(userId, date);
         } catch (RuntimeException e) {
-            if (bitSetByMe) clearBit(key, userId);
+            if (bitSetByMe) {
+                clearBit(key, userId);
+            }
             throw e;
         }
     }

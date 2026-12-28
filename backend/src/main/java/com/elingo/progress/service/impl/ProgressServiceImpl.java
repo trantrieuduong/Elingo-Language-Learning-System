@@ -48,21 +48,27 @@ public class ProgressServiceImpl implements ProgressService {
     @Override
     @Transactional(readOnly = true)
     public Map<Long, Integer> getLearnedCardCountByDeck(Long userId, Collection<Long> deckIds) {
-        if (deckIds.isEmpty()) return Map.of();
+        if (deckIds.isEmpty()) {
+            return Map.of();
+        }
         return toMap(userCardStateRepository.countLearnedByDecks(userId, deckIds));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Map<Long, Integer> getLearnedCardCountByTopic(Long userId, Collection<Long> topicIds) {
-        if (topicIds.isEmpty()) return Map.of();
+        if (topicIds.isEmpty()) {
+            return Map.of();
+        }
         return toMap(userCardStateRepository.countLearnedByTopics(userId, topicIds));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Map<Long, LessonProgressSummaryResponse> getLessonProgressSummaryMap(Long userId, Collection<Long> lessonIds) {
-        if (lessonIds.isEmpty()) return Map.of();
+        if (lessonIds.isEmpty()) {
+            return Map.of();
+        }
         return userLessonProgressRepository.findAllByUserIdAndLessonIdIn(userId, lessonIds)
                 .stream()
                 .collect(Collectors.toMap(
@@ -93,7 +99,9 @@ public class ProgressServiceImpl implements ProgressService {
     @Transactional(readOnly = true)
     public Map<Long, SegmentProgressResponse> getSegmentProgressMap(Long userId, Long lessonId) {
         List<UserSegmentProgress> progressList = userSegmentProgressRepository.findAllByUserIdAndLessonId(userId, lessonId);
-        if (progressList.isEmpty()) return Map.of();
+        if (progressList.isEmpty()) {
+            return Map.of();
+        }
 
         List<Long> progressIds = progressList.stream().map(UserSegmentProgress::getId).toList();
         Map<Long, List<WordAccuracyResponse>> wordsByProgressId = segmentWordAccuracyRepository

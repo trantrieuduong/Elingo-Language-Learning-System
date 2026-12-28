@@ -12,7 +12,9 @@ public final class YoutubeUrlUtils {
 
     // trả video id 11 ký tự, hoặc empty nếu không phải link YouTube hợp lệ
     public static Optional<String> extractVideoId(String url) {
-        if (url == null) return Optional.empty();
+        if (url == null) {
+            return Optional.empty();
+        }
         Matcher m = YOUTUBE_URL.matcher(url.trim());
         return m.matches() ? Optional.of(m.group(1)) : Optional.empty();
     }

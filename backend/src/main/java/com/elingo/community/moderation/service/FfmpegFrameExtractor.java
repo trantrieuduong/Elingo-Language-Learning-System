@@ -64,8 +64,9 @@ public class FfmpegFrameExtractor {
             runFfmpeg(publicUrl, dir, interval);
             List<Path> frames = listFrames(dir);
 
-            if (frames.isEmpty())
+            if (frames.isEmpty()) {
                 throw new UnprocessableContentException("No frames could be extracted from the video");
+            }
 
             log.debug("Video frames extracted count={} interval={}", frames.size(), interval);
             return new FrameBatch(dir, frames);

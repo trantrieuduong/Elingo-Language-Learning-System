@@ -55,10 +55,13 @@ const extractFieldErrors = (errors) => {
 };
 
 function resolvePostLoginDestination(role) {
-  if (role === 'ADMIN') return '/admin';
+  const isAdmin = role === 'ADMIN';
   const returnTo = window.history.state?.returnTo;
-  const isValid = typeof returnTo === 'string' && returnTo.startsWith('/');
-  return isValid ? returnTo : '/';
+  const isAllowedForRole =
+    typeof returnTo === 'string' && (isAdmin || !returnTo.startsWith('/admin'));
+
+  if (isAllowedForRole) return returnTo;
+  return isAdmin ? '/admin' : '/';
 }
 
 function LoginPage({ onNavigate }) {

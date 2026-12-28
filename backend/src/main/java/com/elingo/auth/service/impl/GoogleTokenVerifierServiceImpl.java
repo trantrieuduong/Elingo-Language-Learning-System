@@ -30,13 +30,15 @@ public class GoogleTokenVerifierServiceImpl implements GoogleTokenVerifierServic
     public GoogleIdToken.Payload verify(String idTokenString) {
         try {
             GoogleIdToken idToken = verifier.verify(idTokenString);
-            if (idToken == null)
+            if (idToken == null) {
                 throw new AppException(AppError.GOOGLE_TOKEN_INVALID);
+            }
 
             GoogleIdToken.Payload payload = idToken.getPayload();
 
-            if (!Boolean.TRUE.equals(payload.getEmailVerified()))
+            if (!Boolean.TRUE.equals(payload.getEmailVerified())) {
                 throw new AppException(AppError.GOOGLE_TOKEN_INVALID);
+            }
 
             return payload;
         } catch (GeneralSecurityException | IOException | IllegalArgumentException e) {

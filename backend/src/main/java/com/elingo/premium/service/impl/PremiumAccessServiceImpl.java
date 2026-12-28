@@ -25,7 +25,8 @@ public class PremiumAccessServiceImpl implements PremiumAccessService {
 
     @Override
     public void requirePremium(Long userId) {
-        if (!hasActivePremium(userId))
+        if (!hasActivePremium(userId)) {
             throw new AppException(AppError.PREMIUM_REQUIRED);
+        }
     }
 }

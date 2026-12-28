@@ -1,6 +1,8 @@
 package com.elingo.vocabulary.service.impl;
 
-import com.elingo.vocabulary.dto.request.*;
+import com.elingo.vocabulary.dto.request.AdminDeckSearchRequest;
+import com.elingo.vocabulary.dto.request.SystemDeckRequest;
+import com.elingo.vocabulary.dto.request.UpdateDeckStatusRequest;
 import com.elingo.common.dto.PageResponse;
 import com.elingo.common.enums.SystemFileModule;
 import com.elingo.common.exception.AppError;
@@ -14,7 +16,12 @@ import com.elingo.vocabulary.dto.request.DeckSearchRequest;
 import com.elingo.vocabulary.dto.request.UserDeckRequest;
 import com.elingo.vocabulary.dto.response.DeckResponse;
 import com.elingo.vocabulary.dto.response.TopicResponse;
-import com.elingo.vocabulary.entity.*;
+import com.elingo.vocabulary.entity.CefrLevel;
+import com.elingo.vocabulary.entity.Deck;
+import com.elingo.vocabulary.entity.DeckStatus;
+import com.elingo.vocabulary.entity.OwnerType;
+import com.elingo.vocabulary.entity.Tag;
+import com.elingo.vocabulary.entity.Topic;
 import com.elingo.vocabulary.mapper.DeckMapper;
 import com.elingo.vocabulary.mapper.TopicMapper;
 import com.elingo.vocabulary.repository.CefrLevelRepository;
@@ -124,8 +131,9 @@ public class DeckServiceImpl implements DeckService {
                 .orElseThrow(() -> new AppException(AppError.USER_NOT_FOUND));
 
         if (deckRepository.countByOwnerTypeAndOwnerId(OwnerType.USER, userId) >= flashcardProperties
-                .getUserDeckLimit().getMaxDecksPerUser())
+                .getUserDeckLimit().getMaxDecksPerUser()) {
             throw new AppException(AppError.DECK_LIMIT_EXCEEDED);
+        }
 
         Deck deck = deckRepository.save(Deck.builder()
                 .title(request.title())
@@ -306,8 +314,9 @@ public class DeckServiceImpl implements DeckService {
             return new HashSet<>();
         }
         List<Tag> tags = tagRepository.findAllById(tagIds);
-        if (tags.size() != tagIds.size())
+        if (tags.size() != tagIds.size()) {
             throw new AppException(AppError.TAG_NOT_FOUND);
+        }
 
         return new HashSet<>(tags);
     }
@@ -318,8 +327,9 @@ public class DeckServiceImpl implements DeckService {
         }
 
         List<CefrLevel> cefrLevels = cefrLevelRepository.findAllById(cefrLevelIds);
-        if (cefrLevels.size() != cefrLevelIds.size())
+        if (cefrLevels.size() != cefrLevelIds.size()) {
             throw new AppException(AppError.CEFR_LEVEL_NOT_FOUND);
+        }
 
         return new HashSet<>(cefrLevels);
     }
@@ -328,7 +338,9 @@ public class DeckServiceImpl implements DeckService {
         List<Topic> topics = topicRepository.findByDeckId(deckId,
                 Sort.by("order").and(Sort.by("id")));
 
-        if (topics.isEmpty()) return List.of();
+        if (topics.isEmpty()) {
+            return List.of();
+        }
 
         Map<Long, Integer> learned = userId == null
                 ? Map.of()

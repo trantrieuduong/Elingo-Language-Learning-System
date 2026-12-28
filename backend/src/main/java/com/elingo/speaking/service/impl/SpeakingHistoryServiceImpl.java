@@ -22,7 +22,10 @@ import org.springframework.util.StringUtils;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j(topic = "SPEAKING-HISTORY-SERVICE")
@@ -108,7 +111,9 @@ public class SpeakingHistoryServiceImpl implements SpeakingHistoryService {
     }
 
     private static String likePattern(String keyword) {
-        if (!StringUtils.hasText(keyword)) return "%";
+        if (!StringUtils.hasText(keyword)) {
+            return "%";
+        }
         String k = keyword.trim().toLowerCase()
                 .replace("!", "!!").replace("%", "!%").replace("_", "!_");
         return "%" + k + "%";

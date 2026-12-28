@@ -26,7 +26,11 @@ def health(classifier: ViSoBertClassifier = Depends(get_classifier)) -> dict:
     return {"status": "ok"}
 
 
-# `def` (không phải async): suy luận là CPU-bound, để FastAPI chạy trong threadpool, không chặn event loop.
+# `def` (không phải async): suy luận là CPU-bound, để FastAPI chạy trong threadpool,
+# không chặn event loop.
 @router.post("/v1/moderate/text", response_model=TextResponse, dependencies=[Depends(verify_token)])
-def moderate_text(body: TextRequest, classifier: ViSoBertClassifier = Depends(get_classifier)) -> TextResponse:
+def moderate_text(
+    body: TextRequest,
+    classifier: ViSoBertClassifier = Depends(get_classifier),
+) -> TextResponse:
     return classifier.classify(body.text)

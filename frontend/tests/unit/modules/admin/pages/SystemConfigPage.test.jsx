@@ -216,6 +216,37 @@ describe('SystemConfigPage component', () => {
       });
     });
 
+    it('keeps edit modal action buttons outside the scrollable body inside the form', async () => {
+      adminSystemConfigApi.fetchConfigModules.mockResolvedValueOnce(sampleModules);
+      adminSystemConfigApi.fetchSystemConfigs.mockResolvedValueOnce(sampleConfigs);
+      const user = userEvent.setup();
+
+      render(<SystemConfigPage onNavigate={mockNavigate} />);
+      await waitFor(() => {
+        expect(screen.getByText('app.premium.bank-transfer.code-prefix')).toBeInTheDocument();
+      });
+
+      const editButtons = screen.getAllByRole('button', {
+        name: lng === 'vi' ? 'Chỉnh sửa cấu hình' : 'Edit System Configuration',
+      });
+      await user.click(editButtons[0]);
+
+      const valueInput = screen.getByDisplayValue('ELGO');
+      const form = valueInput.closest('form');
+      const body = valueInput.closest('[class*="body"]');
+      const saveBtn = screen.getByRole('button', {
+        name: lng === 'vi' ? 'Lưu thay đổi' : 'Save Changes',
+      });
+      const actions = saveBtn.closest('[class*="actions"]');
+
+      expect(form).not.toBeNull();
+      expect(body).not.toBeNull();
+      expect(actions).not.toBeNull();
+      expect(form).toContainElement(body);
+      expect(form).toContainElement(actions);
+      expect(body).not.toContainElement(actions);
+    });
+
     it('displays error state when API fails and retries on button click', async () => {
       adminSystemConfigApi.fetchConfigModules.mockResolvedValueOnce(sampleModules);
       adminSystemConfigApi.fetchSystemConfigs.mockRejectedValueOnce(new Error('Network error'));

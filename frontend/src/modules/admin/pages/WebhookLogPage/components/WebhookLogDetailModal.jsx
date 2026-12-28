@@ -197,12 +197,12 @@ export default function WebhookLogDetailModal({ isOpen, logId, onClose }) {
               )}
             </>
           )}
+        </div>
 
-          <div className={styles.modalFooter}>
-            <button type="button" className={styles.closeFooterBtn} onClick={onClose}>
-              {t('premiumWebhookLogs.detailModal.close')}
-            </button>
-          </div>
+        <div className={styles.modalFooter}>
+          <button type="button" className={styles.closeFooterBtn} onClick={onClose}>
+            {t('premiumWebhookLogs.detailModal.close')}
+          </button>
         </div>
       </div>
     </div>

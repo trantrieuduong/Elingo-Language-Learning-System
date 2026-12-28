@@ -26,7 +26,8 @@ public class PostReportChecker implements ReportChecker {
         Long ownerId = postRepository.findPublishedPostOwnerId(targetId)
                 .orElseThrow(() -> new AppException(AppError.POST_NOT_FOUND));
 
-        if (Objects.equals(reporterId, ownerId))
+        if (Objects.equals(reporterId, ownerId)) {
             throw new AppException(AppError.CANNOT_REPORT_SELF);
+        }
     }
 }

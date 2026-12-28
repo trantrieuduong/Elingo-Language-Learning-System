@@ -27,7 +27,9 @@ public class SpeakingSessionRegistry {
     public synchronized Long removeSubscription(String sessionId, String subscriptionId) {
         String key = makeKey(sessionId, subscriptionId);
         Long userId = speakingSubscriptions.remove(key);
-        if (userId == null) return null;
+        if (userId == null) {
+            return null;
+        }
 
         // Kiểm tra session còn subscription speaking nào không
         boolean sessionStillHasSpeakingSub = false;
@@ -57,14 +59,20 @@ public class SpeakingSessionRegistry {
         String sessionPrefix = sessionId + ":";
         Iterator<Map.Entry<String, Long>> it = speakingSubscriptions.entrySet().iterator();
         while (it.hasNext()) {
-            if (it.next().getKey().startsWith(sessionPrefix)) it.remove();
+            if (it.next().getKey().startsWith(sessionPrefix)) {
+                it.remove();
+            }
         }
 
         Set<String> set = sessions.get(userId);
-        if (set == null) return true;
+        if (set == null) {
+            return true;
+        }
 
         boolean removed = set.remove(sessionId);
-        if (!set.isEmpty()) return false;
+        if (!set.isEmpty()) {
+            return false;
+        }
 
         sessions.remove(userId);
         return removed;

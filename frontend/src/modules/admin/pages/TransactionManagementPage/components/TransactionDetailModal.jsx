@@ -245,43 +245,43 @@ export default function TransactionDetailModal({
               )}
             </>
           )}
+        </div>
 
-          <div className={styles.modalFooter}>
-            {detail && (
+        <div className={styles.modalFooter}>
+          {detail && (
+            <button
+              type="button"
+              className={styles.linkBtn}
+              onClick={() => onViewWebhooks(detail.id)}
+            >
+              <ExternalLinkIcon size={14} />
+              <span>{t('premiumTransactions.detailModal.viewWebhooks')}</span>
+            </button>
+          )}
+          <div className={styles.footerRight}>
+            {detail?.status === 'PENDING' && (
               <button
                 type="button"
-                className={styles.linkBtn}
-                onClick={() => onViewWebhooks(detail.id)}
+                className={styles.submitBtn}
+                onClick={() => onOpenAction(detail, 'confirm')}
               >
-                <ExternalLinkIcon size={14} />
-                <span>{t('premiumTransactions.detailModal.viewWebhooks')}</span>
+                <CheckCircleIcon size={15} />
+                <span>{t('premiumTransactions.actions.confirm')}</span>
               </button>
             )}
-            <div className={styles.footerRight}>
-              {detail?.status === 'PENDING' && (
-                <button
-                  type="button"
-                  className={styles.submitBtn}
-                  onClick={() => onOpenAction(detail, 'confirm')}
-                >
-                  <CheckCircleIcon size={15} />
-                  <span>{t('premiumTransactions.actions.confirm')}</span>
-                </button>
-              )}
-              {detail?.status === 'SUCCESS' && (
-                <button
-                  type="button"
-                  className={styles.dangerSubmitBtn}
-                  onClick={() => onOpenAction(detail, 'refund')}
-                >
-                  <ArrowDownRightIcon size={15} />
-                  <span>{t('premiumTransactions.actions.refund')}</span>
-                </button>
-              )}
-              <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                {t('premiumTransactions.detailModal.close')}
+            {detail?.status === 'SUCCESS' && (
+              <button
+                type="button"
+                className={styles.dangerSubmitBtn}
+                onClick={() => onOpenAction(detail, 'refund')}
+              >
+                <ArrowDownRightIcon size={15} />
+                <span>{t('premiumTransactions.actions.refund')}</span>
               </button>
-            </div>
+            )}
+            <button type="button" className={styles.cancelBtn} onClick={onClose}>
+              {t('premiumTransactions.detailModal.close')}
+            </button>
           </div>
         </div>
       </div>

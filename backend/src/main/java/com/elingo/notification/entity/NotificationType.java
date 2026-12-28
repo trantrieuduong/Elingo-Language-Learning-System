@@ -33,7 +33,9 @@ public enum NotificationType {
     public Set<String> requiredParams() {
         Set<String> keys = new LinkedHashSet<>();
         Matcher m = PLACEHOLDER.matcher(defaultTitleTemplate);
-        while (m.find()) keys.add(m.group(1));
+        while (m.find()) {
+            keys.add(m.group(1));
+        }
         return keys;
     }
 

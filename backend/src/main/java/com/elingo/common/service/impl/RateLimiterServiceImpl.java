@@ -18,7 +18,8 @@ public class RateLimiterServiceImpl implements RateLimiterService {
     public void check(RateLimitRule rule, String subject) {
         String key = rule.key(subject);
         long count = redisService.incrementWithTtl(key, rule.window());
-        if (count > rule.max())
+        if (count > rule.max()) {
             throw new AppException(AppError.RATE_LIMIT_EXCEEDED);
+        }
     }
 }

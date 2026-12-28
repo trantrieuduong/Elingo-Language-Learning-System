@@ -2,3 +2,6 @@
 CVE-2026-4372
 CVE-2026-5241
 CVE-2026-9856
+
+# serve model-pin bypass: service never run `transformers serve`
+CVE-2026-145808

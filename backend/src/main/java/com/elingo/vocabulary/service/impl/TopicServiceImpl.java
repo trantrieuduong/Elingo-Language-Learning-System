@@ -79,8 +79,9 @@ public class TopicServiceImpl implements TopicService {
                 .orElseThrow(() -> new AppException(AppError.DECK_NOT_FOUND));
 
         if (topicRepository.countByDeckId(deckId)
-                >= flashcardProperties.getUserDeckLimit().getMaxTopicsPerDeck())
+                >= flashcardProperties.getUserDeckLimit().getMaxTopicsPerDeck()) {
             throw new AppException(AppError.TOPIC_LIMIT_EXCEEDED);
+        }
 
         Topic topic = topicRepository.save(Topic.builder()
                 .deck(deck)
@@ -182,8 +183,12 @@ public class TopicServiceImpl implements TopicService {
                 .collect(Collectors.toMap(Topic::getId, Function.identity()));
         for (int i = 0; i < orderedIds.size(); i++) {
             Topic topic = byId.get(orderedIds.get(i));
-            if (topic == null) throw new AppException(AppError.TOPIC_NOT_FOUND);
-            if (!topic.getDeck().getId().equals(deckId)) throw new AppException(AppError.TOPIC_NOT_IN_DECK);
+            if (topic == null) {
+                throw new AppException(AppError.TOPIC_NOT_FOUND);
+            }
+            if (!topic.getDeck().getId().equals(deckId)) {
+                throw new AppException(AppError.TOPIC_NOT_IN_DECK);
+            }
             topic.setOrder(i + 1);
         }
         log.info("Topics reordered deckId={} count={}", deckId, orderedIds.size());
@@ -222,8 +227,9 @@ public class TopicServiceImpl implements TopicService {
     }
 
     private void assertSystemDeck(Deck deck) {
-        if (deck.getOwnerType() != OwnerType.SYSTEM)
+        if (deck.getOwnerType() != OwnerType.SYSTEM) {
             throw new AppException(AppError.DECK_NOT_SYSTEM);
+        }
     }
 
     private void assertCanEditByTopic(Long userId, Long topicId) {

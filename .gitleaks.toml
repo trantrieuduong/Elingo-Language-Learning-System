@@ -1,7 +1,11 @@
 [extend]
 useDefault = true
 
-[allowlists]
-description = "Sonar project key is not a secret"
+[allowlist]
+description = "Sonar key, test fixtures and product tour keys"
+paths = ['''backend/src/test/.*''']
 regexTarget = "line"
-regexes = ['''-Dsonar\.projectKey=''']
+regexes = [
+  '''-Dsonar\.projectKey=''',
+  '''tourKey:\s*'[a-z0-9_]+_v\d+',''',
+]

@@ -66,9 +66,19 @@ function UserProfilePage({ idOrUsername, userId, onNavigate }) {
     }
   };
 
+  const isSelfIdentifier =
+    Boolean(user) &&
+    Boolean(targetIdentifier) &&
+    ((user.id != null && String(user.id) === targetIdentifier) ||
+      (user.username && user.username.toLowerCase() === targetIdentifier.toLowerCase()));
+
   useEffect(() => {
+    if (isSelfIdentifier && onNavigate) {
+      onNavigate('/profile', { replace: true });
+      return;
+    }
     void fetchUserProfile();
-  }, [targetIdentifier]);
+  }, [targetIdentifier, isSelfIdentifier, onNavigate]);
 
   const options = [
     {

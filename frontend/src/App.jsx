@@ -2,6 +2,7 @@ import { useEffect, useState, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
+import ProductTour from './components/ProductTour/ProductTour';
 import { useAuth } from './context/AuthContext';
 import AccountVerificationPage from './modules/auth/pages/AccountVerificationPage';
 import LandingPage from './modules/home/pages/LandingPage';
@@ -93,28 +94,6 @@ function App() {
     !!speakingRoomMatch ||
     !!postDetailMatch;
 
-  useEffect(() => {
-    if (loading) return;
-
-    const isAuthOnlyPath = AUTH_PATHS.includes(currentPath);
-    const isAdmin = user?.role === 'ADMIN';
-    const isAdminPath = currentPath.startsWith('/admin');
-
-    if (!user && (isAdminPath || isPrivateUserPath)) {
-      navigate('/login');
-      return;
-    }
-
-    if (user && isAuthOnlyPath) {
-      navigate(isAdmin ? '/admin' : '/dashboard');
-      return;
-    }
-
-    if (user && isAdminPath && !isAdmin) {
-      navigate('/dashboard');
-    }
-  }, [currentPath, user, loading, isPrivateUserPath]);
-
   const navigate = (path, param) => {
     if (path === -1) {
       window.history.back();
@@ -122,7 +101,12 @@ function App() {
     }
 
     const stateObj = param && typeof param === 'object' ? param : {};
-    window.history.pushState({ ...stateObj, previousPath: window.location.pathname }, '', path);
+    const historyMethod = stateObj.replace ? 'replaceState' : 'pushState';
+    window.history[historyMethod](
+      { ...stateObj, previousPath: window.location.pathname },
+      '',
+      path
+    );
     setCurrentPath(window.location.pathname);
     window.scrollTo({ top: 0 });
 
@@ -146,8 +130,9 @@ function App() {
 
     if (user && isAuthOnlyPath) {
       const returnTo = window.history.state?.returnTo;
-      const hasValidReturnTo = !isAdmin && typeof returnTo === 'string' && returnTo.startsWith('/');
-      navigate(isAdmin ? '/admin' : hasValidReturnTo ? returnTo : '/');
+      const hasValidReturnTo =
+        typeof returnTo === 'string' && (isAdmin || !returnTo.startsWith('/admin'));
+      navigate(hasValidReturnTo ? returnTo : isAdmin ? '/admin' : '/');
       return;
     }
 
@@ -296,6 +281,7 @@ function App() {
       case '/progress':
         return <ProgressPage onNavigate={navigate} />;
       case '/gamification':
+        if (!user) return null;
         return <GamificationPage onNavigate={navigate} userId={user.id} />;
       case '/leaderboard':
         return <LeaderboardPage onNavigate={navigate} />;
@@ -328,6 +314,7 @@ function App() {
         <div className="ambient-bg__orb ambient-bg__orb--ambient" />
       </div>
       <Header onNavigate={navigate} currentPath={currentPath} />
+      <ProductTour currentPath={currentPath} />
       <div className={'app-main'}>{renderContent()}</div>
       <Footer onNavigate={navigate} />
     </>

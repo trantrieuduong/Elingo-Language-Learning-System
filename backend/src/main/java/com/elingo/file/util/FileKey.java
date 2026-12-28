@@ -138,7 +138,9 @@ public final class FileKey {
      * @param fileKey   key đầy đủ, ví dụ {@code uploads/12/a.png}
      */
     public static String toPublicUrl(String publicUrl, String fileKey) {
-        if (fileKey == null) return null;
+        if (fileKey == null) {
+            return null;
+        }
 
         String normalizedKey = fileKey.replaceAll("^/+", "");
         String base = publicUrl.endsWith("/")
@@ -151,7 +153,9 @@ public final class FileKey {
      * Key của một object
      */
     public static String toKey(String publicUrl, String value) {
-        if (value == null || value.isBlank()) return null;
+        if (value == null || value.isBlank()) {
+            return null;
+        }
 
         String v = value.trim();
         String base = publicUrl.endsWith("/")

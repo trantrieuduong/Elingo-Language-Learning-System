@@ -23,11 +23,15 @@ public class SpeakingSessionDisconnectListener {
     @EventListener
     public void handleDisconnect(SessionDisconnectEvent event) {
         Principal user = StompHeaderAccessor.wrap(event.getMessage()).getUser();
-        if (user == null) return;
+        if (user == null) {
+            return;
+        }
         try {
             Long userId = Long.parseLong(user.getName());
             String sessionId = event.getSessionId();
-            if (!sessionRegistry.removeAndCheckLast(userId, sessionId)) return;
+            if (!sessionRegistry.removeAndCheckLast(userId, sessionId)) {
+                return;
+            }
             log.info("Speaking disconnect: last session closed userId={} sessionId={}", userId, sessionId);
             connectionService.onUserOffline(userId);
         } catch (NumberFormatException ignored) {

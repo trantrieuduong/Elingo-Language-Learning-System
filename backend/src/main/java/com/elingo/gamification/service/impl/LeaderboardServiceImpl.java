@@ -57,7 +57,9 @@ public class LeaderboardServiceImpl implements LeaderboardService {
 
     @Override
     public void recordXpForLeaderboard(Long userId, int amount) {
-        if (amount <= 0 || userId == null) return;
+        if (amount <= 0 || userId == null) {
+            return;
+        }
 
         LocalDate now = LocalDate.now();
         String weeklyKey = LeaderboardKeyUtils.getWeeklyRedisKey(now);
@@ -268,8 +270,9 @@ public class LeaderboardServiceImpl implements LeaderboardService {
     @Override
     @Transactional
     public void snapshotLeaderboard(LeaderboardPeriodType periodType, String periodKey) {
-        if (snapshotRepository.existsByPeriodTypeAndPeriodKey(periodType, periodKey))
+        if (snapshotRepository.existsByPeriodTypeAndPeriodKey(periodType, periodKey)) {
             return;
+        }
 
         String redisKey = (periodType == LeaderboardPeriodType.WEEKLY)
                 ? LeaderboardKeyUtils.PREFIX_WEEKLY + periodKey

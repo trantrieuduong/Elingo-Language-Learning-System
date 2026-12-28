@@ -17,6 +17,8 @@ public record DeckSearchRequest(
         OwnerType ownerType
 ) {
         public DeckSearchRequest {
-                if (ownerType == null) ownerType = OwnerType.SYSTEM;
+                if (ownerType == null) {
+                    ownerType = OwnerType.SYSTEM;
+                }
         }
 }

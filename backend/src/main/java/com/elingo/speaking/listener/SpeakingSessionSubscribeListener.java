@@ -26,14 +26,20 @@ public class SpeakingSessionSubscribeListener {
     public void handleSubscribe(SessionSubscribeEvent event) {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
         String destination = accessor.getDestination();
-        if (destination == null || !isSpeakingQueueDestination(destination)) return;
+        if (destination == null || !isSpeakingQueueDestination(destination)) {
+            return;
+        }
 
         Principal user = accessor.getUser();
         if (user == null && event.getMessage() != null) {
             Object h = event.getMessage().getHeaders().get(SimpMessageHeaderAccessor.USER_HEADER);
-            if (h instanceof Principal p) user = p;
+            if (h instanceof Principal p) {
+                user = p;
+            }
         }
-        if (user == null) return;
+        if (user == null) {
+            return;
+        }
 
         try {
             Long userId = Long.parseLong(user.getName());

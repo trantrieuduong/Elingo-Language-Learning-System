@@ -42,6 +42,7 @@
     "profileLink": "Profile",
     "gamificationLink": "Gamification",
     "premiumLink": "Premium",
+    "userGuide": "User Guide",
     "copyright": "© {{year}} Elingo. All rights reserved."
   }
 }

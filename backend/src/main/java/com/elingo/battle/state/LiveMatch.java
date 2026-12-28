@@ -80,8 +80,12 @@ public class LiveMatch {
     }
 
     public Long opponentOf(Long userId) {
-        if (userAId.equals(userId)) return userBId;
-        if (userBId.equals(userId)) return userAId;
+        if (userAId.equals(userId)) {
+            return userBId;
+        }
+        if (userBId.equals(userId)) {
+            return userAId;
+        }
         return null;
     }
 
@@ -92,7 +96,9 @@ public class LiveMatch {
     // Cộng điểm cho userId (gọi trong lock)
     public void addScore(Long userId, int points, boolean correct) {
         scores.merge(userId, points, Integer::sum);
-        if (correct) correctCounts.merge(userId, 1, Integer::sum);
+        if (correct) {
+            correctCounts.merge(userId, 1, Integer::sum);
+        }
     }
 
     public int getScore(Long userId) {
@@ -118,7 +124,9 @@ public class LiveMatch {
 
     public void cancelGrace(Long userId) {
         ScheduledFuture<?> f = graceFutures.remove(userId);
-        if (f != null) f.cancel(false);
+        if (f != null) {
+            f.cancel(false);
+        }
     }
 
     public void cancelAllGraces() {

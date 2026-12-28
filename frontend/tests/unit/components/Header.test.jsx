@@ -294,7 +294,6 @@ describe('Header', () => {
       it.each([
         ['profile', '/profile'],
         ['gamification', '/gamification'],
-        ['premium', '/premium'],
       ])('clicking "%s" navigates to %s and closes dropdown', async (key, path) => {
         const user = userEvent.setup()
         render(<Header onNavigate={mockNavigate} currentPath="/learning" />)

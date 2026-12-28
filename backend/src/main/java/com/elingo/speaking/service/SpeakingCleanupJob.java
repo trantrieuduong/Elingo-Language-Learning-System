@@ -17,7 +17,9 @@ public class SpeakingCleanupJob {
     public void run() {
         try {
             int n = cleanupService.cleanStaleRooms();
-            if (n > 0) log.info("stale rooms closed: {}", n);
+            if (n > 0) {
+                log.info("stale rooms closed: {}", n);
+            }
         } catch (Exception ex) { // đảm bảo job không bị dừng khi có lỗi
             log.error("speaking cleanup failed", ex);
         }

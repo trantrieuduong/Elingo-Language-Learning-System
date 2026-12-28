@@ -171,7 +171,8 @@
 }
 
 /* Chế độ chơi */
-.battle-lobby-modes {
+.battle-lobby-modes,
+.battle-lobby-random-section {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xl);

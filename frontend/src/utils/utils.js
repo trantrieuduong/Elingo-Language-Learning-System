@@ -100,6 +100,59 @@ export const isValidEmail = (email) => {
   return /^[^\s@]+@[^.\s@]+(?:\.[^.\s@]+)+$/.test(email);
 };
 
+export const PASSWORD_MIN_LENGTH = 8;
+// BCrypt chỉ xử lý tối đa 72 byte UTF-8
+export const PASSWORD_MAX_BYTES = 72;
+export const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,}$/;
+
+/**
+ * Tính độ dài chuỗi theo byte UTF-8 (đồng bộ với giới hạn BCrypt ở backend).
+ * @param {string} value
+ * @returns {number}
+ */
+export const getPasswordByteLength = (value = '') => new TextEncoder().encode(value).length;
+
+/**
+ * Danh sách tiêu chí mật khẩu dùng cho checklist hiển thị.
+ * @param {string} password
+ * @returns {Array<{ key: string, isMet: boolean }>}
+ */
+export const getPasswordRequirements = (password = '') => [
+  {
+    key: 'length',
+    isMet:
+      password.length >= PASSWORD_MIN_LENGTH &&
+      getPasswordByteLength(password) <= PASSWORD_MAX_BYTES &&
+      !/\s/.test(password),
+  },
+  { key: 'case', isMet: /[A-Z]/.test(password) && /[a-z]/.test(password) },
+  { key: 'number', isMet: /\d/.test(password) },
+  { key: 'special', isMet: /[^A-Za-z0-9\s]/.test(password) },
+];
+
+/**
+ * Kiểm tra mật khẩu có thỏa mãn đầy đủ ràng buộc bảo mật hay không.
+ * @param {string} password
+ * @returns {boolean}
+ */
+export const isValidPassword = (password = '') => {
+  if (typeof password !== 'string' || password.length === 0) return false;
+  if (getPasswordByteLength(password) > PASSWORD_MAX_BYTES) return false;
+  return PASSWORD_REGEX.test(password);
+};
+
+/**
+ * Trả về mã lỗi validate mật khẩu để các form map sang thông báo i18n.
+ * @param {string} password
+ * @returns {'required' | 'tooLong' | 'invalid' | null}
+ */
+export const validatePassword = (password = '') => {
+  if (!password) return 'required';
+  if (getPasswordByteLength(password) > PASSWORD_MAX_BYTES) return 'tooLong';
+  if (!PASSWORD_REGEX.test(password)) return 'invalid';
+  return null;
+};
+
 /**
  * Tạo URL avatar fallback từ tên hiển thị.
  * @param {string} displayName

@@ -10,6 +10,7 @@ import com.elingo.user.dto.request.SendOTPUpdateEmailRequest;
 import com.elingo.user.dto.request.SetPasswordRequest;
 import com.elingo.user.dto.request.UpdateEmailRequest;
 import com.elingo.user.dto.request.UpdateProfileRequest;
+import com.elingo.user.dto.response.ProductTourStatusResponse;
 import com.elingo.user.dto.response.UserMeResponse;
 import org.springframework.data.domain.Pageable;
 
@@ -24,6 +25,8 @@ public interface UserService {
     UserMeResponse getMyInfo(Long userId);
     Object getUserByIdOrUsername(String targetIdOrUsername, Long currentUserId);
     UserMeResponse updateProfile(Long userId, UpdateProfileRequest request);
+    ProductTourStatusResponse getProductTourStatus(Long userId, String version);
+    void markProductTourSeen(Long userId, String version);
 
     // User Stats for Admin
     List<NewUserStats> countNewUsers(LocalDateTime from, LocalDateTime to, StatsGranularity granularity);

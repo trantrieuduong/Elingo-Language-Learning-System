@@ -13,12 +13,20 @@ public class MdcTaskDecorator implements TaskDecorator {
         return () -> {
             Map<String, String> previous = MDC.getCopyOfContextMap();    // chạy ở thread thực thi
             try {
-                if (callerContext != null) MDC.setContextMap(callerContext);
-                else MDC.clear();
+                if (callerContext != null) {
+                    MDC.setContextMap(callerContext);
+                }
+                else {
+                    MDC.clear();
+                }
                 runnable.run();
             } finally {
-                if (previous != null) MDC.setContextMap(previous);
-                else MDC.clear();
+                if (previous != null) {
+                    MDC.setContextMap(previous);
+                }
+                else {
+                    MDC.clear();
+                }
             }
         };
     }

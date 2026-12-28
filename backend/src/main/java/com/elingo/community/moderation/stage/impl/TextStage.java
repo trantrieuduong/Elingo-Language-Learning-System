@@ -31,8 +31,9 @@ public class TextStage implements ModerationStage {
         String content = post.content();
         String text = title + " " + content;
 
-        if (text.isBlank())
+        if (text.isBlank()) {
             return Optional.empty();
+        }
 
         TextModerator moderator = moderators.stream()
                 .filter(m -> m.supports(text))

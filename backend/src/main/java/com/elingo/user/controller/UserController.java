@@ -21,6 +21,7 @@ import com.elingo.user.dto.request.SendOTPUpdateEmailRequest;
 import com.elingo.user.dto.request.SetPasswordRequest;
 import com.elingo.user.dto.request.UpdateEmailRequest;
 import com.elingo.user.dto.request.UpdateProfileRequest;
+import com.elingo.user.dto.response.ProductTourStatusResponse;
 import com.elingo.user.dto.response.UserMeResponse;
 import com.elingo.user.service.UserService;
 import com.elingo.vocabulary.dto.response.DeckResponse;
@@ -33,7 +34,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -62,6 +71,29 @@ public class UserController {
         return ApiResponse.<UserMeResponse>builder()
                 .success(true)
                 .data(response)
+                .build();
+    }
+
+    @GetMapping("/me/product-tour")
+    @Operation(summary = "Get current user product tour status")
+    public ApiResponse<ProductTourStatusResponse> getProductTourStatus(
+            @CurrentUserId Long userId,
+            @RequestParam(defaultValue = "v1") String version) {
+        ProductTourStatusResponse response = userService.getProductTourStatus(userId, version);
+        return ApiResponse.<ProductTourStatusResponse>builder()
+                .success(true)
+                .data(response)
+                .build();
+    }
+
+    @PostMapping("/me/product-tour")
+    @Operation(summary = "Mark product tour version as seen for current user")
+    public ApiResponse<Void> markProductTourSeen(
+            @CurrentUserId Long userId,
+            @RequestParam(defaultValue = "v1") String version) {
+        userService.markProductTourSeen(userId, version);
+        return ApiResponse.<Void>builder()
+                .success(true)
                 .build();
     }
 

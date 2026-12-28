@@ -31,7 +31,8 @@ public class DeckReportChecker implements ReportChecker {
 
         deckAccessPolicy.assertCanView(deck, reporterId);
 
-        if (deck.getOwnerType() == OwnerType.USER && Objects.equals(deck.getOwnerId(), reporterId))
+        if (deck.getOwnerType() == OwnerType.USER && Objects.equals(deck.getOwnerId(), reporterId)) {
             throw new AppException(AppError.CANNOT_REPORT_SELF);
+        }
     }
 }

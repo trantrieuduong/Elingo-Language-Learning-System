@@ -45,11 +45,15 @@ public class SpeakingConnectionServiceImpl implements SpeakingConnectionService 
     @Override
     public void onUserOffline(Long userId) {
         LiveSpeakingRoom room = registry.getByUser(userId);
-        if (room == null) return;
+        if (room == null) {
+            return;
+        }
         room.lock();
         try {
             LivePeer peer = room.getPeer(userId);
-            if (peer == null || !peer.isOnline()) return; // đã ngắt rồi (tránh lặp)
+            if (peer == null || !peer.isOnline()) {
+                return; // đã ngắt rồi (tránh lặp)
+            }
             peer.setOnline(false);
             boolean isHost = userId.equals(room.getHostId());
             long graceMs = isHost ? props.hostReconnectGraceMs() : props.reconnectGraceMs();
@@ -72,11 +76,15 @@ public class SpeakingConnectionServiceImpl implements SpeakingConnectionService 
     private void onGraceExpired(String roomCode, Long userId) {
         try {
             LiveSpeakingRoom room = registry.get(roomCode);
-            if (room == null) return;
+            if (room == null) {
+                return;
+            }
             room.lock();
             try {
                 LivePeer peer = room.getPeer(userId);
-                if (peer == null || peer.isOnline()) return; // đã quay lại / đã rời
+                if (peer == null || peer.isOnline()) {
+                    return; // đã quay lại / đã rời
+                }
             } finally {
                 room.unlock();
             }
@@ -90,7 +98,9 @@ public class SpeakingConnectionServiceImpl implements SpeakingConnectionService 
     @EventListener
     public void onMemberRemoved(SpeakingMemberRemovedEvent ev) {
         LiveSpeakingRoom room = registry.get(ev.roomCode());
-        if (room != null) shortenHostGraceIfAlone(room);
+        if (room != null) {
+            shortenHostGraceIfAlone(room);
+        }
     }
 
     // Nếu chỉ còn đúng host trong phòng và host đang offline -> rút ngắn thời gian chờ
@@ -99,7 +109,9 @@ public class SpeakingConnectionServiceImpl implements SpeakingConnectionService 
         try {
             Long hostId = room.getHostId();
             LivePeer host = hostId == null ? null : room.getPeer(hostId);
-            if (host == null || host.isOnline() || room.getPeers().size() != 1) return; // chỉ còn đúng mình host và host đang offline
+            if (host == null || host.isOnline() || room.getPeers().size() != 1) {
+                return; // chỉ còn đúng mình host và host đang offline
+            }
             String code = room.getRoomCode();
             room.putGrace(hostId, speakingScheduler.schedule( // putGrace tự hủy future cũ
                     () -> onGraceExpired(code, hostId),
