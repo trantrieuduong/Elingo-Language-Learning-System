@@ -1,4 +1,4 @@
-"""Gom đặc tả + sơ đồ tuần tự trong docs/ thành site MkDocs tại _site_src/."""
+"""Gom đặc tả, sơ đồ tuần tự, giao diện trong docs/ thành site MkDocs tại _site_src/."""
 import json, re, shutil, subprocess, sys
 from pathlib import Path
 
@@ -63,8 +63,31 @@ missed = {d for v in diagrams.values() for d in v} - used
 if missed:
     print("CẢNH BÁO, sơ đồ chưa gắn vào trang nào:", sorted(missed))
 
+# 3. Giao diện: mỗi màn hình một trang, bấm vào ảnh để phóng to
+UI = Path("docs/ui-annotations")
+UI_GROUPS = {
+    "auth": "Xác thực", "profile": "Hồ sơ", "lesson": "Bài học", "flashcards": "Flashcard",
+    "progress": "Tiến độ", "gamification": "Gamification", "premium": "Premium",
+    "reports": "Báo cáo", "battle": "Đấu trường", "community": "Cộng đồng",
+    "speaking": "Phòng luyện nói", "admin": "Quản trị",
+}
+unknown = {d.name for d in UI.iterdir() if d.is_dir()} - set(UI_GROUPS)
+if unknown:
+    sys.exit(f"Thư mục giao diện chưa khai báo trong UI_GROUPS: {sorted(unknown)}")
+ui_nav = []
+for group, label in UI_GROUPS.items():
+    shutil.copytree(UI / group, PAGES / "ui" / group)
+    items = []
+    for page in sorted((PAGES / "ui" / group).glob("*.md")):
+        text = page.read_text(encoding="utf-8")
+        text = re.sub(r"(?m)^(!\[[^\]]*\]\(([^)]+)\))", r"[\1](\2)", text)
+        page.write_text(text, encoding="utf-8")
+        items.append(page.relative_to(PAGES).as_posix())
+    ui_nav.append({label: items})
+nav.append({"Giao diện": ui_nav})
+
 (PAGES / "index.md").write_text(
-    "# Phụ lục báo cáo Elingo\n\nĐặc tả chức năng và sơ đồ tuần tự. "
+    "# Phụ lục báo cáo Elingo\n\nĐặc tả chức năng, sơ đồ tuần tự và giao diện. "
     "Chọn chức năng ở menu hoặc dùng ô tìm kiếm.\n", encoding="utf-8")
 (OUT / "mkdocs.yml").write_text(json.dumps({
     "site_name": "Phụ lục Elingo",
