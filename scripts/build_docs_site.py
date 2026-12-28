@@ -39,7 +39,8 @@ for svg in sorted((PAGES / "img").rglob("*.svg")):
     key = svg.relative_to(PAGES / "img").with_suffix("").as_posix()
     diagrams.setdefault(ALIAS.get(key, key), []).append(key)
 
-nav = [{"Trang chủ": "index.md"}]
+shutil.copy("docs/business-rules.md", PAGES / "business-rules.md")
+nav = [{"Trang chủ": "index.md"}, {"Business Rules": "business-rules.md"}]
 used = set()
 for group, label in GROUPS.items():
     items = []
