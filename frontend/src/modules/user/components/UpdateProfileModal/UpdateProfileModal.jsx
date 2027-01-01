@@ -74,6 +74,18 @@ function UpdateProfileModal({ isOpen, profile, onClose, onSuccess }) {
     };
   }, [isOpen]);
 
+  const resetAndClose = useCallback(() => {
+    setErrors({});
+    setGeneralError('');
+    setAvatarFile(null);
+    onClose?.();
+  }, [onClose]);
+
+  const handleClose = useCallback(() => {
+    if (isSubmitting) return;
+    resetAndClose();
+  }, [isSubmitting, resetAndClose]);
+
   // Lắng nghe phím Escape để đóng modal
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -84,15 +96,7 @@ function UpdateProfileModal({ isOpen, profile, onClose, onSuccess }) {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isSubmitting]);
-
-  const handleClose = useCallback(() => {
-    if (isSubmitting) return;
-    setErrors({});
-    setGeneralError('');
-    setAvatarFile(null);
-    onClose?.();
-  }, [isSubmitting, onClose]);
+  }, [isOpen, isSubmitting, handleClose]);
 
   if (!isOpen) return null;
 
@@ -179,20 +183,21 @@ function UpdateProfileModal({ isOpen, profile, onClose, onSuccess }) {
         verifiedAvatarKey = await uploadFileForVerification(avatarFile, avatarFile.type);
       }
 
+      const avatarToSend = verifiedAvatarKey ?? profile.avatarUrl;
       const payload = {
         fullName: fullName.trim(),
         username: username.trim(),
       };
 
-      if (verifiedAvatarKey) {
-        payload.avatarUrl = verifiedAvatarKey;
+      if (avatarToSend) {
+        payload.avatarUrl = avatarToSend;
       }
 
       const res = await updateProfileApi(payload);
 
       if (res?.success && res?.data) {
         onSuccess?.(res.data);
-        handleClose();
+        resetAndClose();
       } else {
         const errorCode = res?.errors?.[0]?.code || res?.code;
         const fallbackMsg = res?.errors?.[0]?.message || res?.message || t('api:common.UNKNOWN_ERROR');

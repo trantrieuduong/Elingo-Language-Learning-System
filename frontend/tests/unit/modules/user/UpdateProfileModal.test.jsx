@@ -208,6 +208,7 @@ describe('UpdateProfileModal component', () => {
         expect(profileApi.updateProfileApi).toHaveBeenCalledWith({
           fullName: 'Nguyen Van B',
           username: 'nguyenvanb',
+          avatarUrl: defaultProfile.avatarUrl,
         });
         expect(defaultProps.onSuccess).toHaveBeenCalledWith({
           fullName: 'Nguyen Van B',
