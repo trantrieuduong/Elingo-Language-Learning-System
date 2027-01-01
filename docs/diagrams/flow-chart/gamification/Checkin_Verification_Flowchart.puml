@@ -1,0 +1,64 @@
+@startuml
+
+skinparam roundcorner 8
+skinparam shadowing false
+skinparam conditionStyle diamond
+
+skinparam activity {
+    BackgroundColor #EEF4FF
+    BorderColor     #4A7CFF
+    FontColor       #1E293B
+    DiamondBackgroundColor #FFF8E7
+    DiamondBorderColor     #D97706
+    StartColor      #2563EB
+    EndColor        #DC2626
+    ArrowColor      #475569
+}
+
+start
+
+:Nhận sự kiện học tập\n(bất đồng bộ sau commit);
+
+if (Hợp lệ để điểm danh?) then (Không)
+    :Bỏ qua;
+    stop
+else (Có)
+    :Lớp 1: Kiểm tra Redis Bitmap\ncheckin:{date};
+
+    if (Redis khả dụng?) then (Có)
+        if (Đã điểm danh?) then (Có)
+            :Kết thúc sớm;
+            stop
+        else (Chưa)
+            :Đặt bit trên Redis\n(hết hạn 00:00 ngày +2);
+
+            if (Luồng khác đặt trước?) then (Có)
+                :Dừng xử lý trùng;
+                stop
+            else (Không)
+            endif
+        endif
+    else (Không)
+        :Ghi log cảnh báo\n(chuyển sang kiểm tra DB);
+    endif
+
+    :Lớp 2: Mở transaction DB\nvà khóa dòng streak;
+
+    if (Đã ghi nhận hôm nay?) then (Có)
+        :Dừng, không cộng trùng;
+        stop
+    else (Chưa)
+        :Cập nhật streak, lưu điểm danh,\ncộng XP và xét huy hiệu;
+
+        if (Thành công?) then (Có)
+            :Gửi thông báo XP realtime;
+            stop
+        else (Không)
+            :Gỡ bit trên Redis (nếu vừa đặt);
+            :Rollback DB và báo lỗi;
+            stop
+        endif
+    endif
+endif
+
+@enduml
